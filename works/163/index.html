@@ -1,0 +1,306 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>山小屋のバター作り</title>
+<meta name="claude:search" content="ガラス瓶の手回しバターチャーンで生クリームを回してバターを作るシミュレーション。温度・回す速さ・氷水やストーブでクリームが泡立ち、分離してバターの粒になり、バターミルクを捨てて洗い、練って型に詰めます。朝の山小屋の木のテーブルを描いた、遊べる理科の実験のようなページです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f1812;--panel:#2b2119;--line:#4a3a2c;--ink:#f6ead2;--mut:#c9b79a;--acc:#f5c542;--warn:#ff8a5c;--ok:#a8d58a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px))}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#3a2c20;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #6a5238}
+.home:hover{background:#4a3828}.home svg{width:20px;height:20px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Kaisei Decol",serif;margin:0;color:var(--acc)}
+.sub{color:var(--mut);margin:4px 0 0;font-size:15px}
+.stage{position:relative;width:100%;height:min(62vh,640px);min-height:380px;background:#120d09}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:max(4vw,12px);top:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.pill{background:rgba(20,14,9,.78);border:1px solid rgba(245,197,66,.35);border-radius:10px;padding:6px 12px;font-weight:700;font-size:15px}
+#phase{font-size:18px;color:var(--acc)}
+.hint{position:absolute;right:max(4vw,12px);bottom:12px;background:rgba(20,14,9,.7);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mut);pointer-events:none}
+.wrap{padding:18px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;max-width:1240px;margin:0 auto}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font:700 18px/1.3 "Zen Kaku Gothic New",sans-serif;margin:0 0 10px;color:var(--ink)}
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+button,select{font:700 16px "Zen Kaku Gothic New",sans-serif;min-height:48px;border-radius:12px;border:1px solid #6a5238;background:#3a2c20;color:var(--ink);padding:8px 12px;cursor:pointer}
+button:hover{background:#4a3828}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:#5b4520;border-color:var(--acc);color:#fff3cf}
+button:disabled{opacity:.4;cursor:not-allowed}
+.crank{background:linear-gradient(#f5c542,#d99b1e);color:#2a1c08;border-color:#f5c542;grid-column:1/-1;font-size:18px}
+.crank:hover{background:linear-gradient(#ffd45a,#e6a82a)}
+label{display:block;font-size:15px;color:var(--mut);margin:10px 0 4px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gauges{display:grid;gap:10px}
+.g{display:grid;grid-template-columns:9em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:15px}
+.bar{height:14px;border-radius:7px;background:#1a130d;overflow:hidden;border:1px solid #3e3024}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--acc);transition:width .15s}
+.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#log{margin:10px 0 0;padding:10px 12px;background:#1a130d;border-radius:10px;min-height:3.2em;color:#efe0c2;font-size:15px}
+#result{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#3b2e14;border:1px solid var(--acc)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="top">
+  <div><h1>山小屋のバター作り</h1><p class="sub">ガラス瓶のチャーンで生クリームを回し、バターに仕上げる</p></div>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+</div>
+
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div class="hud"><div class="pill" id="phase">液状のクリーム</div><div class="pill" id="clock">経過 0分00秒</div></div>
+  <div class="hint">ハンドルをつかんで回すか、「回す」を押し続けます</div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h2>作業台</h2>
+    <div class="btns">
+      <button class="crank" id="bCrank">押しているあいだ回す</button>
+      <button id="bIce" aria-pressed="false">氷水に浸ける</button>
+      <button id="bStove" aria-pressed="false">ストーブのそばへ</button>
+      <button id="bDrain">バターミルクを捨てる</button>
+      <button id="bWash">冷水で洗う</button>
+      <button id="bKnead">へらで練る</button>
+      <button id="bSalt">塩をふる</button>
+      <button id="bMold">型に詰めて仕上げる</button>
+      <button id="bUndo">ひとつ戻す</button>
+      <button id="bReset">新しいクリーム</button>
+    </div>
+    <label for="spd">ボタンで回す速さ：<b id="spdv">毎秒2.0回</b></label>
+    <input type="range" id="spd" min="0.5" max="4" step="0.1" value="2">
+    <div class="row">
+      <label for="cream" style="margin:0">クリーム</label>
+      <select id="cream"><option value="35">生クリーム 乳脂肪35%</option><option value="45" selected>生クリーム 乳脂肪45%</option><option value="20">ライトクリーム 20%</option><option value="3.6">牛乳 3.6%</option></select>
+      <button id="bFast" aria-pressed="false">早送り×4</button>
+      <button id="bSnd" aria-pressed="false">音：オフ</button>
+    </div>
+    <div id="log">1リットルのクリームを瓶に入れました。10〜14℃くらいで回すと、ほどよく分離します。</div>
+    <div id="result"></div>
+  </div>
+  <div class="card">
+    <h2>瓶の中のようす</h2>
+    <div class="gauges" id="gauges"></div>
+    <p class="note">泡立ち → 泡がこわれて分離 → 粒がまとまる、の順に進みます。冷たすぎると脂肪がかたくてなかなか分離せず、温かすぎると粒がやわらかくてべたつき、脂肪がバターミルクへ流れ出ます。回しすぎて速いとクリームが飛び散ります。数値は遊び用の目安のモデルです。</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+let DPR=1,CW=0,CH=0;
+function size(){DPR=Math.min(2,devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*DPR;cv.height=CH*DPR}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+
+// ---------- textures (periodic value noise) ----------
+function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function noiseTex(n,cells,oct,seed,fn){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),id=g.createImageData(n,n),R=rng(seed);const gr=[];for(let o=0;o<oct;o++){const k=cells<<o,a=new Float32Array(k*k);for(let i=0;i<k*k;i++)a[i]=R();gr.push([k,a])}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,am=1,t=0;for(const[k,a]of gr){const fx=x/n*k,fy=y/n*k,ix=fx|0,iy=fy|0,tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),i0=ix%k,i1=(ix+1)%k,j0=iy%k,j1=(iy+1)%k;const v0=a[j0*k+i0]+(a[j0*k+i1]-a[j0*k+i0])*sx,v1=a[j1*k+i0]+(a[j1*k+i1]-a[j1*k+i0])*sx;v+=(v0+(v1-v0)*sy)*am;t+=am;am/=2}v/=t;const c4=fn(v,x,y),q=(y*n+x)*4;id.data[q]=c4[0];id.data[q+1]=c4[1];id.data[q+2]=c4[2];id.data[q+3]=c4[3]??255}
+ g.putImageData(id,0,0);return c}
+const TX={
+ plank:noiseTex(256,2,5,3,(v,x,y)=>{const r=Math.sin(y*.09+v*10)*.5+.5;return[96+r*40,62+r*26,38+r*16]}),
+ table:noiseTex(256,3,5,7,(v,x,y)=>{const r=Math.sin(x*.05+v*12)*.5+.5;return[150+r*55,98+r*38,56+r*22]}),
+ grainy:noiseTex(128,8,3,11,v=>[255,255,255,v*60]),
+ enamel:noiseTex(128,6,3,13,v=>[205+v*30,215+v*28,225+v*25]),
+};
+function pat(t,s,ox=0,oy=0){const p=cx.createPattern(t,'repeat');p.setTransform(new DOMMatrix().translateSelf(ox,oy).scaleSelf(s,s));return p}
+
+// ---------- simulation ----------
+const S0=()=>({t:0,vol:1000,fat:45,T:9,A:0,D:0,G:0,merge:0,BM:0,BMin:0,water:0,salt:0,lostFat:0,spill:0,stage:0,ice:false,stove:false,w:0,theta:0,drained:false,washes:0,kneads:0,done:false,heat:0});
+let S=S0(),hist=[];
+function eff(T){// churning efficiency by temperature
+ if(T<6)return .12;if(T<10)return .12+(T-6)/4*.88;if(T<=15)return 1;if(T<22)return 1+(T-15)*.12;return 1.84}
+function step(dt){// dt in sim seconds
+ const s=S;const room=s.stove?27:17;
+ // temperature
+ let target=room,k=.0016;if(s.ice){target=1;k=.006}
+ s.T+=(target-s.T)*k*dt+Math.min(s.w,4)*.0009*dt;
+ const f=s.fat/45, e=eff(s.T), w=s.w;
+ if(s.done)return;
+ if(s.stage<2&&s.vol>0){
+  // whipping: air incorporation
+  if(s.fat<10){s.A=Math.min(.15,s.A+w*.0006*dt);s.D+=w*.00002*dt;}
+  else{
+   s.A+=w*.0022*dt*(1-s.A)*f*Math.min(1,e);
+   if(s.A>.6)s.D+=w*.00125*dt*e*f*(s.A);
+   if(s.D>=1){s.stage=2;s.G=.05;s.BM=s.vol*(1-s.fat/100*1.05);log('ドサッと音が変わりました！ 泡がこわれて、バターの粒とバターミルクに分かれました。')}
+  }
+ }
+ if(s.stage===2){
+  s.A=Math.max(0,s.A-dt*.02);
+  s.G=Math.min(1,s.G+w*.0016*dt*e);
+  if(s.G>=1)s.merge=Math.min(1.6,s.merge+w*.0012*dt*e);
+  // warm cream → soft grains, fat leaks into buttermilk
+  if(s.T>17)s.lostFat+=w*.004*dt*(s.T-17)*f;
+ }
+ // spills when cranking too fast
+ const lim=s.stage===2?3.4:3.0;
+ if(w>lim&&s.vol>0){const sp=(w-lim)*.8*dt;s.vol=Math.max(0,s.vol-sp);s.spill+=sp;if(s.stage===2)s.BM=Math.max(0,s.BM-sp*.8);splash(w-lim)}
+}
+function butterGrams(){const s=S;const fatG=s.vol*s.fat/100*.97-s.lostFat;if(s.stage<2)return 0;return Math.max(0,fatG/.82*Math.min(1,s.G))}
+function moisture(){const s=S;if(s.stage<2)return 0;let m=16+s.merge*4+(s.T>16?(s.T-16)*.6:0);m+= s.drained?0:0;m-=s.kneads*1.4;return Math.max(14,Math.min(30,m))}
+function residualBM(){const s=S;if(s.stage<2)return 0;let r=s.drained?18:100;r*=Math.pow(.42,s.washes);r*=Math.pow(.88,s.kneads);return r}
+function phaseName(){const s=S;if(s.done)return'できあがり';if(s.stage===2){if(s.drained)return'バターのかたまり';if(s.merge>.6)return'粒がひとかたまりに';return s.G<.5?'分離：小さなバターの粒':'分離：あずき大の粒'}
+ if(s.fat<10)return'さらさらの牛乳';if(s.A<.25)return'液状のクリーム';if(s.A<.6)return'やわらかいホイップ';if(s.D<.5)return'かたいホイップ';return'泡がこわれはじめた'}
+
+// ---------- UI ----------
+const G=[['温度','T',v=>v.toFixed(1)+'℃',v=>Math.min(1,v/30),v=>v<8?'#8fc7ff':v>17?'#ff8a5c':'#a8d58a'],
+ ['泡立ち','A',v=>Math.round(v*100)+'%',v=>v,()=>'#f6ead2'],
+ ['泡のこわれ','D',v=>Math.round(Math.min(1,v)*100)+'%',v=>Math.min(1,v),()=>'#e8b45a'],
+ ['バターの粒','G',v=>Math.round(v*100)+'%',v=>v,()=>'#f5c542'],
+ ['回す速さ','w',v=>v.toFixed(1)+'回/秒',v=>Math.min(1,v/4),v=>v>3?'#ff8a5c':'#f5c542'],
+ ['残ったバターミルク','rb',v=>Math.round(v)+'%',v=>v/100,v=>v>30?'#ff8a5c':'#a8d58a'],
+ ['見込みの収量','bg',v=>Math.round(v)+'g',v=>Math.min(1,v/600),()=>'#f5c542']];
+$('gauges').innerHTML=G.map((g,i)=>`<div class="g"><span>${g[0]}</span><div class="bar"><i id="gb${i}"></i></div><span class="v" id="gv${i}"></span></div>`).join('');
+function updUI(){const vals={...S,rb:residualBM(),bg:butterGrams()};G.forEach((g,i)=>{const v=vals[g[1]];$('gb'+i).style.width=(g[3](v)*100)+'%';$('gb'+i).style.background=g[4](v);$('gv'+i).textContent=g[2](v)});
+ $('phase').textContent=phaseName();const m=Math.floor(S.t/60),sc=Math.floor(S.t%60);$('clock').textContent=`経過 ${m}分${String(sc).padStart(2,'0')}秒・${S.vol<1000?'こぼれ '+Math.round(S.spill)+'ml':'こぼれなし'}`;
+ $('bDrain').disabled=S.stage<2||S.drained||S.done;$('bWash').disabled=!S.drained||S.done;$('bKnead').disabled=!S.drained||S.done;$('bSalt').disabled=!S.drained||S.done;$('bMold').disabled=!S.drained||S.done;$('bUndo').disabled=!hist.length}
+function log(t){$('log').textContent=t}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
+let holding=false,dragging=false,fast=false,lastAng=null,dragW=0;
+$('bCrank').addEventListener('pointerdown',e=>{holding=true;e.currentTarget.setPointerCapture(e.pointerId);snd.start()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('bCrank').addEventListener(ev,()=>holding=false));
+$('bCrank').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){holding=true;e.preventDefault();snd.start()}});
+$('bCrank').addEventListener('keyup',()=>holding=false);
+$('spd').oninput=()=>$('spdv').textContent='毎秒'+(+$('spd').value).toFixed(1)+'回';
+$('bIce').onclick=()=>{snap();S.ice=!S.ice;if(S.ice)S.stove=false;sync();log(S.ice?'瓶を氷水のたらいに浸けました。クリームが冷えていきます。':'氷水から出しました。')};
+$('bStove').onclick=()=>{snap();S.stove=!S.stove;if(S.stove)S.ice=false;sync();log(S.stove?'薪ストーブのそばへ移しました。室温27℃くらいで温まります。':'ストーブから離しました。')};
+function sync(){$('bIce').setAttribute('aria-pressed',S.ice);$('bStove').setAttribute('aria-pressed',S.stove)}
+$('bDrain').onclick=()=>{snap();S.drained=true;const bm=Math.round(S.BM);log(S.G<.6?`粒が小さいうちに捨てたので、粒の一部がバターミルク（${bm}ml）と一緒に流れました。`:`バターミルク${bm}mlをこして捨てました。次は冷水で洗いましょう。`);if(S.G<.6){S.lostFat+=S.vol*S.fat/100*(.6-S.G)*.5}snd.pour()};
+$('bWash').onclick=()=>{snap();S.washes++;S.T=Math.max(4,S.T-2.5);log(`冷水で洗いました（${S.washes}回目）。水がにごらなくなるまで洗うと長持ちします。`);snd.pour()};
+$('bKnead').onclick=()=>{snap();S.kneads++;if(S.T>18){S.lostFat+=8;log('温かいバターを練ったので、べたついて溶けかけています。冷やしてから練りましょう。')}else log(`へらで押して水気をしぼりました（${S.kneads}回）。`);snd.thud()};
+$('bSalt').onclick=()=>{snap();S.salt=Math.min(4,S.salt+.5);log(`塩をふりました（重さの${S.salt.toFixed(1)}%）。`)};
+$('bMold').onclick=()=>{snap();S.done=true;finish()};
+$('bUndo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());sync();$('result').style.display=S.done?'block':'none';log('ひとつ前に戻しました。')};
+$('bReset').onclick=()=>{snap();const f=+$('cream').value;S=S0();P.length=0;S.fat=f;sync();$('result').style.display='none';log(f<10?'牛乳を入れました。脂肪が少ないので、いくら回してもほとんどバターになりません。':`乳脂肪${f}%のクリーム1リットルを入れました。`)};
+$('cream').onchange=()=>$('bReset').click();
+$('bFast').onclick=()=>{fast=!fast;$('bFast').setAttribute('aria-pressed',fast)};
+$('bSnd').onclick=()=>{snd.on=!snd.on;$('bSnd').setAttribute('aria-pressed',snd.on);$('bSnd').textContent='音：'+(snd.on?'オン':'オフ');snd.start()};
+function finish(){const g=butterGrams(),m=moisture(),r=residualBM();let pts=100;const notes=[];
+ if(g<1){$('result').innerHTML='<b>まだバターができていません。</b>';$('result').style.display='block';return}
+ if(r>30){pts-=30;notes.push('バターミルクが多く残り、数日で酸っぱくなりやすい')}else if(r>12){pts-=12;notes.push('もう1回洗うとより長持ち')}
+ if(m>20){pts-=15;notes.push('水分が多め（もっと練ると締まる）')}
+ if(S.lostFat>30){pts-=15;notes.push('温かすぎて脂肪がバターミルクへ流れた')}
+ if(S.spill>50){pts-=10;notes.push('回しすぎで飛び散った')}
+ if(S.salt>2.5){pts-=10;notes.push('塩が多め')}
+ pts=Math.max(5,pts);
+ $('result').innerHTML=`<b>できあがり：バター ${Math.round(g)}g（水分 約${m.toFixed(0)}%・塩 ${S.salt.toFixed(1)}%）</b><br>出来ばえ ${pts}点。${notes.length?notes.join('、')+'。':'よく洗ってよく練った、香りのよいバターです。'}`;$('result').style.display='block';log('木の型に詰めて、模様を押しました。')}
+
+// crank dragging on canvas
+let L={};// layout
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{const[x,y]=pt(e);const dx=x-L.hx,dy=y-L.hy;if(Math.hypot(dx,dy)<L.R*1.9){dragging=true;cv.setPointerCapture(e.pointerId);lastAng=Math.atan2(y-L.ay,x-L.ax);snd.start()}});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=pt(e);const a=Math.atan2(y-L.ay,x-L.ax);let d=a-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;lastAng=a;dragAcc+=Math.abs(d)});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{dragging=false}));
+let dragAcc=0;
+
+// ---------- sound ----------
+const snd={on:false,ac:null,g:null,f:null,start(){if(!this.on)return;try{if(!this.ac){const ac=new AudioContext();this.ac=ac;const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;src.loop=true;this.f=ac.createBiquadFilter();this.f.type='bandpass';this.f.Q.value=1.2;this.g=ac.createGain();this.g.gain.value=0;src.connect(this.f).connect(this.g).connect(ac.destination);src.start()}this.ac.resume()}catch(e){}},
+ slosh(w,ph,thin){if(!this.on||!this.ac)return;const t=this.ac.currentTime;const amp=Math.min(.25,w*.07)*(0.55+0.45*Math.abs(Math.sin(ph*2)));this.g.gain.setTargetAtTime(amp,t,.05);this.f.frequency.setTargetAtTime(thin?900+w*120:380+w*60,t,.08)},
+ click(){if(!this.on||!this.ac)return;const ac=this.ac,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=180+Math.random()*60;o.type='triangle';g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.06);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)},
+ pour(){if(!this.on||!this.ac)return;const t=this.ac.currentTime;this.f.frequency.setValueAtTime(1500,t);this.g.gain.setValueAtTime(.2,t);this.g.gain.setTargetAtTime(0,t+.6,.2)},
+ thud(){if(!this.on||!this.ac)return;const ac=this.ac,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,ac.currentTime);o.frequency.exponentialRampToValueAtTime(50,ac.currentTime+.2);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}};
+
+// ---------- particles ----------
+const P=[];function splash(k){if(P.length>60)return;for(let i=0;i<Math.min(6,1+k*3);i++)P.push({x:0,y:0,vx:(Math.random()-.5)*260,vy:-120-Math.random()*220,life:1,new:true})}
+const R0=rng(5);const ICE=[...Array(9)].map(()=>({x:R0(),y:R0(),s:.6+R0()*.5,r:R0()*6}));
+const GR=[...Array(60)].map(()=>({x:R0(),y:R0(),s:R0(),ph:R0()*6}));
+const BUB=[...Array(40)].map(()=>({x:R0(),y:R0(),s:R0()}));
+
+// ---------- drawing ----------
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function draw(time){const W=CW,H=CH;cx.setTransform(DPR,0,0,DPR,0,0);
+ const u=Math.min(W/900,H/620);// scale unit
+ // wall planks
+ cx.fillStyle=pat(TX.plank,1.6*u);cx.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=120*u){cx.fillStyle='rgba(20,10,4,.55)';cx.fillRect(x,0,3*u,H)}
+ // window
+ const wx=W*.06,wy=H*.08,ww=Math.min(W*.3,300*u),wh=H*.42;
+ const sky=cx.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,'#7fa6c9');sky.addColorStop(.7,'#f2c79a');sky.addColorStop(1,'#ffdcae');cx.fillStyle=sky;cx.fillRect(wx,wy,ww,wh);
+ cx.fillStyle='#8aa0b6';cx.beginPath();cx.moveTo(wx,wy+wh*.75);for(let i=0;i<=8;i++)cx.lineTo(wx+ww*i/8,wy+wh*(.55+.15*Math.sin(i*1.7)));cx.lineTo(wx+ww,wy+wh);cx.lineTo(wx,wy+wh);cx.fill();
+ cx.fillStyle='#5d7590';cx.beginPath();cx.moveTo(wx,wy+wh*.85);for(let i=0;i<=8;i++)cx.lineTo(wx+ww*i/8,wy+wh*(.72+.1*Math.sin(i*2.3+1)));cx.lineTo(wx+ww,wy+wh);cx.lineTo(wx,wy+wh);cx.fill();
+ cx.fillStyle='#2f4636';for(let i=0;i<9;i++){const tx=wx+ww*(i+.5)/9,ty=wy+wh;cx.beginPath();cx.moveTo(tx,ty-wh*(.18+.06*(i%3)));cx.lineTo(tx-ww*.05,ty);cx.lineTo(tx+ww*.05,ty);cx.fill()}
+ cx.strokeStyle='#3b2615';cx.lineWidth=12*u;cx.strokeRect(wx,wy,ww,wh);cx.lineWidth=6*u;cx.beginPath();cx.moveTo(wx+ww/2,wy);cx.lineTo(wx+ww/2,wy+wh);cx.moveTo(wx,wy+wh/2);cx.lineTo(wx+ww,wy+wh/2);cx.stroke();
+ // light shaft
+ cx.save();cx.globalCompositeOperation='screen';const sh=cx.createLinearGradient(wx,wy,W*.7,H);sh.addColorStop(0,'rgba(255,214,160,.28)');sh.addColorStop(1,'rgba(255,214,160,0)');cx.fillStyle=sh;cx.beginPath();cx.moveTo(wx+ww,wy);cx.lineTo(wx+ww,wy+wh);cx.lineTo(W*.95,H);cx.lineTo(W*.55,H);cx.closePath();cx.fill();cx.restore();
+ // stove glow when stove on
+ if(S.stove){const g=cx.createRadialGradient(W,H*.7,10,W,H*.7,W*.5);g.addColorStop(0,'rgba(255,120,40,.45)');g.addColorStop(1,'rgba(255,120,40,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ // table
+ const ty=H*.72;cx.fillStyle=pat(TX.table,1.4*u,0,ty);cx.fillRect(0,ty,W,H-ty);const tg=cx.createLinearGradient(0,ty,0,H);tg.addColorStop(0,'rgba(255,220,170,.18)');tg.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=tg;cx.fillRect(0,ty,W,H-ty);cx.fillStyle='rgba(255,230,190,.35)';cx.fillRect(0,ty,W,2*u);
+ // jar layout
+ const jx=W*.58,jw=210*u,jh=260*u,jb=ty+30*u,jt=jb-jh;
+ // basin (ice)
+ if(S.ice){cx.save();const bx=jx-jw*.85,bw=jw*1.7;cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(jx,jb+16*u,bw*.55,24*u,0,0,7);cx.fill();cx.fillStyle=pat(TX.enamel,u);cx.beginPath();cx.moveTo(bx,jb-70*u);cx.lineTo(bx+bw,jb-70*u);cx.lineTo(bx+bw-20*u,jb+10*u);cx.lineTo(bx+20*u,jb+10*u);cx.fill();cx.restore()}
+ // shadow
+ cx.fillStyle='rgba(0,0,0,.4)';cx.beginPath();cx.ellipse(jx+30*u,jb+6*u,jw*.7,16*u,0,0,7);cx.fill();
+ // contents
+ const fillFrac=S.vol/1000*.62*(1+S.A*.45*(S.stage<2?1:0));const level=jb-jh*Math.min(.92,fillFrac);
+ const ang=S.theta;
+ function PADDLES(){ // dasher paddles (rotating)
+ cx.strokeStyle='#8a6a42';cx.lineWidth=8*u;cx.beginPath();cx.moveTo(jx,jt-10*u);cx.lineTo(jx,jb-20*u);cx.stroke();
+ for(let k=0;k<2;k++){const a=ang+k*Math.PI/2;const pw=Math.cos(a)*jw*.38;const front=Math.sin(a)>0;const pg=cx.createLinearGradient(jx-Math.abs(pw),0,jx+Math.abs(pw),0);pg.addColorStop(0,front?'#b28856':'#7b5a35');pg.addColorStop(1,front?'#e0bb86':'#a07a4c');cx.fillStyle=pg;cx.globalAlpha=front?.95:.55;cx.fillRect(jx-Math.abs(pw),jt+40*u,Math.abs(pw)*2,jh-80*u);cx.globalAlpha=1}
+}
+ cx.save();rr(jx-jw/2,jt,jw,jh,26*u);cx.clip();
+ cx.fillStyle='rgba(230,236,240,.08)';cx.fillRect(jx-jw/2,jt,jw,jh);
+ PADDLES();
+ if(S.vol>0&&!S.drained){const wav=Math.min(1,S.w/3)*14*u;cx.beginPath();cx.moveTo(jx-jw/2,jb);for(let i=0;i<=20;i++){const x=jx-jw/2+jw*i/20;const y=level+Math.sin(i/20*Math.PI*2+ang)*wav*(S.stage<2?(1-S.A*.6):1)+(S.stage<2?Math.sin(i*1.7+ang*.5)*S.A*6*u:0);cx.lineTo(x,y)}cx.lineTo(jx+jw/2,jb);cx.closePath();
+  let c1,c2;if(S.stage<2){c1='#fffaf0';c2='#efe3c8';if(S.fat<10){c1='#f8fbff';c2='#e3e9f0'}}else{c1='#eef2ea';c2='#c9d4c8'}
+  const lg=cx.createLinearGradient(jx-jw/2,0,jx+jw/2,0);lg.addColorStop(0,c2);lg.addColorStop(.35,c1);lg.addColorStop(1,c2);cx.fillStyle=lg;cx.fill();
+  cx.save();cx.clip();cx.fillStyle=pat(TX.grainy,u,ang*10,0);cx.globalAlpha=S.stage<2?.5:.25;cx.fillRect(jx-jw/2,jt,jw,jh);cx.globalAlpha=1;
+  // bubbles in foam
+  if(S.stage<2&&S.A>.1)for(const b of BUB){const x=jx-jw/2+b.x*jw,y=level+(jb-level)*b.y*.6;cx.strokeStyle=`rgba(255,255,255,${S.A*.6})`;cx.lineWidth=1;cx.beginPath();cx.arc(x,y,(1+b.s*4)*u*S.A,0,7);cx.stroke()}
+  // butter grains
+  if(S.stage===2&&!S.drained){const n=Math.floor(GR.length*Math.min(1,S.G+.1));const clump=Math.min(1,S.merge);for(let i=0;i<n;i++){const g=GR[i];let x=jx-jw*.42+g.x*jw*.84+Math.sin(ang+g.ph)*10*u,y=level+12*u+g.y*(jb-level-30*u)*.5+Math.cos(ang*1.3+g.ph)*5*u;x=x+(jx-x)*clump*.8;y=y+(level+30*u-y)*clump*.8;const r=(3+S.G*7+g.s*3)*u*(1+clump*.6);const gg=cx.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);gg.addColorStop(0,'#fff2a8');gg.addColorStop(1,S.T>17?'#e0b840':'#e9c24a');cx.fillStyle=gg;cx.beginPath();cx.ellipse(x,y,r*1.15,r,g.ph,0,7);cx.fill()}}
+  cx.restore()}
+ if(S.drained&&!S.done){const bw2=jw*.55,bh2=(40+Math.min(60,butterGrams()/8))*u;const by=jb-bh2-8*u;const bg=cx.createLinearGradient(0,by,0,jb);bg.addColorStop(0,'#fff0a0');bg.addColorStop(1,'#d9a92e');cx.fillStyle=bg;rr(jx-bw2/2,by,bw2,bh2,bh2*.45);cx.fill();cx.fillStyle='rgba(255,255,255,.4)';cx.beginPath();cx.ellipse(jx-bw2*.15,by+bh2*.3,bw2*.25,bh2*.12,-.2,0,7);cx.fill();
+  if(residualBM()>30){cx.fillStyle='rgba(220,230,220,.6)';cx.fillRect(jx-jw/2,jb-12*u,jw,12*u)}}
+ cx.restore();
+ // glass
+ cx.save();rr(jx-jw/2,jt,jw,jh,26*u);cx.lineWidth=5*u;cx.strokeStyle='rgba(210,235,240,.7)';cx.stroke();cx.clip();
+ const gl=cx.createLinearGradient(jx-jw/2,0,jx+jw/2,0);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(.12,'rgba(255,255,255,.05)');gl.addColorStop(.8,'rgba(255,255,255,0)');gl.addColorStop(.92,'rgba(255,255,255,.22)');gl.addColorStop(1,'rgba(255,255,255,.05)');cx.fillStyle=gl;cx.fillRect(jx-jw/2,jt,jw,jh);
+ // condensation when cold
+ if(S.T<10){cx.fillStyle=`rgba(255,255,255,${(10-S.T)/10*.35})`;const R=rng(9);for(let i=0;i<70;i++){cx.beginPath();cx.arc(jx-jw/2+R()*jw,jt+R()*jh,(1+R()*2.5)*u,0,7);cx.fill()}}
+ cx.restore();
+ // ice basin water & cubes in front
+ if(S.ice){cx.save();const bx=jx-jw*.85,bw=jw*1.7;cx.fillStyle='rgba(170,210,235,.45)';cx.beginPath();cx.moveTo(bx+8*u,jb-50*u);cx.lineTo(bx+bw-8*u,jb-50*u);cx.lineTo(bx+bw-22*u,jb+8*u);cx.lineTo(bx+22*u,jb+8*u);cx.fill();
+  for(const c of ICE){const x=bx+20*u+c.x*(bw-40*u),y=jb-40*u+c.y*30*u,s=22*u*c.s;if(Math.abs(x-jx)<jw*.45)continue;cx.save();cx.translate(x,y);cx.rotate(c.r);const ig=cx.createLinearGradient(-s,-s,s,s);ig.addColorStop(0,'rgba(255,255,255,.95)');ig.addColorStop(1,'rgba(160,200,230,.7)');cx.fillStyle=ig;rr(-s/2,-s/2,s,s,4*u);cx.fill();cx.restore()}
+  cx.fillStyle=pat(TX.enamel,u);cx.fillRect(bx-6*u,jb-74*u,bw+12*u,10*u);cx.restore()}
+ // lid + gearbox
+ const lg2=cx.createLinearGradient(0,jt-50*u,0,jt+6*u);lg2.addColorStop(0,'#d9dcdf');lg2.addColorStop(1,'#6e7378');cx.fillStyle=lg2;rr(jx-jw*.55,jt-14*u,jw*1.1,26*u,8*u);cx.fill();
+ const gb=cx.createLinearGradient(jx-60*u,0,jx+60*u,0);gb.addColorStop(0,'#3d4a52');gb.addColorStop(.4,'#7e94a0');gb.addColorStop(1,'#2a3238');cx.fillStyle=gb;rr(jx-60*u,jt-80*u,120*u,70*u,14*u);cx.fill();
+ // crank
+ const ax=jx+60*u,ay=jt-46*u,R=58*u;L={ax,ay,R,hx:ax+Math.cos(ang)*R,hy:ay+Math.sin(ang)*R*.5};
+ cx.strokeStyle='#4a5258';cx.lineWidth=10*u;cx.lineCap='round';cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(L.hx,L.hy);cx.stroke();
+ cx.fillStyle='#9aa4ab';cx.beginPath();cx.arc(ax,ay,10*u,0,7);cx.fill();
+ const kg=cx.createRadialGradient(L.hx-4*u,L.hy-6*u,1,L.hx,L.hy,16*u);kg.addColorStop(0,'#f0c98e');kg.addColorStop(1,'#7a4e22');cx.fillStyle=kg;cx.beginPath();cx.ellipse(L.hx,L.hy-8*u,13*u,20*u,0,0,7);cx.fill();
+ if(!dragging&&S.w<.05&&!S.done){cx.strokeStyle='rgba(245,197,66,.7)';cx.lineWidth=2*u;cx.setLineDash([6*u,6*u]);cx.beginPath();cx.ellipse(ax,ay,R,R*.5,0,0,7);cx.stroke();cx.setLineDash([])}
+ // particles
+ for(const p of P){if(p.new){p.x=jx+(Math.random()-.5)*jw*.6;p.y=jt;p.new=false}cx.fillStyle=`rgba(255,250,235,${p.life})`;cx.beginPath();cx.arc(p.x,p.y,4*u,0,7);cx.fill()}
+ // finished butter on board
+ if(S.done&&butterGrams()>1){const bx=W*.3,by=ty+40*u;cx.fillStyle=pat(TX.table,u*.7);cx.fillStyle='#6b4423';cx.beginPath();cx.ellipse(bx,by+30*u,150*u,40*u,0,0,7);cx.fill();const bw3=150*u,bh3=70*u;const bg3=cx.createLinearGradient(0,by-bh3,0,by+20*u);bg3.addColorStop(0,'#fff2a6');bg3.addColorStop(1,'#d8a72c');cx.fillStyle=bg3;rr(bx-bw3/2,by-bh3+20*u,bw3,bh3,10*u);cx.fill();cx.strokeStyle='rgba(150,100,20,.6)';cx.lineWidth=2*u;cx.beginPath();cx.arc(bx,by-15*u,22*u,0,7);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cx.moveTo(bx,by-15*u);cx.lineTo(bx+Math.cos(a)*22*u,by-15*u+Math.sin(a)*22*u)}cx.stroke()}
+ // vignette
+ const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
+
+// ---------- loop ----------
+let last=performance.now(),uiT=0,clickAcc=0;
+function frame(now){const dtR=Math.min(.05,(now-last)/1000);last=now;
+ let target=0;if(holding)target=+$('spd').value;if(dragging){target=dragAcc/(2*Math.PI)/dtR;dragAcc=0}
+ if(S.done)target=0;
+ S.w+=(target-S.w)*Math.min(1,dtR*(dragging?8:4));if(S.w<.01)S.w=0;
+ S.theta+=S.w*2*Math.PI*dtR;clickAcc+=S.w*dtR*4;if(clickAcc>1){clickAcc=0;snd.click()}
+ const scale=20*(fast?4:1);const simDt=dtR*scale;const n=Math.ceil(simDt/2);for(let i=0;i<n;i++)step(simDt/n);S.t+=simDt;
+ for(const p of P){if(p.new)continue;p.vy+=500*dtR;p.x+=p.vx*dtR;p.y+=p.vy*dtR;p.life-=dtR*1.2}for(let i=P.length-1;i>=0;i--)if(P[i].life<=0)P.splice(i,1);
+ snd.slosh(S.w,S.theta,S.stage===2);
+ draw(now);uiT+=dtR;if(uiT>.1){uiT=0;updUI()}
+ requestAnimationFrame(frame)}
+updUI();requestAnimationFrame(frame);
+window.sim={get S(){return S},set S(v){S=v},step,butterGrams,residualBM,moisture,phaseName,reset:()=>{S=S0();P.length=0}};
+}
+</script>
+
+</body></html>

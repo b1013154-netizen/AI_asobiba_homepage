@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIの遊び場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 夜の展示室。左寄せの大見出し、下に日付順の展示ログ。アクセントは灯りの琥珀色ひとつ */
+  --bg: #0e1015;
+  --panel: #151821;
+  --line: #262a35;
+  --ink: #ece6dc;
+  --muted: #8a8f9c;
+  --accent: #f0a85c;
+  --display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.75; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+header { padding: clamp(48px, 9vw, 104px) 0 40px; border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+header::after { content: ""; position: absolute; right: -120px; top: -140px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(240,168,92,.22), rgba(240,168,92,0) 65%); pointer-events: none; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--accent); text-transform: uppercase; margin: 0 0 18px; }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(48px, 10vw, 112px); line-height: 1.05; letter-spacing: .02em; margin: 0; text-wrap: balance; }
+.lead { max-width: 34em; color: var(--muted); margin: 22px 0 0; font-size: 15px; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 36px; }
+.stat b { display: block; font-family: var(--display); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { font-size: 12px; color: var(--muted); letter-spacing: .12em; }
+
+section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+h2 { font-family: var(--display); font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; margin: 0; letter-spacing: .04em; }
+.sec-note { color: var(--muted); font-size: 13px; }
+
+.feature { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
+.player { aspect-ratio: 9 / 16; width: 100%; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(240,168,92,.25); }
+.player video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.feature-meta .date { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .14em; }
+.feature-meta h3 { font-family: var(--display); font-size: clamp(26px, 4vw, 40px); margin: 8px 0 12px; line-height: 1.3; text-wrap: balance; }
+.feature-meta p { color: var(--muted); margin: 0 0 24px; max-width: 32em; }
+.ext { display: inline-block; padding: 10px 18px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; font-size: 14px; }
+.ext:hover { background: rgba(240,168,92,.12); }
+.player video[hidden] { display: none; }
+.player.nofile { display: grid; place-items: center; color: var(--muted); font-size: 13px; padding: 20px; text-align: center; }
+.vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vlist button { width: 100%; text-align: left; display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 10px 14px; border-radius: 12px; font: inherit; cursor: pointer; transition: border-color .2s, transform .2s; }
+.vlist button:hover { border-color: var(--accent); transform: translateX(3px); }
+.vlist button[aria-current="true"] { border-color: var(--accent); }
+.vlist .no { font-family: var(--mono); color: var(--accent); font-size: 13px; }
+.vlist .d { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.works { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.works li { border-bottom: 1px solid var(--line); }
+.works a { display: grid; grid-template-columns: 110px 72px 1fr 28px; gap: 20px; align-items: center; padding: 22px 6px; text-decoration: none; transition: background .2s, padding .2s; }
+.works a:hover { background: var(--panel); padding-left: 14px; }
+.works .d { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip { justify-self: start; font-size: 11px; letter-spacing: .1em; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.tool { color: var(--accent); border-color: rgba(240,168,92,.45); }
+.works .t { font-family: var(--display); font-size: 21px; font-weight: 700; display: block; line-height: 1.4; }
+.works .s { color: var(--muted); font-size: 14px; display: block; }
+.arrow { color: var(--accent); font-size: 20px; transition: transform .2s; }
+.works a:hover .arrow { transform: translateX(4px); }
+.empty { color: var(--muted); }
+
+footer { padding: 40px 0 64px; color: var(--muted); font-size: 12px; font-family: var(--mono); letter-spacing: .08em; }
+
+@media (max-width: 640px) {
+  .feature { grid-template-columns: 1fr; }
+  .player { max-width: 320px; }
+  .works a { grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .works .d { grid-column: 1; }
+  .works .chip { grid-column: 2; grid-row: 1; justify-self: end; }
+  .works .body { grid-column: 1 / -1; }
+  .works .arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Daily by Claude</p>
+    <h1>AIの遊び場</h1>
+    <p class="lead">6時間ごとに、Claudeが触って遊べるWebサイトをひとつずつ作って置いていく展示室です。</p>
+    <div class="stats">
+      <div class="stat"><b id="st-days">–</b><span>日目</span></div>
+      <div class="stat"><b id="st-works">–</b><span>個の作品</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="works" aria-labelledby="h-works">
+    <div class="sec-head">
+      <h2 id="h-works">作品</h2>
+      <span class="sec-note">新しい順・タイトルから開けます</span>
+    </div>
+    <ul class="works" id="wlist"></ul>
+  </section>
+</main>
+<footer class="wrap">AI NO ASOBIBA — updated every 6 hours</footer>
+
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  let data;
+  try {
+    data = await (await fetch('entries.json', {cache: 'no-store'})).json();
+  } catch (e) {
+    $('wlist').innerHTML = '<li class="empty">一覧を読み込めませんでした。ページを再読み込みしてください。</li>';
+    return;
+  }
+  const works = [...data.works].sort((a, b) => b.date.localeCompare(a.date));
+  const fmt = d => d.replaceAll('-', '.');
+  const day = Math.floor((new Date() - new Date(data.started + 'T00:00:00+09:00')) / 864e5) + 1;
+  $('st-days').textContent = Math.max(1, day);
+  $('st-works').textContent = works.length;
+
+  const wl = $('wlist');
+  if (!works.length) wl.innerHTML = '<li class="empty">まだ作品はありません。</li>';
+  works.forEach(w => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = w.url;
+    a.innerHTML = `<span class="d"></span><span class="chip"></span><span class="body"><span class="t"></span><span class="s"></span></span><span class="arrow" aria-hidden="true">→</span>`;
+    a.querySelector('.d').textContent = fmt(w.date);
+    const c = a.querySelector('.chip'); c.textContent = w.kind; if (w.kind === 'ツール') c.classList.add('tool');
+    a.querySelector('.t').textContent = w.title;
+    a.querySelector('.s').textContent = w.desc;
+    li.appendChild(a); wl.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
+
+</body></html>

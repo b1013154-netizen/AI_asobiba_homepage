@@ -1,0 +1,317 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>職人の砥ぎ場</title>
+<meta name="claude:search" content="夜の作業場で包丁を砥石で研ぐシミュレーション。刃を砥石の上でドラッグして研ぎ、角度・押す力・表裏・砥石の番手を切り替え、水打ちや面直しをしながら、拡大した刃先の断面で丸みとかえりの変化を確かめ、紙で試し切りできます。包丁研ぎ、砥石、刃物研ぎの体験ゲーム。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby, quiet craft at night
+   IDEA a sharpener's wet bench: stone on a rubber base, water bucket, knife under two fingertips
+   PICTURE the bench canvas with the knife you drag, plus a magnifier of the edge cross-section
+   COLOUR wet slate #14181c ground, steel #cfd6dc, whetstone ochre #c9773a, water blue #6fa8c8, vermilion #e0553a for warnings
+   TYPE Shippori Mincho B1 for the name, Zen Kaku Gothic New for everything else
+   LAYOUT laptop: bench canvas left 62%, gauges and tools right; phone: title, canvas, gauges, tools */
+:root{color-scheme:dark;--bg:#111417;--panel:#1a1f24;--line:#2c343b;--ink:#eef0ee;--mute:#a9b2b8;--steel:#cfd6dc;--ochre:#d88a46;--water:#7db4d2;--red:#ef6a4c;--ok:#8fd19e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#1d2328;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{border-color:var(--ochre)}
+.home svg{width:18px;height:18px}
+h1{font:800 clamp(28px,4.2vw,44px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.01em;margin:0;flex:1}
+h1 small{display:block;font:500 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px}
+.snd{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#1d2328;color:var(--ink);font:700 14px "Zen Kaku Gothic New";cursor:pointer}
+.snd[aria-pressed=true]{border-color:var(--water);color:var(--water)}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{position:relative;height:min(74svh,720px);min-height:420px;border-radius:14px;overflow:hidden;background:#0c0f12;touch-action:none;border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.msg{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(10,12,14,.82);border:1px solid var(--line);font-size:15px;font-weight:500}
+.msg b{color:var(--ochre)}
+.msg.warn b{color:var(--red)}
+.panel{display:grid;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font:700 15px "Zen Kaku Gothic New";margin:0 0 10px;color:var(--mute)}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.g{display:grid;gap:4px}
+.g .top{display:flex;justify-content:space-between;font-size:14px}
+.g .top span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.bar{height:8px;border-radius:4px;background:#0e1215;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;border-radius:4px;background:var(--steel);transition:width .15s}
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.big strong{font:800 52px/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+.big span{color:var(--mute);font-size:14px}
+.stones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stones button,.acts button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#20262c;color:var(--ink);font:700 14px/1.2 "Zen Kaku Gothic New";cursor:pointer;padding:6px 8px}
+.stones button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.stones button[aria-pressed=true]{border-color:var(--ochre);background:#2c241c}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button:hover,.stones button:hover{border-color:#5b666f}
+.acts .pri{background:#2a3a44;border-color:#3e5868}
+.side{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.side button{min-height:44px;border:0;background:#20262c;color:var(--mute);font:700 15px "Zen Kaku Gothic New";cursor:pointer}
+.side button[aria-pressed=true]{background:var(--steel);color:#14181c}
+label.rng{display:grid;gap:6px;font-size:14px;margin-bottom:10px}
+label.rng .top{display:flex;justify-content:space-between}
+label.rng output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#3e4a53,#8b98a2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--steel);border:3px solid #14181c;box-shadow:0 0 0 1px #8b98a2}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#3e4a53,#8b98a2)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--steel);border:3px solid #14181c}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.result{min-height:24px;font-weight:700}
+@media(max-width:860px){h1{order:3;flex-basis:100%}header{justify-content:space-between}.main{grid-template-columns:minmax(0,1fr)}.stage{height:58svh;min-height:360px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<div class="wrap">
+<header>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>職人の砥ぎ場<small>砥石の上で包丁を左右にドラッグして研ぐ。角度を保ち、表と裏、水と面直しを忘れずに。</small></h1>
+ <button class="snd" id="snd" aria-pressed="false">音 オフ</button>
+</header>
+<div class="main">
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="msg" id="msg"></div></div>
+ <div class="panel">
+  <div class="box">
+   <div class="big"><strong id="sharp">0</strong><span>切れ味 / 100<br><span id="rlabel">刃先の丸み 38µm</span></span></div>
+   <div class="gauges" id="gauges"></div>
+  </div>
+  <div class="box">
+   <h2>研ぎ方</h2>
+   <div class="side"><button id="sideA" aria-pressed="true">表を研ぐ</button><button id="sideB" aria-pressed="false">裏を研ぐ</button></div>
+   <label class="rng" for="ang"><span class="top"><span>刃の角度（片側）</span><output id="angO">15°</output></span><input id="ang" type="range" min="8" max="25" step="1" value="15"></label>
+   <label class="rng" for="prs"><span class="top"><span>押す力</span><output id="prsO">ふつう</output></span><input id="prs" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+   <div class="stones" id="stones"></div>
+  </div>
+  <div class="box">
+   <h2>道具</h2>
+   <div class="acts">
+    <button id="bWater">水をかける</button><button id="bFlat">面直し</button>
+    <button id="bTest" class="pri">紙で試し切り</button><button id="bReset">最初から</button>
+   </div>
+   <p class="result" id="result"></p>
+   <p class="hint">キー操作：← → で研ぐ、S で表裏、W で水。荒砥は形を作り、中砥で刃をつけ、仕上げ砥でかえりを取って鋭くします。</p>
+  </div>
+ </div>
+</div>
+</div>
+<script>
+{
+const GRIT={
+ ara:{name:'荒砥',num:'#220',rate:3.2,minR:16,wear:.016,dry:.045,scr:1,col:[118,120,118],dark:[60,62,62],grain:1.6,freq:700},
+ naka:{name:'中砥',num:'#1000',rate:1,minR:4.5,wear:.005,dry:.02,scr:.45,col:[205,120,62],dark:[120,62,28],grain:.9,freq:1500},
+ shiage:{name:'仕上げ砥',num:'#6000',rate:.32,minR:1,wear:.002,dry:.014,scr:.12,col:[226,214,186],dark:[160,146,118],grain:.45,freq:3200}};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+let S;
+function fresh(){return{stone:'naka',stones:{ara:{w:.9,s:0,d:.05},naka:{w:.85,s:.15,d:.12},shiage:{w:.8,s:0,d:0}},angle:15,bevel:15,side:0,pressure:1,p:[.55,.5],r:38,burr:0,burrSide:-1,scratch:.6,chip:0,lastSide:0,strokes:0,dry:false,test:null}}
+S=fresh();
+const effR=()=>S.r+S.chip*30;
+const sharpness=()=>Math.round(clamp(1-Math.log(effR())/Math.log(42))*100);
+function stroke(L,speed){const st=S.stones[S.stone],g=GRIT[S.stone];
+ S.dry=st.w<.15;const wetF=st.w>.25?1:.25+st.w*3;const work=L*g.rate*S.pressure*wetF*(1+.6*st.s)*.055;
+ const wob=clamp((speed-1.3)/1.6)*.8+(S.pressure>1.6?.2:0);
+ const sd=S.side;
+ if(S.burr>0&&S.burrSide===sd){const light=clamp(1.45-S.pressure)*(S.stone=='shiage'?1.2:S.stone=='naka'?.8:.3);S.burr*=1-(.05+.22*light);}
+ S.p[sd]=Math.min(1,S.p[sd]+work*(15/(S.angle+5)));
+ if(S.p[sd]>=1){S.burr=clamp(S.burr+work*.45*S.pressure*(S.stone=='ara'?1.6:S.stone=='naka'?1:.4));if(S.burr>.03)S.burrSide=1-sd}
+
+   if(S.p[0]>=1&&S.p[1]>=1){const tgt=g.minR*(1+wob*1.6)*(1+st.d*1.3)+(S.dry?4:0);S.r+=(tgt-S.r)*Math.min(1,L*.085*Math.sqrt(S.pressure)*wetF);S.chip=Math.max(0,S.chip-work*.25)}
+ if(S.angle<10&&S.stone=='ara'&&S.pressure>1.5)S.chip=clamp(S.chip+work*.35);
+ S.scratch+=(g.scr*(S.dry?1.8:1)-S.scratch)*Math.min(1,work*.6);
+ st.d=clamp(st.d+L*g.wear*S.pressure);st.w=clamp(st.w-L*g.dry*(1+.5*S.pressure));st.s=clamp(st.s+L*.07*wetF);
+ S.lastSide=sd;S.strokes+=L}
+function setAngle(a){const d=Math.abs(a-S.bevel);if(d>=1){const k=a<S.bevel?.12:.07;S.p=S.p.map(v=>Math.max(0,Math.min(v,1)-d*k));S.r=Math.max(S.r,S.r+d*.6);S.bevel=a}S.angle=a}
+function water(){const st=S.stones[S.stone];st.w=1;st.s*=.55}
+function flatten(){const st=S.stones[S.stone];st.d=0;st.s=Math.max(st.s,.3);st.w=clamp(st.w-.1)}
+function step(dt){for(const k in S.stones){const st=S.stones[k];st.w=clamp(st.w-dt*(k=='ara'?.007:.004))}}
+function testCut(){const R=effR(),d=S.stones[S.stone].d;let t,good=0;
+ if(S.chip>.25){t='刃こぼれで紙がギザギザに裂けました。中砥で欠けが消えるまで研ぎ直しを';}
+ else if(R>18){t='紙が折れ曲がるだけで切れません。まだ刃が付いていません';}
+ else if(S.burr>.45){t='切れはじめるけれど、かえりが引っかかってザラッと止まります';}
+ else if(R>9){t='途中で引っかかります。中砥でもう少し刃先を出しましょう';}
+ else if(R>4){t='サクッと切れます。仕上げ砥で、さらに滑らかにできます';good=1}
+ else {t='吊るした紙が音もなくスーッと切れました。見事な刃です';good=2}
+ if(good&&d>.55)t+='（ただし砥石のへこみで、刃の中ほどだけ切れが落ちています）';
+ S.test={t,good,at:performance.now()};return S.test}
+window.SIM={get state(){return S},stroke,setAngle,water,flatten,step,testCut,effR,sharpness,reset:()=>{S=fresh();ui()},setStone:k=>{S.stone=k},setSide:s=>{S.side=s},setPressure:p=>{S.pressure=p}};
+
+// ---------- audio ----------
+let AC=null,sndOn=false,grind=null,squeak=null;
+function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const src=AC.createBufferSource();src.buffer=b;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;const gn=AC.createGain();gn.gain.value=0;src.connect(bp).connect(gn).connect(AC.destination);src.start();grind={bp,gn,buf:b};
+ const o=AC.createOscillator();o.type='triangle';const og=AC.createGain();og.gain.value=0;o.connect(og).connect(AC.destination);o.start();squeak={o,og}}catch(e){AC=null}}
+function burst(f,dur,vol,type='lowpass'){if(!AC||!sndOn)return;const s=AC.createBufferSource();s.buffer=grind.buf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start(t,Math.random());s.stop(t+dur)}
+function chime(fs){if(!AC||!sndOn)return;fs.forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();const t=AC.currentTime+i*.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+1.3)})}
+function grindSound(speed){if(!AC)return;const t=AC.currentTime,g=GRIT[S.stone];const on=sndOn?1:0;const st=S.stones[S.stone];
+ grind.bp.frequency.setTargetAtTime(g.freq*(1+speed*.15)*(st.w<.15?1.6:1),t,.03);grind.gn.gain.setTargetAtTime(on*clamp(speed*.12)*(.6+S.pressure*.3)*(S.stone=='ara'?1.2:.8),t,.03);
+ squeak.o.frequency.setTargetAtTime(1300+Math.sin(t*40)*200,t,.02);squeak.og.gain.setTargetAtTime(on*(st.w<.15?clamp(speed*.05):0),t,.03)}
+
+// ---------- canvas ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+let CW=800,CH=600,DPR=1;
+function rs(){DPR=Math.min(2,window.devicePixelRatio||1);CW=stage.clientWidth;CH=stage.clientHeight;cv.width=CW*DPR;cv.height=CH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);layout()}
+const ro=new ResizeObserver(rs);ro.observe(stage);
+function noiseTex(size,seed,fn){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const im=g.createImageData(size,size);let s=seed;const R=()=>(s=s*16807%2147483647)/2147483647;
+ const grid=16,gv=[];for(let i=0;i<grid*grid;i++)gv.push(R());
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const fx=x/size*grid,fy=y/size*grid,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;const a=gv[(y0%grid)*grid+x0%grid],b=gv[(y0%grid)*grid+(x0+1)%grid],c=gv[((y0+1)%grid)*grid+x0%grid],d=gv[((y0+1)%grid)*grid+(x0+1)%grid];
+  const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);const v=(a*(1-sx)+b*sx)*(1-sy)+(c*(1-sx)+d*sx)*sy;const [r,gg,bb,al]=fn(x,y,v,R());const i=(y*size+x)*4;im.data[i]=r;im.data[i+1]=gg;im.data[i+2]=bb;im.data[i+3]=al}
+ g.putImageData(im,0,0);return c}
+const woodT=noiseTex(256,7,(x,y,v,r)=>{const k=.5+.5*Math.sin((y/256*28+v*2.2)*Math.PI);const f=.5+.5*Math.sin((y/256*170+v*9)*Math.PI);return[88+k*40+f*14+r*10,54+k*24+f*8+r*5,30+k*12+f*4,255]});
+const stoneT={};for(const k in GRIT){const g=GRIT[k];stoneT[k]=noiseTex(256,k.length*31,(x,y,v,r)=>{const n=v*.6+r*.4*g.grain;return[g.col[0]*(0.8+n*.35),g.col[1]*(0.8+n*.35),g.col[2]*(0.8+n*.35),255]})}
+const rubT=noiseTex(128,5,(x,y,v,r)=>{const n=20+v*14+r*6;return[n,n,n+2,255]});
+const steelT=noiseTex(256,9,(x,y,v,r)=>{const n=r*.6+v*.4;return[200+n*40,206+n*40,212+n*38,40]});
+let L={};function layout(){const w=CW,h=CH;const sl=Math.min(w*.78,h*1.15);L={sx:w/2-sl/2,sy:h*.5-sl*.14,sw:sl,sh:sl*.28,mx:w-Math.min(w,h)*.2-14,my:Math.min(w,h)*.2+14,mr:Math.min(w,h)*.19};if(knife.x==null)knife.x=w/2}
+const knife={x:null,vx:0,lift:1,trail:[]};
+let drag=false,lastX=0,lastT=0,speed=0,drops=[],dust=[],flatAnim=0,waterAnim=0,testAnim=0;
+function pos(e){const r=cv.getBoundingClientRect();return e.clientX-r.left}
+cv.addEventListener('pointerdown',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();drag=true;cv.setPointerCapture(e.pointerId);lastX=pos(e);lastT=performance.now()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const x=pos(e),t=performance.now();moveKnife(x-lastX,Math.max(1,t-lastT));lastX=x;lastT=t});
+const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function moveKnife(dx,dt){const nx=clamp(knife.x+dx,L.sx+L.sw*.12,L.sx+L.sw*.88);const real=Math.abs(nx-knife.x);knife.x=nx;speed=real/dt;knife.lift=0;
+ if(real>0){stroke(real/L.sw*2,speed);const st=S.stones[S.stone];if(st.w>.3&&speed>1)for(let i=0;i<2;i++)drops.push({x:knife.x+(Math.random()-.5)*60,y:L.sy+L.sh*(.2+Math.random()*.6),vx:(dx>0?1:-1)*(1+Math.random()*3),vy:-1-Math.random()*2,l:1});
+  if(st.w<.15)dust.push({x:knife.x,y:L.sy+L.sh*.5,vx:(Math.random()-.5)*2,vy:-Math.random(),l:1});ui()}}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){audio();moveKnife((e.key==='ArrowLeft'?-1:1)*26,22);e.preventDefault()}if(e.key==='s'||e.key==='S')setSideUI(1-S.side);if(e.key==='w'||e.key==='W')doWater()});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(now){const w=CW,h=CH;ctx.clearRect(0,0,w,h);
+ // bench
+ {const pt=ctx.createPattern(woodT,'repeat');pt.setTransform(new DOMMatrix().scale(3.2,1));ctx.fillStyle=pt;ctx.fillRect(0,0,w,h)}
+ let g=ctx.createRadialGradient(w*.45,h*.3,40,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'rgba(255,214,160,.16)');g.addColorStop(1,'rgba(0,0,0,.62)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // board planks lines
+ ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*i/5);ctx.lineTo(w,h*i/5+8);ctx.stroke()}
+ // bucket
+ const bx=w*.1,by=h*.12,br=Math.min(w,h)*.16;ctx.save();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(bx+12,by+16,br,br*.95,0,0,7);ctx.fill();
+ g=ctx.createRadialGradient(bx-br*.3,by-br*.3,5,bx,by,br);g.addColorStop(0,'#a77a4a');g.addColorStop(1,'#5a3a1e');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fill();
+ ctx.strokeStyle='#2a2a2e';ctx.lineWidth=6;ctx.beginPath();ctx.arc(bx,by,br*.97,0,7);ctx.stroke();
+ g=ctx.createRadialGradient(bx-br*.2,by-br*.2,4,bx,by,br*.85);g.addColorStop(0,'#5f8fa8');g.addColorStop(1,'#17313f');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,br*.85,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(200,230,255,.25)';ctx.lineWidth=2;for(let i=0;i<3;i++){const rp=((now/1600+i/3)%1);ctx.globalAlpha=(1-rp)*.6;ctx.beginPath();ctx.arc(bx+br*.1,by+br*.1,br*.8*rp,0,7);ctx.stroke()}ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(bx-br*.35,by-br*.4,br*.25,br*.07,-.6,0,7);ctx.fill();ctx.restore();
+ // puddles on bench
+ ctx.fillStyle='rgba(120,170,200,.12)';ctx.beginPath();ctx.ellipse(L.sx+L.sw*.2,L.sy+L.sh*1.45,L.sw*.16,L.sh*.18,.1,0,7);ctx.fill();
+ const st=S.stones[S.stone],G=GRIT[S.stone];
+ // rubber base
+ ctx.fillStyle='rgba(0,0,0,.5)';rr(L.sx-L.sw*.03+10,L.sy-L.sh*.18+16,L.sw*1.06,L.sh*1.36,14);ctx.fill();
+ ctx.fillStyle=ctx.createPattern(rubT,'repeat');rr(L.sx-L.sw*.03,L.sy-L.sh*.18,L.sw*1.06,L.sh*1.36,14);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=2;ctx.stroke();
+ // stone side (thickness)
+ const th=L.sh*.32;ctx.fillStyle=`rgb(${G.dark})`;rr(L.sx,L.sy+th*.2,L.sw,L.sh+th*.6,6);ctx.fill();
+ // stone top
+ ctx.save();rr(L.sx,L.sy,L.sw,L.sh,5);ctx.clip();ctx.fillStyle=ctx.createPattern(stoneT[S.stone],'repeat');ctx.fillRect(L.sx,L.sy,L.sw,L.sh);
+ // dish
+ g=ctx.createRadialGradient(L.sx+L.sw/2,L.sy+L.sh/2,5,L.sx+L.sw/2,L.sy+L.sh/2,L.sw*.5);g.addColorStop(0,`rgba(0,0,0,${st.d*.45})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(L.sx,L.sy,L.sw,L.sh);
+ // slurry streaks
+ ctx.globalCompositeOperation='multiply';let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<26;i++){ctx.fillStyle=`rgba(${G.dark},${st.s*.35})`;ctx.beginPath();ctx.ellipse(L.sx+R()*L.sw,L.sy+R()*L.sh,L.sw*(.05+R()*.18),L.sh*(.02+R()*.06),0,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over';
+ // wet sheen
+ g=ctx.createLinearGradient(L.sx,L.sy,L.sx+L.sw*.6,L.sy+L.sh);g.addColorStop(0,`rgba(255,255,255,${st.w*.32})`);g.addColorStop(.45,`rgba(160,200,230,${st.w*.08})`);g.addColorStop(1,`rgba(255,255,255,${st.w*.18})`);ctx.fillStyle=g;ctx.fillRect(L.sx,L.sy,L.sw,L.sh);
+ if(st.w>.2){ctx.fillStyle=`rgba(255,255,255,${st.w*.35})`;ctx.beginPath();ctx.ellipse(L.sx+L.sw*.3,L.sy+L.sh*.25,L.sw*.18,L.sh*.05,-.05,0,7);ctx.fill()}
+ if(st.w<.15){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(L.sx,L.sy,L.sw,L.sh)}
+ if(flatAnim>0){ctx.fillStyle=`rgba(255,255,255,${flatAnim*.25})`;const fx=L.sx+L.sw*(1-flatAnim);ctx.fillRect(fx-L.sw*.08,L.sy,L.sw*.16,L.sh)}
+ if(waterAnim>0){ctx.fillStyle=`rgba(140,200,240,${waterAnim*.4})`;ctx.fillRect(L.sx,L.sy,L.sw,L.sh)}
+ ctx.restore();
+ ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=2;rr(L.sx,L.sy,L.sw,L.sh,5);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='700 13px "Zen Kaku Gothic New",sans-serif';ctx.fillText(G.name+' '+G.num,L.sx+8,L.sy+L.sh+th*.65);
+ // knife
+ knife.lift+=(drag?0:1-knife.lift)*.08;knife.trail.push({x:knife.x,a:speed});if(knife.trail.length>7)knife.trail.shift();
+ if(speed>.8)knife.trail.forEach((p,i)=>drawKnife(p.x,.08*i/7*clamp(speed/2),true));
+ drawKnife(knife.x,1,false);
+ speed*=.85;
+ // particles
+ drops=drops.filter(d=>d.l>0);drops.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=.15;d.l-=.03;ctx.fillStyle=`rgba(190,225,250,${d.l*.8})`;ctx.beginPath();ctx.arc(d.x,d.y,2.2,0,7);ctx.fill()});
+ dust=dust.filter(d=>d.l>0);dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.l-=.02;ctx.fillStyle=`rgba(210,200,190,${d.l*.5})`;ctx.beginPath();ctx.arc(d.x,d.y,3,0,7);ctx.fill()});
+ drawLoupe(now);
+ if(testAnim>0)drawTest(now)}
+function drawKnife(x,alpha,ghost){const side=S.side,bl=L.sw*.92;const y=L.sy+L.sh*.42-knife.lift*8;ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);if(side)ctx.scale(-1,1);ctx.rotate(.38);ctx.scale(1,-1);
+ const ang=S.angle;const H=bl*.24;
+ if(!ghost){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bl*.1,-H*.45-8-knife.lift*10,bl*.58,H*.5,0,0,7);ctx.fill()}
+ // blade: edge along y=0 from -bl*.45 (tip) to +bl*.35 (heel); spine at y=-H
+ ctx.beginPath();ctx.moveTo(bl*.36,0);ctx.lineTo(-bl*.32,0);ctx.quadraticCurveTo(-bl*.47,-H*.12,-bl*.5,-H*.75);ctx.quadraticCurveTo(-bl*.42,-H,-bl*.3,-H);ctx.lineTo(bl*.36,-H);ctx.closePath();
+ let g=ctx.createLinearGradient(0,-H,0,0);g.addColorStop(0,side?'#8d969e':'#9aa4ac');g.addColorStop(.55,side?'#c4ccd2':'#dde3e8');g.addColorStop(.8,'#b6bfc6');g.addColorStop(1,'#eef2f5');ctx.fillStyle=g;ctx.fill();
+ if(!ghost){ctx.save();ctx.clip();ctx.fillStyle=ctx.createPattern(steelT,'repeat');ctx.fillRect(-bl*.5,-H,bl,H);
+  // ground bevel band
+  const bw=H*(.12+(25-ang)*.006);const pr=S.p[side];ctx.fillStyle=`rgba(255,255,255,${.15+pr*.35})`;ctx.fillRect(-bl*.5,-bw,bl*.86,bw);ctx.strokeStyle='rgba(60,70,80,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-bl*.5,-bw);ctx.lineTo(bl*.36,-bw);ctx.stroke();
+  // scratch lines
+  ctx.strokeStyle=`rgba(80,90,100,${S.scratch*.35})`;let s=3;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<30;i++){const xx=-bl*.48+R()*bl*.8;ctx.beginPath();ctx.moveTo(xx,-bw*R());ctx.lineTo(xx+3,0);ctx.stroke()}
+  // moving reflection
+  const rx=((x/CW)*2-1)*bl*.5;g=ctx.createLinearGradient(rx-60,0,rx+60,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,235,.55)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(-bl*.5,-H,bl,H);
+  // wet film on blade
+  ctx.fillStyle='rgba(150,190,220,.1)';ctx.fillRect(-bl*.5,-H*.3,bl,H*.3);ctx.restore()}
+ ctx.strokeStyle='rgba(40,48,56,.8)';ctx.lineWidth=1.5;ctx.stroke();
+ if(!ghost){// maker's mark (表 only)
+  if(!side){ctx.fillStyle='rgba(40,50,60,.45)';ctx.font='700 14px "Shippori Mincho B1",serif';ctx.save();ctx.translate(bl*.22,-H*.62);ctx.scale(1,-1);ctx.fillText('正',0,0);ctx.fillText('久',0,16);ctx.restore();}
+  // ferrule + handle
+  g=ctx.createLinearGradient(0,-H,0,-H*.15);g.addColorStop(0,'#1a1414');g.addColorStop(.5,'#4a3c38');g.addColorStop(1,'#0d0a0a');ctx.fillStyle=g;rr(bl*.36,-H*.98,bl*.06,H*.86,4);ctx.fill();
+  g=ctx.createLinearGradient(0,-H,0,-H*.1);g.addColorStop(0,'#c9a676');g.addColorStop(.5,'#e3c79a');g.addColorStop(1,'#8f6c44');ctx.fillStyle=g;rr(bl*.42,-H*.94,bl*.42,H*.8,H*.3);ctx.fill();
+  ctx.strokeStyle='rgba(90,60,30,.35)';for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(bl*.44,-H*.85+i*H*.12);ctx.lineTo(bl*.82,-H*.82+i*H*.12);ctx.stroke()}
+  // fingertips pressing
+  const pr=S.pressure;for(const fx of[-.18,.05]){ctx.save();ctx.translate(bl*fx,-H*.42);const fs=H*(.17+pr*.03);g=ctx.createRadialGradient(-fs*.3,-fs*.3,2,0,0,fs);g.addColorStop(0,'#f2c9a8');g.addColorStop(1,`rgb(${200+pr*20},${130-pr*15},${110-pr*15})`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,fs,fs*1.25,.3,0,7);ctx.fill();
+   ctx.fillStyle='rgba(255,235,225,.8)';ctx.beginPath();ctx.ellipse(fs*.1,-fs*.4,fs*.45,fs*.4,.3,0,7);ctx.fill();ctx.strokeStyle='rgba(120,70,50,.5)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}}
+ ctx.restore()}
+function drawLoupe(now){const {mx,my,mr}=L;ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(mx+6,my+8,mr+8,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.clip();let g=ctx.createRadialGradient(mx,my-mr*.3,5,mx,my,mr);g.addColorStop(0,'#1f2a33');g.addColorStop(1,'#0a0e12');ctx.fillStyle=g;ctx.fillRect(mx-mr,my-mr,mr*2,mr*2);
+ // cross section: apex at bottom
+ const ax=mx,ay=my+mr*.52,half=(S.angle*1.6)*Math.PI/180;const len=mr*1.4;const R=Math.min(mr*.45,3+Math.log(1+effR())*mr*.08);
+ const lx=ax-Math.sin(half)*len,ly=ay-Math.cos(half)*len,rx=ax+Math.sin(half)*len;
+ ctx.beginPath();ctx.moveTo(lx,ly);const jag=S.scratch*3.5;let s=5;const Rn=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=1;i<=20;i++){const t=i/20;ctx.lineTo(lerp(lx,ax-Math.sin(half)*R,t)+(Rn()-.5)*jag,lerp(ly,ay-R*.6,t))}
+ ctx.arc(ax,ay-R*.6,R*Math.sin(half)+R*.2,Math.PI-half,half,true);
+ for(let i=20;i>=0;i--){const t=i/20;ctx.lineTo(lerp(rx,ax+Math.sin(half)*R,t)+(Rn()-.5)*jag,lerp(ly,ay-R*.6,t))}
+ ctx.lineTo(rx,my-mr);ctx.lineTo(lx,my-mr);ctx.closePath();
+ g=ctx.createLinearGradient(lx,0,rx,0);g.addColorStop(0,'#7d8790');g.addColorStop(.5,'#e8edf1');g.addColorStop(1,'#8a949c');ctx.fillStyle=g;ctx.fill();
+ // burr
+ if(S.burr>.03&&S.burrSide>=0){const dir=S.burrSide===0?-1:1;const bl=mr*.35*S.burr;ctx.strokeStyle='#e8edf1';ctx.lineWidth=Math.max(2,R*.4);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay-R*.3);ctx.quadraticCurveTo(ax+dir*bl*.3,ay+bl*.4,ax+dir*bl,ay+bl*.2);ctx.stroke();ctx.strokeStyle='rgba(239,106,76,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ax+dir*bl*.6,ay+bl*.2,bl*.55+6,0,7);ctx.stroke()}
+ // chip
+ if(S.chip>.1){ctx.fillStyle='#0a0e12';ctx.beginPath();ctx.moveTo(ax-10,ay-R);ctx.lineTo(ax+4,ay-R-S.chip*mr*.3);ctx.lineTo(ax+14,ay-R);ctx.fill()}
+ // grid & labels
+ ctx.strokeStyle='rgba(125,180,210,.15)';ctx.lineWidth=1;for(let i=-4;i<=4;i++){ctx.beginPath();ctx.moveTo(mx+i*mr/4,my-mr);ctx.lineTo(mx+i*mr/4,my+mr);ctx.stroke()}
+ ctx.fillStyle='#cfe4f0';ctx.font='700 12px "Zen Kaku Gothic New",sans-serif';ctx.textAlign='center';ctx.fillText('刃先の断面（拡大）',mx,my-mr*.62);ctx.fillText(S.side?'裏':'表',mx+(S.side?mr*.55:-mr*.55),my+mr*.05);
+ ctx.fillStyle='#ffd7a6';ctx.fillText('丸み '+effR().toFixed(1)+'µm',mx,my+mr*.82);
+ ctx.restore();ctx.strokeStyle='#c7a46a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx,my,mr-4,3.6,4.6);ctx.stroke()}
+const lerp=(a,b,t)=>a+(b-a)*t;
+function drawTest(now){const T=S.test;if(!T)return;const p=clamp((now-T.at)/1400);const x=CW*.32,y=CH*.2;ctx.save();ctx.globalAlpha=Math.min(1,testAnim*2);
+ const pw=Math.min(CW*.36,200),ph=pw*1.2;ctx.translate(x-pw/2,y-ph*.3);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(8,8,pw,ph);
+ const cut=T.good?p*ph:p*ph*.35;
+ for(const sd of[-1,1]){ctx.save();if(T.good)ctx.translate(sd*p*14,0);ctx.beginPath();if(sd<0){ctx.rect(0,0,pw/2,ph)}else{ctx.rect(pw/2,0,pw/2,ph)}ctx.clip();
+  ctx.fillStyle='#ece6d6';ctx.fillRect(0,0,pw,ph);ctx.fillStyle='rgba(60,60,60,.35)';for(let i=0;i<10;i++)ctx.fillRect(10,14+i*ph/11,pw-20-(i%3)*20,4);ctx.restore()}
+ ctx.strokeStyle=T.good==2?'#8fd19e':T.good?'#d8c06a':'#ef6a4c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pw/2,0);
+ for(let yy=0;yy<cut;yy+=6)ctx.lineTo(pw/2+(T.good==2?0:(Math.random()-.5)*(T.good?4:12)),yy);ctx.stroke();
+ if(!T.good){ctx.strokeStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(0,cut);ctx.quadraticCurveTo(pw/2,cut+30,pw,cut);ctx.stroke()}
+ ctx.restore()}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const GA=[['かえり','burr',v=>Math.round(v*100)+'%',v=>v,'#ef6a4c'],['砥石の湿り','w',v=>Math.round(v*100)+'%',v=>v,'#7db4d2'],['研ぎ汁','s',v=>Math.round(v*100)+'%',v=>v,'#d88a46'],['砥石の平ら','d',v=>Math.round((1-v)*100)+'%',v=>1-v,'#cfd6dc'],['表の研ぎ','p0',v=>Math.round(v*100)+'%',v=>v,'#cfd6dc'],['裏の研ぎ','p1',v=>Math.round(v*100)+'%',v=>v,'#cfd6dc']];
+$('gauges').innerHTML=GA.map((g,i)=>`<div class="g"><div class="top"><span>${g[0]}</span><span id="gv${i}"></span></div><div class="bar"><i id="gb${i}" style="background:${g[4]}"></i></div></div>`).join('');
+$('stones').innerHTML=Object.entries(GRIT).map(([k,g])=>`<button data-k="${k}" aria-pressed="${k==S.stone}">${g.name}<small>${g.num}</small></button>`).join('');
+$('stones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.stone=b.dataset.k;[...$('stones').children].forEach(c=>c.setAttribute('aria-pressed',c===b));burst(800,.15,.2);ui()});
+function setSideUI(s){S.side=s;$('sideA').setAttribute('aria-pressed',s===0);$('sideB').setAttribute('aria-pressed',s===1);burst(2500,.08,.15,'highpass');ui()}
+$('sideA').onclick=()=>setSideUI(0);$('sideB').onclick=()=>setSideUI(1);
+$('ang').oninput=e=>{setAngle(+e.target.value);$('angO').textContent=e.target.value+'°';ui()};
+const pl=p=>p<.7?'軽く':p<1.3?'ふつう':p<1.7?'強め':'力いっぱい';
+$('prs').oninput=e=>{S.pressure=+e.target.value;$('prsO').textContent=pl(S.pressure);ui()};
+function doWater(){audio();water();waterAnim=1;burst(900,.5,.35);ui()}
+$('bWater').onclick=doWater;
+$('bFlat').onclick=()=>{audio();flatten();flatAnim=1;for(let i=0;i<5;i++)setTimeout(()=>burst(500,.25,.3),i*180);ui()};
+$('bTest').onclick=()=>{audio();const r=testCut();testAnim=1;burst(r.good?5000:1200,r.good?.25:.5,.3,r.good?'highpass':'lowpass');if(r.good==2)chime([1320,1760,2640]);else if(r.good)chime([990,1320]);$('result').textContent='試し切り：'+r.t;$('result').style.color=r.good==2?'var(--ok)':r.good?'#d8c06a':'var(--red)'};
+$('bReset').onclick=()=>{S=fresh();$('ang').value=15;$('angO').textContent='15°';$('prs').value=1;$('prsO').textContent='ふつう';setSideUI(0);[...$('stones').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.k==S.stone));$('result').textContent='';ui()};
+const snd=$('snd');snd.onclick=()=>{audio();sndOn=!sndOn;if(AC&&AC.state==='suspended')AC.resume();snd.setAttribute('aria-pressed',sndOn);snd.textContent=sndOn?'音 オン':'音 オフ';if(sndOn)burst(900,.3,.2)};
+function message(){const st=S.stones[S.stone],sd=S.side?'裏':'表';
+ if(S.chip>.25)return['warn','<b>刃こぼれ！</b> 薄い角度の刃を荒砥で強く押しました。角度を戻し、中砥で欠けが消えるまで研ぎます。'];
+ if(st.w<.15)return['warn','<b>砥石が乾いています。</b> キュッと鳴って削れず、傷も深くなります。水をかけてください。'];
+ if(st.d>.6)return['warn','<b>砥石の真ん中がへこんでいます。</b> 刃が平らに当たりません。面直しをしましょう。'];
+ if(S.burr>.5)return['warn',`<b>かえりが大きく出ています。</b> ${S.burrSide?'裏':'表'}側にめくれています。そちらを軽い力で数回研ぎましょう。`];
+ if(S.p[S.side]<1)return['',`<b>${sd}の刃先まで研ぎ進めています（${Math.round(S.p[S.side]*100)}%）。</b> 角度を変えずに左右へ。`];
+ if(S.p[0]<1||S.p[1]<1)return['',`<b>${sd}は刃先まで届きました。</b> 指でかえりが出たら、反対側も研ぎます。`];
+ const R=effR();if(R>6&&S.stone!='shiage')return['',`<b>両面に刃が付きました。</b> 丸み ${R.toFixed(1)}µm。仕上げ砥に替えると、もっと鋭くなります。`];
+ if(S.burr>.15)return['','<b>あと少し。</b> 表と裏を交互に、軽い力で研いでかえりを取りましょう。'];
+ return['',`<b>よく研げています。</b> 丸み ${R.toFixed(1)}µm。紙で試し切りしてみましょう。`]}
+function ui(){const st=S.stones[S.stone];const vals={burr:S.burr,w:st.w,s:st.s,d:st.d,p0:S.p[0],p1:S.p[1]};GA.forEach((g,i)=>{$('gv'+i).textContent=g[2](vals[g[1]]);$('gb'+i).style.width=clamp(g[3](vals[g[1]]))*100+'%'});
+ $('sharp').textContent=sharpness();$('rlabel').textContent='刃先の丸み '+effR().toFixed(1)+'µm';const [c,m]=message();const el=$('msg');el.className='msg '+c;el.innerHTML=m}
+let last=performance.now();function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;step(dt);flatAnim=Math.max(0,flatAnim-dt*1.2);waterAnim=Math.max(0,waterAnim-dt*2);if(testAnim>0&&now-S.test.at>3500)testAnim=Math.max(0,testAnim-dt*2);
+ grindSound(drag?speed:0);if(!drag&&speed<.01)speed=0;draw(now);if(Math.floor(now/500)!==Math.floor((now-dt*1000)/500))ui();requestAnimationFrame(loop)}
+rs();ui();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

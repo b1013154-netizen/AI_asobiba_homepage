@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>分量かえる帳</title>
+<meta name="claude:search" content="レシピの材料と分量を、人数や焼き型の大きさに合わせて計算し直す台所の道具。大さじ・小さじ・カップとグラムを調味料ごとに換算し、「大さじ1と小さじ1」のような計りやすい言い方に直します。紙のレシピカードに計量スプーンの絵が並ぶ見た目で、結果は文字でコピーできます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday kitchen tool, warm and tidy
+   IDEA a handwritten recipe card clipped to the fridge, with measuring spoons
+   PICTURE the scaled recipe card itself, each row drawn as filled spoons and its new amount
+   COLOUR tomato red ground band, paper cream card, ink brown, herb green accent
+   TYPE Kaisei Decol + Zen Maru Gothic
+   LAYOUT laptop: controls left 380px, card right; phone: card first under a compact control strip */
+:root{color-scheme:light dark;--bg:light-dark(#fbefe4,#1d1512);--band:light-dark(#d9432c,#8f2716);--paper:light-dark(#fffaf0,#2a211c);--ink:light-dark(#3a2418,#f4e6d6);--mute:light-dark(#7a5c4a,#c4ab96);--line:light-dark(#e6d3bf,#4a3a30);--herb:light-dark(#3f7d3a,#8fc985);--accent:light-dark(#d9432c,#ff8a70);--field:light-dark(#fff,#211915)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.hero{background:var(--band);color:#fff8f0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:70px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 22px,transparent 22px 44px)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,.35)}
+.home:hover{background:rgba(255,255,255,.28)}
+.home svg{width:20px;height:20px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Kaisei Decol",serif;letter-spacing:-.02em;margin:14px 0 6px}
+.hero p{margin:0;max-width:60ch;opacity:.92}
+.wrap{max-width:1180px;margin:-48px auto 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:380px minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:16px;box-shadow:0 2px 0 var(--line)}
+.panel h2{font:700 17px/1.3 "Zen Maru Gothic";margin:0 0 8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink)}
+button{min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);cursor:pointer;font-weight:700;font-size:15px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:8px}
+.step output{font:700 30px/1 "Kaisei Decol";min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
+.step button{width:44px;padding:0;font-size:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);padding:6px 10px;font-size:16px;width:100%}
+.ratio{font:700 22px "Kaisei Decol";color:var(--accent)}
+.card{position:relative;background:var(--paper);border-radius:6px;padding:28px clamp(16px,3vw,36px) 26px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(80,30,10,.45);background-image:repeating-linear-gradient(180deg,transparent 0 47px,var(--line) 47px 48px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");background-position:0 70px,0 0}
+.clip{position:absolute;top:-16px;left:50%;width:120px;height:34px;transform:translateX(-50%) rotate(-2deg);background:linear-gradient(#c9ced6,#8e96a3);border-radius:6px 6px 14px 14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cardhead h3{font:700 clamp(24px,3.4vw,34px)/1.1 "Kaisei Decol";margin:0}
+.cardhead .meta{font-weight:700;color:var(--herb);white-space:nowrap}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.3fr) 36px;gap:10px;align-items:center;min-height:48px;padding:4px 0}
+.items .nm{font-weight:700;overflow-wrap:anywhere}
+.items .was{font-size:13px;color:var(--mute);display:block;font-weight:500}
+.spoons{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.spoons svg{width:30px;height:20px}
+.amt{font:700 18px "Zen Maru Gothic";color:var(--ink);text-align:right}
+.amt small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.del{width:36px;min-height:36px;padding:0;border-radius:50%;font-size:16px;color:var(--mute)}
+.add{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) auto;gap:8px;margin-top:14px;align-items:end}
+.notes{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--herb) 12%,transparent);font-size:14px}
+.notes:empty{display:none}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font-size:14px;color:var(--herb);font-weight:700}
+.src{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.card{order:-1}}
+@media(max-width:520px){.items li{grid-template-columns:minmax(0,1fr) minmax(0,auto) 36px}.spoons{grid-column:1/-1;grid-row:2}.add{grid-template-columns:1fr 1fr}.add button{grid-column:1/-1}}
+</style>
+<header class="hero">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>分量かえる帳</h1>
+  <p>人数や焼き型に合わせて、レシピの分量を計り直します。大さじ・小さじとグラムを調味料ごとに換算し、計りやすい言い方にそろえます。</p>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div><h2>見本のレシピ</h2><div class="seg" id="presets"></div></div>
+    <div><h2>何に合わせる？</h2><div class="seg"><button id="mPeople" aria-pressed="true">人数</button><button id="mPan" aria-pressed="false">丸い焼き型</button></div></div>
+    <div id="people" class="row2">
+      <div><label>レシピの人数</label><div class="step"><button data-k="base" data-d="-1" aria-label="レシピの人数を減らす">−</button><output id="oBase">4</output><button data-k="base" data-d="1" aria-label="レシピの人数を増やす">＋</button></div></div>
+      <div><label>作る人数</label><div class="step"><button data-k="want" data-d="-1" aria-label="作る人数を減らす">−</button><output id="oWant">2</output><button data-k="want" data-d="1" aria-label="作る人数を増やす">＋</button></div></div>
+    </div>
+    <div id="pan" class="row2" hidden>
+      <label>レシピの型（直径cm）<select id="panA"></select></label>
+      <label>使う型（直径cm）<select id="panB"></select></label>
+    </div>
+    <div><h2>表し方</h2><div class="seg"><button id="uSpoon" aria-pressed="true">スプーン優先</button><button id="uGram" aria-pressed="false">グラム優先</button></div></div>
+    <p class="src">重さは、女子栄養大学の計量表などで広く使われる目安（大さじ15ml・小さじ5ml・カップ200ml）です。</p>
+  </section>
+  <section class="card" aria-live="polite">
+    <div class="clip"></div>
+    <div class="cardhead"><h3 id="title">肉じゃが</h3><span class="meta">倍率 <span class="ratio" id="ratio">×0.5</span> <span id="metaTxt">4人分→2人分</span></span></div>
+    <ul class="items" id="items"></ul>
+    <form class="add" id="addForm">
+      <label>材料<select id="aName"></select></label>
+      <label>量<input id="aAmt" inputmode="decimal" value="1"></label>
+      <label>単位<select id="aUnit"></select></label>
+      <button type="submit">追加</button>
+    </form>
+    <p class="notes" id="notes"></p>
+    <div class="foot"><button id="copy">結果をコピー</button><button id="undo">ひとつ戻す</button><button id="reset">見本に戻す</button><span class="msg" id="msg"></span></div>
+  </section>
+</main>
+<script>
+{
+// grams per 15ml (大さじ1)
+const ING={'水':15,'しょうゆ':18,'みりん':18,'酒':15,'酢':15,'みそ':18,'砂糖（上白糖）':9,'塩':18,'小麦粉':9,'片栗粉':9,'油':12,'バター':12,'牛乳':15,'生クリーム':15,'はちみつ':21,'マヨネーズ':12,'ケチャップ':15,'ベーキングパウダー':12,'だし':15,'米':0,'卵':0,'じゃがいも':0,'玉ねぎ':0,'牛こま肉':0,'にんじん':0,'その他':0};
+const LIQ=new Set(['水','しょうゆ','みりん','酒','酢','牛乳','生クリーム','だし']);
+const PIECE={'卵':['個',50],'じゃがいも':['個',150],'玉ねぎ':['個',200],'にんじん':['本',150]};
+const UNITS=['大さじ','小さじ','カップ','g','ml','個','本','合'];
+const PRESETS={
+ '肉じゃが':{base:4,mode:'people',items:[['牛こま肉',200,'g'],['じゃがいも',4,'個'],['玉ねぎ',1,'個'],['にんじん',1,'本'],['だし',1.5,'カップ'],['しょうゆ',4,'大さじ'],['みりん',3,'大さじ'],['砂糖（上白糖）',2,'大さじ'],['酒',2,'大さじ'],['油',1,'大さじ']]},
+ 'パンケーキ':{base:3,mode:'people',items:[['小麦粉',150,'g'],['ベーキングパウダー',2,'小さじ'],['砂糖（上白糖）',2,'大さじ'],['卵',1,'個'],['牛乳',1,'カップ'],['バター',15,'g'],['塩',1,'つまみ']]},
+ 'チーズケーキ':{base:15,mode:'pan',items:[['生クリーム',200,'ml'],['砂糖（上白糖）',70,'g'],['卵',2,'個'],['小麦粉',2,'大さじ'],['はちみつ',1,'大さじ'],['バター',40,'g']]},
+ 'ごはん':{base:2,mode:'people',items:[['米',2,'合'],['水',2,'カップ']]}};
+const PANS=[12,15,18,21,24];
+let st,hist=[];
+function load(){try{const s=JSON.parse(localStorage.getItem('bunryo')||'null');if(s&&s.items)return s}catch(e){}return fresh('肉じゃが')}
+function fresh(k){const p=PRESETS[k];return{title:k,mode:p.mode,base:p.mode==='people'?p.base:4,want:p.mode==='people'?Math.max(1,Math.round(p.base/2)):2,panA:p.mode==='pan'?p.base:18,panB:p.mode==='pan'?18:18,unit:'spoon',items:p.items.map(x=>x.slice())}}
+function save(){try{localStorage.setItem('bunryo',JSON.stringify(st))}catch(e){}}
+function push(){hist.push(JSON.stringify(st));if(hist.length>30)hist.shift()}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ratio(){return st.mode==='people'?st.want/st.base:(st.panB/st.panA)**2}
+function toMl(a,u,name){const d=ING[name];if(u==='大さじ')return a*15;if(u==='小さじ')return a*5;if(u==='カップ')return a*200;if(u==='ml')return a;if(u==='g'&&d)return a/d*15;return null}
+const fmt=n=>{const r=Math.round(n*10)/10;return (Number.isInteger(r)?r:r.toFixed(1))+''};
+function spoonWords(ml){ // nearest quarter of a teaspoon
+  if(ml<0.6)return['少々',[]];let q=Math.round(ml/1.25);let tb=Math.floor(q/12);q-=tb*12;let ts=Math.floor(q/4);q-=ts*4;
+  if(ts===3&&tb===0&&q===0){tb=1;ts=0}
+  const fr=['','1/4','1/2','3/4'][q];const parts=[];if(tb)parts.push('大さじ'+tb);if(ts||fr)parts.push('小さじ'+(ts?ts:'')+(ts&&fr?'と':'')+fr);
+  const icons=[];for(let i=0;i<tb;i++)icons.push(['T',1]);for(let i=0;i<ts;i++)icons.push(['t',1]);if(q)icons.push(['t',q/4]);
+  return[parts.join('と')||'少々',icons]}
+function convert(it,r){const[name,a,u]=it;const v=a*r;const d=ING[name];
+  if(name==='米'&&u==='合'){return{main:fmt(v)+'合',sub:'約'+Math.round(v*150)+'g',icons:[],note:''}}
+  if(u==='つまみ'||u==='少々')return{main:(v<0.75?'少々':fmt(v)+u),sub:'',icons:[],note:''};
+  if((u==='個'||u==='本')&&PIECE[name]){const g=v*PIECE[name][1];const whole=Math.floor(v+0.25);const rest=v-whole;let main=fmt(v)+u;let note='';
+    if(name==='卵'&&Math.abs(rest)>0.2&&Math.abs(rest)<0.8){note=`卵${fmt(v)}個は、溶いてから約${Math.round(g)}gを計ると正確です（Mサイズ1個の中身は約50g）。`}
+    return{main,sub:'約'+Math.round(g)+'g',icons:[],note}}
+  const ml=toMl(a,u,name);
+  if(ml===null)return{main:fmt(v)+u,sub:'',icons:[],note:''};
+  const m=ml*r,g=d?m/15*d:null;
+  if(m>=100&&LIQ.has(name)&&st.unit!=='gram'){return{main:'カップ'+fmt(m/200),sub:Math.round(m)+'ml'+(d?'・約'+Math.round(g)+'g':''),icons:[],note:''}}
+  if(m>=100||st.unit==='gram'){if(d||u==='g'){const gg=g??v;const cup=m>=100?'カップ'+fmt(m/200)+'（'+Math.round(m)+'ml）':'';return{main:(gg>=20?Math.round(gg):fmt(gg))+'g',sub:cup||(m<100?spoonWords(m)[0]:''),icons:m<100?spoonWords(m)[1]:[],note:''}}
+    return{main:Math.round(m)+'ml',sub:m>=100?'カップ'+fmt(m/200):'',icons:[],note:''}}
+  const [w,ic]=spoonWords(m);return{main:w,sub:g?'約'+fmt(g)+'g':Math.round(m)+'ml',icons:ic,note:''}}
+function spoonSvg(kind,fill){const big=kind==='T';const r=big?8:5.5,cx=big?10:8;
+  return `<svg viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="c${kind}${Math.round(fill*100)}"><rect x="0" y="0" width="${cx-r+2*r*fill}" height="20"/></clipPath></defs><rect x="${cx+r-1}" y="9" width="${big?18:14}" height="3" rx="1.5" fill="var(--mute)"/><circle cx="${cx}" cy="10" r="${r}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="${cx}" cy="10" r="${r-1.4}" fill="var(--accent)" clip-path="url(#c${kind}${Math.round(fill*100)})"/></svg>`}
+function render(){const r=ratio();$('title').textContent=st.title;$('ratio').textContent='×'+(Math.round(r*100)/100);
+  $('metaTxt').textContent=st.mode==='people'?`${st.base}人分→${st.want}人分`:`直径${st.panA}cm→${st.panB}cm`;
+  $('oBase').textContent=st.base;$('oWant').textContent=st.want;$('people').hidden=st.mode!=='people';$('pan').hidden=st.mode!=='pan';
+  $('mPeople').setAttribute('aria-pressed',st.mode==='people');$('mPan').setAttribute('aria-pressed',st.mode==='pan');
+  $('uSpoon').setAttribute('aria-pressed',st.unit==='spoon');$('uGram').setAttribute('aria-pressed',st.unit==='gram');
+  $('panA').value=st.panA;$('panB').value=st.panB;
+  const notes=[];
+  $('items').innerHTML=st.items.map((it,i)=>{const c=convert(it,r);if(c.note)notes.push(c.note);
+    return `<li><span class="nm">${esc(it[0])}<span class="was">元：${esc(fmt(it[1]))}${esc(it[2])}</span></span><span class="spoons">${c.icons.map(x=>spoonSvg(x[0],x[1])).join('')}</span><span class="amt">${esc(c.main)}<small>${esc(c.sub)}</small></span><button class="del" data-i="${i}" aria-label="${esc(it[0])}を消す">✕</button></li>`}).join('')||'<li>材料がありません。下から追加してください。</li>';
+  if(st.mode==='pan')notes.push('型の面積は直径の2乗に比例します。高さが同じなら、焼き時間は大きく変えずに様子を見て調整します。');
+  if(r>=2)notes.push('2倍以上にするときは、塩としょうゆを先に8割ほど入れ、味見してから足すと失敗しにくくなります。');
+  $('notes').textContent=notes.join(' ');save()}
+function text(){const r=ratio();return `${st.title}（${$('metaTxt').textContent}・×${Math.round(r*100)/100}）\n`+st.items.map(it=>{const c=convert(it,r);return `・${it[0]}　${c.main}${c.sub?'（'+c.sub+'）':''}`}).join('\n')}
+// build controls
+$('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('');
+$('panA').innerHTML=$('panB').innerHTML=PANS.map(p=>`<option value="${p}">${p}cm</option>`).join('');
+$('aName').innerHTML=Object.keys(ING).map(k=>`<option>${esc(k)}</option>`).join('');
+$('aUnit').innerHTML=UNITS.concat(['つまみ']).map(k=>`<option>${esc(k)}</option>`).join('');
+$('presets').onclick=e=>{const k=e.target.dataset.p;if(!k)return;push();st=fresh(k);render();flash('見本「'+k+'」を読みこみました')};
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{push();const k=b.dataset.k;st[k]=Math.max(1,Math.min(40,st[k]+ +b.dataset.d));render()});
+$('mPeople').onclick=()=>{push();st.mode='people';render()};$('mPan').onclick=()=>{push();st.mode='pan';render()};
+$('uSpoon').onclick=()=>{st.unit='spoon';render()};$('uGram').onclick=()=>{st.unit='gram';render()};
+$('panA').onchange=e=>{push();st.panA=+e.target.value;render()};$('panB').onchange=e=>{push();st.panB=+e.target.value;render()};
+$('items').onclick=e=>{const b=e.target.closest('.del');if(!b)return;push();st.items.splice(+b.dataset.i,1);render();flash('消しました（「ひとつ戻す」で元に戻せます）')};
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const a=parseFloat($('aAmt').value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)));if(!(a>0)){flash('量は0より大きい数で入れてください');return}push();st.items.push([$('aName').value,a,$('aUnit').value]);render();flash('追加しました')});
+$('undo').onclick=()=>{const s=hist.pop();if(!s){flash('戻せる操作はありません');return}st=JSON.parse(s);render()};
+$('reset').onclick=()=>{push();st=fresh(PRESETS[st.title]?st.title:'肉じゃが');render();flash('見本に戻しました')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());flash('コピーしました')}catch(e){flash('コピーできませんでした')}};
+let ft;function flash(t){$('msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('msg').textContent='',2600)}
+st=load();render();
+window.tool={convert,spoonWords,ratio:()=>ratio(),set:o=>{Object.assign(st,o);render()},fresh,text};
+}
+</script>
+
+</body></html>

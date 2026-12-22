@@ -1,0 +1,310 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>深夜の霧箱</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed night lab
+   IDEA a homemade cloud chamber on a desk at midnight: dry ice under a black plate, alcohol felt, a side LED
+   PICTURE the chamber seen from above, live vapor trails of real particles drawn large
+   COLOUR blue-black ground, frost white ink, LED cyan #7fe3ff, alpha amber #ffb547, warning rose #ff6b7a
+   TYPE Zen Old Mincho title + Zen Kaku Gothic New text
+   LAYOUT laptop: chamber left 62%, instrument panel right; phone: title, chamber, sticky status, controls */
+:root{color-scheme:dark;--bg:#080b10;--panel:#10161e;--line:#223040;--ink:#e9eef2;--mute:#9fb0bf;--cy:#7fe3ff;--am:#ffb547;--ro:#ff6b7a;--gr:#8ef0b0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 30% 0%,#121a26 0%,var(--bg) 60%);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;border:1px solid #2c3d50;background:#121b26;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{border-color:var(--cy);color:var(--cy)}
+.home svg{width:20px;height:20px}
+h1{font:900 clamp(26px,3.4vw,40px)/1.05 "Zen Old Mincho",serif;letter-spacing:-.01em;margin:0;flex:1 1 auto}
+h1 small{display:block;font:400 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--mute);letter-spacing:0;margin-top:6px}
+.snd{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #2c3d50;background:#121b26;color:var(--ink);font:700 14px "Zen Kaku Gothic New";cursor:pointer}
+.snd[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid #1d2733;background:#05070a;aspect-ratio:4/3.3}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(10,16,24,.85);border:1px solid var(--cy);color:var(--cy);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+.toast.on{opacity:1}
+.status{margin-top:10px;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--gr);box-shadow:0 0 10px var(--gr)}
+.status.warn .dot{background:var(--am);box-shadow:0 0 10px var(--am)}
+.status.bad .dot{background:var(--ro);box-shadow:0 0 10px var(--ro)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{font:700 15px "Zen Kaku Gothic New";margin:0 0 10px;color:var(--mute)}
+.gauges{display:grid;gap:10px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;align-items:center;gap:10px;font-size:14px}
+.g b{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:6px;background:#0a0f15;border:1px solid #1d2a38;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3aa6c8,var(--cy));transition:width .25s}
+.bar.am i{background:linear-gradient(90deg,#c2771a,var(--am))}
+.bar.ro i{background:linear-gradient(90deg,#b8404f,var(--ro))}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btns button{min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid #2a3a4c;background:linear-gradient(#17212d,#111922);color:var(--ink);font:700 14px "Zen Kaku Gothic New";cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center}
+.btns button:hover{border-color:#3f5c78}
+.btns button:active{transform:translateY(1px)}
+.btns button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:linear-gradient(#123040,#0e1d28)}
+.btns button span{font-weight:400;color:var(--mute);font-size:12px;display:block}
+.ic{width:22px;height:22px;flex:none}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.count div{background:#0b1118;border:1px solid #1b2633;border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.count b{display:block;font:700 22px/1.2 "Zen Kaku Gothic New";color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{margin-top:14px;font-size:13px;color:var(--mute);line-height:1.6}
+.legend em{font-style:normal;color:var(--ink);font-weight:700}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{aspect-ratio:4/4.2}.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:3}}
+@media(max-width:420px){.btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g{grid-template-columns:6.5em minmax(0,1fr) 4.6em}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <h1>深夜の霧箱<small>ドライアイスで冷やした黒い板の上に、宇宙や身のまわりから飛んできた粒の通り道が、白い霧の線になって浮かびます。</small></h1>
+  <button class="snd" id="snd" aria-pressed="false">♪ 音を出す</button>
+</header>
+<div class="main">
+  <div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+    <div class="status" id="status"><span class="dot"></span><span id="stxt">観測できます</span></div>
+  </div>
+  <div class="panel">
+    <h2>計器</h2>
+    <div class="gauges">
+      <div class="g">板の温度<div class="bar" id="bT"><i></i></div><b id="vT">−60℃</b></div>
+      <div class="g">ドライアイス<div class="bar" id="bI"><i></i></div><b id="vI">1.0kg</b></div>
+      <div class="g">アルコール<div class="bar" id="bA"><i></i></div><b id="vA">18ml</b></div>
+      <div class="g">過飽和の層<div class="bar" id="bL"><i></i></div><b id="vL">0mm</b></div>
+      <div class="g">もやの濃さ<div class="bar ro" id="bF"><i></i></div><b id="vF">0%</b></div>
+    </div>
+    <h2>操作</h2>
+    <div class="btns">
+      <button id="ice"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9l8-4 8 4-8 4z"/><path d="M4 9v6l8 4 8-4V9M12 13v6"/></svg><div>ドライアイス<span>+0.5kg 足す</span></div></button>
+      <button id="alc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v5l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3"/></svg><div>アルコール<span>フェルトに +8ml</span></div></button>
+      <button id="led" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="6" height="6" rx="1"/><path d="M11 12h10M11 8l9-3M11 16l9 3"/></svg><div>横のライト<span>LEDで照らす</span></div></button>
+      <button id="room" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><div>部屋の明かり<span>天井灯</span></div></button>
+      <button id="mag" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></svg><div>磁石<span>板の下に置く</span></div></button>
+      <button id="src" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><div>古いガスマントル<span>弱い線源・板をタップで移動</span></div></button>
+      <button id="clr" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div>静電クリア<span>たまったイオンを払う</span></div></button>
+      <button id="lid" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10l2-5h10l2 5M5 10v9h14v-9"/></svg><div>ふたを開ける<span>中の空気が逃げる</span></div></button>
+    </div>
+    <div class="count">
+      <div><b id="cM">0</b>ミューオン</div><div><b id="cE">0</b>電子</div><div><b id="cAl">0</b>アルファ線</div><div><b id="cS">0</b>空気シャワー</div>
+    </div>
+    <p class="legend"><em>まっすぐ細く長い線</em>は宇宙線のミューオン、<em>くねくね曲がる細い線</em>は電子、<em>太く短い線</em>はアルファ線です。板が −25℃より冷え、アルコールの蒸気が十分にあると、床の近くに「過飽和の層」ができて線が見えます。ときどき何本もの線が同時に降る空気シャワーも。</p>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),stage=document.getElementById('stage');
+const ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+// ---------- simulation ----------
+const S={t:0,ice:1.0,T:-58,alc:18,vap:0.62,led:true,room:false,mag:false,src:false,clr:true,lid:false,ions:0.1,fog:0,src_x:0.68,src_y:0.62,cnt:{mu:0,e:0,al:0,sh:0},tracks:[],showerCD:40};
+const room=20;
+function layer(){ // supersaturated layer thickness mm
+  const cold=clamp((-S.T-25)/45,0,1);const v=clamp((S.vap-0.12)/0.6,0,1);
+  return 28*cold*v*(S.lid?0.15:1);
+}
+function vis(){return clamp(layer()/12,0,1)*(S.led?1:0.08)*(S.room?0.38:1)*(1-0.7*S.fog);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+let R=1;const rnd=()=>(R=(R*16807)%2147483647)/2147483647;R=87;
+function addTrack(type,x,y,ang,extra={}){
+  const L=layer();if(L<1.5)return null;
+  const pts=[];let px=x,py=y,a=ang;
+  if(type==='mu'){const len=0.35+rnd()*0.55;const n=90;const k=S.mag?(extra.q||1)*0.35:0;for(let i=0;i<=n;i++){pts.push([px,py]);a+=k/n;px+=Math.cos(a)*len/n;py+=Math.sin(a)*len/n;}}
+  else if(type==='e'){const n=70;let step=0.004+rnd()*0.003;const q=rnd()<0.5?-1:1;for(let i=0;i<n;i++){pts.push([px,py]);a+=(rnd()-0.5)*0.9+(S.mag?q*0.22:0);px+=Math.cos(a)*step;py+=Math.sin(a)*step;step*=0.995;}}
+  else if(type==='al'){const len=0.05+rnd()*0.035;const n=26;for(let i=0;i<=n;i++){pts.push([px,py]);px+=Math.cos(a)*len/n;py+=Math.sin(a)*len/n;}}
+  const tr={type,pts,age:0,life:type==='al'?2.6:type==='mu'?3.2:2.6,w:type==='al'?3.4:type==='mu'?1.0:0.9,seed:rnd()*1000,sh:!!extra.sh};
+  S.tracks.push(tr);S.ions=clamp(S.ions+(type==='al'?0.012:0.004),0,1);S.vap=clamp(S.vap-(type==='al'?0.004:0.0015),0,1);
+  S.cnt[type]++;sfxTrack(type);return tr;
+}
+function edge(){ // random entry point & angle across plate
+  const x=rnd(),y=rnd();return [x,y,rnd()*Math.PI*2];
+}
+function step(dt){
+  S.t+=dt;
+  // ice sublimation
+  if(S.ice>0)S.ice=Math.max(0,S.ice-dt*(0.0035+(S.lid?0.002:0)));
+  const target=S.ice>0.05?-74+(S.lid?14:0)+ (S.ice<0.25?(0.25-S.ice)*120:0):room;
+  S.T+= (target-S.T)*(1-Math.exp(-dt/14));
+  // evaporation from felt (top is room temp)
+  const ev=S.alc>0?Math.min(S.alc,dt*0.035*(S.lid?3:1)):0;S.alc-=ev;
+  // vapor approaches what the wet felt can supply; cold floor condenses some, open lid lets it escape
+  const cond=S.T<-20?0.12*clamp((-S.T-20)/50,0,1):0;
+  const vt=clamp(S.alc/20,0,1.25)*(S.lid?0.15:1)-cond;
+  S.vap=clamp(S.vap+(vt-S.vap)*(1-Math.exp(-dt/12)),0,1.25);
+  // fog: too much vapor rains out, ions make background mist when not cleared
+  const over=clamp((S.vap-0.85)/0.3,0,1)+clamp((S.alc-30)/12,0,1)*0.6;
+  S.ions=clamp(S.ions+dt*(0.01)-(S.clr?dt*0.08:0),0,1);
+  const coldF=clamp((-S.T-10)/30,0,1);const ftarget=clamp(over*coldF+S.ions*0.6,0,1)*(layer()>1?1:0.3);S.fog+=(ftarget-S.fog)*(1-Math.exp(-dt/3));
+  // events
+  const L=layer();
+  if(L>1.5){
+    const rate=dt*(1.3);if(rnd()<rate){const [x,y,a]=edge();addTrack('mu',x-Math.cos(a)*0.3,y-Math.sin(a)*0.3,a,{q:rnd()<0.55?1:-1});}
+    if(rnd()<dt*0.9){const [x,y,a]=edge();addTrack('e',x,y,a);}
+    if(rnd()<dt*0.08){const [x,y,a]=edge();addTrack('al',x,y,a);}
+    if(S.src&&rnd()<dt*4.5){addTrack('al',S.src_x,S.src_y,rnd()*Math.PI*2);}
+    S.showerCD-=dt;
+    if(S.showerCD<=0){S.showerCD=45+rnd()*60;const a=rnd()*Math.PI*2;const n=5+Math.floor(rnd()*7);for(let i=0;i<n;i++){addTrack('mu',0.2+rnd()*0.6-Math.cos(a)*0.4,0.2+rnd()*0.6-Math.sin(a)*0.4,a+(rnd()-0.5)*0.05,{q:1,sh:true});}S.cnt.mu-=n;S.cnt.sh++;toast('空気シャワー！ '+n+'本が同時に');sfxShower();}
+  }
+  for(const tr of S.tracks)tr.age+=dt;
+  S.tracks=S.tracks.filter(t=>t.age<t.life);
+}
+function act(name,arg){
+  if(name==='ice'){if(S.ice>=2){toast('もう入りません（最大2kg）');return;}S.ice=Math.min(2,S.ice+0.5);sfxThud();}
+  if(name==='alc'){S.alc=Math.min(48,S.alc+8);sfxPour();if(S.alc>30)toast('入れすぎると霧雨になって見えにくくなります');}
+  if(name==='led')S.led=!S.led;
+  if(name==='room')S.room=!S.room;
+  if(name==='mag'){S.mag=!S.mag;sfxClick(0.5);}
+  if(name==='src')S.src=!S.src;
+  if(name==='clr')S.clr=!S.clr;
+  if(name==='lid'){S.lid=!S.lid;if(S.lid)toast('蒸気が逃げ、層が消えていきます');}
+  if(name!=='mag'&&name!=='ice'&&name!=='alc')sfxClick(1);
+  syncButtons();
+}
+window.sim={S,step,act,layer,vis,run:(sec,dt=0.05)=>{for(let t=0;t<sec;t+=dt)step(dt);return {T:S.T,ice:S.ice,alc:S.alc,vap:S.vap,layer:layer(),vis:vis(),fog:S.fog,cnt:{...S.cnt}};}};
+
+// ---------- textures ----------
+function noiseCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const im=g.createImageData(w,h);const d=im.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=fn(x,y);const i=(y*w+x)*4;d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=v[3]??255;}g.putImageData(im,0,0);return c;}
+function vnoise(x,y,s){ // periodic value noise
+  const h=(i,j)=>{let n=Math.sin(((i%s+s)%s)*127.1+((j%s+s)%s)*311.7)*43758.5453;return n-Math.floor(n);};
+  const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return h(xi,yi)*(1-u)*(1-v)+h(xi+1,yi)*u*(1-v)+h(xi,yi+1)*(1-u)*v+h(xi+1,yi+1)*u*v;
+}
+const brushed=noiseCanvas(256,256,(x,y)=>{const n=vnoise(x/2,y/40,128)*0.6+vnoise(x/16,y/16,16)*0.4;const v=5+n*9;return [v,v+1,v+3];});
+const wood=noiseCanvas(256,256,(x,y)=>{const g=Math.sin((y/256*2*Math.PI)*9+vnoise(x/32,y/32,8)*5)*0.5+0.5;const n=vnoise(x/4,y/60,64);const v=g*0.6+n*0.4;return [60+v*50,34+v*30,20+v*18];});
+const felt=noiseCanvas(128,128,(x,y)=>{const n=vnoise(x/3,y/3,43)*0.6+vnoise(x/1.2,y/1.2,107)*0.4;const v=170+n*70;return [v,v,v+6];});
+const fogTex=noiseCanvas(128,128,(x,y)=>{const n=vnoise(x/16,y/16,8)*0.6+vnoise(x/6,y/6,21)*0.4;const dx=(x-64)/64,dy=(y-64)/64;const r=Math.max(0,1-Math.sqrt(dx*dx+dy*dy));return [235,240,245,Math.floor(255*r*r*n)];});
+const drop=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(235,245,255,.55)');gr.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);return c;})();
+let pBrushed,pWood,pFelt;
+
+// ---------- render ----------
+function resize(){const r=stage.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=Math.round(r.width);H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);pBrushed=ctx.createPattern(brushed,'repeat');pWood=ctx.createPattern(wood,'repeat');pFelt=ctx.createPattern(felt,'repeat');}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+function plateRect(){const m=Math.min(W,H);const pad=m*0.1;return {x:pad,y:pad*0.9,w:W-pad*2,h:H-pad*2.1};}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){
+  if(!W)return;
+  const P=plateRect();const t=S.t;
+  // table
+  ctx.fillStyle=pWood;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=S.room?'rgba(255,240,210,0.12)':'rgba(0,0,0,0.55)';ctx.fillRect(0,0,W,H);
+  // vignette lamp pool
+  const vg=ctx.createRadialGradient(W*0.5,H*0.5,Math.min(W,H)*0.2,W*0.5,H*0.5,Math.max(W,H)*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.6)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  // contact shadow of tank
+  ctx.save();ctx.filter='blur(14px)';ctx.fillStyle='rgba(0,0,0,0.7)';rr(P.x-18,P.y-10,P.w+46,P.h+44,18);ctx.fill();ctx.restore();
+  // dry ice fog spilling from base
+  if(S.ice>0.02){ctx.save();ctx.globalAlpha=Math.min(1,S.ice*0.8)*(S.room?0.6:0.45);
+    for(let i=0;i<14;i++){const ph=(t*0.05+i/14)%1;const side=i%2;const x=side?P.x+P.w+ph*60-10:P.x-ph*60-50;const y=P.y+P.h*(0.15+((i*37)%70)/100)+Math.sin(t*0.4+i)*8;const s=60+ph*120;ctx.globalAlpha=Math.min(1,S.ice)*0.5*Math.sin(ph*Math.PI);ctx.drawImage(fogTex,x-s/2+(side?s*0.3:0),y-s/2,s*1.4,s);}
+    for(let i=0;i<10;i++){const ph=(t*0.04+i/10)%1;const x=P.x+P.w*(i/9);const y=P.y+P.h+14+ph*30;const s=70+ph*90;ctx.globalAlpha=Math.min(1,S.ice)*0.45*Math.sin(ph*Math.PI);ctx.drawImage(fogTex,x-s/2,y-s/2,s*1.3,s*0.7);}
+    ctx.restore();}
+  // tank frame: felt band (lid underside seen through glass)
+  ctx.save();rr(P.x-14,P.y-14,P.w+28,P.h+28,16);ctx.fillStyle=pFelt;ctx.fill();
+  const wet=clamp(S.alc/40,0,1);ctx.fillStyle=`rgba(60,70,90,${0.15+wet*0.45})`;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.stroke();ctx.restore();
+  // plate
+  ctx.save();rr(P.x,P.y,P.w,P.h,8);ctx.clip();
+  ctx.fillStyle=pBrushed;ctx.fillRect(P.x,P.y,P.w,P.h);
+  // frost at edges when cold
+  const frost=clamp((-S.T-10)/60,0,1);
+  if(frost>0){const fg=ctx.createLinearGradient(P.x,0,P.x+P.w*0.12,0);fg.addColorStop(0,`rgba(220,235,245,${0.35*frost})`);fg.addColorStop(1,'rgba(220,235,245,0)');ctx.fillStyle=fg;ctx.fillRect(P.x,P.y,P.w*0.12,P.h);
+    const fg2=ctx.createLinearGradient(P.x+P.w,0,P.x+P.w*0.88,0);fg2.addColorStop(0,`rgba(220,235,245,${0.35*frost})`);fg2.addColorStop(1,'rgba(220,235,245,0)');ctx.fillStyle=fg2;ctx.fillRect(P.x+P.w*0.88,P.y,P.w*0.12,P.h);}
+  // LED light wash from left
+  if(S.led){const lg=ctx.createLinearGradient(P.x,0,P.x+P.w,0);lg.addColorStop(0,'rgba(127,227,255,0.09)');lg.addColorStop(0.5,'rgba(127,227,255,0.025)');lg.addColorStop(1,'rgba(127,227,255,0.01)');ctx.fillStyle=lg;ctx.fillRect(P.x,P.y,P.w,P.h);}
+  if(S.room){ctx.fillStyle='rgba(255,245,225,0.16)';ctx.fillRect(P.x,P.y,P.w,P.h);}
+  // magnet shadow
+  if(S.mag){ctx.save();ctx.globalAlpha=0.25;ctx.fillStyle='#000';rr(P.x+P.w*0.3,P.y+P.h*0.3,P.w*0.4,P.h*0.4,30);ctx.fill();ctx.restore();}
+  // source mantle
+  if(S.src){const sx=P.x+S.src_x*P.w,sy=P.y+S.src_y*P.h,s=Math.min(P.w,P.h)*0.045;
+    ctx.save();ctx.fillStyle='rgba(0,0,0,0.6)';ctx.beginPath();ctx.ellipse(sx+4,sy+5,s*1.1,s*0.8,0,0,7);ctx.fill();
+    const mg=ctx.createRadialGradient(sx-s*0.3,sy-s*0.3,1,sx,sy,s);mg.addColorStop(0,'#f4efe2');mg.addColorStop(1,'#b8ad95');ctx.fillStyle=mg;ctx.beginPath();ctx.ellipse(sx,sy,s,s*0.75,0.3,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(120,100,70,0.6)';ctx.lineWidth=1;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(sx-s*0.8,sy+i*s*0.2);ctx.lineTo(sx+s*0.8,sy+i*s*0.2+2);ctx.stroke();}ctx.restore();}
+  // tracks
+  const V=vis();const sc=Math.min(P.w,P.h);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const tr of S.tracks){
+    const grow=clamp(tr.age/0.25,0,1);const fade=1-clamp((tr.age-0.6)/(tr.life-0.6),0,1);
+    const n=Math.floor(tr.pts.length*grow);const diff=1+tr.age*1.6;const fall=tr.age*sc*0.006;
+    const a=V*fade*(tr.type==='al'?0.3:tr.type==='mu'?0.6:0.45);if(a<0.01)continue;
+    ctx.globalAlpha=a;
+    // light falloff from LED side
+    for(let i=0;i<n;i++){const p=tr.pts[i];const jx=Math.sin(tr.seed+i*1.7+tr.age*2)*diff*0.8,jy=Math.cos(tr.seed*1.3+i*2.1)*diff*0.8;
+      const x=P.x+p[0]*P.w+jx,y=P.y+p[1]*P.h+jy+fall;const s=(tr.w*2.2+diff*1.7)*(sc/600)*(0.75+0.5*Math.sin(i*3.3+tr.seed));
+      const lf=S.led?(1.15-0.55*p[0]):1;ctx.globalAlpha=a*lf;ctx.drawImage(drop,x-s,y-s,s*2,s*2);}
+    // head spark while forming
+    if(grow<1&&n>0){const p=tr.pts[n-1];ctx.globalAlpha=V*0.8;ctx.drawImage(drop,P.x+p[0]*P.w-5,P.y+p[1]*P.h-5,10,10);}
+  }
+  ctx.restore();
+  // background mist / rain
+  if(S.fog>0.02){ctx.save();ctx.globalAlpha=S.fog*0.5*(S.led?1:0.3);for(let i=0;i<10;i++){const x=P.x+((i*0.17+t*0.01)%1)*P.w;const y=P.y+((i*0.29+Math.sin(t*0.1+i)*0.05)%1)*P.h;const s=P.w*0.45;ctx.drawImage(fogTex,x-s/2,y-s/2,s,s*0.7);}
+    ctx.globalAlpha=S.fog*0.9*(S.led?1:0.3);ctx.fillStyle='rgba(230,240,250,0.9)';for(let i=0;i<Math.floor(S.fog*140);i++){const x=P.x+((i*0.6180339*7.1)%1)*P.w;const y=P.y+(((i*0.37)+t*(0.15+(i%5)*0.04))%1)*P.h;ctx.fillRect(x,y,1.3,3.5);}ctx.restore();}
+  ctx.restore();
+  // glass walls: highlights
+  ctx.save();ctx.strokeStyle='rgba(200,230,255,0.35)';ctx.lineWidth=3;rr(P.x-2,P.y-2,P.w+4,P.h+4,10);ctx.stroke();
+  const gl=ctx.createLinearGradient(P.x,P.y,P.x+P.w,P.y+P.h);gl.addColorStop(0,'rgba(255,255,255,0.10)');gl.addColorStop(0.35,'rgba(255,255,255,0)');gl.addColorStop(0.62,'rgba(255,255,255,0)');gl.addColorStop(0.66,'rgba(255,255,255,0.06)');gl.addColorStop(0.7,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.fillRect(P.x,P.y,P.w,P.h);ctx.restore();
+  // LED bar on left wall
+  ctx.save();const lx=P.x-26,ly=P.y+P.h*0.15,lh=P.h*0.7;ctx.fillStyle='#1b2028';rr(lx,ly,14,lh,5);ctx.fill();ctx.strokeStyle='#39424f';ctx.lineWidth=1.5;ctx.stroke();
+  for(let i=0;i<10;i++){const y=ly+10+i*(lh-20)/9;ctx.fillStyle=S.led?'#d8fbff':'#2a3440';ctx.beginPath();ctx.arc(lx+7,y,3.4,0,7);ctx.fill();if(S.led){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(lx+7,y,0,lx+7,y,26);g.addColorStop(0,'rgba(127,227,255,0.6)');g.addColorStop(1,'rgba(127,227,255,0)');ctx.fillStyle=g;ctx.fillRect(lx-20,y-26,54,52);ctx.globalCompositeOperation='source-over';}}
+  ctx.restore();
+  // magnet label
+  if(S.mag){ctx.save();ctx.font='700 12px "Zen Kaku Gothic New"';ctx.fillStyle='rgba(255,181,71,0.9)';ctx.fillText('磁石 ON：電荷で曲がる向きが変わります',P.x+10,P.y+P.h-10);ctx.restore();}
+  // thermometer probe text
+  ctx.save();ctx.font='700 13px "Zen Kaku Gothic New"';ctx.fillStyle='rgba(233,238,242,0.75)';ctx.fillText(`板 ${fmtT(S.T)}`,P.x+P.w-74,P.y-22);ctx.restore();
+}
+function fmtT(v){return (v<0?'−':'')+Math.abs(Math.round(v))+'℃';}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function setBar(id,f){$(id).firstElementChild.style.width=(clamp(f,0,1)*100).toFixed(1)+'%';}
+function ui(){
+  setBar('bT',clamp((20-S.T)/95,0,1));$('vT').textContent=fmtT(S.T);
+  setBar('bI',S.ice/2);$('vI').textContent=S.ice.toFixed(2)+'kg';
+  setBar('bA',S.alc/48);$('vA').textContent=Math.round(S.alc)+'ml';$('bA').className='bar'+(S.alc>30?' am':'');
+  const L=layer();setBar('bL',L/28);$('vL').textContent=L.toFixed(1)+'mm';
+  setBar('bF',S.fog);$('vF').textContent=Math.round(S.fog*100)+'%';
+  $('cM').textContent=S.cnt.mu;$('cE').textContent=S.cnt.e;$('cAl').textContent=S.cnt.al;$('cS').textContent=S.cnt.sh;
+  let msg='観測できます。霧の線が流れていきます',lv='';
+  if(S.lid){msg='ふたが開いています。蒸気が逃げています';lv='bad';}
+  else if(S.ice<=0.02&&S.T>-25){msg='ドライアイスが尽きて板がぬるくなりました';lv='bad';}
+  else if(S.T>-25){msg='板が冷えるのを待っています（−25℃以下で見え始めます）';lv='warn';}
+  else if(S.alc<1&&S.vap<0.15){msg='アルコールが切れて蒸気が足りません';lv='bad';}
+  else if(S.vap<0.15){msg='蒸気が少なめです。アルコールを足しましょう';lv='warn';}
+  else if(!S.led){msg='暗くて線が見えません。横のライトを点けてください';lv='warn';}
+  else if(S.fog>0.45){msg=S.clr?'蒸気が多すぎて霧雨が降っています':'イオンがたまってもやもや。静電クリアを入れましょう';lv='warn';}
+  else if(S.room){msg='部屋が明るく、線がかすんで見えます';lv='warn';}
+  else if(S.ice<0.3&&S.ice>0.02){msg='ドライアイスが残りわずかです';lv='warn';}
+  $('stxt').textContent=msg;$('status').className='status '+lv;
+}
+function syncButtons(){for(const k of['led','room','mag','src','clr','lid'])$(k).setAttribute('aria-pressed',S[k]);}
+for(const k of['ice','alc','led','room','mag','src','clr','lid'])$(k).addEventListener('click',()=>act(k));
+cv.addEventListener('pointerdown',e=>{if(!S.src){toast('「古いガスマントル」を置くと、タップした場所に動かせます');return;}const r=cv.getBoundingClientRect();const P=plateRect();const x=(e.clientX-r.left-P.x)/P.w,y=(e.clientY-r.top-P.y)/P.h;if(x<0||x>1||y<0||y>1)return;S.src_x=clamp(x,0.04,0.96);S.src_y=clamp(y,0.04,0.96);sfxClick(0.7);});
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600);}
+
+// ---------- audio ----------
+let AC=null,on=false,hiss=null;
+function initAudio(){try{AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2;const b=AC.createBuffer(1,len,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=3000;f.Q.value=0.6;const g=AC.createGain();g.gain.value=0;src.connect(f).connect(g).connect(AC.destination);src.start();hiss=g;AC._noise=b;}catch(e){AC=null;}}
+function nburst(freq,q,dur,vol,type='bandpass'){if(!on||!AC)return;const s=AC.createBufferSource();s.buffer=AC._noise;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();const n=AC.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+0.01);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);s.connect(f).connect(g).connect(AC.destination);s.start(n,Math.random());s.stop(n+dur+0.05);}
+function tone(fr,dur,vol,type='sine'){if(!on||!AC)return;const o=AC.createOscillator();o.type=type;o.frequency.value=fr;const g=AC.createGain();const n=AC.currentTime;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);o.connect(g).connect(AC.destination);o.start();o.stop(n+dur+0.05);}
+function sfxTrack(type){if(vis()<0.1)return;if(type==='al')nburst(900,1.2,0.25,0.12);else nburst(5200,2,0.18,0.05);}
+function sfxShower(){[880,1175,1568,2093].forEach((f,i)=>setTimeout(()=>tone(f,0.9,0.06),i*90));}
+function sfxThud(){tone(70,0.3,0.25);nburst(400,0.8,0.25,0.15,'lowpass');}
+function sfxPour(){for(let i=0;i<6;i++)setTimeout(()=>tone(400+Math.random()*500,0.08,0.05),i*70);}
+function sfxClick(v){nburst(2400,4,0.04,0.1*v);}
+$('snd').addEventListener('click',()=>{if(!AC)initAudio();if(!AC)return;on=!on;try{AC.resume();}catch(e){}$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'♪ 音あり':'♪ 音を出す';});
+
+// ---------- loop ----------
+let last=performance.now(),acc=0;
+for(let i=0;i<70;i++)step(0.05); // open mid-use with tracks
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;step(dt);draw();if((acc+=dt)>0.15){ui();acc=0;}
+  if(hiss&&on)hiss.gain.value=0.02*Math.min(1,S.ice)*(S.lid?2:1);else if(hiss)hiss.gain.value=0;
+  requestAnimationFrame(loop);}
+resize();syncButtons();ui();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

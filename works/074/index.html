@@ -1,0 +1,319 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>里山の養蜂箱</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby, warm and crafted
+   IDEA a beekeeper's year in a satoyama orchard: smoker, hive tool, frames, honey jars
+   PICTURE the hive in its orchard, drawn large on canvas, bees and smoke moving; frame view opens over it
+   COLOUR honey amber ground accents, wax cream, deep propolis brown ink, leaf green
+   TYPE Shippori Mincho for the name, Zen Maru Gothic for working text
+   LAYOUT laptop: scene left wide, tools+gauges right column; phone: title, scene, tool grid, gauges */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead4,#1b140c);--ink:light-dark(#3a2614,#f3e6c8);--panel:light-dark(#fffaf0,#2a1f13);--edge:light-dark(#d8c49c,#4c3a24);--amber:#e09a12;--amber2:light-dark(#b8740a,#f2b53a);--leaf:light-dark(#3f6b2e,#8cc06a);--red:light-dark(#b8361e,#ff7a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--panel);border:1.5px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{border-color:var(--amber)}
+.home svg{width:22px;height:22px}
+h1{font:800 clamp(28px,4vw,42px)/1.05 "Shippori Mincho",serif;letter-spacing:-.02em;margin:0}
+.sub{font-size:14px;opacity:.8;flex-basis:100%;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.fig{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;border:1.5px solid var(--edge);background:#7aa0b8;touch-action:manipulation}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(30,20,10,.62);color:#fff4da;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,20,10,.78);color:#fff4da;padding:8px 16px;border-radius:12px;font-size:15px;font-weight:700;max-width:92%;text-align:center;transition:opacity .4s}
+.side{display:grid;gap:12px}
+.panel{background:var(--panel);border:1.5px solid var(--edge);border-radius:16px;padding:12px}
+.panel h2{font:700 15px/1.2 "Zen Maru Gothic";margin:0 0 8px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tools button,.row button{font:700 15px/1.2 "Zen Maru Gothic";min-height:48px;border-radius:12px;border:1.5px solid var(--edge);background:light-dark(#fff3d6,#3a2a16);color:var(--ink);cursor:pointer;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:left}
+.tools button:hover,.row button:hover{border-color:var(--amber)}
+.tools button:active,.row button:active{transform:translateY(1px)}
+.tools button[aria-pressed=true]{background:var(--amber);color:#2a1606;border-color:#8a5a08}
+.tools button:focus-visible,.row button:focus-visible,.home:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ic{width:26px;height:26px;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{min-height:44px;flex:1 1 auto;justify-content:center}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.g{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.bar{height:12px;border-radius:6px;background:light-dark(#efe2c4,#3a2c1a);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--amber);transition:width .3s}
+.g b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.state{font-weight:700;font-size:15px;margin:8px 0 0}
+.log{font-size:14px;max-height:150px;overflow:auto;margin:0;padding-left:1.1em}
+.log li{margin:2px 0}
+.tot{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.tot span b{font-size:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:4/3.4}}
+@media(max-width:520px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tools button{font-size:14px}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+    <h1>里山の養蜂箱</h1>
+    <p class="sub">春に分けてもらった群れを、1年かけて育てます。煙・ふた・巣枠・砂糖水・スズメバチ対策で、蜂のようすと蜜の量が変わります。</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="fig" id="fig"><canvas id="cv"></canvas>
+        <div class="hud"><span class="chip" id="hDate"></span><span class="chip" id="hWeather"></span><span class="chip" id="hOut"></span></div>
+        <div class="toast" id="toast" style="opacity:0"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="pause" aria-pressed="false">一時停止</button>
+        <button id="sp1" aria-pressed="true">ふつう</button>
+        <button id="sp4" aria-pressed="false">早送り</button>
+        <button id="snd" aria-pressed="false">音：オフ</button>
+        <button id="reset">はじめから</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel"><h2>道具</h2>
+        <div class="tools">
+          <button id="tSmoke"><svg class="ic" viewBox="0 0 26 26"><rect x="7" y="9" width="10" height="14" rx="2" fill="#a8a8a8" stroke="#555"/><path d="M9 9l2-4h4l1 4" fill="#777"/><path d="M14 4c3-3 7-1 6 2" stroke="#999" fill="none" stroke-width="2"/></svg>燻煙器で煙</button>
+          <button id="tLid" aria-pressed="false"><svg class="ic" viewBox="0 0 26 26"><rect x="4" y="12" width="18" height="10" fill="#e8d2a0" stroke="#7a5a2a"/><path d="M3 10l10-5 10 5z" fill="#9aa" stroke="#566"/></svg>ふたを開ける</button>
+          <button id="tHarvest"><svg class="ic" viewBox="0 0 26 26"><path d="M7 8h12v13a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z" fill="#f2b53a" stroke="#8a5a08"/><rect x="6" y="5" width="14" height="4" rx="1" fill="#c88a2a"/></svg>採蜜する</button>
+          <button id="tFeed"><svg class="ic" viewBox="0 0 26 26"><path d="M6 10h14l-2 13H8z" fill="#dff0ff" stroke="#4a6a8a"/><path d="M8 15h10" stroke="#9cc"/></svg>砂糖水 2kg</button>
+          <button id="tSuper"><svg class="ic" viewBox="0 0 26 26"><rect x="5" y="4" width="16" height="8" fill="#e8d2a0" stroke="#7a5a2a"/><rect x="5" y="13" width="16" height="9" fill="#d8bc84" stroke="#7a5a2a"/></svg>継箱をのせる</button>
+          <button id="tTrap" aria-pressed="false"><svg class="ic" viewBox="0 0 26 26"><rect x="6" y="5" width="14" height="17" rx="2" fill="#ffe08a" stroke="#8a6a1a"/><ellipse cx="13" cy="14" rx="4" ry="2.4" fill="#e07a10" stroke="#222"/></svg>スズメバチ捕獲器</button>
+          <button id="tShade" aria-pressed="false"><svg class="ic" viewBox="0 0 26 26"><path d="M3 8h20" stroke="#8a6a3a" stroke-width="3"/><path d="M5 8v14M9 8v14M13 8v14M17 8v14M21 8v14" stroke="#c8a060" stroke-width="2"/></svg>よしずで日よけ</button>
+          <button id="tTap"><svg class="ic" viewBox="0 0 26 26"><path d="M6 20l9-9" stroke="#666" stroke-width="3"/><rect x="14" y="5" width="7" height="7" rx="1" fill="#bbb" stroke="#555"/></svg>巣箱をたたく</button>
+        </div>
+      </div>
+      <div class="panel"><h2>群れのようす</h2>
+        <div class="g"><span>働き蜂</span><span class="bar"><i id="bP"></i></span><b id="vP"></b></div>
+        <div class="g"><span>幼虫・さなぎ</span><span class="bar"><i id="bB"></i></span><b id="vB"></b></div>
+        <div class="g"><span>貯蜜</span><span class="bar"><i id="bH"></i></span><b id="vH"></b></div>
+        <div class="g"><span>蜜蓋の割合</span><span class="bar"><i id="bC"></i></span><b id="vC"></b></div>
+        <div class="g"><span>巣の中の温度</span><span class="bar"><i id="bT"></i></span><b id="vT"></b></div>
+        <div class="g"><span>機嫌</span><span class="bar"><i id="bA"></i></span><b id="vA"></b></div>
+        <p class="state" id="state"></p>
+        <div class="tot"><span>採れた蜜 <b id="vHarv">0</b> kg</span><span>刺された <b id="vSting">0</b> 回</span><span>巣箱 <b id="vBox">1</b> 段</span></div>
+      </div>
+      <div class="panel"><h2>養蜂日誌</h2><ul class="log" id="log"></ul></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+// ===== シミュレーション（1日単位） =====
+const START_DOY=110; // 4月20日ごろ
+const R=(()=>{let s=20261208;return()=>(s=s*16807%2147483647)/2147483647})();
+function fresh(){return{day:0,P:12,B:5,HU:1,HR:4,syrup:0,boxes:1,smoke:0,lid:false,lidT:0,A:.25,Tin:34.5,trap:false,shade:false,hornets:0,harvested:0,stings:0,weather:'晴れ',Tout:16,dead:false,swarmed:0,lastHarvestNote:'',flow:0,heat:0,chill:0,hunger:0}}
+let S=fresh();
+const doy=d=>(START_DOY+d)%360;
+const month=d=>Math.floor(doy(d)/30)+1, dayOfM=d=>Math.floor(doy(d)%30)+1;
+const season=d=>{const m=month(d);return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'};
+function flowOf(d){const x=doy(d);const g=(c,w,h)=>h*Math.exp(-(((x-c)/w)**2));return g(130,28,1.0)+g(175,18,.45)+g(255,25,.5)+g(95,12,.3)}
+function toutOf(d){return 16-13*Math.cos(2*Math.PI*(doy(d)-25)/360)}
+const log=[];function note(s){log.unshift(`${month(S.day)}月${dayOfM(S.day)}日　${s}`);if(log.length>40)log.pop();renderLog()}
+function step(dt){ // dt: 日
+  if(S.dead)return;S.day+=dt;
+  const Tb=toutOf(S.day);
+  if(Math.floor(S.day)!==Math.floor(S.day-dt)){const r=R();S.weather=r<.22?'雨':r<.45?'くもり':'晴れ';S.wn=(R()-.5)*6}
+  S.Tout=Tb+(S.wn||0)+(S.weather==='晴れ'?2:-1);
+  const fly=S.weather!=='雨'&&S.Tout>11&&S.Tout<36;
+  S.flow=flowOf(S.day);
+  // 巣の温度：蜂が多いほど34.5℃に保てる
+  const ctrl=Math.min(1,S.P/6);let target=34.5;
+  if(S.Tout>31){target=34.5+(S.Tout-31)*(S.shade?.2:.9)*(1.2-ctrl*.4)}
+  let Tin=lerp(S.Tout,target,ctrl*.97+.02);
+  if(S.lid)Tin=lerp(Tin,S.Tout,.6);
+  if(season(S.day)==='winter'&&S.B<.5)Tin=lerp(S.Tout,22,ctrl); // 冬は蜂球
+  if(S.shade&&S.Tout<12)Tin-=1.2;
+  S.Tin=lerp(S.Tin,Tin,Math.min(1,dt*6));
+  S.heat=Math.max(0,S.Tin-36);S.chill=S.B>.5?Math.max(0,32-S.Tin):0;
+  // 産卵
+  const m=month(S.day);const lay=(m>=3&&m<=8?1:m===9?.6:m===10?.3:m===2||m===11?.1:0)*(S.HR+S.HU>1.5?1:.2)*Math.min(1,S.P/8)*Math.max(0,1-S.heat*.4)*(S.boxes*35>S.P+S.B*.8?1:.4);
+  const L=1.2*lay; // 千匹/日
+  const broodLoss=S.B*(S.heat*.05+S.chill*.04+(S.smoke>.8?.05:0)+(S.hunger?.1:0));
+  const emerge=S.B/21;
+  S.B=Math.max(0,S.B+(L-emerge-broodLoss)*dt);
+  const life=m>=4&&m<=9?35:m===10||m===3?60:150;
+  const hornetKill=S.hornets*.12*(S.trap?.2:1);
+  S.P=Math.max(0,S.P+(emerge-S.P/life-hornetKill-(S.hunger?S.P*.05:0))*dt);
+  // 蜜
+  const forage=fly?S.flow*S.P*.05*(1-S.A*.3)*(S.heat>0?.6:1):0;
+  S.HU+=forage*dt;
+  const ripe=S.HU/(S.flow>.4?7:4);S.HU-=ripe*dt;S.HR+=ripe*dt;
+  let cons=(.005*S.P+.004*S.B)*(season(S.day)==='winter'?.4:1)*dt;
+  const fromR=Math.min(S.HR,cons);S.HR-=fromR;cons-=fromR;const fromU=Math.min(S.HU,cons);S.HU-=fromU;cons-=fromU;
+  S.syrup=Math.max(0,S.syrup-fromR*.3);
+  if(cons>1e-4&&!S.hunger){S.hunger=1;note('貯蜜が尽きました。蜂がうえ始めています。')} else if(cons<=1e-4)S.hunger=0;
+  // スズメバチ（8〜10月）
+  const x=doy(S.day);
+  if(x>=215&&x<=305){if(R()<dt*(S.trap?.25:.9))S.hornets=Math.min(6,S.hornets+1);}
+  S.hornets=Math.max(0,S.hornets-dt*(S.trap?1.6:.35));
+  if(x<215||x>305)S.hornets=Math.max(0,S.hornets-dt*2);
+  // 機嫌
+  const base=.18+S.hornets*.08+(S.flow<.1&&season(S.day)!=='winter'?.12:0)+(S.hunger?.2:0);
+  S.A=clamp(lerp(S.A,base,dt*3)-S.smoke*.03,0,1);
+  // 分蜂：春に混み合うと半分が出ていく
+  if(season(S.day)==='spring'&&S.P+S.B>S.boxes*36&&S.swarmed<1&&R()<dt*.6){S.swarmed++;const g=S.P*.5;S.P-=g;S.HR*=.75;note(`分蜂！ 約${Math.round(g)}千匹が女王といっしょに飛び立ちました。継箱で場所を広げると防げます。`);toast('分蜂が起きました');sfx('swarm')}
+  if(S.P<1.2){S.dead=true;note('群れがいなくなりました。「はじめから」でもう一度育てられます。');toast('群れが消えてしまいました')}
+}
+// ===== 操作 =====
+const act={
+  smoke(){S.smoke=Math.min(1.2,S.smoke+.45);puff(10);sfx('smoke');if(S.smoke>1)note('煙が多すぎて、蜂が騒ぎ幼虫が弱ります。')},
+  lid(){S.lid=!S.lid;sfx('lid');if(S.lid){if(S.smoke<.25){S.A=Math.min(1,S.A+.45);note('煙なしで開けたので、蜂が怒って飛び出しました。')}else note('ふたを開けて巣枠を引き出しました。');if(season(S.day)==='winter')note('冬に開けると巣が冷えてしまいます。')}else note('ふたを閉じました。')},
+  harvest(){
+    const tot=S.HR+S.HU;const take=Math.max(0,tot-6)*.7;
+    if(!S.lid){toast('先にふたを開けてください');return 0}
+    if(take<.5){toast('採れるほどの蜜がありません');note('採蜜を見送りました（貯蜜が少ない）。');return 0}
+    const cap=S.HR/tot;const syr=S.syrup/Math.max(.1,S.HR);
+    S.HR-=take*cap;S.HU-=take*(1-cap);S.syrup*=(1-take/tot);S.harvested+=take;sfx('honey');
+    let q=cap>=.8?'蜜蓋がしっかりした、濃い蜜です。':'蜜蓋が少なく水っぽい蜜。発酵しやすくなります。';
+    if(syr>.15)q+=' 砂糖水が混ざっています。';
+    note(`採蜜 ${take.toFixed(1)}kg。${q}`);toast(`${take.toFixed(1)}kg 採れました`);
+    if(S.HR+S.HU<10&&doy(S.day)>240)note('冬を越すには10kgほどの蜜が必要です。');
+    return take},
+  feed(){S.HU+=2;S.syrup+=2;sfx('pour');note(S.flow>.4?'花の多い時期の砂糖水は、蜜に混ざってしまいます。':'砂糖水を2kgあげました。');},
+  super(){if(S.boxes>=3){toast('これ以上は重ねられません');return}S.boxes++;sfx('lid');note(`継箱をのせて${S.boxes}段にしました。`);if(season(S.day)==='winter'){note('冬に広げると、蜂が巣を暖めきれません。');S.Tin-=2}},
+  trap(){S.trap=!S.trap;sfx('click');note(S.trap?'スズメバチ捕獲器を置きました。':'捕獲器を外しました。')},
+  shade(){S.shade=!S.shade;sfx('click');note(S.shade?'よしずで日よけをしました。':'よしずを外しました。')},
+  tap(){S.A=Math.min(1,S.A+.25);sfx('tap');shake=.4;for(let i=0;i<8;i++)spawnBee(true);note('巣箱をたたくと、門番の蜂が飛び出してきます。')}
+};
+function sting(){S.stings++;sfx('sting');toast('チクッ！ 刺されました');stingFx=.5}
+window.beeSim={get state(){return S},step,act,reset(){S=fresh();log.length=0;note('春の里山に巣箱を置きました。')},flowOf,toutOf,doy};
+
+// ===== 描画 =====
+const lerp=(a,b,x)=>a+(b-a)*x,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const cv=document.getElementById('cv'),fig=document.getElementById('fig');let ctx=cv.getContext('2d'),W=800,H=550,DPR=1;
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function noise(size,per,oct,seed,str=1){const c=mk(size,size),g=c.getContext('2d'),im=g.createImageData(size,size);let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;const v=new Float32Array(size*size);let a=1,t=0;
+  for(let o=0;o<oct;o++){const p=per<<o,gr=new Float32Array(p*p).map(r);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const fx=x/size*p,fy=y/size*p,x0=fx|0,y0=fy|0;let tx=fx-x0,ty=fy-y0;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);const A=gr[(y0%p)*p+x0%p],B=gr[(y0%p)*p+(x0+1)%p],C=gr[((y0+1)%p)*p+x0%p],D=gr[((y0+1)%p)*p+(x0+1)%p];v[y*size+x]+=a*lerp(lerp(A,B,tx),lerp(C,D,tx),ty)}t+=a;a*=.5}
+  for(let i=0;i<size*size;i++){const k=clamp(((v[i]/t)-.5)*str+.5,0,1);im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=0;im.data[i*4+3]=k*255}g.putImageData(im,0,0);return c}
+const NZ=noise(256,4,4,7,1.6),GRAIN=noise(128,64,1,9,2);
+// 木目（横に引き伸ばした縞）
+const WOOD=(()=>{const c=mk(512,128),g=c.getContext('2d');g.fillStyle='#e7cf9c';g.fillRect(0,0,512,128);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<70;i++){const y=r()*128;g.strokeStyle=`rgba(${120+r()*40},${80+r()*30},40,${.12+r()*.25})`;g.lineWidth=.6+r()*2.2;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=16)g.lineTo(x,y+Math.sin(x*.012+i)*3*r()+Math.sin(x*.05)*.8);g.stroke()}for(let i=0;i<4;i++){const x=r()*512,y=r()*128;g.strokeStyle='rgba(110,70,30,.4)';for(let k=1;k<6;k++){g.beginPath();g.ellipse(x,y,k*5,k*2,0,0,7);g.stroke()}}g.globalAlpha=.35;g.drawImage(NZ,0,0,512,128);return c})();
+const SMOKE=(()=>{const c=mk(128,128),g=c.getContext('2d');const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(235,235,230,.9)');gr.addColorStop(1,'rgba(235,235,230,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-out';g.globalAlpha=.7;g.drawImage(NZ,0,0,128,128);return c})();
+let bgCache=null,bgKey='';
+function seasonCols(se){return{spring:{sky:['#8fc3e6','#e9f2e2'],hill:['#7fa860','#5a8a48','#3e6a32'],tree:'#f7d2dc',tree2:'#eaa2bc',tree3:'#fff0f4',grass:'#6a9a3e'},summer:{sky:['#5aa8e0','#d8eef4'],hill:['#4f8a3a','#3a702c','#2a5a22'],tree:'#4f8a34',tree2:'#2e6022',tree3:'#7aac4a',grass:'#4c8a2a'},autumn:{sky:['#7ab0d8','#f4e2c4'],hill:['#a88a3a','#8a6a2a','#6a4a22'],tree:'#d8662a',tree2:'#e8a02a',tree3:'#b8401e',grass:'#9a8a3a'},winter:{sky:['#9ab4c8','#e8eef2'],hill:['#dfe6ea','#c8d2d8','#aab6c0'],tree:'#6a5a4a',tree2:'#f4f6f8',grass:'#e4eaee'}}[se]}
+function crown(g,x,y,rr,c,se,r){g.strokeStyle='#4a3222';g.lineCap='round';g.lineWidth=Math.max(1.5,rr*.12);g.beginPath();g.moveTo(x,y+rr*1.1);g.lineTo(x,y-rr*.2);g.stroke();
+  if(se==='winter'){g.lineWidth=Math.max(1,rr*.05);for(let j=0;j<7;j++){const a=-Math.PI/2+(r()-.5)*2.2,l=rr*(.5+r()*.6);g.beginPath();g.moveTo(x,y-rr*.1);g.quadraticCurveTo(x+Math.cos(a)*l*.5,y-rr*.1+Math.sin(a)*l*.6,x+Math.cos(a)*l,y-rr*.1+Math.sin(a)*l);g.stroke()}g.fillStyle='rgba(250,252,255,.85)';for(let j=0;j<6;j++){g.beginPath();g.ellipse(x+(r()-.5)*rr,y-rr*.4-r()*rr*.5,rr*.18,rr*.06,0,0,7);g.fill()}return}
+  const pal=[c.tree,c.tree2,c.tree3||c.tree2];for(let j=0;j<46;j++){const a=r()*6.28,d=Math.sqrt(r())*rr;const px=x+Math.cos(a)*d,py=y-rr*.5+Math.sin(a)*d*.8;const lit=(-(px-x)-(py-y+rr*.5))/(rr*2);g.fillStyle=pal[(r()*3)|0];g.globalAlpha=.85;g.beginPath();g.ellipse(px,py,rr*(.16+r()*.1),rr*(.12+r()*.08),r()*3,0,7);g.fill();if(lit>.1){g.fillStyle='rgba(255,255,240,.25)';g.fill()}else if(lit<-.15){g.fillStyle='rgba(20,20,10,.18)';g.fill()}}g.globalAlpha=1}
+function drawBG(){const se=season(S.day),key=se+W+'x'+H;if(key===bgKey)return;bgKey=key;bgCache=mk(W,H);const g=bgCache.getContext('2d'),c=seasonCols(se);
+  const sk=g.createLinearGradient(0,0,0,H*.6);sk.addColorStop(0,c.sky[0]);sk.addColorStop(1,c.sky[1]);g.fillStyle=sk;g.fillRect(0,0,W,H);
+  let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;
+  c.hill.forEach((col,i)=>{const y0=H*(.38+i*.1);g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=W/40)g.lineTo(x,y0-Math.sin(x/W*3+i*2)*H*.05-Math.sin(x/W*9+i)*H*.015);g.lineTo(W,H);g.fill();g.save();g.clip();g.globalAlpha=.25;g.fillStyle=g.createPattern(NZ,'repeat');g.fillRect(0,0,W,H);g.restore();
+    // 木立（花や葉の小さな筆あと）
+    for(let k=0;k<12-i*3;k++){const x=r()*W,y=y0+H*.02+r()*H*.05,rr=(10+i*12+r()*10)*W/800;crown(g,x,y,rr,c,se,r)}});
+  // 手前の地面
+  const gy=H*.78;const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,c.grass);gg.addColorStop(1,'#3a3a22');g.fillStyle=gg;g.fillRect(0,gy,W,H-gy);g.globalAlpha=.35;g.fillStyle=g.createPattern(NZ,'repeat');g.fillRect(0,gy,W,H);g.globalAlpha=1;
+  for(let i=0;i<260;i++){const x=r()*W,y=gy+r()*(H-gy),h=(6+r()*10)*W/800;g.strokeStyle=`rgba(${se==='winter'?'200,210,215':'40,70,25'},.5)`;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*4,y-h);g.stroke()}
+  if(se==='spring'||se==='autumn')for(let i=0;i<26;i++){const x=(i<13?r()*W*.28:W*.72+r()*W*.28),y=H*.86+r()*H*.14,h=H*(.08+r()*.07);g.strokeStyle='#4a7a2a';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+4,y-h*.5,x+(r()-.5)*10,y-h);g.stroke();g.fillStyle=se==='spring'?['#f8d81a','#f0c400','#ffe85a'][i%3]:['#f4a0c8','#ffffff','#e85a9a'][i%3];for(let j=0;j<6;j++){g.beginPath();g.arc(x+(r()-.5)*14*W/800,y-h+(r()-.5)*12*W/800,3.4*W/800,0,7);g.fill()}}
+  if(se!=='winter')for(let i=0;i<40;i++){const x=r()*W,y=gy+r()*(H-gy)*.8;g.fillStyle=se==='autumn'?'#f0c040':['#fff','#f6d0ea','#ffe46a'][i%3];g.beginPath();g.arc(x,y,2.2*W/800,0,7);g.fill()}
+}
+// 巣箱
+function box(g,x,y,w,h,shade=0){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(WOOD,x,y,w,h*1.02);const lg=g.createLinearGradient(x,0,x+w,0);lg.addColorStop(0,'rgba(255,245,220,.25)');lg.addColorStop(.6,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(40,20,0,.35)');g.fillStyle=lg;g.fillRect(x,y,w,h);g.fillStyle='rgba(40,20,0,.25)';g.fillRect(x,y+h-h*.08,w,h*.08);g.restore();g.strokeStyle='rgba(70,40,15,.8)';g.lineWidth=1.5;g.strokeRect(x,y,w,h);
+  // 取っ手のくぼみ
+  g.fillStyle='rgba(50,25,8,.5)';g.beginPath();g.ellipse(x+w*.5,y+h*.32,w*.12,h*.07,0,0,7);g.fill()}
+const bees=[];function spawnBee(guard){const hx=hive.x,hy=hive.ent;bees.push({x:hx+(Math.random()-.5)*hive.w*.6,y:hy,vx:(Math.random()-.5)*2,vy:-1-Math.random(),t:0,life:guard?3:6+Math.random()*4,out:Math.random()<.5,trail:[],guard,ph:Math.random()*6})}
+const smokes=[];function puff(n){for(let i=0;i<n;i++)smokes.push({x:hive.x-hive.w*.55+(Math.random()-.5)*20,y:hive.ent+(Math.random()-.5)*10,vx:.4+Math.random()*.6,vy:-.3-Math.random()*.5,s:.3+Math.random()*.4,a:.8,r:Math.random()*6})}
+let hive={x:0,w:0,ent:0,top:0},shake=0,stingFx=0,t0=performance.now(),last=t0,speed=1,paused=false,stingClock=0;
+function layout(){const r=fig.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=Math.round(r.width);H=Math.round(r.height);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);bgKey=''}
+new ResizeObserver(layout).observe(fig);layout();
+function hornet(g,x,y,t,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(220,230,240,.45)';g.beginPath();g.ellipse(-2,-8+Math.sin(t*60)*2,9,4,-.5,0,7);g.ellipse(3,-8-Math.sin(t*60)*2,9,4,.5,0,7);g.fill();const gr=g.createLinearGradient(-14,0,14,0);gr.addColorStop(0,'#2a1a0a');gr.addColorStop(.4,'#f0a020');gr.addColorStop(.55,'#2a1a0a');gr.addColorStop(.7,'#f0a020');gr.addColorStop(1,'#1a0e04');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,15,6.5,0,0,7);g.fill();g.fillStyle='#f6c040';g.beginPath();g.arc(-15,0,5.5,0,7);g.fill();g.restore()}
+function drawBee(g,b,t){for(let i=0;i<b.trail.length;i++){const p=b.trail[i];g.fillStyle=`rgba(240,180,40,${i/b.trail.length*.25})`;g.beginPath();g.arc(p[0],p[1],1.6,0,7);g.fill()}
+  g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));const s=W/800;g.scale(s,s);g.fillStyle='rgba(230,240,255,.55)';g.beginPath();g.ellipse(0,-3+Math.sin(t*80+b.ph)*1.5,4,2,0,0,7);g.fill();const gr=g.createLinearGradient(-5,0,5,0);gr.addColorStop(0,'#3a2410');gr.addColorStop(.3,'#e8a828');gr.addColorStop(.5,'#3a2410');gr.addColorStop(.7,'#e8a828');gr.addColorStop(1,'#5a3a10');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,5,2.6,0,0,7);g.fill();g.restore()}
+function comb(g,x,y,w,h,t){ // 巣枠の断面
+  g.save();g.fillStyle='rgba(20,12,4,.55)';g.fillRect(0,0,W,H);
+  g.fillStyle='#c89a5a';g.fillRect(x-10,y-14,w+20,h+24);g.fillStyle='#e8c890';g.fillRect(x-10,y-14,w+20,10);
+  const tot=S.HR+S.HU,cap=tot>0?S.HR/tot:0;const cols=22,cr=w/cols/1.75,rows=Math.floor(h/(cr*1.55));
+  const honeyRows=Math.min(rows,Math.round(rows*clamp(tot/(S.boxes*12),0,1)*.9));const broodRows=Math.min(rows-honeyRows,Math.round(rows*clamp(S.B/14,0,.7)));
+  for(let r2=0;r2<rows;r2++)for(let c=0;c<cols;c++){const cx=x+cr*1.75*(c+.5)+(r2%2?cr*.87:0),cy=y+cr*1.55*(r2+.5);if(cx>x+w-cr*.5)continue;
+    let fill='#f2dca0',hl=null;const k=(c*7+r2*13)%10/10;
+    if(r2<honeyRows){fill=k<cap?'#f4e2b0':'#e89a14';hl=k<cap?null:'rgba(255,240,180,.8)'}
+    else if(r2<honeyRows+1&&S.flow>.1){fill=['#f0c020','#e07a20','#c8b040'][(c+r2)%3]}
+    else if(r2<honeyRows+1+broodRows){fill=k<.65?'#c8945a':'#fff6ea'}
+    g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(cx+Math.cos(a)*cr,cy+Math.sin(a)*cr)}g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle='#b8904a';g.lineWidth=1.4;g.stroke();if(hl){g.fillStyle=hl;g.beginPath();g.arc(cx-cr*.3,cy-cr*.3,cr*.22,0,7);g.fill()}}
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalAlpha=.25;g.drawImage(NZ,x,y,w,h);g.restore();
+  const n=Math.min(40,S.P*1.2|0);for(let i=0;i<n;i++){drawBee(g,{x:x+((i*97.3+t*10*(i%3-1))%w+w)%w,y:y+((i*53.1+Math.sin(t+i)*8)%h+h)%h,vx:Math.cos(i+t*.5),vy:Math.sin(i*1.7+t*.4),trail:[],ph:i},t)}
+  g.font=`700 ${Math.max(13,14*W/800)}px "Zen Maru Gothic"`;g.fillStyle='#fff4da';g.fillText(`蜜蓋 ${Math.round(cap*100)}%　白いふた＝熟した蜜／つやつや＝まだ水っぽい蜜／茶色＝さなぎ`,x,y+h+30*W/800);
+  g.restore()}
+function draw(t){drawBG();const g=ctx;g.save();if(shake>0)g.translate(Math.sin(t*70)*shake*6,0);g.drawImage(bgCache,0,0,W,H);
+  const se=season(S.day);const dayL=S.weather==='雨'?.35:S.weather==='くもり'?.15:0;
+  // 巣箱の位置
+  const bw=W*.34,bh=H*.15;hive.w=bw;hive.x=W*.5;const baseY=H*.82;hive.ent=baseY-H*.035;
+  // 影
+  g.fillStyle='rgba(20,15,5,.35)';g.beginPath();g.ellipse(hive.x+bw*.12,baseY+H*.012,bw*.75,H*.025,0,0,7);g.fill();
+  // ブロックの台
+  for(const sx of[-.42,.42]){const x=hive.x+sx*bw-bw*.09;g.fillStyle='#8a8a84';g.fillRect(x,baseY-H*.035,bw*.18,H*.035);g.globalAlpha=.4;g.drawImage(NZ,x,baseY-H*.035,bw*.18,H*.035);g.globalAlpha=1}
+  let top=baseY-H*.035;g.fillStyle='#2a1a0a';g.fillRect(hive.x-bw*.32,top-H*.012,bw*.64,H*.012); // 巣門
+  for(let i=0;i<S.boxes;i++){top-=bh;box(g,hive.x-bw/2,top,bw,bh)}
+  // 屋根
+  const lift=S.lid?bh*.9:0;const rt=top-H*.03-lift;g.save();if(S.lid){g.translate(hive.x+bw*.5,rt);g.rotate(.5);g.translate(-hive.x-bw*.5,-rt)}const rg=g.createLinearGradient(0,rt,0,rt+H*.03);rg.addColorStop(0,'#c8d0d4');rg.addColorStop(1,'#7a8a90');g.fillStyle=rg;g.fillRect(hive.x-bw*.56,rt,bw*1.12,H*.03);g.strokeStyle='#4a5a60';g.strokeRect(hive.x-bw*.56,rt,bw*1.12,H*.03);g.restore();hive.top=top;
+  if(se==='winter'&&!S.lid){g.fillStyle='#f6f8fa';g.beginPath();g.ellipse(hive.x,rt,bw*.58,H*.015,0,Math.PI,0);g.fill()}
+  // 捕獲器
+  if(S.trap){const tx=hive.x+bw*.75,ty=baseY-H*.2;g.strokeStyle='#5a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(tx,ty-H*.08);g.lineTo(tx,ty);g.stroke();g.fillStyle='rgba(255,220,120,.85)';g.fillRect(tx-W*.025,ty,W*.05,H*.08);g.fillStyle='rgba(200,120,20,.8)';g.fillRect(tx-W*.025,ty+H*.05,W*.05,H*.03);g.strokeStyle='#8a6a1a';g.strokeRect(tx-W*.025,ty,W*.05,H*.08)}
+  // よしず
+  if(S.shade){const sx=hive.x-bw*.7,sy=top-H*.12;g.fillStyle='rgba(180,140,80,.9)';for(let i=0;i<22;i++){g.fillRect(sx+i*bw*1.4/22,sy,bw*1.4/22*.7,H*.02)}g.fillStyle='#6a4a2a';g.fillRect(sx,sy+H*.02,3,baseY-sy);g.fillRect(sx+bw*1.4,sy+H*.02,3,baseY-sy)}
+  // 蜂
+  const act2=S.dead?0:(S.weather==='雨'||S.Tout<11?.05:1)*Math.min(1,S.P/20)*(.3+S.flow);
+  if(!S.dead&&Math.random()<act2*.9)spawnBee(false);if(S.lid&&S.A>.4&&Math.random()<S.A*.5)spawnBee(true);if(S.heat>0&&Math.random()<.3)spawnBee(true);
+  for(let i=bees.length-1;i>=0;i--){const b=bees[i];b.t+=1/60;b.trail.push([b.x,b.y]);if(b.trail.length>7)b.trail.shift();
+    if(b.guard){b.vx+=(Math.random()-.5)*.8;b.vy+=(Math.random()-.5)*.8-.02}else{b.vx+=(Math.random()-.5)*.3+(b.out?.05:-.05);b.vy+=(Math.random()-.5)*.3-.03}
+    b.vx*=.96;b.vy*=.96;b.x+=b.vx*2*W/800;b.y+=b.vy*2*H/550;if(b.t>b.life||b.x<-20||b.x>W+20||b.y<-20)bees.splice(i,1);else drawBee(g,b,t)}
+  if(bees.length>160)bees.splice(0,bees.length-160);
+  // スズメバチ
+  for(let k=0;k<Math.round(S.hornets);k++)hornet(g,hive.x-bw*.4+k*bw*.18+Math.sin(t*2+k)*12,hive.ent-H*.06-Math.cos(t*3+k)*8,t,W/800);
+  // 煙（質感スプライト）
+  for(let i=smokes.length-1;i>=0;i--){const s=smokes[i];s.x+=s.vx*W/800;s.y+=s.vy*H/550;s.s+=.012;s.a-=.006;s.r+=.01;if(s.a<=0){smokes.splice(i,1);continue}g.save();g.globalAlpha=s.a*.8;g.translate(s.x,s.y);g.rotate(s.r);const z=s.s*120*W/800;g.drawImage(SMOKE,-z/2,-z/2,z,z);g.restore()}
+  if(S.smoke>.05&&Math.random()<S.smoke*.25)puff(1);
+  // 天気
+  if(dayL){g.fillStyle=`rgba(40,50,70,${dayL})`;g.fillRect(0,0,W,H)}
+  if(S.weather==='雨'){g.strokeStyle='rgba(220,230,255,.45)';g.lineWidth=1;g.beginPath();for(let i=0;i<120;i++){const x=(i*73.7+t*300)%W,y=(i*41.3+t*900)%H;g.moveTo(x,y);g.lineTo(x-4,y+14)}g.stroke()}
+  if(se==='winter'&&S.weather!=='晴れ'){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<80;i++){const x=(i*91.1+Math.sin(t+i)*20)%W,y=(i*57.7+t*40)%H;g.beginPath();g.arc(x,y,2,0,7);g.fill()}}
+  if(S.heat>0){g.fillStyle=`rgba(255,120,40,${Math.min(.18,S.heat*.05)})`;g.fillRect(0,0,W,H)}
+  // 粒子・仕上げ
+  g.globalAlpha=.05;g.fillStyle=g.createPattern(GRAIN,'repeat');g.fillRect(0,0,W,H);g.globalAlpha=1;
+  const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,15,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  if(S.lid)comb(g,W*.08,H*.12,W*.84,H*.5,t);
+  if(stingFx>0){g.fillStyle=`rgba(255,40,20,${stingFx*.5})`;g.fillRect(0,0,W,H)}
+  g.restore()}
+// ===== UI =====
+const $=id=>document.getElementById(id);
+function renderLog(){$('log').innerHTML=log.slice(0,14).map(s=>`<li>${s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</li>`).join('')}
+let toastT=0;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=2.2}
+function ui(){const tot=S.HR+S.HU;$('hDate').textContent=`${month(S.day)}月${dayOfM(S.day)}日（${{spring:'春',summer:'夏',autumn:'秋',winter:'冬'}[season(S.day)]}）`;$('hWeather').textContent=S.weather;$('hOut').textContent=`外 ${S.Tout.toFixed(0)}℃`;
+  const set=(k,v,p,c)=>{$('v'+k).textContent=v;$('b'+k).style.width=clamp(p,0,1)*100+'%';if(c)$('b'+k).style.background=c};
+  set('P',`${(S.P*1000/10000).toFixed(1)}万匹`,S.P/60);set('B',`${(S.B).toFixed(1)}千`,S.B/25);set('H',`${tot.toFixed(1)}kg`,tot/40,tot<6?'#c0461e':null);set('C',`${tot?Math.round(S.HR/tot*100):0}%`,tot?S.HR/tot:0);
+  set('T',`${S.Tin.toFixed(1)}℃`,S.Tin/40,S.Tin>36||(S.B>.5&&S.Tin<32)?'#c0461e':'#3f8a4a');set('A',S.A<.35?'おだやか':S.A<.6?'ざわざわ':'いらいら',S.A,S.A>.6?'#c0461e':'#e09a12');
+  $('vHarv').textContent=S.harvested.toFixed(1);$('vSting').textContent=S.stings;$('vBox').textContent=S.boxes;
+  let st=S.dead?'群れはもういません。':S.hunger?'蜜がありません。砂糖水を！':S.heat>0?'暑すぎて蜂が羽で風を送っています。':S.hornets>=1.5?'スズメバチが巣門をねらっています。':S.lid&&season(S.day)==='winter'?'巣が冷えています。早くふたを。':S.flow>.6?'花がたくさん咲いて、蜜がどんどん集まります。':season(S.day)==='winter'?'蜂球になって冬を越しています。':'落ち着いて暮らしています。';$('state').textContent=st;
+  $('tLid').setAttribute('aria-pressed',S.lid);$('tLid').lastChild.textContent=S.lid?'ふたを閉じる':'ふたを開ける';$('tTrap').setAttribute('aria-pressed',S.trap);$('tShade').setAttribute('aria-pressed',S.shade)}
+const on=(id,f)=>$(id).addEventListener('click',()=>{audioInit();f();ui()});
+on('tSmoke',act.smoke);on('tLid',act.lid);on('tHarvest',act.harvest);on('tFeed',act.feed);on('tSuper',act.super);on('tTrap',act.trap);on('tShade',act.shade);on('tTap',act.tap);
+on('pause',()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'再開':'一時停止'});
+on('sp1',()=>{speed=1;$('sp1').setAttribute('aria-pressed',true);$('sp4').setAttribute('aria-pressed',false)});
+on('sp4',()=>{speed=5;$('sp1').setAttribute('aria-pressed',false);$('sp4').setAttribute('aria-pressed',true)});
+on('reset',()=>{beeSim.reset();bees.length=0});
+on('snd',()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'音：オン':'音：オフ';if(AC)AC.resume()});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;audioInit();if(Math.abs(x-hive.x)<hive.w*.6&&y>hive.top-40&&y<H*.85){act.tap();ui()}});
+// ===== 音（Web Audio で合成） =====
+let AC=null,sound=false,buzzG=null;
+function audioInit(){if(AC)return;try{AC=new AudioContext();const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter();buzzG=AC.createGain();o.type='sawtooth';o.frequency.value=215;o2.type='sawtooth';o2.frequency.value=232;f.type='bandpass';f.frequency.value=600;f.Q.value=1.2;buzzG.gain.value=0;o.connect(f);o2.connect(f);f.connect(buzzG).connect(AC.destination);o.start();o2.start()}catch(e){AC=null}}
+function nz(d,fr,q,g0){const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fr;f.Q.value=q;const g=AC.createGain();g.gain.value=g0;s.connect(f).connect(g).connect(AC.destination);s.start();return f}
+function tn(fr,d,type,g0,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=fr;if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(g0,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function sfx(k){if(!AC||!sound)return;try{({smoke:()=>nz(.5,500,.7,.5),lid:()=>{const f=nz(.6,300,4,.6);f.frequency.exponentialRampToValueAtTime(1200,AC.currentTime+.5)},honey:()=>{for(let i=0;i<5;i++)setTimeout(()=>tn(420+i*60,.18,'sine',.2,300),i*110)},pour:()=>nz(.8,900,1.5,.35),click:()=>tn(900,.06,'square',.08),tap:()=>{tn(140,.15,'sine',.6,70);nz(.1,1500,1,.3)},sting:()=>tn(2400,.12,'square',.12,900),swarm:()=>nz(1.6,400,2,.6)})[k]()}catch(e){}}
+// ===== ループ =====
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  if(!paused&&!S.dead){step(dt*speed/6)}
+  S.smoke=Math.max(0,S.smoke-dt*.12);shake=Math.max(0,shake-dt);stingFx=Math.max(0,stingFx-dt);
+  if(S.lid&&S.A>.5&&!paused){stingClock+=dt*(S.A-.45)*1.4;if(stingClock>1){stingClock=0;sting()}}
+  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
+  if(buzzG)buzzG.gain.setTargetAtTime(sound?Math.min(.06,.012+bees.length*.0004+S.hornets*.01):0,AC.currentTime,.2);
+  draw(t);if(((now/250)|0)!==((now-dt*1000)/250|0))ui();requestAnimationFrame(frame)}
+note('春の里山に巣箱を置きました。まず燻煙器で煙をかけてから、ふたを開けてみましょう。');ui();requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

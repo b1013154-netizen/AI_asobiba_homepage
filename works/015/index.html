@@ -1,0 +1,476 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜更けの鍛冶場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* Layout: one-screen workshop. The canvas stage fills the screen; a soot-glass HUD sits on top, tools sit along the bottom like a workbench. */
+:root{
+  --soot:#120e0d; --ash:#2a2421; --smoke:#8d827a; --paper:#efe4d2;
+  --ember:#ff7a1f; --flame:#ffc24a; --steel:#9fb3c4; --danger:#ff4d3a;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-ui:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--soot);color:var(--paper);font-family:var(--f-ui);overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+#app{position:relative;height:100%;display:grid;grid-template-rows:1fr auto}
+#stage{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.home{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;
+  display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;text-decoration:none;
+  color:var(--paper);background:rgba(18,14,13,.62);border:1px solid rgba(239,228,210,.22);backdrop-filter:blur(6px);
+  font:700 13px/1 var(--f-ui);letter-spacing:.04em;min-height:40px}
+.home:hover{border-color:var(--flame);color:var(--flame)}
+.home svg{width:18px;height:18px}
+.title{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:4;text-align:right;pointer-events:none}
+.title h1{margin:0;font:800 clamp(20px,3.2vw,34px)/1.1 var(--f-display);letter-spacing:.12em;color:var(--paper);text-shadow:0 0 18px rgba(255,122,31,.45)}
+.title p{margin:4px 0 0;font-size:12px;color:var(--smoke);letter-spacing:.08em}
+.hud{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:4;
+  display:grid;gap:8px;width:min(270px,46vw);pointer-events:none}
+.g{background:rgba(18,14,13,.58);border:1px solid rgba(239,228,210,.14);border-radius:10px;padding:8px 10px;backdrop-filter:blur(5px)}
+.g .k{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--smoke);letter-spacing:.08em}
+.g .v{font:700 15px/1.2 var(--f-ui);color:var(--paper);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#7a1d0c,var(--ember),var(--flame),#fff6d8)}
+.bar.s i{background:linear-gradient(90deg,#5d6f7d,var(--steel))}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--paper);opacity:.6}
+#msg{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:4;max-width:min(560px,90%);text-align:center;
+  font:700 14px/1.5 var(--f-ui);padding:8px 14px;border-radius:999px;background:rgba(18,14,13,.66);border:1px solid rgba(239,228,210,.16);pointer-events:none}
+#msg.warn{color:#ffd0c8;border-color:rgba(255,77,58,.5)}
+.bench{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+  padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:linear-gradient(#2b201a,#1a1310);border-top:1px solid rgba(255,194,74,.18)}
+button{font:700 14px/1 var(--f-ui);color:var(--paper);background:#3a2b22;border:1px solid rgba(239,228,210,.2);border-radius:10px;
+  padding:12px 14px;min-height:44px;cursor:pointer;letter-spacing:.04em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--flame)}
+button:focus-visible,.home:focus-visible{outline:2px solid var(--flame);outline-offset:2px}
+button.hot{background:linear-gradient(#7a2c10,#4a1a0a);border-color:var(--ember)}
+button.on{background:#5a3a1a;border-color:var(--flame);color:var(--flame)}
+button:disabled{opacity:.4;cursor:default}
+#result[hidden]{display:none}
+#result{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(10,7,6,.55);padding:16px}
+.card{width:min(380px,100%);background:#1d1613;border:1px solid rgba(255,194,74,.3);border-radius:14px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{margin:0 0 4px;font:800 30px/1.2 var(--f-display);letter-spacing:.15em;color:var(--flame)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;margin:16px 0;font-size:14px}
+.card dt{color:var(--smoke)}.card dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.hud{width:min(210px,52vw)}.g{padding:6px 8px}.title p{display:none}button{padding:10px 11px;font-size:13px}}
+</style>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" aria-label="鍛冶場。金床の上の鉄をタップすると槌で打てます"></canvas>
+    <a class="home" href="/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+    <div class="title"><h1>夜更けの鍛冶場</h1><p>熱して、打って、焼きを入れる</p></div>
+    <div class="hud">
+      <div class="g"><div class="k"><span>炉の温度</span><span class="v" id="vF">—</span></div><div class="bar"><i id="bF"></i></div></div>
+      <div class="g"><div class="k"><span>鉄の色・温度</span><span class="v" id="vT">—</span></div><div class="bar"><i id="bT"></i><span class="mark" style="left:46%"></span><span class="mark" style="left:89%"></span></div></div>
+      <div class="g"><div class="k"><span>炭の残り</span><span class="v" id="vC">—</span></div><div class="bar s"><i id="bC"></i></div></div>
+      <div class="g"><div class="k"><span>刃の形</span><span class="v" id="vS">—</span></div><div class="bar s"><i id="bS"></i></div></div>
+    </div>
+    <div id="msg">鉄は金床の上。タップで打てます。まず炉で赤めましょう</div>
+    <div id="result" hidden><div class="card"><h2 id="rTitle">良品</h2><div id="rSub" style="color:var(--smoke);font-size:13px"></div>
+      <dl><dt>刃の形</dt><dd id="rShape"></dd><dt>焼き</dt><dd id="rHard"></dd><dt>ひび</dt><dd id="rCrack"></dd><dt>焼け</dt><dd id="rBurn"></dd></dl>
+      <button id="again" class="hot">もう一本打つ</button></div></div>
+  </div>
+  <div class="bench">
+    <button id="bBellows" class="hot" aria-label="ふいごで風を送る（押している間）">ふいご（長押し）</button>
+    <button id="bCoal">炭をくべる</button>
+    <button id="bMove">炉に入れる</button>
+    <button id="bHammer">大槌に持ち替え</button>
+    <button id="bQuench">焼き入れ</button>
+    <button id="bReset">はじめから</button>
+    <button id="bSound" aria-pressed="false">音：オフ</button>
+  </div>
+</div>
+<script>
+(()=>{
+'use strict';
+// ================= SIMULATION =================
+const N=36, SEGL=11, H0=30, AMB=25;
+const sim={};
+function target(u){return u<0.28?30:lerp(26,7,(u-0.28)/0.72)}
+function lerp(a,b,t){return a+(b-a)*t}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function reset(){
+  Object.assign(sim,{F:420,air:0,fuel:0.75,smother:0,where:'anvil',moveT:1,from:'anvil',
+    T:new Float32Array(N).fill(AMB),h:new Float32Array(N).fill(H0),l:new Float32Array(N).fill(SEGL),
+    stress:new Float32Array(N),burn:new Float32Array(N),hard:new Float32Array(N),scale:new Float32Array(N),
+    broken:false,done:false,quenchT:0,big:false,cool:0,strikes:0,time:0,lastMsg:'',crackLog:0});
+}
+reset();
+function length(){let s=0;for(let i=0;i<N;i++)s+=sim.l[i];return s}
+function shapeScore(){ // compare thickness profile with target along normalized length
+  const L=length();let acc=0,x=0;
+  for(let i=0;i<N;i++){const u=(x+sim.l[i]/2)/L;x+=sim.l[i];acc+=Math.abs(sim.h[i]-target(u))/30*(sim.l[i]/L)}
+  const lenPen=Math.max(0,Math.abs(L-560)/560-0.08);
+  return clamp(1-acc*2.2-lenPen*1.2,0,1)}
+function inForge(){return sim.where==='forge'&&sim.moveT>=1}
+function step(dt){
+  sim.time+=dt; sim.cool=Math.max(0,sim.cool-dt);
+  // --- forge fire: fuel, air, temperature
+  sim.air*=Math.exp(-dt*0.9);
+  sim.smother=Math.max(0,sim.smother-dt*0.25);
+  const burning=sim.fuel>0.01;
+  const goal=burning?(380+sim.fuel*380+sim.air*560)*(1-0.55*sim.smother):AMB;
+  sim.F+=(goal-sim.F)*(1-Math.exp(-dt*(burning?0.55:0.08)));
+  sim.fuel=Math.max(0,sim.fuel-dt*0.003*(1+2.4*sim.air));
+  if(sim.moveT<1)sim.moveT=Math.min(1,sim.moveT+dt*2.6);
+  const T=sim.T,h=sim.h;
+  if(sim.where==='quench'){
+    sim.quenchT+=dt;
+    for(let i=0;i<N;i++){const k=6+18/h[i];T[i]+=(AMB+5-T[i])*(1-Math.exp(-dt*k*0.35))}
+    if(sim.quenchT>1.6)finishQuench();
+  }else{
+    for(let i=0;i<N;i++){
+      if(inForge()){
+        const depth=i<5?0.25:1; // tang sticks out of the coals
+        T[i]+=(sim.F-T[i])*(1-Math.exp(-dt*0.42*depth*(22/Math.max(8,h[i]))));
+      }else{
+        const K=T[i]+273;
+        const loss=0.028*(T[i]-AMB)+1.05e-11*(K*K*K*K-298**4)*(20/Math.max(5,h[i]))+(sim.where==='anvil'?0.012*(T[i]-AMB):0);
+        T[i]-=loss*dt;
+      }
+      if(T[i]>1250){sim.burn[i]+=dt*(T[i]-1250)/200;sim.h[i]=Math.max(3,sim.h[i]-dt*(T[i]-1250)/400);sim.l[i]=SEGL*H0/sim.h[i]*volFix(i)}
+      if(T[i]>550)sim.scale[i]=Math.min(1,sim.scale[i]+dt*0.08);
+    }
+    // conduction along the bar
+    const D=3.2*dt,c=T.slice();
+    for(let i=0;i<N;i++){const a=c[Math.max(0,i-1)],b=c[Math.min(N-1,i+1)];T[i]+=D*(a+b-2*c[i])}
+  }
+}
+function volFix(i){return sim.l[i]*sim.h[i]/(SEGL*H0)} // keeps volume lost to scale
+// strike at fraction u along bar (0..1)
+function strike(u,big){
+  if(sim.done||sim.broken||sim.where!=='anvil'||sim.moveT<1||sim.cool>0)return null;
+  big=big??sim.big; sim.cool=big?0.42:0.24; sim.strikes++;
+  const L=length();let x=0,idx=0;for(let i=0;i<N;i++){if(x+sim.l[i]>=u*L){idx=i;break}x+=sim.l[i];idx=i}
+  const power=big?0.16:0.085; let tmean=0,crack=false,soft=0;
+  for(let j=-3;j<=3;j++){const i=idx+j;if(i<0||i>=N)continue;const w=Math.exp(-(j*j)/(big?4.5:2.2));
+    const t=sim.T[i];tmean+=t*w;
+    const plast=clamp((t-620)/380,0,1);soft=Math.max(soft,plast);
+    const before=sim.h[i];
+    sim.h[i]=Math.max(4,sim.h[i]*(1-power*w*plast));
+    sim.l[i]*=before/sim.h[i];
+    if(t<620){sim.stress[i]+=w*(big?0.42:0.22)*(1-t/620+0.25);if(sim.stress[i]>1&&sim.stress[i]-w*0.4<=1)crack=true}
+    sim.T[i]=Math.min(1350,sim.T[i]+w*(big?6:3)); // work heat
+  }
+  let maxS=0;for(let i=0;i<N;i++)maxS=Math.max(maxS,sim.stress[i]);
+  if(maxS>2.2){sim.broken=true}
+  return {idx,temp:tmean/ (big?3.6:2.6),soft,crack,big,broken:sim.broken}
+}
+function pump(sec){if(!sim.fuel)return;sim.air=Math.min(1,sim.air+sec*1.25)}
+function addCoal(){if(sim.fuel>0.97)return false;sim.fuel=Math.min(1,sim.fuel+0.3);sim.smother=Math.min(1,sim.smother+0.7);sim.F=Math.max(AMB,sim.F-90);return true}
+function toForge(){if(sim.done||sim.broken||sim.where==='forge')return;sim.from=sim.where;sim.where='forge';sim.moveT=0}
+function toAnvil(){if(sim.done||sim.where==='anvil')return;sim.from=sim.where;sim.where='anvil';sim.moveT=0}
+function quench(){if(sim.done||sim.broken||sim.where==='quench')return null;
+  let hot=0,cracked=0;for(let i=5;i<N;i++){if(sim.T[i]>760)hot++;if(sim.T[i]>900&&sim.h[i]<6.5){sim.stress[i]=Math.max(sim.stress[i],1.3);cracked++}}
+  sim.quenchStart=sim.T.slice();sim.from=sim.where;sim.where='quench';sim.moveT=0;sim.quenchT=0;return {hot,cracked}}
+function finishQuench(){if(sim.done)return;for(let i=0;i<N;i++)sim.hard[i]=sim.quenchStart[i]>760?1:0;sim.done=true;sim.where='quench'}
+function report(){
+  const s=shapeScore();let hard=0;for(let i=5;i<N;i++)hard+=sim.hard[i];hard/=N-5;
+  let cracks=0,burn=0;for(let i=0;i<N;i++){if(sim.stress[i]>1)cracks++;burn+=sim.burn[i]}
+  let grade;
+  if(sim.broken)grade='割れ';else if(s>0.82&&hard>0.9&&cracks===0&&burn<0.6)grade='名刀';else if(s>0.62&&hard>0.6&&cracks<=1)grade='良品';else grade='なまくら';
+  return {shape:s,hard,cracks,burn,grade,length:length()}
+}
+window.sim=sim;Object.assign(window,{simStep:step,simStrike:strike,simPump:pump,simAddCoal:addCoal,simToForge:toForge,simToAnvil:toAnvil,simQuench:quench,simReset:reset,simReport:report,simShape:shapeScore});
+
+// ================= TEXTURES =================
+function rnd(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function tileNoise(w,h,cells,oct,seed){ // periodic value noise 0..1
+  const out=new Float32Array(w*h);const r=rnd(seed);let amp=1,tot=0;
+  for(let o=0;o<oct;o++){const c=cells<<o;const g=new Float32Array(c*c);for(let i=0;i<g.length;i++)g[i]=r();
+    for(let y=0;y<h;y++){const fy=y/h*c,y0=Math.floor(fy),ty=fy-y0,sy=ty*ty*(3-2*ty);
+      for(let x=0;x<w;x++){const fx=x/w*c,x0=Math.floor(fx),tx=fx-x0,sx=tx*tx*(3-2*tx);
+        const a=g[(y0%c)*c+x0%c],b=g[(y0%c)*c+(x0+1)%c],d=g[((y0+1)%c)*c+x0%c],e=g[((y0+1)%c)*c+(x0+1)%c];
+        out[y*w+x]+=amp*lerp(lerp(a,b,sx),lerp(d,e,sx),sy)}}
+    tot+=amp;amp*=0.5}
+  for(let i=0;i<out.length;i++)out[i]/=tot;return out}
+function texCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const id=g.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [r,gg,b,a]=fn(x,y);const k=(y*w+x)*4;id.data[k]=r;id.data[k+1]=gg;id.data[k+2]=b;id.data[k+3]=a??255}
+  g.putImageData(id,0,0);return c}
+const TX={};
+function buildTextures(){
+  const n1=tileNoise(256,256,4,5,11),n2=tileNoise(256,256,16,3,12);
+  TX.stone=texCanvas(256,256,(x,y)=>{const bx=Math.floor((x+(Math.floor(y/64)%2)*64)/128),by=Math.floor(y/64);
+    const mx=(x+(Math.floor(y/64)%2)*64)%128,my=y%64;const mortar=(mx<4||my<4);const v=n1[y*256+x]*0.7+n2[y*256+x]*0.3;const tone=0.85+0.3*rnd(bx*31+by*7)();
+    const k=mortar?45+v*20:(60+v*70)*tone;return [k*1.05,k*0.95,k*0.88]});
+  const nw=tileNoise(256,256,4,4,21);
+  TX.wood=texCanvas(256,256,(x,y)=>{const g=Math.sin((y*0.18+nw[y*256+x]*14))*0.5+0.5;const v=0.55+0.45*g*0.6+n2[(y*256+((x*3)&255))]*0.2;return [130*v,82*v,48*v]});
+  TX.iron=texCanvas(256,256,(x,y)=>{const v=n1[y*256+x]*0.6+n2[y*256+x]*0.4;const sp=rnd(x*977+y*131)()>0.985?20:0;const k=38+v*40+sp;return [k*.92,k*.96,k*1.05]});
+  TX.dirt=texCanvas(256,256,(x,y)=>{const v=n1[y*256+x]*0.5+n2[y*256+x]*0.5;const pb=rnd(x*31+y*977)()>0.992?30:0;const k=40+v*45+pb;return [k*1.1,k*0.92,k*0.78]});
+  TX.leather=texCanvas(256,256,(x,y)=>{const v=n2[y*256+x];const c=Math.abs(Math.sin(x*0.3+n1[y*256+x]*9))<.06?-18:0;const k=70+v*40+c;return [k*1.2,k*0.85,k*0.6]});
+  TX.scale=texCanvas(256,256,(x,y)=>{const v=n2[y*256+x];return [255,255,255,Math.max(0,(v-0.45)*400)|0]});
+  // flame & glow sprites
+  TX.flame=document.createElement('canvas');TX.flame.width=64;TX.flame.height=128;{const g=TX.flame.getContext('2d');const gr=g.createRadialGradient(32,92,2,32,80,60);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.25,'rgba(255,170,60,.9)');gr.addColorStop(.6,'rgba(220,70,10,.45)');gr.addColorStop(1,'rgba(120,20,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(32,0);g.bezierCurveTo(60,50,62,110,32,126);g.bezierCurveTo(2,110,4,50,32,0);g.fill()}
+  TX.glow=document.createElement('canvas');TX.glow.width=TX.glow.height=128;{const g=TX.glow.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+  TX.smoke=texCanvas(128,128,(x,y)=>{const d=Math.hypot(x-64,y-64)/64;const v=n1[((y*2)&255)*256+((x*2)&255)];return [150,140,135,Math.max(0,(1-d)*(0.4+v)*120)|0]});
+  // coal chunks
+  const r=rnd(5);TX.coals=[];for(let i=0;i<70;i++){const pts=[];const k=6+Math.floor(r()*4),s=7+r()*11;for(let j=0;j<k;j++){const a=j/k*Math.PI*2+r()*0.4;pts.push([Math.cos(a)*s*(0.7+r()*0.5),Math.sin(a)*s*(0.6+r()*0.4)])}TX.coals.push({x:r(),y:r(),pts,ph:r()*10,sz:s})}
+}
+// ================= RENDER =================
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const light=document.createElement('canvas'),lctx=light.getContext('2d');
+const WW=1000,WH=640; let scale=1,ox=0,oy=0,dpr=1;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.max(1,r.width*dpr|0);cv.height=Math.max(1,r.height*dpr|0);light.width=cv.width>>1;light.height=cv.height>>1;
+  scale=Math.min(cv.width/WW,cv.height/WH);if(cv.width/cv.height<1.1)scale=Math.min(cv.width/(WW*0.82),cv.height/WH);ox=(cv.width-WW*scale)/2;oy=(cv.height-WH*scale)/2+ (cv.width/cv.height<1.1?cv.height*0.08:0)}
+window.addEventListener('resize',resize);
+// layout (world coords)
+const FORGE={x:40,y:300,w:300,h:200}, ANVIL={x:420,y:430,w:330}, TUB={x:800,y:440,w:170,h:150}, FLOOR=560;
+const BAR_Y={anvil:ANVIL.y-2,forge:FORGE.y+96,quench:TUB.y+60};
+function barStart(where){const L=length();if(where==='quench')return TUB.x+TUB.w/2-L*Math.cos(1.2)*0.95;if(where==='forge')return FORGE.x+FORGE.w-L*0.86+40;if(where==='quench')return TUB.x+TUB.w/2-L*0.25-120;return ANVIL.x+ANVIL.w/2-L*0.42}
+function barPose(){const e=easeIO(sim.moveT);const a=sim.from,b=sim.where;const x=lerp(barStart(a),barStart(b),e);const QY=FLOOR-20-length()*Math.sin(1.2)*0.95;const ya=a==='quench'?QY:BAR_Y[a],yb=b==='quench'?QY:BAR_Y[b];const y=lerp(ya,yb,e)-Math.sin(e*Math.PI)*70;
+  const rot=b==='quench'?lerp(a==='quench'?1.2:0,1.2,e):(a==='quench'?lerp(1.2,0,e):0);return {x,y,rot}}
+function easeIO(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function heatColor(T){ // incandescence colour with alpha
+  if(T<480)return [0,0,0,0];const t=clamp((T-480)/820,0,1);
+  const r=lerp(110,255,clamp(t*2.2,0,1)),g=lerp(10,255,clamp((t-0.2)*1.35,0,1)),b=lerp(0,235,clamp((t-0.72)*3.4,0,1));return [r,g,b,clamp((T-480)/260,0,1)]}
+function colorName(T){if(T<480)return'黒';if(T<650)return'暗赤';if(T<750)return'赤';if(T<850)return'桜色';if(T<950)return'橙';if(T<1080)return'黄橙';if(T<1250)return"黄";return"白（焼ける）"}
+const parts=[];// sparks, steam, embers, smoke
+function emit(p){if(parts.length<1400)parts.push(p)}
+let shake=0, hammerAnim=null, pointer={x:560,y:300,inside:false};
+function W2S(){ctx.setTransform(scale,0,0,scale,ox+(Math.random()-.5)*shake*scale,oy+(Math.random()-.5)*shake*scale)}
+function drawBackground(t){
+  ctx.fillStyle=ctx.createPattern(TX.stone,'repeat');ctx.fillRect(-400,-300,WW+800,FLOOR+300);
+  // beams
+  ctx.save();ctx.fillStyle=ctx.createPattern(TX.wood,'repeat');ctx.fillRect(-400,40,WW+800,34);ctx.fillRect(560,40,30,FLOOR-40);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-400,74,WW+800,10);ctx.restore();
+  // tool rack on wall
+  ctx.save();ctx.translate(620,120);for(let i=0;i<4;i++){const x=i*70;ctx.fillStyle='#1b1615';ctx.fillRect(x-3,0,6,10);
+    ctx.save();ctx.translate(x,10);ctx.rotate(Math.sin(t*0.6+i)*0.015);ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');
+    if(i%2){ctx.fillRect(-4,0,8,120);ctx.fillRect(-20,110,40,26)}else{ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(-14,150);ctx.lineTo(-6,150);ctx.lineTo(3,10);ctx.moveTo(3,0);ctx.lineTo(14,150);ctx.lineTo(6,150);ctx.lineTo(-3,10);ctx.fill()}
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(6,4,6,130);ctx.restore()}ctx.restore();
+  // floor
+  ctx.fillStyle=ctx.createPattern(TX.dirt,'repeat');ctx.fillRect(-400,FLOOR,WW+800,400);
+  const fg=ctx.createLinearGradient(0,FLOOR,0,FLOOR+30);fg.addColorStop(0,'rgba(0,0,0,.55)');fg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=fg;ctx.fillRect(-400,FLOOR,WW+800,30);
+}
+function drawForge(t){
+  const f=FORGE;const heat=clamp((sim.F-300)/1000,0,1);
+  // hood & chimney
+  ctx.save();ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');ctx.beginPath();ctx.moveTo(f.x+30,f.y-70);ctx.lineTo(f.x+f.w-30,f.y-70);ctx.lineTo(f.x+f.w*0.62,f.y-230);ctx.lineTo(f.x+f.w*0.62,-20);ctx.lineTo(f.x+f.w*0.38,-20);ctx.lineTo(f.x+f.w*0.38,f.y-230);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.moveTo(f.x+f.w*0.5,f.y-70);ctx.lineTo(f.x+f.w-30,f.y-70);ctx.lineTo(f.x+f.w*0.62,f.y-230);ctx.lineTo(f.x+f.w*0.62,-20);ctx.lineTo(f.x+f.w*0.53,-20);ctx.closePath();ctx.fill();ctx.restore();
+  // hearth body (stone)
+  ctx.save();ctx.fillStyle=ctx.createPattern(TX.stone,'repeat');ctx.fillRect(f.x,f.y,f.w,FLOOR-f.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(f.x+f.w-40,f.y,40,FLOOR-f.y);
+  ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(f.x,f.y,f.w,6);
+  // fire pit
+  ctx.fillStyle='#120807';ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+70,f.w*0.42,48,0,0,7);ctx.fill();ctx.restore();
+  // coals
+  const pit={x:f.x+f.w/2,y:f.y+74};const nC=Math.round(30+sim.fuel*40);
+  for(let i=0;i<nC;i++){const c=TX.coals[i];const x=pit.x+(c.x-.5)*f.w*0.78,y=pit.y+(c.y-.5)*60-(1-Math.abs(c.x-.5)*2)*14;
+    const flick=0.55+0.45*Math.sin(t*(1.3+c.ph*0.2)+c.ph*3)*Math.sin(t*0.7+c.ph);const g=sim.fuel>0.01?clamp(heat*(0.6+0.5*flick)*(1-sim.smother*0.6),0,1):0;
+    ctx.save();ctx.translate(x,y);ctx.beginPath();c.pts.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+    ctx.fillStyle=`rgb(${18+g*40},${16+g*8},${16})`;ctx.fill();
+    ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${255},${90+g*120},${20+g*40},${g*0.9})`;ctx.save();ctx.clip();ctx.fillRect(-c.sz*1.4,-c.sz*0.2,c.sz*3,c.sz*1.6);ctx.restore();
+    ctx.strokeStyle=`rgba(255,${120+g*100},40,${g*0.7})`;ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
+  // flames (sprites, additive)
+  if(sim.fuel>0.01){ctx.save();ctx.globalCompositeOperation='lighter';const nf=8+Math.round(sim.air*14);
+    for(let i=0;i<nf;i++){const ph=i*1.7;const x=pit.x+Math.sin(i*2.3+t*0.8)*f.w*0.3;const hh=(40+heat*90+sim.air*80)*(0.6+0.4*Math.sin(t*7+ph))*(1-sim.smother*0.7);const ww=hh*0.45;
+      ctx.globalAlpha=0.35+0.35*heat;ctx.save();ctx.translate(x,pit.y-6);ctx.rotate(Math.sin(t*3+ph)*0.15);ctx.drawImage(TX.flame,-ww/2,-hh,ww,hh);ctx.restore()}
+    ctx.globalAlpha=0.5+heat*0.5;const gs=280+heat*160;ctx.drawImage(TX.glow,pit.x-gs/2,pit.y-gs/2-20,gs,gs*0.8);ctx.restore()}
+  // front lip
+  ctx.save();ctx.fillStyle=ctx.createPattern(TX.stone,'repeat');ctx.fillRect(f.x-10,f.y+96,f.w+20,26);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(f.x-10,f.y+118,f.w+20,6);ctx.restore();
+  // bellows on left
+  const pumpS=sim.air;const bx=f.x-20,by=f.y+150;ctx.save();ctx.translate(bx,by);
+  const sq=1-Math.min(0.5,pumpS*0.5+Math.max(0,Math.sin(t*9))*pumpS*0.2);
+  ctx.fillStyle=ctx.createPattern(TX.wood,'repeat');ctx.fillRect(-30,-70*sq-12,90,12);ctx.fillRect(-30,0,90,12);
+  ctx.fillStyle=ctx.createPattern(TX.leather,'repeat');ctx.beginPath();ctx.moveTo(-26,-70*sq);for(let k=0;k<=4;k++){ctx.lineTo(-26-(k%2?8:0),-70*sq+k*70*sq/4)}ctx.lineTo(56,0);ctx.lineTo(56,-70*sq);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(20,-70*sq,36,70*sq);ctx.fillStyle='#2a2120';ctx.fillRect(56,-30*sq-6,40,10);ctx.restore();
+}
+function drawLip(){const f=FORGE;ctx.save();ctx.fillStyle=ctx.createPattern(TX.stone,'repeat');ctx.fillRect(f.x-10,f.y+96,f.w+20,26);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(f.x-10,f.y+118,f.w+20,6);ctx.restore()}
+function drawAnvil(){
+  const a=ANVIL;ctx.save();
+  // stump
+  ctx.fillStyle=ctx.createPattern(TX.wood,'repeat');ctx.save();ctx.translate(a.x+a.w/2,0);ctx.beginPath();ctx.moveTo(-90,a.y+62);ctx.lineTo(90,a.y+62);ctx.lineTo(100,FLOOR+6);ctx.lineTo(-100,FLOOR+6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(40,a.y+62,62,FLOOR-a.y-56);ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=2;for(let i=-60;i<=60;i+=30){ctx.beginPath();ctx.moveTo(i,a.y+66);ctx.lineTo(i*1.08,FLOOR);ctx.stroke()}ctx.restore();
+  // contact shadow
+  const sh=ctx.createRadialGradient(a.x+a.w/2,FLOOR+4,10,a.x+a.w/2,FLOOR+4,170);sh.addColorStop(0,'rgba(0,0,0,.6)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.fillRect(a.x,FLOOR-30,a.w,60);
+  // anvil body
+  ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');ctx.beginPath();
+  ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+a.w*0.8,a.y);ctx.quadraticCurveTo(a.x+a.w*1.02,a.y+4,a.x+a.w*1.1,a.y+2);ctx.quadraticCurveTo(a.x+a.w*0.98,a.y+26,a.x+a.w*0.8,a.y+30);
+  ctx.lineTo(a.x+a.w*0.66,a.y+34);ctx.quadraticCurveTo(a.x+a.w*0.6,a.y+50,a.x+a.w*0.68,a.y+62);ctx.lineTo(a.x+a.w*0.3,a.y+62);ctx.quadraticCurveTo(a.x+a.w*0.38,a.y+50,a.x+a.w*0.3,a.y+34);
+  ctx.lineTo(a.x+10,a.y+30);ctx.lineTo(a.x,a.y+30);ctx.closePath();ctx.fill();
+  const lg=ctx.createLinearGradient(0,a.y,0,a.y+62);lg.addColorStop(0,'rgba(255,255,255,.18)');lg.addColorStop(.12,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=lg;ctx.fill();
+  ctx.fillStyle='rgba(200,215,230,.35)';ctx.fillRect(a.x+4,a.y,a.w*0.78,3);ctx.restore()}
+function drawTub(t){
+  const b=TUB;ctx.save();
+  const sh=ctx.createRadialGradient(b.x+b.w/2,FLOOR+4,10,b.x+b.w/2,FLOOR+4,140);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.fillRect(b.x-40,FLOOR-30,b.w+80,60);
+  ctx.fillStyle=ctx.createPattern(TX.wood,'repeat');ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w-12,FLOOR);ctx.lineTo(b.x+12,FLOOR);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2;for(let i=1;i<6;i++){const x=b.x+i*b.w/6;ctx.beginPath();ctx.moveTo(x,b.y);ctx.lineTo(x+(i-3)*-2,FLOOR);ctx.stroke()}
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(b.x+b.w*0.7,b.y,b.w*0.3,FLOOR-b.y);
+  for(const y of[b.y+18,FLOOR-24]){ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');ctx.fillRect(b.x-3,y,b.w+6,10);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(b.x-3,y,b.w+6,2)}
+  // water surface
+  ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+4,b.w/2-4,12,0,0,7);const wg=ctx.createLinearGradient(b.x,0,b.x+b.w,0);const fl=clamp((sim.F-300)/900,0,1);wg.addColorStop(0,`rgba(${60+fl*120},${50+fl*40},40,1)`);wg.addColorStop(1,'#15201f');ctx.fillStyle=wg;ctx.fill();
+  ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,220,170,.25)';ctx.lineWidth=1.2;const rip=sim.where==='quench'?3:1;for(let k=0;k<4;k++){const r=((t*14*rip+k*14)%50);ctx.globalAlpha=1-r/50;ctx.beginPath();ctx.ellipse(b.x+b.w*0.45,b.y+4,r*1.6,r*0.35,0,0,7);ctx.stroke()}ctx.restore();
+  ctx.restore()}
+function barPath(L){}
+function drawBar(t){
+  const p=barPose();const L=length();ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+  // tongs (holding the tang)
+  ctx.save();ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');ctx.translate(4,-10);ctx.rotate(0.12);ctx.fillRect(-170,-4,176,7);ctx.rotate(-0.1);ctx.fillRect(-170,4,176,7);ctx.beginPath();ctx.arc(0,2,6,0,7);ctx.fillStyle='#4a4f58';ctx.fill();ctx.restore();
+  // segments
+  let x=0;const pts=[];for(let i=0;i<N;i++){pts.push([x,sim.h[i]]);x+=sim.l[i]}pts.push([x,sim.h[N-1]]);
+  const top=i=>-pts[i][1];
+  ctx.beginPath();ctx.moveTo(0,0);for(let i=0;i<=N;i++){const xx=pts[i][0],hh=i<N?(i?(sim.h[i-1]+sim.h[i])/2:sim.h[0]):sim.h[N-1]*0.6;ctx.lineTo(xx,-hh)}ctx.lineTo(L+4,-2);ctx.lineTo(L,0);ctx.closePath();
+  ctx.save();ctx.clip();
+  // base metal
+  const quenchedLook=sim.done;
+  ctx.fillStyle=quenchedLook?'#6c7682':'#2c2b2d';ctx.fillRect(-2,-40,L+8,44);
+  if(quenchedLook){const g=ctx.createLinearGradient(0,-30,0,0);g.addColorStop(0,'rgba(220,235,250,.55)');g.addColorStop(.5,'rgba(120,135,150,.2)');g.addColorStop(1,'rgba(30,30,40,.5)');ctx.fillStyle=g;ctx.fillRect(-2,-40,L+8,44);
+    for(let i=0;i<N;i++){if(sim.hard[i]){ctx.fillStyle='rgba(200,170,90,.18)';ctx.fillRect(pts[i][0],-6,sim.l[i]+1,6)}}}
+  // scale texture
+  ctx.globalAlpha=0.25;ctx.fillStyle=ctx.createPattern(TX.scale,'repeat');ctx.fillRect(-2,-40,L+8,44);ctx.globalAlpha=1;
+  // incandescence per segment
+  for(let i=0;i<N;i++){const c=heatColor(sim.T[i]);if(c[3]<=0)continue;ctx.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${c[3]})`;ctx.fillRect(pts[i][0]-0.5,-40,sim.l[i]+1.5,44)}
+  // top highlight & bottom shade (lit from above)
+  const sg=ctx.createLinearGradient(0,-30,0,0);sg.addColorStop(0,'rgba(255,255,255,.22)');sg.addColorStop(.25,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=sg;ctx.fillRect(-2,-40,L+8,44);
+  // burns & cracks
+  for(let i=0;i<N;i++){if(sim.burn[i]>0.15){ctx.fillStyle=`rgba(20,10,10,${Math.min(.7,sim.burn[i]*.5)})`;for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(pts[i][0]+(k*3.7)%sim.l[i],-sim.h[i]*((k*0.37)%1),1.8,0,7);ctx.fill()}}
+    if(sim.stress[i]>1){ctx.strokeStyle='rgba(10,5,5,.95)';ctx.lineWidth=1.6;const cx0=pts[i][0]+sim.l[i]/2;ctx.beginPath();ctx.moveTo(cx0,-sim.h[i]);ctx.lineTo(cx0+2,-sim.h[i]*0.7);ctx.lineTo(cx0-2,-sim.h[i]*0.45);ctx.lineTo(cx0+1,-sim.h[i]*0.2);ctx.stroke()}}
+  ctx.restore();
+  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.2;ctx.stroke();
+  // target guide (only on anvil)
+  if(sim.where==='anvil'&&sim.moveT>=1&&!sim.done&&!sim.broken){ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(159,179,196,.6)';ctx.lineWidth=1.3;ctx.beginPath();const TL=560;for(let k=0;k<=40;k++){const u=k/40;const xx=u*TL;const yy=-target(u);k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(159,179,196,.8)';ctx.font='12px "Zen Kaku Gothic New",sans-serif';ctx.fillText('目標の形',TL-50,-34);ctx.restore()}
+  ctx.restore();
+  // additive glow of hot metal
+  ctx.save();ctx.globalCompositeOperation='lighter';let xx=0;for(let i=0;i<N;i+=2){const c=heatColor(sim.T[i]);xx+=sim.l[i]+(sim.l[i+1]||0);if(c[3]<=0.05)continue;const s=40+c[3]*70;ctx.globalAlpha=c[3]*0.32;
+    const wx=p.x+Math.cos(p.rot)*(xx-sim.l[i]),wy=p.y+Math.sin(p.rot)*(xx-sim.l[i])-sim.h[i]/2;ctx.drawImage(tintGlow(c),wx-s/2,wy-s/2,s,s)}ctx.restore();
+  return p}
+const glowCache={};function tintGlow(c){const k=((c[0]>>5)<<6)|((c[1]>>5)<<3)|(c[2]>>5);if(glowCache[k])return glowCache[k];const g=document.createElement('canvas');g.width=g.height=128;const x=g.getContext('2d');x.drawImage(TX.glow,0,0);x.globalCompositeOperation='source-in';x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(0,0,128,128);return glowCache[k]=g}
+function drawHammer(t){
+  const bp=barPose();const big=sim.big;let k=0,hx=pointer.x;
+  if(hammerAnim){const dt=t-hammerAnim.t;k=dt<0.09?dt/0.09:Math.max(0,1-(dt-0.09)/0.35);hx=hammerAnim.x;if(dt>0.5)hammerAnim=null}
+  else if(sim.where!=='anvil'||sim.done||sim.broken||sim.moveT<1)return;
+  hx=clamp(hx,ANVIL.x-20,ANVIL.x+ANVIL.w+60);const hitY=bp.y-sim.h[Math.min(N-1,8)]-2;
+  const pose=e=>({x:lerp(hx+60,hx,e),y:lerp(hitY-190,hitY,e),a:lerp(-1.1,0.08,e)});
+  const hw=big?58:42,hh=big?44:32,hl=big?210:170;
+  const draw=(ps,alpha)=>{ctx.save();ctx.globalAlpha=alpha;ctx.translate(ps.x,ps.y-hh/2);ctx.rotate(ps.a);
+    // handle (to the right of the head)
+    ctx.fillStyle=ctx.createPattern(TX.wood,'repeat');ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(hl,-5);ctx.quadraticCurveTo(hl+10,0,hl,6);ctx.lineTo(0,7);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,2,hl,5);ctx.fillStyle='rgba(255,220,170,.18)';ctx.fillRect(0,-6,hl,2);
+    // head
+    ctx.fillStyle=ctx.createPattern(TX.iron,'repeat');ctx.beginPath();ctx.moveTo(-hw/2,-hh/2+4);ctx.lineTo(hw/2,-hh/2);ctx.lineTo(hw/2,hh/2);ctx.lineTo(-hw/2,hh/2-4);ctx.closePath();ctx.fill();
+    const g=ctx.createLinearGradient(-hw/2,0,hw/2,0);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.35,'rgba(255,255,255,.04)');g.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=g;ctx.fill();
+    ctx.fillStyle='rgba(225,235,245,.6)';ctx.fillRect(-hw/2,hh/2-5,hw,3);ctx.fillStyle='#1d1a1a';ctx.fillRect(-5,-hh/2+2,10,hh-4);
+    ctx.restore()};
+  if(hammerAnim&&k>0&&k<1){for(let g=3;g>=1;g--)draw(pose(Math.max(0,k-g*0.2)),0.13*(4-g))}
+  draw(pose(k),1)}
+function drawParticles(dt){
+  ctx.save();
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
+    p.vx*=Math.exp(-dt*(p.drag||0));p.vy+=(p.g||0)*dt;const px=p.x,py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.k==='spark'){if(p.y>FLOOR){p.y=FLOOR;p.vy*=-0.3;p.vx*=0.5}ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,${150+p.heat*100|0},${60+p.heat*150|0},${Math.min(1,p.life*2)})`;ctx.lineWidth=p.w||1.6;ctx.beginPath();ctx.moveTo(px-p.vx*dt*2,py-p.vy*dt*2);ctx.lineTo(p.x,p.y);ctx.stroke()}
+    else if(p.k==='ember'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,${140+Math.random()*80|0},40,${Math.min(1,p.life)})`;ctx.fillRect(p.x,p.y,2.2,2.2);p.vx+=Math.sin(p.y*0.05)*4*dt}
+    else{ctx.globalCompositeOperation='source-over';const a=Math.min(1,p.life/p.max*1.4)*p.a;const s=p.s*(1+(p.max-p.life)*p.grow);ctx.globalAlpha=a;ctx.drawImage(TX.smoke,p.x-s/2,p.y-s/2,s,s);ctx.globalAlpha=1}}
+  ctx.restore()}
+function lighting(t,barP){
+  // darkness map with lights; multiplied over scene (light falls off with distance from the fire and the hot iron)
+  const w=light.width,h=light.height,s=scale/2,ox2=ox/2,oy2=oy/2;
+  lctx.setTransform(1,0,0,1,0,0);lctx.globalCompositeOperation='source-over';lctx.fillStyle='rgb(92,82,90)';lctx.fillRect(0,0,w,h);
+  lctx.setTransform(s,0,0,s,ox2,oy2);lctx.globalCompositeOperation='lighter';
+  const heat=sim.fuel>0.01?clamp((sim.F-250)/1000,0,1):0;const fl=0.92+0.08*Math.sin(t*11)*Math.sin(t*7.3);
+  const R=480+heat*560;const g=lctx.createRadialGradient(FORGE.x+FORGE.w/2,FORGE.y+60,10,FORGE.x+FORGE.w/2,FORGE.y+60,R);g.addColorStop(0,`rgba(255,${170+heat*60|0},110,${(0.75+heat*0.25)*fl})`);g.addColorStop(.45,`rgba(220,130,70,${(0.25+0.45*heat)*fl})`);g.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g;lctx.fillRect(-400,-400,WW+800,WH+800);
+  let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,sim.T[i]);if(mx>500){const c=heatColor(mx);const k=c[3];const rr2=120+k*260;const gx=barP.x+length()*0.5,gy=barP.y-10;const g2=lctx.createRadialGradient(gx,gy,5,gx,gy,rr2);g2.addColorStop(0,`rgba(${c[0]|0},${c[1]*0.8|0},${c[2]*0.6+40|0},${0.6*k})`);g2.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g2;lctx.fillRect(-400,-400,WW+800,WH+800)}
+  // cool moonlight from a high window
+  const g3=lctx.createRadialGradient(880,60,10,880,60,420);g3.addColorStop(0,'rgba(90,110,150,.6)');g3.addColorStop(1,'rgba(0,0,0,0)');lctx.fillStyle=g3;lctx.fillRect(-400,-400,WW+800,WH+800);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(light,0,0,cv.width,cv.height);ctx.restore()}
+function vignette(){ctx.save();ctx.setTransform(1,0,0,1,0,0);const g=ctx.createRadialGradient(cv.width/2,cv.height*0.55,cv.height*0.2,cv.width/2,cv.height*0.55,Math.max(cv.width,cv.height)*0.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
+// ambient emitters
+function ambient(dt,t){
+  const heat=clamp((sim.F-300)/1000,0,1);
+  if(sim.fuel>0.01&&Math.random()<dt*(4+heat*14+sim.air*20))emit({k:'ember',x:FORGE.x+FORGE.w/2+(Math.random()-.5)*200,y:FORGE.y+60,vx:(Math.random()-.5)*20,vy:-60-Math.random()*90-sim.air*80,life:1.5+Math.random()*2});
+  if(Math.random()<dt*(2+sim.smother*14+(sim.fuel<0.05?1:0)))emit({k:'smoke',x:FORGE.x+FORGE.w/2+(Math.random()-.5)*60,y:FORGE.y-80,vx:(Math.random()-.5)*10,vy:-40-Math.random()*20,life:4,max:4,s:60,grow:0.5,a:0.35+sim.smother*0.4});
+  if(sim.where==='quench'&&!sim.done){let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,sim.T[i]);const r=clamp((mx-100)/700,0,1);for(let k=0;k<Math.ceil(dt*60*r*3);k++)emit({k:'smoke',x:TUB.x+20+Math.random()*(TUB.w-40),y:TUB.y,vx:(Math.random()-.5)*40,vy:-120-Math.random()*120,life:1.8,max:1.8,s:50,grow:1.4,a:0.7})}
+  // burning bar throws white sparks
+  for(let i=0;i<N;i+=3){if(sim.T[i]>1250&&Math.random()<dt*8){const p=barPose();let x=0;for(let j=0;j<i;j++)x+=sim.l[j];emit({k:'spark',x:p.x+x,y:p.y-sim.h[i],vx:(Math.random()-.5)*300,vy:-200-Math.random()*250,g:700,life:.6,heat:1,w:1.2})}}
+}
+// ================= AUDIO =================
+let AC=null,master=null,soundOn=false,fireNode=null,fireGain=null;
+function initAudio(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0.8;master.connect(AC.destination);
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AC.noise=buf;
+  fireNode=AC.createBufferSource();fireNode.buffer=buf;fireNode.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;fireGain=AC.createGain();fireGain.gain.value=0;fireNode.connect(lp).connect(fireGain).connect(master);fireNode.start()}
+function noiseBurst(dur,type,freq,q,gain,when=0){if(!soundOn)return;const s=AC.createBufferSource();s.buffer=AC.noise;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();const t0=AC.currentTime+when;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);s.connect(f).connect(g).connect(master);s.start(t0,Math.random());s.stop(t0+dur+0.05);return f}
+function clang(temp,big){if(!soundOn)return;const cold=clamp((800-temp)/600,0,1);const base=(big?420:620)*(0.7+cold*0.6);const t0=AC.currentTime;
+  [1,2.41,3.87,5.6].forEach((r,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=base*r*(1+Math.random()*0.004);const g=AC.createGain();const dec=(0.08+cold*0.9)/(1+i*0.6);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime((0.25/(i+1))*(0.4+cold*0.8),t0+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t0+dec);o.connect(g).connect(master);o.start(t0);o.stop(t0+dec+0.05)});
+  noiseBurst(0.12,'lowpass',big?500:900,0.7,0.6*(1-cold*0.5))}
+function sizzle(){noiseBurst(1.6,'highpass',2500,0.5,0.35);noiseBurst(0.6,'bandpass',800,1,0.25)}
+function whoosh(){noiseBurst(0.45,'bandpass',380,0.8,0.45)}
+function crackSnd(){noiseBurst(0.08,'highpass',3000,1,0.8);noiseBurst(0.2,'bandpass',1800,8,0.4,0.03)}
+function coalSnd(){for(let i=0;i<7;i++)noiseBurst(0.06,'bandpass',600+Math.random()*900,3,0.3,i*0.05+Math.random()*0.04)}
+function updateFireSound(){if(!AC||!fireGain)return;const heat=sim.fuel>0.01?clamp((sim.F-300)/1000,0,1):0;fireGain.gain.setTargetAtTime(soundOn?0.05+heat*0.12+sim.air*0.25:0,AC.currentTime,0.1);
+  if(soundOn&&sim.fuel>0.01&&Math.random()<0.04+heat*0.08)noiseBurst(0.03,'highpass',2000+Math.random()*3000,1,0.08+heat*0.12)}
+// ================= UI =================
+const $=id=>document.getElementById(id);let msgT=0;
+function say(s,warn){const m=$('msg');m.textContent=s;m.classList.toggle('warn',!!warn);msgT=performance.now()}
+function hud(){
+  $('vF').textContent=`${Math.round(sim.F)}℃`;$('bF').style.width=`${clamp(sim.F/1400,0,1)*100}%`;
+  let mx=0,avg=0;for(let i=5;i<N;i++){mx=Math.max(mx,sim.T[i]);avg+=sim.T[i]}avg/=N-5;
+  $('vT').textContent=`${colorName(avg)} ${Math.round(avg)}℃`;$('bT').style.width=`${clamp(avg/1400,0,1)*100}%`;
+  $('vC').textContent=sim.fuel<0.02?'火が消えた':`${Math.round(sim.fuel*100)}%${sim.smother>0.3?'（くすぶり中）':''}`;$('bC').style.width=`${sim.fuel*100}%`;
+  const s=shapeScore();$('vS').textContent=`${Math.round(s*100)}%・長さ${Math.round(length()/560*100)}%`;$('bS').style.width=`${s*100}%`;
+  $('bMove').textContent=sim.where==='forge'?'金床に出す':'炉に入れる';$('bMove').disabled=sim.done||sim.broken;
+  $('bQuench').disabled=sim.done||sim.broken||sim.where==='quench';$('bHammer').textContent=sim.big?'小槌に持ち替え':'大槌に持ち替え';$('bHammer').classList.toggle('on',sim.big);
+  // contextual hints
+  if(performance.now()-msgT>3500&&!sim.done){
+    if(sim.broken)say('鉄が割れました。「はじめから」でもう一本',true);
+    else if(sim.fuel<0.02)say('炭が尽きて火が消えました。炭をくべて、ふいごで起こしましょう',true);
+    else if(sim.smother>0.45)say('冷たい炭で火がくすぶっています。ふいごで風を送ると戻ります');
+    else if(mx>1250)say('白く光って火花が出ています。鉄が焼けて減っています',true);
+    else if(sim.where==='forge')say(avg>850?'十分に赤まりました。金床に出して打ちましょう':'炉で加熱中。ふいごで風を送ると早く熱くなります');
+    else if(sim.where==='anvil'&&avg<620&&avg>200)say('冷えて固くなりました。このまま打つとひびが入ります',true);
+    else if(sim.where==='anvil'&&s>0.8&&avg>760)say('いい形です。赤いうちに焼き入れを');
+  }
+}
+let bellowsHeld=false;
+function bindHold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);on()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off))}
+bindHold($('bBellows'),()=>{bellowsHeld=true;whoosh();if(sim.fuel<0.02)say('炭がありません。先に炭をくべましょう',true)},()=>{bellowsHeld=false});
+$('bBellows').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){bellowsHeld=true;whoosh()}});$('bBellows').addEventListener('keyup',()=>bellowsHeld=false);
+$('bCoal').onclick=()=>{if(addCoal()){coalSnd();say('炭をくべました。冷たい炭で一度火が弱まります');for(let i=0;i<10;i++)emit({k:'smoke',x:FORGE.x+FORGE.w/2+(Math.random()-.5)*120,y:FORGE.y+40,vx:(Math.random()-.5)*20,vy:-50,life:3,max:3,s:50,grow:.6,a:.5})}else say('炉は炭でいっぱいです')};
+$('bMove').onclick=()=>{if(sim.where==='forge'){toAnvil();say('金床へ。鉄をタップして打ちます')}else{toForge();say('炉に入れました')}whoosh()};
+$('bHammer').onclick=()=>{sim.big=!sim.big;say(sim.big?'大槌：よく伸びるが、冷えた鉄にはひびが入りやすい':'小槌：少しずつ形を整える')};
+$('bQuench').onclick=()=>{const r=quench();if(!r)return;let avg=0;for(let i=5;i<N;i++)avg+=sim.T[i];avg/=N-5;
+  setTimeout(()=>{sizzle();shake=4},350);say(avg>760?'ジュワッ。焼きが入ります…':'温度が低い。焼きが入らないかもしれません',avg<=760)};
+$('bReset').onclick=()=>{reset();parts.length=0;$('result').hidden=true;say('新しい鉄の棒です。炉で赤めましょう')};
+$('again').onclick=()=>$('bReset').onclick();
+$('bSound').onclick=()=>{initAudio();soundOn=!soundOn;if(AC.state==='suspended')AC.resume();$('bSound').textContent=soundOn?'音：オン':'音：オフ';$('bSound').setAttribute('aria-pressed',soundOn);$('bSound').classList.toggle('on',soundOn)};
+function toWorld(e){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;return{x:(x-ox)/scale,y:(y-oy)/scale}}
+cv.addEventListener('pointermove',e=>{const p=toWorld(e);pointer.x=p.x;pointer.y=p.y;pointer.inside=true});
+cv.addEventListener('pointerdown',e=>{const p=toWorld(e);pointer.x=p.x;pointer.y=p.y;
+  // bellows click
+  if(p.x<FORGE.x+80&&p.y>FORGE.y+60&&p.y<FORGE.y+180){bellowsHeld=true;whoosh();setTimeout(()=>bellowsHeld=false,400);return}
+  if(p.x>FORGE.x&&p.x<FORGE.x+FORGE.w&&p.y<FORGE.y+120&&p.y>FORGE.y-40&&sim.where==='anvil'){toForge();whoosh();say('炉に入れました');return}
+  if(sim.where==='forge'&&p.x>ANVIL.x){toAnvil();whoosh();return}
+  if(sim.where!=='anvil')return;const bp=barPose();const L=length();const u=(p.x-bp.x)/L;
+  if(u<0.04||u>1.02||Math.abs(p.y-(bp.y-15))>90)return;
+  const r=strike(clamp(u,0,1));if(!r)return;
+  hammerAnim={x:p.x,y:bp.y-10,t:performance.now()/1000};
+  setTimeout(()=>{
+    clang(r.temp,r.big);shake=r.big?9:5;
+    const n=Math.round((r.soft*30+4)*(r.big?1.6:1));for(let i=0;i<n;i++)emit({k:'spark',x:p.x,y:bp.y-12,vx:(Math.random()-.5)*520,vy:-80-Math.random()*360,g:900,drag:1.2,life:.4+Math.random()*.6,heat:clamp((r.temp-600)/600,0,1),w:r.soft>0.3?2:1.2});
+    if(r.crack){crackSnd();say('ピキッ。冷えた鉄を打ってひびが入りました',true)}
+    if(r.broken){crackSnd();say('鉄が割れてしまいました',true);setTimeout(showResult,700)}
+  },90)});
+function showResult(){const r=report();$('rTitle').textContent=r.grade;$('rTitle').style.color=r.grade==='割れ'?'var(--danger)':r.grade==='なまくら'?'var(--smoke)':'var(--flame)';
+  $('rSub').textContent={名刀:'形も焼きも見事な一本',良品:'よく鍛えられた一本',なまくら:'形か焼きにもう一工夫',割れ:'冷えた鉄を打ちすぎました'}[r.grade];
+  $('rShape').textContent=`${Math.round(r.shape*100)}%（長さ ${Math.round(r.length/560*100)}%）`;$('rHard').textContent=r.hard>0.9?'全体に焼きが入った':r.hard>0.3?`一部だけ（${Math.round(r.hard*100)}%）`:'入らなかった';
+  $('rCrack').textContent=r.cracks?`${r.cracks}か所`:'なし';$('rBurn').textContent=r.burn>0.6?'あり（白くなるまで熱した）':'なし';$('result').hidden=false}
+// ================= LOOP =================
+let last=performance.now()/1000,doneShown=false;
+function frame(){const t=performance.now()/1000;const dt=Math.min(0.05,t-last);last=t;
+  if(bellowsHeld)pump(dt);step(dt);ambient(dt,t);shake*=Math.exp(-dt*14);
+  if(sim.done&&!doneShown){doneShown=true;setTimeout(showResult,500)}if(!sim.done)doneShown=false;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#120e0d';ctx.fillRect(0,0,cv.width,cv.height);W2S();
+  drawBackground(t);drawForge(t);drawAnvil();if(sim.where!=='quench')drawTub(t);const bp=drawBar(t);if(sim.where==='forge'&&sim.moveT>0.6)drawLip();if(sim.where==='quench')drawTub(t);drawHammer(t);
+  lighting(t,bp);W2S();
+  // re-draw emissive things on top of lighting so they stay bright
+  ctx.save();ctx.globalCompositeOperation='lighter';const heat=sim.fuel>0.01?clamp((sim.F-300)/1000,0,1):0;ctx.globalAlpha=0.35*heat;const gs=320+heat*200;ctx.drawImage(TX.glow,FORGE.x+FORGE.w/2-gs/2,FORGE.y+70-gs*0.4,gs,gs*0.7);ctx.restore();
+  drawParticles(dt);vignette();updateFireSound();
+  if(Math.floor(t*6)!==Math.floor((t-dt)*6))hud();
+  requestAnimationFrame(frame)}
+buildTextures();resize();hud();requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

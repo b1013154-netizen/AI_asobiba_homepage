@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>時差の会議さがし</title>
+<meta name="claude:search" content="海外の相手との会議に、みんなの勤務時間が重なる時刻を探すツール。都市を並べると、それぞれの24時間が昼夜の色の帯で並び、全員が働いている時間が光って見えます。時刻のつまみを動かすと各都市の現地時刻と時計が変わります。ワールドクロックや時差計算機、会議スケジューラーに近いものです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0f1420);--card:light-dark(#fffdf8,#18202f);--ink:light-dark(#1d2230,#eef1f7);--sub:light-dark(#5b6274,#a3acbf);--line:light-dark(#ddd6c8,#2b3547);--acc:#ff7a3d;--ok:#22a06b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line);font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{font:800 clamp(26px,4.4vw,40px)/1.05 "M PLUS 1p",sans-serif;margin:0;flex:1}
+.hero{background:linear-gradient(180deg,#0e1a3a,#2b2f63 55%,#f08a4b);border-radius:18px;padding:18px;color:#fff;position:relative;overflow:hidden}
+.clocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.clk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
+.clk svg{width:64px;height:64px;flex:none}
+.clk b{display:block;font-size:15px}.clk span{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.clk small{display:block;font-size:13px;opacity:.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:700}button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffb27d;outline-offset:2px}
+.grid{margin-top:14px;display:grid;gap:8px}
+.cityrow{display:grid;grid-template-columns:15em minmax(0,1fr);gap:10px;align-items:center}
+.cname{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.cname small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.cname small select{min-height:36px;font-size:14px;padding:0 4px;margin-top:4px}
+.cname button{min-height:32px;padding:0 8px;font-size:13px}
+.hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:44px;border-radius:8px;overflow:hidden;position:relative}
+.hrs i{font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);border-right:1px solid rgba(0,0,0,.12)}
+.hrs i.w{outline:2px solid rgba(255,255,255,.0)}
+.hrs i.w::after{content:"";position:absolute}
+.axis{display:grid;grid-template-columns:15em minmax(0,1fr);gap:10px}
+.track{position:relative;height:0}
+.cursor{position:absolute;top:-6px;width:3px;background:var(--acc);border-radius:2px;pointer-events:none;box-shadow:0 0 12px var(--acc)}
+.ov{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.ov i{display:block}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slot{padding:8px 12px;border-radius:10px;background:light-dark(#e7f6ee,#173528);border:1px solid var(--ok);font-weight:700;cursor:pointer}
+.slot.m{background:light-dark(#fff2e5,#3a2a1b);border-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px;padding:0;border:0;background:none}
+.out{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;font-size:14px;border:1px dashed var(--line)}
+.note{font-size:13px;color:var(--sub)}
+@media(max-width:600px){.cityrow,.axis{grid-template-columns:minmax(0,1fr)}.hrs i{font-size:9px}}
+</style>
+<div class="wrap">
+<div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a><h1>時差の会議さがし</h1><button id="snd" aria-pressed="false">音：オフ</button></div>
+<section class="hero"><div class="clocks" id="clocks"></div></section>
+<section class="panel">
+ <div class="ctrl">
+  <label>日付<input type="date" id="date"></label>
+  <label>会議の長さ<select id="dur"><option value="30">30分</option><option value="60" selected>1時間</option><option value="90">1時間半</option><option value="120">2時間</option></select></label>
+  <label>都市を足す<select id="add"></select></label>
+  <label>例<select id="preset"><option value="">選ぶ</option><option value="0">東京・ロンドン・ニューヨーク</option><option value="1">東京・シンガポール・ベルリン</option><option value="2">東京・サンフランシスコ</option><option value="3">大阪・シドニー・ドバイ</option></select></label>
+  <button id="undo">ひとつ戻す</button>
+ </div>
+ <div class="grid" id="grid"></div>
+ <div class="axis" style="margin-top:6px"><div class="note">全員の都合</div><div><div class="ov" id="ov"></div></div></div>
+ <div class="axis"><div></div><input type="range" id="cur" min="0" max="95" step="1" aria-label="時刻（15分きざみ）"></div>
+ <p class="note">帯は一番上の都市の0時〜24時を左から並べたものです。緑の枠が勤務時間、つまみで時刻を動かすと上の時計が変わります。夏時間は日付に合わせて計算します。</p>
+ <h2 style="font-size:18px;margin:14px 0 4px">全員が勤務時間内の候補</h2>
+ <div class="slots" id="slots"></div>
+ <h2 style="font-size:18px;margin:16px 0 6px">案内文</h2>
+ <div class="out" id="out"></div>
+ <div class="ctrl" style="margin-top:8px"><button class="p" id="copy">案内文をコピー</button><span class="note" id="cmsg"></span></div>
+</section>
+</div>
+<script>
+{
+const CITIES=[['東京','Asia/Tokyo'],['大阪','Asia/Tokyo'],['ソウル','Asia/Seoul'],['上海','Asia/Shanghai'],['台北','Asia/Taipei'],['香港','Asia/Hong_Kong'],['シンガポール','Asia/Singapore'],['バンコク','Asia/Bangkok'],['ジャカルタ','Asia/Jakarta'],['デリー','Asia/Kolkata'],['ドバイ','Asia/Dubai'],['モスクワ','Europe/Moscow'],['イスタンブール','Europe/Istanbul'],['ベルリン','Europe/Berlin'],['パリ','Europe/Paris'],['ロンドン','Europe/London'],['サンパウロ','America/Sao_Paulo'],['ニューヨーク','America/New_York'],['シカゴ','America/Chicago'],['デンバー','America/Denver'],['サンフランシスコ','America/Los_Angeles'],['ホノルル','Pacific/Honolulu'],['シドニー','Australia/Sydney'],['オークランド','Pacific/Auckland']];
+const PRE=[[['東京','Asia/Tokyo'],['ロンドン','Europe/London'],['ニューヨーク','America/New_York']],[['東京','Asia/Tokyo'],['シンガポール','Asia/Singapore'],['ベルリン','Europe/Berlin']],[['東京','Asia/Tokyo'],['サンフランシスコ','America/Los_Angeles']],[['大阪','Asia/Tokyo'],['シドニー','Australia/Sydney'],['ドバイ','Asia/Dubai']]];
+const $=id=>document.getElementById(id);
+let st,hist=[];
+function load(){try{const s=JSON.parse(localStorage.getItem('tzmeet')||'null');if(s&&s.list)return s}catch(e){}return{list:PRE[0].map(c=>({n:c[0],z:c[1],s:9,e:18})),dur:60,cur:64}}
+st=load();
+function save(){try{localStorage.setItem('tzmeet',JSON.stringify(st))}catch(e){}}
+function push(){hist.push(JSON.stringify(st));if(hist.length>40)hist.shift()}
+const today=new Date();while(today.getDay()===0||today.getDay()===6)today.setDate(today.getDate()+1);$('date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+$('add').innerHTML='<option value="">選ぶ</option>'+CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+// offset (minutes) of zone at instant
+function off(z,d){const p=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d);const g=t=>+p.find(x=>x.type===t).value;return (Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'))-Math.floor(d.getTime()/60000)*60000)/60000}
+function baseStart(){const [y,m,d]=$('date').value.split('-').map(Number);const z=st.list[0].z;let t=Date.UTC(y,m-1,d,0,0);t-=off(z,new Date(t))*60000;t=Date.UTC(y,m-1,d,0,0)-off(z,new Date(t))*60000;return t}
+function local(z,t){const d=new Date(t);const o=off(z,d);const l=new Date(t+o*60000);return{h:l.getUTCHours(),m:l.getUTCMinutes(),day:l.getUTCDate(),mon:l.getUTCMonth()+1,wd:'日月火水木金土'[l.getUTCDay()],o}}
+const pad=n=>String(n).padStart(2,'0');
+function inWork(c,t,dur){for(let k=0;k<dur;k+=15){const l=local(c.z,t+k*60000);const hh=l.h+l.m/60;if(hh<c.s||hh>=c.e)return false;const wd=new Date(t+k*60000+l.o*60000).getUTCDay();if(wd===0||wd===6)return false}return true}
+function hourCol(h,work){const day=h>=7&&h<18,dusk=(h>=5&&h<7)||(h>=18&&h<20);let c=day?'#f2b544':dusk?'#e0784a':'#2b3a6b';if(day&&h>=10&&h<15)c='#f6c95b';return c}
+function clockSVG(h,m){const a=(h%12+m/60)*30,b=m*6;const night=h<6||h>=19;return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${night?'#1b2550':'#fff4df'}" stroke="${night?'#7f8fd6':'#f0a95b'}" stroke-width="3"/>${Array.from({length:12},(_,i)=>`<line x1="32" y1="5" x2="32" y2="${i%3?9:12}" stroke="${night?'#aab6ff':'#8a5a2b'}" stroke-width="2" transform="rotate(${i*30} 32 32)"/>`).join('')}<line x1="32" y1="32" x2="32" y2="17" stroke="${night?'#fff':'#3b2412'}" stroke-width="4" stroke-linecap="round" transform="rotate(${a} 32 32)"/><line x1="32" y1="32" x2="32" y2="10" stroke="${night?'#dfe4ff':'#3b2412'}" stroke-width="2.5" stroke-linecap="round" transform="rotate(${b} 32 32)"/><circle cx="32" cy="32" r="3" fill="#ff7a3d"/>${night?'<circle cx="46" cy="18" r="4" fill="#ffe9a8"/>':''}</svg>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){const t0=baseStart();const dur=+st.dur;$('dur').value=st.dur;$('cur').value=st.cur;
+ const ct=t0+st.cur*15*60000;
+ $('clocks').innerHTML=st.list.map(c=>{const l=local(c.z,ct);const w=inWork(c,ct,15);return`<div class="clk">${clockSVG(l.h,l.m)}<div><b>${esc(c.n)}</b><span>${pad(l.h)}:${pad(l.m)}</span><small>${l.mon}/${l.day}(${l.wd}) ${w?'勤務中':'時間外'}</small></div></div>`}).join('');
+ $('grid').innerHTML=st.list.map((c,i)=>{let cells='';for(let h=0;h<24;h++){const l=local(c.z,t0+h*3600000);const hh=l.h;const w=hh>=c.s&&hh<c.e&&!['土','日'].includes(l.wd);cells+=`<i style="background:${hourCol(hh)};${w?'box-shadow:inset 0 -5px 0 #22a06b, inset 0 5px 0 #22a06b':''}" title="${l.mon}/${l.day} ${hh}時">${hh}</i>`}
+  const o=local(c.z,t0+12*3600000).o/60;
+  return`<div class="cityrow"><div class="cname"><div>${esc(c.n)}<small>UTC${o>=0?'+':''}${o} ・ <select data-i="${i}" data-k="s" aria-label="始業">${opts(c.s)}</select>〜<select data-i="${i}" data-k="e" aria-label="終業">${opts(c.e)}</select></small></div>${i?`<button data-up="${i}" aria-label="上へ">↑</button><button data-del="${i}" aria-label="消す">×</button>`:''}</div><div class="hrs" style="position:relative">${cells}<div class="cursor" style="left:${st.cur/96*100}%;height:56px"></div></div></div>`}).join('');
+ // overlap
+ let ov='',slots=[];for(let q=0;q<96;q++){const t=t0+q*15*60000;const all=st.list.every(c=>inWork(c,t,dur));const cnt=st.list.filter(c=>inWork(c,t,15)).length;ov+=`<i style="background:${all?'#22a06b':cnt===st.list.length-1&&st.list.length>1?'#ffb27d':'transparent'}"></i>`;if(all)slots.push(q)}
+ $('ov').style.gridTemplateColumns='repeat(96,minmax(0,1fr))';$('ov').innerHTML=ov;
+ // group slots
+ const groups=[];slots.forEach(q=>{const g=groups[groups.length-1];if(g&&q===g[1]+1)g[1]=q;else groups.push([q,q])});
+ if(groups.length){$('slots').innerHTML=groups.map(g=>`<button class="slot" data-q="${g[0]}">${g[0]===g[1]?fmt(t0+g[0]*900000)+' 開始':fmt(t0+g[0]*900000)+'〜'+fmt(t0+g[1]*900000)+' の開始'}（${st.list[0].n}時間）</button>`).join('')}
+ else{let best=-1,bq=0;for(let q=0;q<96;q++){const t=t0+q*900000;const n=st.list.filter(c=>inWork(c,t,dur)).length;if(n>best){best=n;bq=q}}
+  $('slots').innerHTML=`<span class="note">全員がそろう時間はありません。いちばん多くそろうのは</span><button class="slot m" data-q="${bq}">${fmt(t0+bq*900000)}（${best}/${st.list.length}都市）</button>`}
+ // text
+ const lines=st.list.map(c=>{const a=local(c.z,ct),b=local(c.z,ct+dur*60000);return`${c.n}　${a.mon}/${a.day}(${a.wd}) ${pad(a.h)}:${pad(a.m)}〜${pad(b.h)}:${pad(b.m)}${inWork(c,ct,dur)?'':'（勤務時間外）'}`});
+ $('out').textContent=`会議の時間（${dur}分）\n`+lines.join('\n');save()}
+function fmt(t){const l=local(st.list[0].z,t);return `${pad(l.h)}:${pad(l.m)}`}
+function opts(v){let s='';for(let h=0;h<=24;h++)s+=`<option value="${h}"${h===v?' selected':''}>${h}時</option>`;return s}
+// events
+$('grid').addEventListener('change',e=>{const s=e.target;if(s.dataset.k){push();st.list[+s.dataset.i][s.dataset.k]=+s.value;beep(660);render()}});
+$('grid').addEventListener('click',e=>{const b=e.target;if(b.dataset.del){push();st.list.splice(+b.dataset.del,1);beep(330);render()}if(b.dataset.up){push();const i=+b.dataset.up;[st.list[i-1],st.list[i]]=[st.list[i],st.list[i-1]];beep(520);render()}});
+$('add').onchange=e=>{if(e.target.value==='')return;const c=CITIES[+e.target.value];if(st.list.length>=8){e.target.value='';return}push();st.list.push({n:c[0],z:c[1],s:9,e:18});e.target.value='';beep(880);render()};
+$('preset').onchange=e=>{if(e.target.value==='')return;push();st.list=PRE[+e.target.value].map(c=>({n:c[0],z:c[1],s:9,e:18}));e.target.value='';beep(780);render()};
+$('dur').onchange=e=>{push();st.dur=+e.target.value;render()};
+$('date').onchange=()=>render();
+$('cur').oninput=e=>{st.cur=+e.target.value;tick();render()};
+$('slots').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;st.cur=+q.dataset.q;chime();render()};
+$('undo').onclick=()=>{const s=hist.pop();if(s){st=JSON.parse(s);beep(440);render()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('cmsg').textContent='コピーしました';chime()}catch(e){$('cmsg').textContent='コピーできませんでした。文を選んでコピーしてください'}};
+// sound
+let AC=null,on=false;
+$('snd').onclick=e=>{on=!on;e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'音：オン':'音：オフ';if(on){try{AC=AC||new AudioContext();AC.resume();chime()}catch(x){}}};
+function tone(f,d,g=.12,type='sine'){if(!on||!AC)return;const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.value=f;gg.gain.setValueAtTime(g,AC.currentTime);gg.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gg).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function beep(f){tone(f,.12,.08,'triangle')}function tick(){tone(2200,.02,.03,'square')}function chime(){tone(880,.5);setTimeout(()=>tone(1320,.6,.08),90)}
+window.tz={st,inWork,local,baseStart,render};
+render();
+}
+</script>
+
+</body></html>

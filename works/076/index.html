@@ -1,0 +1,203 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>宵祭りの締太鼓</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed festival night
+   IDEA a shime-daiko on its stand at a summer festival; you tune the ropes and strike it
+   PICTURE the drum, large, under a string of paper lanterns, its head rippling when hit
+   COLOUR indigo night, lantern vermilion, gold rope, cream hide
+   TYPE Yuji Syuku + Zen Kaku Gothic New
+   LAYOUT one-screen app: bar, stage (drum), gauges, controls; phone stacks the same */
+:root{color-scheme:dark;--bg:#10142a;--ink:#f6ead3;--mute:#b9ad98;--ver:#e0472b;--gold:#e8b04a;--panel:rgba(20,24,48,.86);--edge:rgba(232,176,74,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) 8px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:rgba(224,71,43,.18);border:1px solid rgba(224,71,43,.55);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.home:hover{background:rgba(224,71,43,.32)}
+.home svg{width:18px;height:18px}
+h1{font:400 clamp(24px,4.4vw,36px)/1.05 "Yuji Syuku",serif;margin:0;flex:1;letter-spacing:.02em}
+.snd{min-height:44px;min-width:44px;border-radius:22px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+.stage{position:relative;flex:1;min-height:260px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+.say{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,12,26,.72);border:1px solid var(--edge);padding:6px 16px;border-radius:18px;font-size:15px;white-space:nowrap;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.panel{background:var(--panel);border-top:1px solid var(--edge);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin-bottom:10px}
+.g b{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--mute)}
+.g b span{color:var(--ink);font-weight:700;white-space:nowrap}
+.track{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:4px;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#c98a2a,var(--gold))}
+.track .ok{position:absolute;top:0;bottom:0;background:rgba(120,220,150,.18)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrls button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.ctrls button:hover{background:rgba(232,176,74,.14)}
+.ctrls button:active{transform:translateY(1px)}
+.ctrls button.warn{border-color:rgba(224,71,43,.7)}
+.pow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
+.pow input{width:120px;accent-color:var(--ver)}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:600px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.pow{margin-left:0;width:100%}.pow input{flex:1}h1{font-size:22px}.home span{display:none}}
+</style>
+<div class="bar">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>AIの遊び場へ戻る</span></a>
+ <h1>宵祭りの締太鼓</h1>
+ <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="say" id="say">皮の真ん中をたたくと「ドン」、ふちは「カッ」</div></div>
+<div class="panel">
+ <div class="gauges">
+  <div class="g"><b>張り <span id="vT"></span></b><div class="track"><div class="ok" style="left:55%;width:25%"></div><i id="gT"></i></div></div>
+  <div class="g"><b>皮の湿り <span id="vH"></span></b><div class="track"><div class="ok" style="left:25%;width:25%"></div><i id="gH"></i></div></div>
+  <div class="g"><b>皮の傷み <span id="vD"></span></b><div class="track"><i id="gD"></i></div></div>
+  <div class="g"><b>音・響き <span id="vF"></span></b><div class="track"><i id="gF"></i></div></div>
+ </div>
+ <div class="ctrls">
+  <button id="bUp">調べ緒を締める</button><button id="bDn">ゆるめる</button>
+  <button id="bMist">霧吹き</button><button id="bDry">提灯の火で乾かす</button>
+  <button id="bFix" class="warn" hidden>皮を張り替える</button>
+  <label class="pow">打つ強さ <input id="pow" type="range" min="0.2" max="1" step="0.05" value="0.6"></label>
+ </div>
+ <div class="hint">たたくほど縄は少しずつゆるみ、夜露で皮はしめっていきます。締めすぎた皮を強く打つと裂けます。</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),X=cv.getContext('2d'),stage=document.getElementById('stage');
+let W=0,H=0,DPR=1;
+// ---------- seeded noise ----------
+function hs(i,j){let h=(i*374761393+j*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967295}
+function vn(x,y,P){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),m=a=>((a%P)+P)%P;
+ const a=hs(m(xi),m(yi)),b=hs(m(xi+1),m(yi)),c=hs(m(xi),m(yi+1)),d=hs(m(xi+1),m(yi+1));return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,P,o=4){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f,P*f);a*=.5;f*=2}return s}
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function tex(w,h,fn){const c=mk(w,h),g=c.getContext('2d'),id=g.createImageData(w,h),d=id.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [r,gg,b,a]=fn(x,y),i=(y*w+x)*4;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=a??255}g.putImageData(id,0,0);return c}
+// hide: mottled cream with fibres; shell: lacquered wood grain; rope: twisted fibre
+const HIDE=tex(256,256,(x,y)=>{const n=fbm(x/40,y/40,6.4,4),f=fbm(x/3,y/14,85,2);const v=200+n*50+f*18;return[v,v*0.9,v*0.72]});
+const WOOD=tex(256,256,(x,y)=>{const n=fbm(x/60,y/8,4.26,4);const r=Math.pow(.5+.5*Math.sin((x/9+n*6)),3);const v=.55+.3*n-.25*r;return[150*v+40,40*v+12,26*v+10]});
+const ROPE=tex(64,16,(x,y)=>{const t=Math.sin((x*0.6+y*1.1))*.5+.5;const v=150+80*t+fbm(x/3,y/3,21,2)*30;return[v,v*0.62,v*0.25]});
+const SKY=document.createElement('canvas');
+// ---------- simulation ----------
+const S={T:0.72,h:0.35,dmg:0,split:false,amb:0.45,last:null,energy:0,hits:0,drying:0};
+const MODES=[1,1.594,2.136,2.296,2.653,2.918,3.156,3.501];
+function eff(){return S.T*(1-0.5*S.h)}           // wet hide loses tension
+function f0(){return 95+260*Math.sqrt(cl(eff(),0.02,2))} // membrane f ~ sqrt(T/sigma)
+function decay(){const e=eff();let d=0.12+0.9*cl(e,0,1.2)-0.55*S.h;if(e<0.3)d*=0.35;if(S.split)d=0.08;return cl(d,0.05,1.1)}
+function verdict(){if(S.split)return'皮が裂けました。「張り替える」で新しい皮に';const e=eff();
+ if(e<0.3)return'ゆるすぎて「ぼすっ」と鈍い音。縄を締めましょう';if(S.h>0.62)return'皮がしめって音がこもっています。火で乾かして';
+ if(e>1.0)return'張りすぎ。強く打つと皮が裂けそうです';if(e>=0.55&&e<=0.95&&S.h<0.5)return'カンッと抜ける、いい締太鼓の音です';
+ if(e<0.55)return'少しゆるめ。もう一段締めると音が立ちます';return'高く硬い音。少しゆるめると響きが戻ります'}
+function hit(nx,ny,pow){// nx,ny in head-normalised coords (-1..1); r>1 = rim
+ const r=Math.hypot(nx,ny);S.hits++;const rim=r>0.94;
+ if(!rim){S.T=Math.max(0.05,S.T-0.0012*pow);                     // ropes creep looser
+  const e=eff();if(e>1.0&&pow>0.5&&!S.split){S.dmg+=(e-0.95)*pow*0.9;if(S.dmg>=1){S.dmg=1;S.split=true;crack=1}}}
+ S.last={rim,r:Math.min(r,1),pow,t:0,x:nx,y:ny};ripples.push({x:nx,y:ny,t:0,p:pow,rim});S.energy=Math.min(1.5,S.energy+pow);
+ play(rim,Math.min(r,1),pow);return{rim,f:f0(),d:decay()}}
+function step(dt){// humidity drifts to night dew; lantern heat dries
+ const tgt=S.drying>0?0.05:S.amb;S.h+=(tgt-S.h)*(S.drying>0?0.35:0.02)*dt;S.drying=Math.max(0,S.drying-dt);S.h=cl(S.h);
+ S.energy*=Math.exp(-dt*2.5/decay());ripples.forEach(r=>r.t+=dt);while(ripples.length&&ripples[0].t>2.5)ripples.shift();crack=Math.max(0,crack-dt*0.6)}
+let ripples=[],crack=0;
+window.sim={S,hit,step,f0,decay,eff,verdict,tighten:()=>{S.T=Math.min(1.45,S.T+0.08);ropeAnim=1},loosen:()=>{S.T=Math.max(0.05,S.T-0.08);ropeAnim=1},mist:()=>{S.h=cl(S.h+0.18);mistAnim=1},dry:()=>{S.drying=4},fix:()=>{S.split=false;S.dmg=0;S.T=0.6;S.h=0.3}};
+let ropeAnim=0,mistAnim=0;
+// ---------- audio ----------
+let AC=null,on=false;
+function play(rim,r,pow){if(!on||!AC)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=0.5*pow;out.connect(AC.destination);
+ const nb=AC.createBuffer(1,AC.sampleRate*0.08,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*0.01));
+ const ns=AC.createBufferSource();ns.buffer=nb;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=rim?2600:1500+eff()*1500;bp.Q.value=rim?3:0.8;const ng=AC.createGain();ng.gain.value=rim?1.2:0.35;ns.connect(bp).connect(ng).connect(out);ns.start(t);
+ if(rim){[880,1420].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0.4/(i+1),t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g).connect(out);o.start(t);o.stop(t+0.15)});return}
+ const F=f0(),D=decay();MODES.forEach((m,k)=>{const axis=(k===0||k===4)?1:0;const a=k===0?(1-r*0.6):axis?0.25*(1-r):0.35*r*(0.7+pow*0.5)/(1+k*0.3);if(a<0.01)return;
+  const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(F*m*(1+0.06*pow),t);o.frequency.exponentialRampToValueAtTime(F*m,t+0.06);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*0.6,t+0.004);g.gain.exponentialRampToValueAtTime(0.0008,t+D/(1+k*0.45));o.connect(g).connect(out);o.start(t);o.stop(t+D+0.1)});
+ if(S.split){const o=AC.createOscillator(),g=AC.createGain(),ws=AC.createWaveShaper();const cu=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cu[i]=Math.sign(x)*Math.min(1,Math.abs(x)*4)}ws.curve=cu;o.type='sawtooth';o.frequency.value=F*0.5;g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(ws).connect(g).connect(out);o.start(t);o.stop(t+0.2)}}
+function sfx(kind){if(!on||!AC)return;const t=AC.currentTime,n=AC.createBuffer(1,AC.sampleRate*0.4,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(kind==='mist'?Math.exp(-i/6000):Math.sin(i/d.length*Math.PI)*0.4);
+ const s=AC.createBufferSource();s.buffer=n;const f=AC.createBiquadFilter();f.type=kind==='mist'?'highpass':'bandpass';f.frequency.value=kind==='mist'?3000:700;const g=AC.createGain();g.gain.value=0.25;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+document.getElementById('snd').onclick=e=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();on=!on;e.target.textContent=on?'音：オン':'音：オフ';e.target.setAttribute('aria-pressed',on)}catch(err){e.target.textContent='音は使えません'}};
+// ---------- geometry ----------
+let G={};
+function layout(){const r=stage.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);
+ const rx=Math.min(W*0.36,H*0.42,300);G={cx:W/2,cy:H*0.46,rx,ry:rx*0.5,h:rx*0.62};
+ SKY.width=W;SKY.height=H;const g=SKY.getContext('2d');const sg=g.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#0b0e22');sg.addColorStop(.7,'#1d1d3a');sg.addColorStop(1,'#2a1a22');g.fillStyle=sg;g.fillRect(0,0,W,H);
+ // yagura & crowd silhouettes, blurred
+ g.filter='blur(3px)';g.fillStyle='#0a0b18';g.beginPath();g.moveTo(W*0.06,H*0.62);g.lineTo(W*0.16,H*0.34);g.lineTo(W*0.26,H*0.62);g.fill();g.fillRect(W*0.12,H*0.3,W*0.08,H*0.05);
+ for(let i=0;i<40;i++){const x=hs(i,1)*W,y=H*0.66+hs(i,2)*H*0.05,s=14+hs(i,3)*14;g.beginPath();g.arc(x,y,s*0.5,0,7);g.fill();g.fillRect(x-s*0.6,y+s*0.3,s*1.2,s*2)}
+ g.filter='none';const fl=g.createLinearGradient(0,H*0.68,0,H);fl.addColorStop(0,'#2b1d1a');fl.addColorStop(1,'#120c0b');g.fillStyle=fl;g.fillRect(0,H*0.68,W,H);
+ g.globalAlpha=.25;for(let y=H*0.7;y<H;y+=8){g.fillStyle=`rgba(120,80,50,${hs(y|0,4)*.4})`;g.fillRect(0,y,W,2)}g.globalAlpha=1}
+// ---------- drawing ----------
+let mouse={x:-99,y:-99,down:0},stick={a:0,v:0},time=0;
+function lanterns(t){const n=Math.max(5,Math.round(W/150));for(let i=0;i<n;i++){const x=(i+0.5)/n*W,sag=Math.sin((i+0.5)/n*Math.PI)*H*0.06,y=H*0.07+sag,sw=Math.sin(t*1.3+i)*2;
+ X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(x,y+30,4,x,y+30,110);g.addColorStop(0,'rgba(255,140,70,.45)');g.addColorStop(1,'rgba(255,120,60,0)');X.fillStyle=g;X.fillRect(x-110,y-80,220,220);X.restore();
+ X.save();X.translate(x+sw,y);const lg=X.createRadialGradient(-6,22,4,0,30,34);lg.addColorStop(0,'#fff0c8');lg.addColorStop(.5,'#ff8a4a');lg.addColorStop(1,'#b8301c');X.fillStyle=lg;X.beginPath();X.ellipse(0,30,22,30,0,0,7);X.fill();
+ X.strokeStyle='rgba(120,30,10,.5)';X.lineWidth=1;for(let k=-2;k<=2;k++){X.beginPath();X.ellipse(0,30+k*10,22*Math.cos(k*0.33),3,0,0,7);X.stroke()}X.fillStyle='#1b1010';X.fillRect(-10,-2,20,6);X.fillRect(-10,56,20,6);X.restore()}
+ X.strokeStyle='rgba(30,20,20,.9)';X.lineWidth=2;X.beginPath();for(let x=0;x<=W;x+=10){const y=H*0.07+Math.sin(x/W*Math.PI)*H*0.06-2;x?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}
+function drum(t){const {cx,cy,rx,ry,h}=G;
+ // stand legs & floor shadow
+ X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.ellipse(cx,cy+h+ry*1.1,rx*1.3,ry*0.55,0,0,7);X.fill();
+ X.strokeStyle='#2a1a10';X.lineWidth=rx*0.07;X.lineCap='round';[[-1,1],[1,1]].forEach(([s])=>{X.beginPath();X.moveTo(cx+s*rx*0.8,cy+h*0.5);X.lineTo(cx+s*rx*1.15,cy+h+ry*1.15);X.stroke();X.beginPath();X.moveTo(cx+s*rx*0.8,cy+h*0.5);X.lineTo(cx+s*rx*0.5,cy+h+ry*1.25);X.stroke()});
+ // shell (cylinder) lacquered
+ X.save();X.beginPath();X.ellipse(cx,cy+h,rx*0.86,ry*0.86,0,0,Math.PI);X.lineTo(cx-rx*0.86,cy);X.ellipse(cx,cy,rx*0.86,ry*0.86,0,Math.PI,0,true);X.closePath();X.clip();
+ X.fillStyle=X.createPattern(WOOD,'repeat');X.fillRect(cx-rx,cy-ry,rx*2,h+ry*2);
+ const sh=X.createLinearGradient(cx-rx,0,cx+rx,0);sh.addColorStop(0,'rgba(0,0,0,.75)');sh.addColorStop(.35,'rgba(255,200,150,.12)');sh.addColorStop(.45,'rgba(255,230,200,.35)');sh.addColorStop(.55,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(0,0,0,.8)');X.fillStyle=sh;X.fillRect(cx-rx,cy-ry,rx*2,h+ry*2);
+ X.restore();
+ // bottom hoop
+ X.lineWidth=rx*0.06;X.strokeStyle='#1d140d';X.beginPath();X.ellipse(cx,cy+h,rx,ry,0,0,Math.PI);X.stroke();
+ // ropes (調べ緒) zigzag, tension shown by colour/sag
+ const n=16,tight=cl(S.T/1.2);X.save();X.lineWidth=Math.max(3,rx*0.03);for(let i=0;i<n;i++){const a1=Math.PI*(i/n),a2=Math.PI*((i+0.5)/n);
+  const x1=cx+Math.cos(a1)*rx,y1=cy+Math.sin(a1)*ry,x2=cx+Math.cos(a2)*rx,y2=cy+h+Math.sin(a2)*ry,x3=cx+Math.cos(Math.PI*((i+1)/n))*rx,y3=cy+Math.sin(Math.PI*((i+1)/n))*ry;
+  const sag=(1-tight)*14+ropeAnim*6*Math.sin(t*40+i);X.strokeStyle=X.createPattern(ROPE,'repeat');X.beginPath();X.moveTo(x1,y1);X.quadraticCurveTo((x1+x2)/2+sag,(y1+y2)/2,x2,y2);X.quadraticCurveTo((x2+x3)/2-sag,(y2+y3)/2,x3,y3);X.stroke();
+  X.strokeStyle='rgba(0,0,0,.25)';X.lineWidth=1;X.stroke();X.lineWidth=Math.max(3,rx*0.03)}
+ // middle binding
+ X.strokeStyle='#c98a2a';X.lineWidth=rx*0.05;X.beginPath();X.ellipse(cx,cy+h*0.55,rx*0.9,ry*0.9,0,0.15,Math.PI-0.15);X.stroke();X.restore();
+ // top hoop + head
+ X.fillStyle='#1d140d';X.beginPath();X.ellipse(cx,cy,rx*1.04,ry*1.04,0,0,7);X.fill();
+ X.save();X.beginPath();X.ellipse(cx,cy,rx*0.96,ry*0.96,0,0,7);X.clip();
+ X.fillStyle=X.createPattern(HIDE,'repeat');X.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+ // wetness darkens, ripples shade
+ if(S.h>0.05){X.fillStyle=`rgba(70,50,30,${S.h*0.45})`;X.fillRect(cx-rx,cy-ry,rx*2,ry*2)}
+ const lg=X.createRadialGradient(cx-rx*0.35,cy-ry*0.45,4,cx,cy,rx);lg.addColorStop(0,'rgba(255,240,210,.45)');lg.addColorStop(.6,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.45)');X.fillStyle=lg;X.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+ // centre mark (black hide disc)
+ X.fillStyle='rgba(30,20,14,.85)';X.beginPath();X.ellipse(cx,cy,rx*0.2,ry*0.2,0,0,7);X.fill();
+ const F=f0(),D=decay();ripples.forEach(r=>{if(r.rim)return;const life=Math.exp(-r.t/D*2.2);const wl=40+F*0.2;for(let k=0;k<4;k++){const rr=(r.t*(220+eff()*500)+k*wl*0.5)%(rx*1.6);const a=life*r.p*(1-k*0.22)*0.5;if(a<0.01)continue;
+  X.strokeStyle=`rgba(255,240,215,${a})`;X.lineWidth=3;X.beginPath();X.ellipse(cx+r.x*rx,cy+r.y*ry,rr,rr*ry/rx,0,0,7);X.stroke();X.strokeStyle=`rgba(40,25,10,${a*0.8})`;X.beginPath();X.ellipse(cx+r.x*rx,cy+r.y*ry+3,rr,rr*ry/rx,0,0,7);X.stroke()}});
+ if(S.dmg>0){X.strokeStyle=`rgba(40,22,10,${0.3+S.dmg*0.6})`;X.lineWidth=2+S.dmg*3;X.beginPath();X.moveTo(cx-rx*0.1,cy-ry*0.5);for(let i=0;i<8;i++)X.lineTo(cx-rx*0.1+i*rx*0.08*S.dmg,cy-ry*0.5+i*ry*0.13*S.dmg+(hs(i,2)-.5)*12);X.stroke()}
+ if(S.split){X.fillStyle='rgba(10,6,4,.8)';X.beginPath();X.moveTo(cx-rx*0.1,cy-ry*0.5);X.lineTo(cx+rx*0.5,cy+ry*0.4);X.lineTo(cx+rx*0.44,cy+ry*0.48);X.lineTo(cx-rx*0.14,cy-ry*0.42);X.fill()}
+ X.restore();
+ X.strokeStyle='rgba(232,176,74,.7)';X.lineWidth=2;X.beginPath();X.ellipse(cx,cy,rx*1.0,ry*1.0,0,Math.PI*1.05,Math.PI*1.95);X.stroke();
+ // mist droplets
+ if(mistAnim>0){for(let i=0;i<60;i++){const a=hs(i,7)*6.28,r=hs(i,8)*0.9;X.fillStyle=`rgba(220,235,255,${mistAnim*0.7})`;X.beginPath();X.arc(cx+Math.cos(a)*r*rx,cy+Math.sin(a)*r*ry-(1-mistAnim)*30,1.5+hs(i,9)*2.5,0,7);X.fill()}}
+ // lantern heat glow while drying
+ if(S.drying>0){X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(cx,cy,10,cx,cy,rx*1.2);g.addColorStop(0,`rgba(255,140,60,${0.25*Math.min(1,S.drying)})`);g.addColorStop(1,'rgba(255,140,60,0)');X.fillStyle=g;X.fillRect(cx-rx*1.3,cy-ry*2,rx*2.6,ry*4);X.restore()}}
+function bachi(t){const s=stick;X.save();X.translate(mouse.x,mouse.y);X.rotate(-0.9+s.a);
+ if(Math.abs(s.v)>2){X.globalAlpha=.18;for(let k=1;k<4;k++){X.save();X.rotate(-s.v*0.004*k);X.fillStyle='#e9c995';X.fillRect(-6,-170,12,170);X.restore()}X.globalAlpha=1}
+ const g=X.createLinearGradient(-7,0,7,0);g.addColorStop(0,'#8a5a2b');g.addColorStop(.4,'#f0d3a0');g.addColorStop(1,'#7a4b22');X.fillStyle=g;X.beginPath();X.moveTo(-5,0);X.lineTo(5,0);X.lineTo(7,-170);X.lineTo(-7,-170);X.fill();
+ X.fillStyle='rgba(0,0,0,.2)';for(let y=-160;y<0;y+=9)X.fillRect(-6,y,12,1);X.restore()}
+function frame(now){const t=now/1000,dt=Math.min(0.05,t-time||0.016);time=t;step(dt);ropeAnim=Math.max(0,ropeAnim-dt*3);mistAnim=Math.max(0,mistAnim-dt*0.8);
+ stick.v+=(-stick.a*240-stick.v*16)*dt;stick.a+=stick.v*dt;
+ X.drawImage(SKY,0,0,W,H);lanterns(t);
+ // fireflies/dust
+ for(let i=0;i<24;i++){const x=(hs(i,1)*W+t*10*(hs(i,2)-.5)*4+W)%W,y=H*0.2+hs(i,3)*H*0.5+Math.sin(t+i)*8;X.fillStyle=`rgba(255,220,150,${0.25+0.25*Math.sin(t*2+i)})`;X.beginPath();X.arc(x,y,1.5,0,7);X.fill()}
+ drum(t);if(mouse.x>0)bachi(t);
+ if(crack>0){X.fillStyle=`rgba(255,240,220,${crack*0.3})`;X.fillRect(0,0,W,H)}
+ ui();requestAnimationFrame(frame)}
+const $=id=>document.getElementById(id);let uiT=0;
+function ui(){if(time-uiT<0.1)return;uiT=time;const e=eff();
+ $('gT').style.width=cl(S.T/1.45)*100+'%';$('vT').textContent=Math.round(S.T/1.45*100)+'%';
+ $('gH').style.width=S.h*100+'%';$('vH').textContent=Math.round(S.h*100)+'%';
+ $('gD').style.width=S.dmg*100+'%';$('gD').style.background=S.dmg>0.5?'#e0472b':'';$('vD').textContent=S.split?'裂けた':Math.round(S.dmg*100)+'%';
+ $('gF').style.width=cl(decay()/1.1)*100+'%';$('vF').textContent=Math.round(f0())+'Hz・'+decay().toFixed(2)+'秒';
+ $('say').textContent=verdict();$('bFix').hidden=!S.split}
+// ---------- input ----------
+function pos(ev){const r=cv.getBoundingClientRect();return{x:ev.clientX-r.left,y:ev.clientY-r.top}}
+cv.addEventListener('pointermove',ev=>{const p=pos(ev);mouse.x=p.x;mouse.y=p.y});
+cv.addEventListener('pointerdown',ev=>{const p=pos(ev);mouse.x=p.x;mouse.y=p.y;const nx=(p.x-G.cx)/G.rx,ny=(p.y-G.cy)/G.ry;const r=Math.hypot(nx,ny);
+ stick.v=-14;if(r<1.12){hit(nx,ny,+$('pow').value)}});
+cv.addEventListener('pointerleave',()=>{mouse.x=-99});
+$('bUp').onclick=()=>{sim.tighten();sfx('rope')};$('bDn').onclick=()=>{sim.loosen();sfx('rope')};$('bMist').onclick=()=>{sim.mist();sfx('mist')};$('bDry').onclick=()=>{sim.dry();sfx('rope')};$('bFix').onclick=()=>{sim.fix();sfx('rope')};
+new ResizeObserver(layout).observe(stage);layout();
+// opening moment: a strike already ringing
+ripples.push({x:0.05,y:-0.1,t:0.3,p:0.8,rim:false});mouse.x=G.cx+G.rx*0.35;mouse.y=G.cy-G.ry*0.2;
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

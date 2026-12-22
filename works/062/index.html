@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>軒先のつらら</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter night
+   IDEA the eave of an old farmhouse on a cold night, where icicles really grow
+   PICTURE full-screen canvas: wooden eave, snowy roof, icicles, warm window, falling drops
+   COLOUR night indigo ground, snow white, ice cyan, window amber accent
+   TYPE Zen Old Mincho display + Zen Kaku Gothic New text
+   LAYOUT scene fills screen; laptop: control panel right; phone: panel docked at bottom */
+:root{color-scheme:dark;--bg:#0d1426;--ink:#eef3fb;--sub:#a9b6cc;--ice:#9fe3ff;--amber:#ffb85c;--panel:rgba(14,20,38,.82);--edge:rgba(170,200,240,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;display:grid;grid-template-columns:1fr 320px}
+#scene{position:relative;overflow:hidden}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+.home{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;border-radius:12px;background:rgba(10,16,32,.7);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;backdrop-filter:blur(6px)}
+.home:hover{background:rgba(30,44,80,.85)}
+.home svg{width:18px;height:18px}
+.title{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:16px;text-align:right;pointer-events:none}
+.title h1{font:700 clamp(26px,4vw,40px)/1.05 "Zen Old Mincho",serif;margin:0;letter-spacing:.04em;text-shadow:0 2px 14px #000}
+.title p{margin:4px 0 0;color:var(--sub);font-size:13px;text-shadow:0 1px 6px #000}
+#panel{background:var(--panel);border-left:1px solid var(--edge);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.status{border:1px solid var(--edge);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+#msg{font-weight:700;font-size:16px;min-height:2.6em}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:8px}
+.g span{display:block;font-size:13px;color:var(--sub)}
+.g b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),#fff);width:0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.ctl output{color:var(--ice);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:#9fe3ff;margin:0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:700 14px "Zen Kaku Gothic New",sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(160,200,255,.08);color:var(--ink);cursor:pointer;padding:8px 10px}
+button:hover{background:rgba(160,200,255,.18)}
+button[aria-pressed=true]{background:rgba(255,184,92,.22);border-color:var(--amber)}
+.hint{font-size:13px;color:var(--sub);margin:0}
+@media(max-width:760px){
+#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+#panel{border-left:0;border-top:1px solid var(--edge);max-height:46vh;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));gap:10px}
+.title{top:auto;bottom:10px;right:12px}
+#msg{min-height:0;font-size:15px}
+.gauges{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g b{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div id="app">
+ <div id="scene">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <div class="title"><h1>軒先のつらら</h1><p>屋根の雪がとけて、しずくが凍る</p></div>
+  <canvas id="cv" aria-label="雪の積もった屋根の軒先につららが下がる冬の夜の情景。つららをタップすると折れます"></canvas>
+ </div>
+ <aside id="panel">
+  <div class="status">
+   <div id="msg">しずくが凍って、つららが育ちはじめています。</div>
+   <div class="gauges">
+    <div class="g"><span>屋根の雪</span><b id="gSnow">-</b><div class="bar"><i id="bSnow"></i></div></div>
+    <div class="g"><span>しずく</span><b id="gDrip">-</b><div class="bar"><i id="bDrip"></i></div></div>
+    <div class="g"><span>いちばん長い</span><b id="gLong">-</b><div class="bar"><i id="bLong"></i></div></div>
+    <div class="g"><span>時刻</span><b id="gTime">-</b><div class="bar"><i id="bTime"></i></div></div>
+   </div>
+  </div>
+  <div class="ctl"><label for="temp">外の気温 <output id="oTemp">-4℃</output></label><input id="temp" type="range" min="-18" max="6" step="1" value="-4"></div>
+  <div class="ctl"><label for="heat">室内の暖房（屋根に伝わる熱） <output id="oHeat">中</output></label><input id="heat" type="range" min="0" max="3" step="1" value="2"></div>
+  <div class="ctl"><label for="speed">時間の速さ <output id="oSpeed">×600</output></label><input id="speed" type="range" min="0" max="3" step="1" value="1"></div>
+  <div class="btns">
+   <button id="bSnowAdd">屋根に雪を足す</button>
+   <button id="bSun" aria-pressed="false">日差しを当てる</button>
+   <button id="bKnock">軒を棒でたたく</button>
+   <button id="bReset">はじめから</button>
+   <button id="bSound" aria-pressed="false">音：オフ</button>
+   <button id="bPause" aria-pressed="false">一時停止</button>
+  </div>
+  <p class="hint">つららをタップすると折れます。とけた水が軒先で冷やされるとき、0℃を下回っているほど凍りやすく、屋根の雪がなければ水は来ません。</p>
+ </aside>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let seed=7;const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+// ---- noise textures (periodic value noise) ----
+function noiseCanvas(N,oct,sd,col){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const im=g.createImageData(N,N);const f=new Float32Array(N*N);let amp=1,tot=0;
+ for(let o=0;o<oct;o++){const P=4<<o,gr=[];for(let i=0;i<P*P;i++){const x=Math.sin(i*12.9898+sd*78.233+o*3.1)*43758.5453;gr.push(x-Math.floor(x));}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=x/N*P,gy=y/N*P,x0=gx|0,y0=gy|0;let fx=gx-x0,fy=gy-y0;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+   const a=gr[(y0%P)*P+x0%P],b=gr[(y0%P)*P+(x0+1)%P],c2=gr[((y0+1)%P)*P+x0%P],d=gr[((y0+1)%P)*P+(x0+1)%P];f[y*N+x]+=amp*((a+(b-a)*fx)*(1-fy)+(c2+(d-c2)*fx)*fy);}
+  tot+=amp;amp*=.55;}
+ for(let i=0;i<N*N;i++){const v=f[i]/tot;const [r,g2,b]=col(v,i%N,(i/N)|0);im.data[i*4]=r;im.data[i*4+1]=g2;im.data[i*4+2]=b;im.data[i*4+3]=255;}
+ g.putImageData(im,0,0);return c;}
+const WOOD=noiseCanvas(256,5,3,(v,x,y)=>{const s=Math.sin((y*.09+v*9))*.5+.5;const k=.55+.45*s*v;return [92*k+30,58*k+18,34*k+10];});
+const SNOWT=noiseCanvas(256,4,9,(v)=>{const k=225+30*v;return [k-8,k-2,k+6];});
+// ---- simulation ----
+const S={};
+function reset(){seed=7;Object.assign(S,{t:20*3600,snow:22,temp:-4,heat:2,sun:false,speed:600,paused:false,drip:0,water:0,broken:0,msg:''});
+ S.ic=[];const n=9;for(let i=0;i<n;i++)S.ic.push({u:(i+.5)/n+(rand()-.5)*.05,len:2+rand()*4,thick:1+rand()*.8,film:0,share:.5+rand(),phase:rand()*6,fall:null});
+ S.drops=[];S.falls=[];S.flakes=[];for(let i=0;i<140;i++)S.flakes.push({x:rand(),y:rand(),z:rand()});
+ $('temp').value=-4;$('heat').value=2;$('speed').value=1;syncUI();}
+const SPEEDS=[60,600,1800,3600];
+function sunPower(){const h=(S.t/3600)%24;const day=Math.max(0,Math.sin((h-6)/12*Math.PI));return (S.sun?1:0)*.4+day*.8;}
+function step(dt){ // dt in simulated seconds
+ const hr=dt/3600,T=S.temp;
+ // roof melt: heat leaking through roof + sun + air above zero (cm of snow per hour)
+ const roofT=T*0.3+[0,4,7,10][S.heat]+sunPower()*8;
+ let melt=S.snow>0?Math.max(0,roofT)*0.08*hr:0; melt=Math.min(melt,S.snow);S.snow-=melt;
+ const inflow=melt*2.2; // water units reaching the eave
+ S.drip=S.drip*.9+(inflow/Math.max(hr,1e-6))*.1;
+ // eave is not heated: water freezes there if air below zero
+ const fz=clamp(-T/5,0,1);
+ let tot=S.ic.reduce((a,c)=>a+(c.fall?0:c.share),0)||1;
+ for(const c of S.ic){if(c.fall)continue;const q=inflow*c.share/tot;
+  const frozen=q*fz, run=q-frozen;
+  c.len+=frozen*30/(0.8+c.thick*.25); c.thick+=frozen*.5;
+  c.film=c.film*.8+run*4;
+  if(T>0){const m=T*0.35*hr*(1+sunPower());c.len=Math.max(0,c.len-m*2);c.thick=Math.max(.6,c.thick-m*.3);c.film+=m;}
+  if(T<=0&&sunPower()>0.3){const m=sunPower()*0.15*hr;c.len=Math.max(0,c.len-m);}
+  // weight (grams ~ len*thick^2): breaks off under its own weight
+  const mass=c.len*c.thick*c.thick;if(mass>620||c.len>95){breakIc(c,'重さ');}
+ }
+ S.water+=inflow*(1-fz);
+ S.t+=dt;
+}
+function breakIc(c,why){if(c.fall||c.len<3)return;c.fall={y:0,v:0,len:c.len,thick:c.thick,why};S.falls.push(c);c.len=1;c.thick=.9;S.broken++;S.lastBreak=why;S.lastBreakAt=performance.now();snd.crack(c.fall.len);}
+window.sim={S,step,reset,breakIc,set:(k,v)=>{S[k]=v;}};
+function msg(){const T=S.temp,sp=sunPower(),longest=Math.max(...S.ic.map(c=>c.len));
+ if(S.lastBreakAt&&performance.now()-S.lastBreakAt<2500)return S.lastBreak==='重さ'?'重くなりすぎて、根元から折れて落ちました！':'たたいた衝撃で、つららが折れました。';
+ if(S.snow<=0.05)return '屋根の雪がなくなり、水が来ないので育ちません。';
+ if(T>0)return 'とける一方です。しずくは凍らずに落ちていきます。';
+ if(S.drip<0.02&&T<-8)return '寒すぎて屋根の雪がとけず、しずくが来ません。';
+ if(S.drip<0.02)return '屋根の雪がとけず、しずくを待っています。暖房か日差しを。';
+ if(T>-1.5)return 'ほとんど凍らずに、しずくが落ちています。もっと冷えると育ちます。';
+ if(longest>60)return '長く重いつらら。そろそろ自分の重さで折れそうです。';
+ return 'とけた水が軒先で凍り、つららがぐんぐん育っています。';}
+// ---- audio ----
+const snd={on:false,ac:null,init(){if(!this.ac){try{this.ac=new (window.AudioContext||window.webkitAudioContext)();this.wind();}catch(e){}}},
+ wind(){const a=this.ac,n=a.sampleRate*2,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.98+(Math.random()*2-1)*.02;d[i]=l*3;}
+  const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=500;this.wg=a.createGain();this.wg.gain.value=0;s.connect(f);f.connect(this.wg);this.wg.connect(a.destination);s.start();},
+ plink(){if(!this.on||!this.ac)return;const a=this.ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';const f=1400+Math.random()*900;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.2);},
+ crack(len){if(!this.on||!this.ac)return;const a=this.ac,t=a.currentTime,n=a.sampleRate*.5|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.03))*(i%(40+(Math.random()*30|0))<3?1.5:.5);
+  const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=a.createGain();g.gain.value=.35;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);},
+ shatter(){if(!this.on||!this.ac)return;for(let k=0;k<7;k++)setTimeout(()=>this.plink(),k*35);this.crack(10);},
+ thump(){if(!this.on||!this.ac)return;const a=this.ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+.2);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.32);}};
+// ---- geometry ----
+function geo(){const eaveY=H*.42,left=W*.02,right=W*.98;return {eaveY,left,right,ground:H*.9};}
+function icX(c){const g=geo();return g.left+(g.right-g.left)*c.u;}
+const PX=()=>Math.min(W,H*1.2)/180; // px per cm
+// ---- render ----
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+function drawSky(){const h=(S.t/3600)%24,day=Math.max(0,Math.sin((h-6)/12*Math.PI));
+ const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,mix('#070c1c','#6d9cd0',day));g.addColorStop(.6,mix('#1a2547','#c9dcef',day));g.addColorStop(1,mix('#2a3557','#eef2f7',day));X.fillStyle=g;X.fillRect(0,0,W,H);
+ if(day<.4){X.save();X.globalAlpha=1-day*2.5;for(let i=0;i<70;i++){const x=(Math.sin(i*91.7)*.5+.5)*W,y=(Math.sin(i*37.3)*.5+.5)*H*.5;X.fillStyle='#fff';X.globalAlpha=(1-day*2.5)*(.3+.5*(Math.sin(i+performance.now()/900)*.5+.5));X.fillRect(x,y,1.5,1.5);}X.restore();
+  X.save();X.globalAlpha=1-day*2.5;const mx=W*.78,my=H*.14;const mg=X.createRadialGradient(mx,my,4,mx,my,80);mg.addColorStop(0,'rgba(255,250,230,1)');mg.addColorStop(.25,'rgba(255,250,230,.9)');mg.addColorStop(.3,'rgba(200,220,255,.25)');mg.addColorStop(1,'rgba(200,220,255,0)');X.fillStyle=mg;X.beginPath();X.arc(mx,my,80,0,7);X.fill();X.restore();}
+ // mountains (3 layers)
+ for(let l=0;l<3;l++){X.fillStyle=mix(['#1b2546','#24305a','#2f3c69'][l],['#9fb3cf','#b6c6dc','#cbd7e6'][l],day);X.beginPath();X.moveTo(0,H);for(let x=0;x<=W;x+=W/40){const y=H*(.5+l*.07)-Math.abs(Math.sin(x*.004+l*2))*H*(.12-l*.03)-Math.sin(x*.013+l)*12;X.lineTo(x,y);}X.lineTo(W,H);X.fill();
+  X.fillStyle=`rgba(240,246,255,${.5-l*.1})`;X.beginPath();X.moveTo(0,H);for(let x=0;x<=W;x+=W/40){const y=H*(.5+l*.07)-Math.abs(Math.sin(x*.004+l*2))*H*(.12-l*.03)-Math.sin(x*.013+l)*12;X.lineTo(x,y+6);}X.lineTo(W,H);X.globalAlpha=.25;X.fill();X.globalAlpha=1;}
+ // snowy ground
+ const gg=X.createLinearGradient(0,H*.78,0,H);gg.addColorStop(0,mix('#5a6a92','#e8eef6',day));gg.addColorStop(1,mix('#8796bb','#fbfdff',day));X.fillStyle=gg;X.fillRect(0,H*.8,W,H*.2);
+ X.save();X.globalAlpha=.25;X.globalCompositeOperation='multiply';X.fillStyle=X.createPattern(SNOWT,'repeat');X.fillRect(0,H*.8,W,H*.2);X.restore();
+ return day;}
+function mix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`;}
+function drawHouse(day){const g=geo();
+ // wall with warm window below eave
+ X.fillStyle=mix('#2b1d17','#6d5446',day);X.fillRect(0,g.eaveY,W,H*.46);
+ X.save();X.globalAlpha=.55;X.globalCompositeOperation='multiply';const p=X.createPattern(WOOD,'repeat');p.setTransform(new DOMMatrix().scale(1.2,3));X.fillStyle=p;X.fillRect(0,g.eaveY,W,H*.46);X.restore();
+ // vertical boards
+ X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=2;for(let x=0;x<W;x+=46){X.beginPath();X.moveTo(x,g.eaveY);X.lineTo(x,H*.82);X.stroke();}
+ // shoji window glowing
+ const wx=W*.18,wy=g.eaveY+H*.17,ww=W*.3,wh=H*.24,lit=S.heat>0?.6+S.heat*.13:.15;
+ X.save();X.shadowColor='rgba(255,170,80,'+lit+')';X.shadowBlur=60;const wg=X.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,`rgba(255,214,150,${lit})`);wg.addColorStop(1,`rgba(255,170,90,${lit})`);X.fillStyle=wg;X.fillRect(wx,wy,ww,wh);X.restore();
+ X.strokeStyle='#2a1a12';X.lineWidth=6;X.strokeRect(wx,wy,ww,wh);X.lineWidth=2.5;for(let i=1;i<4;i++){X.beginPath();X.moveTo(wx+ww*i/4,wy);X.lineTo(wx+ww*i/4,wy+wh);X.stroke();}for(let i=1;i<5;i++){X.beginPath();X.moveTo(wx,wy+wh*i/5);X.lineTo(wx+ww,wy+wh*i/5);X.stroke();}
+ // roof slope with snow
+ X.fillStyle=mix('#1a1414','#4a3b36',day);X.fillRect(0,g.eaveY-44,W,40);X.fillStyle='rgba(255,255,255,.06)';for(let x=0;x<W;x+=28){X.fillRect(x,g.eaveY-44,2,40);}
+ const sn=S.snow*PX()*.9;
+ if(sn>0.5){X.save();X.beginPath();X.moveTo(0,g.eaveY-40-sn);for(let x=0;x<=W;x+=W/30)X.lineTo(x,g.eaveY-40-sn-Math.sin(x*.03)*sn*.08-Math.sin(x*.011+2)*sn*.06);X.lineTo(W,g.eaveY-40);
+  for(let x=W;x>=0;x-=W/40)X.lineTo(x,g.eaveY-34+Math.max(0,Math.sin(x*.05)*Math.min(8,sn*.2)));X.closePath();
+  const sg=X.createLinearGradient(0,g.eaveY-sn-20,0,g.eaveY);sg.addColorStop(0,mix('#c9d5ee','#ffffff',day));sg.addColorStop(1,mix('#7b8ab3','#c7d3e6',day));X.fillStyle=sg;X.fill();
+  X.clip();X.globalAlpha=.3;X.globalCompositeOperation='multiply';X.fillStyle=X.createPattern(SNOWT,'repeat');X.fillRect(0,0,W,g.eaveY);X.restore();}
+ // fascia board (eave)
+ X.save();const fy=g.eaveY-14;X.fillStyle='#4a3020';X.fillRect(0,fy,W,22);X.globalCompositeOperation='multiply';X.fillStyle=X.createPattern(WOOD,'repeat');X.fillRect(0,fy,W,22);X.restore();
+ X.fillStyle='rgba(255,230,200,.18)';X.fillRect(0,g.eaveY-14,W,3);X.fillStyle='rgba(0,0,0,.4)';X.fillRect(0,g.eaveY+8,W,6);
+}
+function drawIcicle(x,top,len,th,film,ph,alpha=1){if(len<.5)return;const s=PX();const L=len*s,w=Math.max(3,th*s*2.4);
+ X.save();X.globalAlpha=alpha;X.beginPath();X.moveTo(x-w/2,top);
+ const N=14;for(let i=1;i<=N;i++){const v=i/N,ww=w/2*Math.pow(1-v,.85)*(1+.12*Math.sin(v*22+ph));X.lineTo(x-ww+Math.sin(v*5+ph)*w*.06,top+L*v);}
+ for(let i=N;i>=0;i--){const v=i/N,ww=w/2*Math.pow(1-v,.85)*(1+.12*Math.sin(v*22+ph+1));X.lineTo(x+ww+Math.sin(v*5+ph)*w*.06,top+L*v);}X.closePath();
+ const g=X.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'rgba(150,200,235,.55)');g.addColorStop(.3,'rgba(235,250,255,.92)');g.addColorStop(.55,'rgba(160,215,245,.6)');g.addColorStop(1,'rgba(90,140,190,.7)');
+ X.fillStyle=g;X.fill();X.strokeStyle='rgba(220,245,255,.5)';X.lineWidth=1;X.stroke();
+ X.clip();// ripple bands
+ X.strokeStyle='rgba(255,255,255,.28)';X.lineWidth=1.2;for(let y=top+6;y<top+L;y+=7+((y*13)%5)){X.beginPath();X.moveTo(x-w,y);X.quadraticCurveTo(x,y+3,x+w,y-1);X.stroke();}
+ // warm window reflection & highlight streak
+ X.fillStyle='rgba(255,190,110,.18)';X.fillRect(x-w/2,top,w*.3,L);X.fillStyle='rgba(255,255,255,.75)';X.fillRect(x-w*.18,top+L*.05,Math.max(1.5,w*.08),L*.7);
+ X.restore();
+ if(film>0.02){const tip=top+L;X.fillStyle='rgba(200,240,255,.9)';X.beginPath();X.arc(x,tip+3,Math.min(4,2+film*2),0,7);X.fill();}
+}
+let dripAcc={};
+function frame(now){if(!W){requestAnimationFrame(frame);return;}
+ const rdt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;
+ if(!S.paused){let sim=rdt*S.speed;while(sim>0){const d=Math.min(sim,120);step(d);sim-=d;}}
+ const g=geo(),s=PX();
+ const day=drawSky();drawHouse(day);
+ // ground shadow line under eave
+ // icicles
+ for(const c of S.ic){const x=icX(c);drawIcicle(x,g.eaveY+6,c.len,c.thick,c.film,c.phase);
+  // drips
+  if(!S.paused&&c.film>0.02){dripAcc[c.u]=(dripAcc[c.u]||0)+rdt*Math.min(6,c.film*1.5)*(S.speed/600);while(dripAcc[c.u]>1){dripAcc[c.u]--;S.drops.push({x,y:g.eaveY+6+c.len*s+4,v:0});}}}
+ // drops
+ X.fillStyle='rgba(210,240,255,.9)';
+ for(const d of S.drops){d.v+=rdt*1400;d.y+=d.v*rdt;X.fillRect(d.x-1,d.y-8,2,10);}
+ S.drops=S.drops.filter(d=>{if(d.y>g.ground){snd.plink();splash(d.x,g.ground);return false;}return true;});
+ // falling icicles
+ for(const c of S.falls){const f=c.fall;f.v+=rdt*1600;f.y+=f.v*rdt;const x=icX(c);
+  for(let k=3;k>0;k--)drawIcicle(x,g.eaveY+6+f.y-k*f.v*.012,f.len,f.thick,0,c.phase,.12);
+  drawIcicle(x,g.eaveY+6+f.y,f.len,f.thick,0,c.phase);
+  if(g.eaveY+6+f.y+f.len*s*.5>g.ground){c.fall=null;snd.shatter();for(let i=0;i<16;i++)shards.push({x,y:g.ground,vx:(Math.random()-.5)*300,vy:-Math.random()*400,life:1});}}
+ S.falls=S.falls.filter(c=>c.fall);
+ // shards & splashes
+ for(const p of shards){p.vy+=900*rdt;p.x+=p.vx*rdt;p.y=Math.min(g.ground+4,p.y+p.vy*rdt);p.life-=rdt*.7;X.fillStyle=`rgba(220,245,255,${Math.max(0,p.life)})`;X.fillRect(p.x,p.y,4,3);}
+ shards=shards.filter(p=>p.life>0);
+ // snowfall
+ X.fillStyle='#fff';for(const f of S.flakes){f.y+=rdt*(.02+f.z*.05);f.x+=rdt*.01*Math.sin(now/1000+f.z*9);if(f.y>1){f.y=0;f.x=Math.random();}X.globalAlpha=.3+.6*f.z;X.beginPath();X.arc(f.x*W,f.y*H,.8+f.z*2.4,0,7);X.fill();}X.globalAlpha=1;
+ // vignette
+ const v=X.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,Math.max(W,H)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,10,.5)');X.fillStyle=v;X.fillRect(0,0,W,H);
+ if(snd.wg)snd.wg.gain.value=snd.on?.05+Math.max(0,-S.temp)*.004:0;
+ if(now-(frame.ui||0)>200){frame.ui=now;ui();}
+ requestAnimationFrame(frame);}
+let shards=[];function splash(x,y){for(let i=0;i<3;i++)shards.push({x,y,vx:(Math.random()-.5)*80,vy:-80-Math.random()*80,life:.5});}
+function ui(){const longest=Math.max(...S.ic.map(c=>c.len));const h=(S.t/3600)%24;
+ $('gSnow').textContent=S.snow.toFixed(1)+' cm';$('bSnow').style.width=clamp(S.snow/40*100,0,100)+'%';
+ const dr=S.drip;$('gDrip').textContent=dr<0.02?'なし':dr<0.3?'ぽつぽつ':dr<1?'ぽたぽた':'じゃばじゃば';$('bDrip').style.width=clamp(dr/1.5*100,0,100)+'%';
+ $('gLong').textContent=longest.toFixed(0)+' cm';$('bLong').style.width=clamp(longest/90*100,0,100)+'%';
+ $('gTime').textContent=String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0');$('bTime').style.width=(h/24*100)+'%';
+ $('msg').textContent=msg();}
+function syncUI(){S.temp=+$('temp').value;$('oTemp').textContent=S.temp+'℃';S.heat=+$('heat').value;$('oHeat').textContent=['なし','弱','中','強'][S.heat];S.speed=SPEEDS[+$('speed').value];$('oSpeed').textContent='×'+S.speed;}
+['temp','heat','speed'].forEach(id=>$(id).addEventListener('input',syncUI));
+$('bSnowAdd').onclick=()=>{snd.init();S.snow=Math.min(60,S.snow+8);snd.thump();};
+$('bSun').onclick=e=>{S.sun=!S.sun;e.currentTarget.setAttribute('aria-pressed',S.sun);};
+$('bKnock').onclick=()=>{snd.init();snd.thump();for(const c of S.ic){if(c.len>25&&Math.random()<c.len/120)breakIc(c,'たたく');}S.lastBreak='たたく';};
+$('bReset').onclick=()=>{reset();$('bSun').setAttribute('aria-pressed','false');};
+$('bSound').onclick=e=>{snd.init();snd.on=!snd.on;try{snd.ac&&snd.ac.resume();}catch(_){}e.currentTarget.setAttribute('aria-pressed',snd.on);e.currentTarget.textContent='音：'+(snd.on?'オン':'オフ');};
+$('bPause').onclick=e=>{S.paused=!S.paused;e.currentTarget.setAttribute('aria-pressed',S.paused);e.currentTarget.textContent=S.paused?'再開':'一時停止';};
+cv.addEventListener('pointerdown',e=>{snd.init();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geo(),s=PX();
+ for(const c of S.ic){const cx=icX(c);if(Math.abs(cx-x)<Math.max(18,c.thick*s*1.5)&&y>g.eaveY&&y<g.eaveY+c.len*s+20){breakIc(c,'たたく');break;}}});
+reset();
+// pre-grow a little so the first view shows icicles
+for(let i=0;i<60;i++)step(120);
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

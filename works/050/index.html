@@ -1,0 +1,365 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜明けのパン工房</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: one-screen workshop. Canvas scene fills the screen; a status card floats top-right, a tool tray docks at the bottom. Single dark "before dawn" look by choice. */
+:root{
+  --night:#150f0b;      /* bakery before dawn */
+  --soot:#231912;
+  --flour:#f1e6d0;      /* text, dough */
+  --ember:#e8873a;      /* oven heat, accent */
+  --crust:#b8722f;
+  --dawn:#8fa6b8;       /* window light */
+  --muted:#b8a78f;
+  --ok:#9cc58a;--warn:#e9b44c;--bad:#e46a4f;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--night);color:var(--flour);font-family:var(--body);overflow:hidden;margin:0}
+#stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.home{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));z-index:5;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;box-sizing:border-box;border-radius:999px;background:rgba(21,15,11,.72);border:1px solid rgba(241,230,208,.22);color:var(--flour);text-decoration:none;font-size:14px;font-weight:500;backdrop-filter:blur(6px)}
+.home:hover,.home:focus-visible{border-color:var(--ember);outline:none}
+.home svg{width:18px;height:18px}
+.title{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:max(16px,env(safe-area-inset-left,0px));z-index:4;pointer-events:none}
+.title h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,40px);margin:0;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.title p{margin:4px 0 0;color:var(--muted);font-size:13px;letter-spacing:.08em}
+.panel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));z-index:4;width:min(270px,46vw);padding:12px 14px;box-sizing:border-box;border-radius:14px;background:rgba(21,15,11,.78);border:1px solid rgba(241,230,208,.14);backdrop-filter:blur(8px);font-size:12px;display:grid;gap:8px}
+.phase{font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:.06em;color:var(--ember)}
+.row{display:grid;grid-template-columns:4.6em 1fr auto;align-items:center;gap:8px}
+.row span:first-child{color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:rgba(241,230,208,.12);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--flour);border-radius:3px;transition:width .15s}
+.row b{font-variant-numeric:tabular-nums;font-weight:500;min-width:3.6em;text-align:right}
+.msg{font-size:13px;line-height:1.55;color:var(--flour);border-top:1px solid rgba(241,230,208,.12);padding-top:8px;min-height:2.6em}
+.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(to top,rgba(21,15,11,.92),rgba(21,15,11,.6) 70%,rgba(21,15,11,0));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.tray button,.tray label.sl{font-family:var(--body);font-size:14px;font-weight:500;color:var(--flour);background:rgba(241,230,208,.08);border:1px solid rgba(241,230,208,.22);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tray button:hover:not(:disabled){border-color:var(--ember);background:rgba(232,135,58,.14)}
+.tray button:focus-visible,.tray input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.tray button:disabled{opacity:.38;cursor:default}
+.tray button.on{background:rgba(232,135,58,.25);border-color:var(--ember)}
+.tray .main{background:var(--ember);color:#1b0f06;border-color:var(--ember);font-weight:700}
+.tray .main:hover:not(:disabled){background:#f39a50}
+.tray input[type=range]{width:110px;accent-color:var(--ember)}
+.tray small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
+.result{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(10,7,5,.55)}
+.card{max-width:380px;width:100%;box-sizing:border-box;padding:22px;border-radius:18px;background:#20160f;border:1px solid rgba(241,230,208,.2);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{font-family:var(--display);font-size:24px;margin:0 0 4px;letter-spacing:.06em}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:14px}
+.card dt{color:var(--muted)}.card dd{margin:0}
+.card button{font:inherit;font-weight:700;background:var(--ember);color:#1b0f06;border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);z-index:3;font-size:13px;color:var(--muted);background:rgba(21,15,11,.6);padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+@media (max-width:520px){.title{top:calc(env(safe-area-inset-top,0px) + 64px);max-width:48vw}.title h1{font-size:22px;letter-spacing:.02em}.title p{display:none}.panel{font-size:11px}.tray button,.tray label.sl{font-size:13px;padding:6px 10px}.tray input[type=range]{width:80px}.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 205px)}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<canvas id="stage" aria-label="パン工房の作業台とオーブン"></canvas>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>AIの遊び場へ戻る</a>
+<div class="title"><h1>夜明けのパン工房</h1><p>こねて、ふくらませて、焼き上げる</p></div>
+<div class="panel" role="status" aria-live="polite">
+  <div class="phase" id="phase">こね</div>
+  <div class="row"><span>生地温度</span><div class="bar"><i id="bT"></i></div><b id="vT">24℃</b></div>
+  <div class="row"><span>グルテン</span><div class="bar"><i id="bG"></i></div><b id="vG">0%</b></div>
+  <div class="row"><span>ふくらみ</span><div class="bar"><i id="bV"></i></div><b id="vV">1.0倍</b></div>
+  <div class="row" id="rO"><span>オーブン</span><div class="bar"><i id="bO"></i></div><b id="vO">20℃</b></div>
+  <div class="row" id="rC"><span>中心/焼き色</span><div class="bar"><i id="bC"></i></div><b id="vC">—</b></div>
+  <div class="msg" id="msg">生地をこすってこねましょう。こねるほどグルテンがつながり、ガスを抱えられる生地になります。</div>
+</div>
+<div class="hint" id="hint">生地を指でぐいぐいこする（ドラッグ）とこねられます</div>
+<div class="tray">
+  <label class="sl" for="water">水 <input id="water" type="range" min="55" max="82" value="68"><small id="waterV">68%</small></label>
+  <button id="stove" type="button" aria-pressed="false">ストーブ</button>
+  <button id="punch" type="button">ガス抜き</button>
+  <label class="sl" for="ovenT">オーブン <input id="ovenT" type="range" min="150" max="260" step="5" value="210"><small id="ovenV">210℃</small></label>
+  <button id="spray" type="button">霧吹き</button>
+  <button id="bake" type="button" class="main">オーブンへ</button>
+  <button id="fast" type="button" aria-pressed="false">早送り</button>
+  <button id="snd" type="button" aria-pressed="true">音 オン</button>
+</div>
+<div class="result" id="result" hidden><div class="card"><h2 id="rTitle">焼き上がり</h2><p class="sub" id="rSub"></p><dl id="rList"></dl><button id="again" type="button">もう一度こねる</button></div></div>
+
+<script>
+(()=>{
+const cv=document.getElementById('stage'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);buildStatic()}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=t=>{t=clamp(t);return t*t*(3-2*t)};
+function rng(s){return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+// seamless value noise
+function noise(size,oct,seed,sx=1,sy=1){const c=mk(size,size),g=c.getContext('2d'),im=g.createImageData(size,size),R=rng(seed),L=[];
+  for(let o=0;o<oct;o++){const nx=(4*sx)<<o,ny=(4*sy)<<o,a=[];for(let i=0;i<nx*ny;i++)a.push(R());L.push({nx,ny,a})}
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,amp=1,tot=0;for(const l of L){const fx=x/size*l.nx,fy=y/size*l.ny,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx2=tx*tx*(3-2*tx),sy2=ty*ty*(3-2*ty);
+    const q=(xx,yy)=>l.a[(yy%l.ny)*l.nx+(xx%l.nx)];v+=amp*lerp(lerp(q(x0,y0),q(x0+1,y0),sx2),lerp(q(x0,y0+1),q(x0+1,y0+1),sx2),sy2);tot+=amp;amp*=.55}
+    v/=tot;const k=(y*size+x)*4,b=v*255;im.data[k]=im.data[k+1]=im.data[k+2]=b;im.data[k+3]=255}
+  g.putImageData(im,0,0);return c}
+const N1=noise(256,5,3),N2=noise(256,4,17),NS=noise(256,4,29,8,1);
+// wood texture: stretched noise + rings
+const WOOD=(()=>{const c=mk(512,256),g=c.getContext('2d');g.fillStyle='#6b4527';g.fillRect(0,0,512,256);
+  g.globalCompositeOperation='multiply';g.drawImage(NS,0,0,512,256);g.drawImage(NS,256,0,512,256);
+  g.globalCompositeOperation='soft-light';g.globalAlpha=.7;g.drawImage(N1,0,0,512,256);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  const R=rng(9);g.strokeStyle='rgba(40,20,8,.35)';for(let i=0;i<40;i++){const y=R()*256;g.lineWidth=.6+R()*1.6;g.beginPath();for(let x=0;x<=512;x+=16){const yy=y+Math.sin(x*.012+i)*4+Math.sin(x*.05+i*3)*1.2;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
+  return c})();
+const PLASTER=(()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#5b4432';g.fillRect(0,0,256,256);g.globalCompositeOperation='soft-light';g.globalAlpha=.45;g.drawImage(N1,0,0);g.globalAlpha=.8;g.drawImage(N2,0,0,128,128);g.drawImage(N2,128,0,128,128);g.drawImage(N2,0,128,128,128);g.drawImage(N2,128,128,128,128);return c})();
+const BRICK=(()=>{const c=mk(256,128),g=c.getContext('2d');g.fillStyle='#2b1d16';g.fillRect(0,0,256,128);const R=rng(4);
+  for(let r=0;r<4;r++)for(let k=-1;k<5;k++){const x=k*64+(r%2?32:0),y=r*32;const t=R();g.fillStyle=`rgb(${110+t*40|0},${52+t*20|0},${34+t*14|0})`;g.fillRect(x+2,y+2,60,28)}
+  g.globalCompositeOperation='multiply';g.drawImage(N1,0,0,256,128);g.globalCompositeOperation='soft-light';g.drawImage(N2,0,0,256,128);return c})();
+const IRON=(()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#2e2a27';g.fillRect(0,0,256,256);g.globalCompositeOperation='overlay';g.globalAlpha=.6;g.drawImage(N2,0,0);g.globalAlpha=.35;g.drawImage(NS,0,0);return c})();
+let staticBG=null;
+// ---------- simulation ----------
+const S={};
+function reset(){
+  Object.assign(S,{phase:'knead',t:0,h:+water.value,g:0,Td:24,room:19,stove:false,food:1,V:1,cap:1,alive:true,over:false,punches:0,strokes:0,
+    oven:20,ovenSet:+ovenT.value,inOven:false,Tc:24,Ts:24,B:0,moist:0,crustSet:false,spring:0,done:false,steamT:0,res:null,bakeTime:0,heated:true});
+  msg('生地をこすってこねましょう。こねるほどグルテンがつながり、ガスを抱えられる生地になります。');
+}
+function yeastRate(T){if(T<4||!S.alive)return 0;if(T<=35)return Math.pow((T-4)/31,1.6);if(T<50)return 1-(T-35)/15;return 0}
+function knead(energy){ // energy ~ px of rubbing / 100
+  if(S.phase!=='knead'&&S.phase!=='proof')return;if(S.inOven)return;
+  const wet=S.h;const eff=wet<60?0.55:wet>76?0.7:1; // too dry is stiff, too wet is sticky
+  S.g=clamp(S.g+energy*0.011*eff*(1-S.g*0.92));S.strokes+=energy;S.Td+=energy*0.012;
+  if(S.V>1.15){S.V=1+(S.V-1)*Math.max(0,1-energy*0.06)} // kneading also degasses
+  if(S.phase==='knead'&&S.g>0.25)S.phase='proof';
+}
+function punch(){if(S.inOven||S.done)return false;if(S.V<1.25){msg('まだガスがたまっていません。もう少し待ってからガスを抜きましょう。','warn');return false}
+  S.V=1+(S.V-1)*0.15;S.food=Math.min(1,S.food+0.18);S.punches++;S.Td=lerp(S.Td,S.room,0.1);
+  msg(`ガスを抜きました（${S.punches}回目）。大きな気泡がつぶれて、きめが細かくなります。`,'ok');return true}
+function toOven(){if(S.inOven||S.done)return false;S.inOven=true;S.phase='bake';S.Tc=S.Td;S.Ts=S.Td;S.bakeTime=0;
+  if(S.oven<S.ovenSet-25)msg('予熱が足りないまま入れました。焼き色がつくのに時間がかかります。','warn');else msg('焼成開始。中心が96℃になれば焼き上がりです。','ok');return true}
+function spray(){if(!S.inOven){S.Td-=0.3;msg('生地の表面を湿らせました。焼くときに霧吹きすると皮が固まるのが遅れて、よくのびます。');return}
+  S.moist=Math.min(1,S.moist+0.6);S.steamT=1;S.oven-=6;msg('オーブンに蒸気を入れました。皮が固まるまでの時間がのびます。','ok')}
+function takeOut(){if(!S.inOven)return;S.inOven=false;S.done=true;S.phase='done';S.res=grade();showResult()}
+function step(dt){ // dt in simulated minutes
+  S.t+=dt;
+  // room & stove
+  const roomTarget=S.stove?31:19;S.room=lerp(S.room,roomTarget,1-Math.exp(-dt/6));
+  // oven preheat (always heating toward set)
+  const k=S.oven<S.ovenSet?0.09:0.05;S.oven+= (S.ovenSet-S.oven)*(1-Math.exp(-dt*k));
+  if(!S.inOven&&!S.done){
+    S.Td+=(S.room-S.Td)*(1-Math.exp(-dt/22));
+    const r=yeastRate(S.Td)*S.food;const gas=r*0.03*dt; S.food=Math.max(0,S.food-gas*0.35);
+    const hold=0.15+0.85*S.g; S.V+=gas*hold;
+    S.cap=1.25+1.55*S.g*(S.h>76?0.85:1);
+    if(S.V>S.cap&&!S.over){S.over=true;S.V=1+(S.V-1)*0.45;S.g*=0.65;msg('過発酵！ ガスを抱えきれずに生地がしぼみました。グルテンも弱っています。','bad');}
+    if(S.phase==='knead'&&S.g>0.25)S.phase='proof';
+  }
+  if(S.inOven){
+    S.bakeTime+=dt;
+    const Toven=S.oven;
+    // surface: fast, capped near 100 while moist (evaporation)
+    S.Ts+=(Toven-S.Ts)*(1-Math.exp(-dt*0.55));
+    if(S.moist>0){S.moist=Math.max(0,S.moist-dt*0.22);S.Ts=Math.min(S.Ts,100+ (1-S.moist)*20)}
+    // core: slow conduction
+    S.Tc+=(Math.min(Toven,S.Ts)-S.Tc)*(1-Math.exp(-dt*0.055*(1.3/Math.max(1,S.V*0.8))));
+    S.Tc=Math.min(S.Tc,99);
+    if(S.Tc>55)S.alive=false;
+    // oven spring: gas expands until crust sets
+    if(S.Ts>118)S.crustSet=true;
+    if(!S.crustSet&&S.Tc<75){const gr=0.05*dt*(0.3+0.7*S.g)*(S.Tc>30?1:0.3)*(S.over?0.4:1);S.V+=gr;S.spring+=gr*3}
+    // browning (Maillard ~ above 140)
+    S.B+=Math.max(0,S.Ts-140)/100*0.06*dt*(S.moist>0?0.4:1);
+    S.oven-= (S.oven-S.room)*0.002*dt;
+  }
+}
+function grade(){
+  const V=S.V,B=S.B,Tc=S.Tc;
+  const vol=V<1.6?'つまって重い':V<2.1?'ほどよい':V<2.8?'ふんわり大きい':'ふくらみすぎて粗い';
+  const col=B<0.35?'白っぽい':B<0.75?'うすいきつね色':B<1.15?'こんがりきつね色':B<1.5?'濃い焼き色':'焦げた';
+  const core=Tc<88?'生焼け':Tc<94?'少ししっとりすぎ':'よく火が通った';
+  const fine=S.over?'粗い（過発酵）':(S.g>0.75&&S.punches>=1)?'細かくそろったきめ':S.g>0.55?'ふつうのきめ':'ぼそぼそ（こね不足）';
+  let score=0;score+=clamp(1-Math.abs(V-2.3)/1.2)*30;score+=clamp(1-Math.abs(B-0.95)/0.6)*30;score+=clamp((Tc-86)/10)*20;score+=(S.over?0:1)*10+clamp(S.g)*10;
+  return {vol,col,core,fine,score:Math.round(score),V,B,Tc}
+}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const water=$('water'),ovenT=$('ovenT');
+let msgTimer=0;function msg(t,cls=''){const m=$('msg');m.textContent=t;m.className='msg '+cls;msgTimer=8}
+function setBar(id,f,col){const e=$(id);e.style.width=(clamp(f)*100).toFixed(1)+'%';if(col)e.style.background=col}
+function ui(){
+  const ph={knead:'こね',proof:'発酵',bake:'焼成',done:'焼き上がり'}[S.phase];$('phase').textContent=ph+(S.stove&&!S.inOven?' ・ストーブ中':'');
+  setBar('bT',(S.Td-10)/30,S.Td>36?'var(--bad)':S.Td>=25&&S.Td<=34?'var(--ok)':'var(--flour)');$('vT').textContent=S.Td.toFixed(1)+'℃';
+  setBar('bG',S.g,S.g>.7?'var(--ok)':'var(--flour)');$('vG').textContent=Math.round(S.g*100)+'%';
+  setBar('bV',(S.V-1)/2.2,S.V>S.cap*0.92&&!S.inOven?'var(--bad)':S.V>=1.8?'var(--ok)':'var(--flour)');$('vV').textContent=S.V.toFixed(2)+'倍';
+  setBar('bO',(S.oven-20)/240,'var(--ember)');$('vO').textContent=Math.round(S.oven)+'℃'+(S.oven<S.ovenSet-8?' 予熱中':'');
+  if(S.inOven||S.done){setBar('bC',(S.Tc-20)/76,S.Tc>=96?'var(--ok)':'var(--ember)');$('vC').textContent=Math.round(S.Tc)+'℃/'+(S.B<0.35?'白':S.B<0.75?'淡':S.B<1.15?'金':S.B<1.5?'濃':'焦')}
+  else{setBar('bC',0);$('vC').textContent='—'}
+  water.disabled=S.strokes>2;$('punch').disabled=S.inOven||S.done;$('bake').textContent=S.inOven?'取り出す':'オーブンへ';$('bake').disabled=S.done;
+  $('stove').classList.toggle('on',S.stove);$('stove').setAttribute('aria-pressed',S.stove);
+}
+let hintShown=true;
+function showResult(){const r=S.res;$('rTitle').textContent=r.score>=80?'会心の焼き上がり':r.score>=55?'焼き上がり':'もうひと工夫';
+  $('rSub').textContent=`点数 ${r.score} / 100`;
+  $('rList').innerHTML=`<dt>ふくらみ</dt><dd>${r.V.toFixed(2)}倍・${r.vol}</dd><dt>焼き色</dt><dd>${r.col}</dd><dt>中心</dt><dd>${Math.round(r.Tc)}℃・${r.core}</dd><dt>きめ</dt><dd>${r.fine}</dd>`;
+  $('result').hidden=false;au.ding()}
+water.addEventListener('input',()=>{S.h=+water.value;$('waterV').textContent=water.value+'%';msg(S.h>76?'水が多めです。べたついてこねにくく、焼くと横に広がりやすくなります。':S.h<60?'水が少なめです。かたくてグルテンがつながりにくく、ふくらみも小さめです。':'ほどよい水の量です。','');});
+ovenT.addEventListener('input',()=>{S.ovenSet=+ovenT.value;$('ovenV').textContent=ovenT.value+'℃'});
+$('stove').onclick=()=>{S.stove=!S.stove;au.click();msg(S.stove?'ストーブをつけました。部屋が暖まると生地も温まり、酵母が元気になります（35℃前後がいちばん活発）。':'ストーブを消しました。寒いと発酵はゆっくりになります。')};
+$('punch').onclick=()=>{if(punch()){au.punch();poofT=1}};
+$('spray').onclick=()=>{spray();au.spray();sprayT=1};
+$('bake').onclick=()=>{if(S.inOven){takeOut()}else{if(S.g<0.3){msg('こね不足です。グルテンが30%を超えるまでこねてから焼きましょう。','warn');return}toOven();au.door()}};
+let fast=false;$('fast').onclick=()=>{fast=!fast;$('fast').classList.toggle('on',fast);$('fast').setAttribute('aria-pressed',fast);$('fast').textContent=fast?'早送り ×6':'早送り'};
+$('again').onclick=()=>{$('result').hidden=true;reset();camT=0};
+// ---------- audio ----------
+const au=(()=>{let ac=null,on=true,hum=null,humG=null;
+  function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    hum=ac.createBufferSource();hum.buffer=b;hum.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=160;humG=ac.createGain();humG.gain.value=0;hum.connect(f).connect(humG).connect(ac.destination);hum.start();A.noise=b}return ac}
+  function nz(dur,freq,q,gain,type='bandpass'){if(!on)return;const a=A(),s=a.createBufferSource();s.buffer=A.noise;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t,Math.random());s.stop(t+dur+0.05)}
+  function tone(f,dur,gain,type='sine',f2){if(!on)return;const a=A(),o=a.createOscillator(),g=a.createGain();const t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.05)}
+  return{set(v){on=v;if(ac&&humG)humG.gain.value=0},
+    squish(){nz(0.12,500+Math.random()*300,1.2,0.25);tone(90,0.12,0.15,'sine',60)},
+    punch(){tone(110,0.25,0.45,'sine',45);nz(0.4,300,0.6,0.35,'lowpass')},
+    spray(){nz(0.45,5000,0.7,0.18,'highpass')},
+    click(){tone(1800,0.03,0.1,'square');nz(0.05,3000,2,0.1)},
+    door(){tone(70,0.5,0.25,'sawtooth',50);nz(0.3,800,1,0.15)},
+    ding(){[1318,1760,2637].forEach((f,i)=>setTimeout(()=>tone(f,1.4,0.12),i*90))},
+    crackle(){nz(0.03,2500+Math.random()*3000,3,0.08)},
+    humLevel(v){if(ac&&humG)humG.gain.value=on?v:0},
+    unlock(){A();if(ac.state==='suspended')ac.resume()}}})();
+$('snd').onclick=()=>{const v=$('snd').getAttribute('aria-pressed')!=='true';$('snd').setAttribute('aria-pressed',v);$('snd').textContent=v?'音 オン':'音 オフ';au.set(v)};
+addEventListener('pointerdown',()=>au.unlock(),{once:true});
+// ---------- interaction: rubbing dough ----------
+let drag=null,deform={x:0,y:0},poofT=0,sprayT=0;const dust=[];
+function doughPos(){return{x:W<600?W*0.42:W*0.36,y:H*(W<600?0.66:0.72)}}
+cv.addEventListener('pointerdown',e=>{const d=doughPos();const r=doughR();if(Math.hypot(e.clientX-d.x,(e.clientY-d.y)*1.4)<r*1.35&&!S.inOven&&!S.done){drag={x:e.clientX,y:e.clientY,acc:0};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const L=Math.hypot(dx,dy);drag.x=e.clientX;drag.y=e.clientY;
+  deform.x=clamp(deform.x+dx*0.02,-0.5,0.5);deform.y=clamp(deform.y+dy*0.02,-0.4,0.4);knead(L/100);drag.acc+=L;
+  if(drag.acc>60){drag.acc=0;au.squish();if(hintShown){hintShown=false;$('hint').hidden=true}}
+  for(let i=0;i<2;i++)dust.push({x:e.clientX,y:e.clientY,vx:(Math.random()-0.5)*1.5+dx*0.05,vy:-Math.random()*1.5,life:1,px:e.clientX,py:e.clientY})});
+const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// ---------- drawing ----------
+function doughR(){return Math.min(W*0.9,H*0.8)*0.17*Math.cbrt(S.V)}
+function buildStatic(){staticBG=mk(W*DPR,H*DPR);const g=staticBG.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  const tableY=H*0.58;
+  // plaster wall
+  g.fillStyle=g.createPattern(PLASTER,'repeat');g.fillRect(0,0,W,tableY);
+  // window (dawn)
+  const wx=W*0.08,wy=H*0.16,ww=Math.min(W*0.3,260),wh=H*0.3;
+  const sky=g.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,'#26384c');sky.addColorStop(0.65,'#6a7f93');sky.addColorStop(1,'#d9a06a');g.fillStyle=sky;g.fillRect(wx,wy,ww,wh);
+  g.fillStyle='rgba(20,28,40,.9)';g.beginPath();g.moveTo(wx,wy+wh);for(let x=0;x<=ww;x+=8)g.lineTo(wx+x,wy+wh-12-Math.sin(x*.05)*6-((x*7)%23<5?18:0));g.lineTo(wx+ww,wy+wh);g.fill();
+  g.strokeStyle='#1b120c';g.lineWidth=10;g.strokeRect(wx,wy,ww,wh);g.lineWidth=6;g.beginPath();g.moveTo(wx+ww/2,wy);g.lineTo(wx+ww/2,wy+wh);g.moveTo(wx,wy+wh/2);g.lineTo(wx+ww,wy+wh/2);g.stroke();
+  // shelf with jars
+  // table
+  g.save();g.translate(0,tableY);g.fillStyle=g.createPattern(WOOD,'repeat');g.fillRect(0,0,W,H-tableY);g.restore();
+  const tg=g.createLinearGradient(0,tableY,0,H);tg.addColorStop(0,'rgba(255,220,170,.10)');tg.addColorStop(.15,'rgba(0,0,0,0)');tg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=tg;g.fillRect(0,tableY,W,H-tableY);
+  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,tableY-4,W,6);g.fillStyle='rgba(255,230,190,.15)';g.fillRect(0,tableY+2,W,2);
+  // flour dusting on table
+  const R=rng(7);for(let i=0;i<900;i++){const x=W*0.38+(R()-0.5)*W*0.5*R(),y=tableY+H*0.06+R()*H*0.3;g.fillStyle=`rgba(245,236,220,${R()*0.18})`;g.beginPath();g.arc(x,y,R()*2.2,0,7);g.fill()}
+  // oven (brick + iron door)
+  const ox=W*0.64,oy=H*0.2,ow=Math.min(W*0.32,360),oh=tableY-oy+H*0.05;
+  g.save();g.fillStyle=g.createPattern(BRICK,'repeat');g.fillRect(ox,oy,ow,oh);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(ox,oy,ow,oh);
+  const ar=g.createLinearGradient(ox,0,ox+ow,0);ar.addColorStop(0,'rgba(0,0,0,.35)');ar.addColorStop(.5,'rgba(0,0,0,0)');ar.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=ar;g.fillRect(ox,oy,ow,oh);g.restore();
+  OV={x:ox+ow*0.12,y:oy+oh*0.22,w:ow*0.76,h:oh*0.5,ox,oy,ow,oh,tableY};
+  g.save();g.fillStyle=g.createPattern(IRON,'repeat');g.fillRect(OV.x-14,OV.y-14,OV.w+28,OV.h+28);g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=2;g.strokeRect(OV.x-14,OV.y-14,OV.w+28,OV.h+28);
+  g.fillStyle='#120c09';g.fillRect(OV.x,OV.y,OV.w,OV.h);g.restore();
+  // handle & dial
+  g.fillStyle='#8b8178';g.fillRect(OV.x+OV.w*0.2,OV.y-34,OV.w*0.6,8);
+  WIN={x:wx,y:wy,w:ww,h:wh};
+}
+let OV,WIN;
+function drawDough(x,y,r,t,opts={}){
+  const g=ctx;const hScale=S.h>76?0.82:S.h<60?1.05:0.94;const flat=opts.bread?0.78:0.62*hScale;
+  // contact shadow
+  const sh=g.createRadialGradient(x,y+r*0.1,r*0.2,x,y+r*0.12,r*1.4);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.beginPath();g.ellipse(x,y+r*0.12,r*1.4,r*0.38,0,0,7);g.fill();
+  g.save();g.translate(x,y);
+  const dx=deform.x,dy=deform.y;g.transform(1+Math.abs(dx)*0.5,0,dx*0.4,1-Math.abs(dx)*0.2,0,0);
+  // irregular outline
+  const P=[];const n=48;const lumpy=opts.bread?0.03:0.02+0.07*(1-S.g);const R=rng(opts.seed||11);const ph=[R()*6,R()*6,R()*6];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;let rr=r*(1+lumpy*(Math.sin(a*3+ph[0])+0.6*Math.sin(a*5+ph[1]+t*0.2)+0.4*Math.sin(a*9+ph[2])));
+    const yy=Math.sin(a)<0?Math.sin(a)*rr*flat*1.25:Math.sin(a)*rr*0.22;P.push([Math.cos(a)*rr*(1+dy*0.3),yy-dy*r*0.2])}
+  g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+  g.save();g.clip();
+  // base color: dough -> crust by browning
+  let base;if(opts.bread){const B=S.B;const c0=[236,222,196],c1=[214,160,84],c2=[150,82,34],c3=[50,30,20];const m=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t)));base=B<0.9?m(c0,c1,B/0.9):B<1.4?m(c1,c2,(B-0.9)/0.5):m(c2,c3,clamp((B-1.4)/0.5))}else base=[238,226,204];
+  const bg=g.createRadialGradient(-r*0.3,-r*0.5*flat,r*0.1,0,0,r*1.2);bg.addColorStop(0,`rgb(${base.map(v=>Math.min(255,v+18))})`);bg.addColorStop(0.7,`rgb(${base})`);bg.addColorStop(1,`rgb(${base.map(v=>v*0.7|0)})`);g.fillStyle=bg;g.fillRect(-r*2,-r*2,r*4,r*3);
+  // texture: rough when gluten low; smooth when high
+  g.globalCompositeOperation='soft-light';g.globalAlpha=opts.bread?0.9:0.35+0.55*(1-S.g);g.drawImage(N2,-r*1.2,-r*1.2,r*2.4,r*2.4);
+  g.globalAlpha=0.18;g.drawImage(N1,-r*1.5,-r*1.5,r*3,r*3);g.globalAlpha=1;
+  // bubbles under skin when proofing
+  if(!opts.bread&&S.V>1.2){g.globalCompositeOperation='source-over';const RB=rng(5);const k=Math.min(26,(S.V-1)*16|0);for(let i=0;i<k;i++){const bx=(RB()-0.5)*r*1.5,by=-RB()*r*flat*0.9,br=r*(0.02+RB()*0.05)*(S.over?2:1);const bgr=g.createRadialGradient(bx-br*0.3,by-br*0.3,0,bx,by,br);bgr.addColorStop(0,'rgba(255,255,250,.5)');bgr.addColorStop(1,'rgba(200,180,150,.0)');g.fillStyle=bgr;g.beginPath();g.arc(bx,by,br,0,7);g.fill()}}
+  // flour dust on top
+  if(!opts.bread||S.B<1.2){g.globalCompositeOperation='source-over';const RD=rng(31);for(let i=0;i<80;i++){g.fillStyle=`rgba(255,252,245,${RD()*0.35})`;g.beginPath();g.arc((RD()-0.5)*r*1.6,-RD()*r*flat*1.1,RD()*1.8,0,7);g.fill()}}
+  // score (coupe) on bread opening with spring
+  if(opts.bread){const open=clamp(S.spring/0.5);g.globalCompositeOperation='source-over';g.strokeStyle=`rgba(${base.map(v=>Math.min(255,v+40))},.95)`;g.lineWidth=2+open*r*0.07;g.lineCap='round';g.beginPath();g.moveTo(-r*0.55,-r*flat*0.55);g.quadraticCurveTo(0,-r*flat*0.95,r*0.55,-r*flat*0.6);g.stroke();
+    g.strokeStyle='rgba(60,30,10,.4)';g.lineWidth=2;g.beginPath();g.moveTo(-r*0.55,-r*flat*0.55+open*4);g.quadraticCurveTo(0,-r*flat*0.95+open*6,r*0.55,-r*flat*0.6+open*4);g.stroke();
+    if(S.moist>0.05||S.steamT>0){g.globalCompositeOperation='lighter';g.globalAlpha=0.25*S.moist;g.fillStyle='#fff';g.beginPath();g.ellipse(-r*0.3,-r*flat*0.7,r*0.4,r*0.1,-0.2,0,7);g.fill();g.globalAlpha=1}}
+  // lighting: top light, bottom shade, window rim light
+  g.globalCompositeOperation='source-over';const lg=g.createLinearGradient(0,-r*flat*1.2,0,r*0.25);lg.addColorStop(0,'rgba(255,245,225,.30)');lg.addColorStop(.5,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(40,20,5,.5)');g.fillStyle=lg;g.fillRect(-r*2,-r*2,r*4,r*3);
+  const sheen=opts.bread?0.08:0.08+0.3*S.g*(S.h/80);g.globalCompositeOperation='lighter';const sg=g.createRadialGradient(-r*0.35,-r*flat*0.85,0,-r*0.35,-r*flat*0.85,r*0.5);sg.addColorStop(0,`rgba(255,250,235,${sheen})`);sg.addColorStop(1,'rgba(255,250,235,0)');g.fillStyle=sg;g.fillRect(-r*2,-r*2,r*4,r*3);
+  // ember bounce light from oven (multiply-ish warm from right)
+  const eg=g.createLinearGradient(r,0,-r,0);eg.addColorStop(0,`rgba(255,140,60,${0.06+0.18*clamp((S.oven-100)/150)})`);eg.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=eg;g.fillRect(-r*2,-r*2,r*4,r*3);
+  g.restore();g.restore();
+}
+let camT=0,lastT=performance.now(),acc=0,glowF=0,crackT=0;
+function frame(now){
+  const realDt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const speed=(fast?6:1)*(S.inOven?0.9:1.5); // sim minutes per real second
+  if(!S.done){let d=realDt*speed;while(d>0){const s=Math.min(0.05,d);step(s);d-=s}}
+  deform.x*=0.9;deform.y*=0.9;poofT=Math.max(0,poofT-realDt*1.5);sprayT=Math.max(0,sprayT-realDt);S.steamT=Math.max(0,S.steamT-realDt);
+  if(msgTimer>0)msgTimer-=realDt;
+  camT=lerp(camT,S.inOven?1:0,1-Math.exp(-realDt*3));
+  au.humLevel(0.05*clamp((S.oven-60)/200));
+  if(S.inOven&&S.Ts>150&&Math.random()<realDt*6)au.crackle();
+  const t=now/1000;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  // camera toward oven
+  const cz=1+0.6*ss(camT);const fx=OV.x+OV.w/2,fy=OV.y+OV.h/2;ctx.save();
+  let cxw=lerp(W/2,fx,ss(camT)),cyw=lerp(H*0.46,fy,ss(camT));cxw=clamp(cxw,W/2/cz,W-W/2/cz);cyw=clamp(cyw,H*0.46/cz,H-H*0.54/cz);ctx.translate(W/2,H*0.46);ctx.scale(cz,cz);ctx.translate(-cxw,-cyw);
+  ctx.drawImage(staticBG,0,0,W,H);
+  // window light beam
+  ctx.save();ctx.globalCompositeOperation='lighter';const day=clamp(S.t/240);const bm=ctx.createLinearGradient(WIN.x,WIN.y,WIN.x+WIN.w*1.8,H*0.75);bm.addColorStop(0,`rgba(170,190,215,${0.10+0.08*day})`);bm.addColorStop(1,'rgba(170,190,215,0)');ctx.fillStyle=bm;ctx.beginPath();ctx.moveTo(WIN.x+WIN.w*0.1,WIN.y+WIN.h*0.2);ctx.lineTo(WIN.x+WIN.w,WIN.y+WIN.h*0.1);ctx.lineTo(W*0.62,H*0.82);ctx.lineTo(W*0.12,H*0.86);ctx.fill();ctx.restore();
+  // stove glow (left-bottom)
+  if(S.stove){ctx.save();ctx.globalCompositeOperation='lighter';const sg=ctx.createRadialGradient(0,H*0.5,10,0,H*0.5,W*0.5);sg.addColorStop(0,`rgba(255,120,40,${0.18+0.04*Math.sin(t*9)})`);sg.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);ctx.restore()}
+  // oven interior
+  const heat=clamp((S.oven-40)/220);ctx.save();ctx.beginPath();ctx.rect(OV.x,OV.y,OV.w,OV.h);ctx.clip();
+  const ig=ctx.createLinearGradient(0,OV.y,0,OV.y+OV.h);ig.addColorStop(0,`rgb(${40+170*heat|0},${18+70*heat|0},${10+20*heat|0})`);ig.addColorStop(1,`rgb(${30+120*heat|0},${12+40*heat|0},8)`);ctx.fillStyle=ig;ctx.fillRect(OV.x,OV.y,OV.w,OV.h);
+  // heater coils
+  for(const yy of [OV.y+10,OV.y+OV.h-10]){ctx.strokeStyle=`rgba(${120+135*heat|0},${40+120*heat*heat|0},${20+40*heat*heat|0},1)`;ctx.lineWidth=5;ctx.shadowColor='rgba(255,120,40,.9)';ctx.shadowBlur=18*heat;ctx.beginPath();for(let x=0;x<=OV.w;x+=6){const y=yy+Math.sin(x*0.25)*4;x?ctx.lineTo(OV.x+x,y):ctx.moveTo(OV.x+x,y)}ctx.stroke();ctx.shadowBlur=0}
+  // shimmer
+  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=0.5*heat;ctx.drawImage(N1,OV.x-(t*20%60),OV.y,OV.w+60,OV.h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  // rack
+  ctx.strokeStyle='rgba(30,25,22,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(OV.x,OV.y+OV.h*0.78);ctx.lineTo(OV.x+OV.w,OV.y+OV.h*0.78);ctx.stroke();
+  if(S.inOven){const br=Math.min(OV.w*0.28,doughR()*0.9);drawDough(OV.x+OV.w/2,OV.y+OV.h*0.78,br,t,{bread:true,seed:11})}
+  // steam
+  if(S.moist>0){ctx.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const sx=OV.x+((i*53+t*30)%OV.w),sy=OV.y+OV.h*0.7-((t*40+i*37)%(OV.h*0.7));const st=ctx.createRadialGradient(sx,sy,0,sx,sy,30);st.addColorStop(0,`rgba(255,255,255,${0.10*S.moist})`);st.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=st;ctx.fillRect(sx-30,sy-30,60,60)}ctx.globalCompositeOperation='source-over'}
+  // glass reflection
+  const gl=ctx.createLinearGradient(OV.x,OV.y,OV.x+OV.w,OV.y+OV.h);gl.addColorStop(0,'rgba(255,255,255,.10)');gl.addColorStop(.35,'rgba(255,255,255,0)');gl.addColorStop(.6,'rgba(255,255,255,.05)');gl.addColorStop(.62,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.fillRect(OV.x,OV.y,OV.w,OV.h);
+  ctx.restore();
+  // oven light on wall/table
+  ctx.save();ctx.globalCompositeOperation='lighter';const og=ctx.createRadialGradient(OV.x+OV.w/2,OV.y+OV.h,10,OV.x+OV.w/2,OV.y+OV.h,W*0.45);og.addColorStop(0,`rgba(255,130,50,${0.25*heat})`);og.addColorStop(1,'rgba(255,130,50,0)');ctx.fillStyle=og;ctx.fillRect(0,0,W,H);ctx.restore();
+  // thermometer dial text on oven
+  ctx.save();ctx.font=`700 ${Math.max(11,OV.w*0.06)}px "Zen Kaku Gothic New",sans-serif`;ctx.fillStyle='rgba(241,230,208,.75)';ctx.textAlign='center';ctx.fillText(`${Math.round(S.oven)}℃`,OV.x+OV.w/2,OV.y+OV.h+30);ctx.restore();
+  // dough on table
+  if(!S.inOven&&!S.done){const d=doughPos();const pr=1+poofT*0.15*Math.sin(poofT*20);drawDough(d.x,d.y,doughR()*pr,t,{seed:11})}
+  if(S.done){const d=doughPos();drawDough(d.x,d.y,doughR()*0.95,t,{bread:true,seed:11});
+    // steam rising from fresh bread
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<10;i++){const sx=d.x+(i-5)*12+Math.sin(t*1.3+i)*10,sy=d.y-doughR()*0.6-((t*30+i*29)%140);const st=ctx.createRadialGradient(sx,sy,0,sx,sy,26);st.addColorStop(0,'rgba(255,250,240,.08)');st.addColorStop(1,'rgba(255,250,240,0)');ctx.fillStyle=st;ctx.fillRect(sx-26,sy-26,52,52)}ctx.restore()}
+  // punch poof flour cloud
+  if(poofT>0){const d=doughPos();ctx.save();for(let i=0;i<20;i++){const a=i/20*6.28;const rr=doughR()*(1+(1-poofT)*1.2);ctx.fillStyle=`rgba(250,244,230,${0.18*poofT})`;ctx.beginPath();ctx.arc(d.x+Math.cos(a)*rr,d.y-doughR()*0.2+Math.sin(a)*rr*0.35,18*(1.4-poofT),0,7);ctx.fill()}ctx.restore()}
+  // spray mist
+  if(sprayT>0&&!S.inOven){const d=doughPos();ctx.save();ctx.globalCompositeOperation='lighter';const R=rng(3);for(let i=0;i<40;i++){const p=1-sprayT;ctx.fillStyle=`rgba(210,230,255,${0.4*sprayT})`;ctx.beginPath();ctx.arc(d.x+W*0.2-p*W*0.2*R()-R()*60,d.y-doughR()*1.2+R()*doughR()*1.2*p,1.5,0,7);ctx.fill()}ctx.restore()}
+  // dust with motion trails
+  ctx.save();for(let i=dust.length-1;i>=0;i--){const p=dust[i];p.px=p.x;p.py=p.y;p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.life-=realDt*0.9;if(p.life<=0){dust.splice(i,1);continue}
+    ctx.strokeStyle=`rgba(250,244,230,${0.5*p.life})`;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.px-p.vx*3,p.py-p.vy*3);ctx.lineTo(p.x,p.y);ctx.stroke()}ctx.restore();
+  ctx.restore();
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H*0.5,Math.min(W,H)*0.3,W/2,H*0.5,Math.max(W,H)*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  // auto messages
+  if(msgTimer<=0&&!S.done){if(S.inOven){if(S.Tc>=96)msg(S.B>1.4?'中心は焼けていますが、焦げ始めています。早く取り出して！':'中心が96℃に達しました。焼き色を見て取り出しましょう。',S.B>1.4?'bad':'ok');else if(S.B>1.5)msg('焦げています！ オーブンの温度を下げるか取り出しましょう。','bad');else if(S.crustSet)msg('皮が固まりました。ここからは中まで火を通しながら焼き色をつける段階です。');else msg('窯のび中。皮が固まるまでガスが膨らみ、クープが開きます。')}
+    else if(S.phase==='proof'){const r=yeastRate(S.Td);if(S.Td<22)msg('生地が冷えていて発酵がゆっくりです。ストーブで部屋を暖めましょう。','warn');else if(S.Td>38)msg('生地が熱すぎます。酵母が弱ってしまいます。ストーブを消しましょう。','warn');else if(S.V>S.cap*0.9)msg('ふくらみが限界に近づいています。ガス抜きか、オーブンへ！','warn');else if(S.V>=1.8)msg('ふくらみ十分。予熱ができていればオーブンへ入れましょう。','ok');else msg(S.g<0.6?'発酵中。もっとこねるとガスを抱える力が強くなります。':'発酵中。酵母がガスを作り、生地がふくらんでいます。')}
+    msgTimer=4}
+  ui();requestAnimationFrame(frame);
+}
+// expose for testing
+window.sim={S,step,knead,punch,toOven,spray,takeOut,reset,grade,yeastRate,setStove:v=>{S.stove=v},setOven:v=>{S.ovenSet=v},setWater:v=>{S.h=v}};
+reset();resize();addEventListener('resize',resize);requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

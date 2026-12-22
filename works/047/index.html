@@ -1,0 +1,441 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜光虫の入り江</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: full-bleed night shore drawn in WebGL; a home chip top-left, a tide-table style gauge card top-right, tools in a bottom sheet. Single dark look on purpose. */
+:root{
+  --ink:#050a14;           /* night water */
+  --panel:rgba(8,16,30,.78);
+  --line:rgba(140,210,220,.22);
+  --fg:#e6eef0;
+  --muted:#93a6ad;
+  --glow:#59f2dc;          /* noctiluca blue-green */
+  --moon:#f1e2b0;
+  --warn:#f0a35e;
+  --display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--ink);color:var(--fg);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.home{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:5;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:14px;font-weight:500;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-height:44px;box-sizing:border-box}
+.home:hover,.home:focus-visible{border-color:var(--glow);color:var(--glow);outline:none}
+.home svg{width:20px;height:20px}
+.title{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));z-index:4;pointer-events:none}
+.title h1{font-family:var(--display);font-weight:800;font-size:clamp(21px,5vw,40px);margin:0;letter-spacing:.12em;color:var(--fg);text-shadow:0 0 18px rgba(89,242,220,.35)}
+.title p{margin:4px 0 0;font-size:13px;color:var(--muted);letter-spacing:.05em}
+.gauges{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:5;width:min(232px,46vw);padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;box-sizing:border-box}
+.clock{font-family:var(--display);font-size:24px;font-weight:800;color:var(--moon);display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
+.clock small{font-family:var(--body);font-size:11px;color:var(--muted);font-weight:400}
+.g{margin-top:8px}
+.g .lab{display:flex;justify-content:space-between;color:var(--muted)}
+.g .lab b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--glow);transition:width .2s}
+#msg{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--fg);line-height:1.5;min-height:3em}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:linear-gradient(to top,rgba(5,10,20,.92),rgba(5,10,20,.72) 70%,rgba(5,10,20,0));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;justify-content:center}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool,.btn{font:inherit;font-size:13px;font-weight:500;color:var(--fg);background:rgba(20,34,52,.85);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tool[aria-pressed="true"]{border-color:var(--glow);color:var(--glow);box-shadow:0 0 14px rgba(89,242,220,.3) inset}
+.tool:focus-visible,.btn:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.btn.rain{border-color:rgba(240,163,94,.5)}
+.sl{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-width:128px;flex:1 1 128px;max-width:200px}
+.sl span{display:flex;justify-content:space-between}
+.sl b{color:var(--fg);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--glow);height:28px}
+@media (max-width:560px){.title{top:calc(64px + env(safe-area-inset-top,0px));max-width:48vw}.title h1{letter-spacing:.04em}.title p{display:none}.gauges{padding:9px 10px}.clock{font-size:19px}#msg{font-size:11px}.sl{min-width:100px}.tool,.btn{padding:8px 10px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<canvas id="gl" aria-label="夜の入り江。海をなぞると夜光虫が青く光ります"></canvas>
+<a class="home" href="/" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+  AIの遊び場へ戻る
+</a>
+<div class="title"><h1>夜光虫の入り江</h1><p>なぞる・投げる・歩く。刺激を受けた夜光虫だけが光ります</p></div>
+
+<aside class="gauges" aria-live="polite">
+  <div class="clock"><span id="clk">22:00</span><small id="moonTxt">新月</small></div>
+  <div class="g"><div class="lab">夜光虫の数<b id="dTxt">–</b></div><div class="bar"><i id="dBar"></i></div></div>
+  <div class="g"><div class="lab">光の蓄え<b id="cTxt">–</b></div><div class="bar"><i id="cBar"></i></div></div>
+  <div class="g"><div class="lab">栄養<b id="nTxt">–</b></div><div class="bar"><i id="nBar" style="background:var(--warn)"></i></div></div>
+  <div class="g"><div class="lab">光の見えやすさ<b id="vTxt">–</b></div><div class="bar"><i id="vBar" style="background:var(--moon)"></i></div></div>
+  <div id="msg">海面を指でなぞってみてください。</div>
+</aside>
+
+<div class="sheet">
+  <div class="tools" role="group" aria-label="道具">
+    <button class="tool" id="tStir" aria-pressed="true" type="button">〰 なぞる</button>
+    <button class="tool" id="tStone" aria-pressed="false" type="button">● 小石を投げる</button>
+    <button class="tool" id="tWalk" aria-pressed="false" type="button">👣 波打ちぎわを歩く</button>
+    <button class="btn rain" id="bRain" type="button">☂ 雨のあと（栄養）</button>
+    <button class="btn" id="bSnd" type="button" aria-pressed="false">♪ 音 オフ</button>
+  </div>
+  <label class="sl" for="sMoon"><span>月齢<b id="sMoonV">新月</b></span><input id="sMoon" type="range" min="0" max="1" step="0.01" value="0.05"></label>
+  <label class="sl" for="sWave"><span>波<b id="sWaveV">さざ波</b></span><input id="sWave" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+  <label class="sl" for="sTime"><span>時刻<b id="sTimeV">22:00</b></span><input id="sTime" type="range" min="1080" max="1860" step="5" value="1320"></label>
+</div>
+
+<script>
+(()=>{
+// ================= simulation =================
+const GX=120,GY=60; // sea grid: x across, y from horizon(0) to shore(1)
+const N=GX*GY;
+const D=new Float32Array(N),C=new Float32Array(N),G=new Float32Array(N),S=new Float32Array(N);
+const VX=new Float32Array(N),VY=new Float32Array(N),T1=new Float32Array(N);
+const sim={clock:22*60,moon:.05,wave:.35,nutrient:.35,wavePh:0,stones:[],rings:[],prints:[],trail:[],tool:'stir',flashTotal:0,speed:1};
+// patchy initial density using value noise
+function hash(i,j){const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)}
+function vnoise(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return (hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v}
+for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const k=j*GX+i;const n=vnoise(i/14,j/7)*.6+vnoise(i/5,j/3)*.4;
+  D[k]=Math.max(0,.12+.55*n*n+.25*Math.pow(j/GY,2));C[k]=1}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function nightCap(min){ // circadian: glowing capacity by clock (minutes, may exceed 1440)
+  const m=((min%1440)+1440)%1440;
+  if(m>=19*60+30||m<4*60) return 1;
+  if(m>=4*60&&m<6*60+30) return 1-(m-240)/150*.95;
+  if(m>=17*60&&m<19*60+30) return .05+(m-1020)/150*.95;
+  return .05;}
+function ambient(min){ // sky light 0..1 from moon + twilight
+  const m=((min%1440)+1440)%1440;
+  let tw=0; if(m>=5*60&&m<7*60) tw=(m-300)/120; else if(m>=7*60&&m<17*60) tw=1; else if(m>=17*60&&m<19*60) tw=1-(m-1020)/120;
+  const moonAlt=moonAltitude(min);
+  return clamp(tw*1.0+sim.moon*Math.max(0,moonAlt)*.55);}
+function moonAltitude(min){ // simple: full moon transits at 0:00, new moon with the sun; scale by phase offset
+  const off=(1-sim.moon)*12*60; // hours offset of transit from midnight
+  const m=((min-off)%1440+1440)%1440; const h=(m<720?m:m-1440)/60; // hours from transit
+  return Math.cos(h/6*Math.PI/2);}
+function idx(i,j){return j*GX+i}
+// --- interactions (grid coords u,v in 0..1) ---
+function stir(u,v,du,dv,strength=1){
+  const ci=u*GX,cj=v*GY;const r=3.2;
+  for(let j=Math.max(0,Math.floor(cj-r));j<=Math.min(GY-1,Math.ceil(cj+r));j++)
+  for(let i=Math.max(0,Math.floor(ci-r*2));i<=Math.min(GX-1,Math.ceil(ci+r*2));i++){
+    const dx=(i-ci)/2,dy=j-cj;const w=Math.exp(-(dx*dx+dy*dy)/(r*r*.5));const k=idx(i,j);
+    VX[k]+=du*GX*w*strength*.5;VY[k]+=dv*GY*w*strength*.5; S[k]+=w*strength*Math.min(3,Math.hypot(du*GX,dv*GY)*.8);}
+}
+function throwStone(u,v){sim.stones.push({u,v,t:0,dur:.75,su:.5+(u-.5)*.3,spin:Math.random()*6});}
+function splash(u,v){sim.rings.push({u,v,t:0});for(let a=0;a<16;a++){const an=a/16*6.283;stir(u+Math.cos(an)*.01,v+Math.sin(an)*.02,Math.cos(an)*.004,Math.sin(an)*.008,2.2)}snd.plop()}
+function stepOn(x,y){ // screen-normalized wet-sand footprint; glow depends on stranded plankton near shore
+  let dsum=0,csum=0;const i0=Math.floor(clamp(x)*GX-1);for(let j=GY-4;j<GY;j++)for(let i=Math.max(0,i0-2);i<Math.min(GX,i0+3);i++){const k=idx(i,j);dsum+=D[k];csum+=C[k]}
+  const n=(Math.min(GX,i0+3)-Math.max(0,i0-2))*4||1;const d=dsum/n,c=csum/n;
+  sim.prints.push({x,y,t:0,g:clamp(d*c*nightCap(sim.clock)*1.3),side:sim.prints.length%2});
+  sim.prints=sim.prints.filter(p=>p.t<90); // footprints fade out naturally (glow ~6 s, mark ~90 s)
+  snd.step();}
+// --- main step ---
+function step(dt){ // dt real seconds
+  const dmin=dt*sim.speed; sim.clock+=dmin;
+  const cap=nightCap(sim.clock);
+  // waves: breaking crest travels towards shore
+  const period=lerpN(9,4.5,sim.wave); sim.wavePh=(sim.wavePh+dt/period)%1;
+  const crest=.72+sim.wavePh*.3; const amp=sim.wave*sim.wave*2.4;
+  // stones in flight
+  for(const s of sim.stones){s.t+=dt;if(s.t>=s.dur&&!s.done){s.done=1;splash(s.u,s.v)}}
+  sim.stones=sim.stones.filter(s=>!s.done||s.t<s.dur+.05);
+  for(const r of sim.rings){r.t+=dt; const rad=r.t*.12; // expanding ring of shear
+    if(r.t<1.4)for(let a=0;a<24;a++){const an=a/24*6.283;const u=r.u+Math.cos(an)*rad,v=r.v+Math.sin(an)*rad*1.7;if(u<0||u>1||v<0||v>1)continue;const k=idx(Math.floor(u*GX),Math.min(GY-1,Math.floor(v*GY)));S[k]+=1.2*(1-r.t/1.4)*dt*30}}
+  sim.rings=sim.rings.filter(r=>r.t<2);
+  for(const p of sim.prints)p.t+=dt;
+  // velocity: diffuse + decay; shear from velocity gradient
+  const decay=Math.exp(-dt*2.2);
+  for(let j=1;j<GY-1;j++)for(let i=1;i<GX-1;i++){const k=j*GX+i;
+    T1[k]=(VX[k]*4+VX[k-1]+VX[k+1]+VX[k-GX]+VX[k+GX])/8*decay;}
+  VX.set(T1);
+  for(let j=1;j<GY-1;j++)for(let i=1;i<GX-1;i++){const k=j*GX+i;T1[k]=(VY[k]*4+VY[k-1]+VY[k+1]+VY[k-GX]+VY[k+GX])/8*decay;}
+  VY.set(T1);
+  const growth=0.0026*sim.nutrient; // per sim-minute
+  let nUse=0,gTot=0,dTot=0,cTot=0;
+  for(let j=0;j<GY;j++){const v=(j+.5)/GY;const wb=amp*Math.exp(-Math.pow((v-crest)/.035,2))*(v<1?1:0);
+    for(let i=0;i<GX;i++){const k=j*GX+i;
+      let sh=S[k];
+      if(i>0&&i<GX-1&&j>0&&j<GY-1){const dvx=(VX[k+1]-VX[k-1])+(VX[k+GX]-VX[k-GX]);const dvy=(VY[k+GX]-VY[k-GX])+(VY[k+1]-VY[k-1]);sh+=Math.hypot(dvx,dvy)*.6}
+      sh+=wb*(.6+.4*vnoise(i*.4+sim.clock*.3,j*.5));
+      S[k]*=Math.exp(-dt*9);
+      // flash: only above threshold, needs charge and capacity
+      const over=Math.max(0,sh-.18);
+      if(over>0&&C[k]>.02){const f=Math.min(C[k],over*dt*1.6);C[k]-=f;G[k]+=f*D[k]*cap*26}
+      // decay of light (≈0.1–0.2 s flashes)
+      G[k]*=Math.exp(-dt*7);
+      // recharge toward circadian capacity (τ ≈ 18 sim-min)
+      C[k]+=(cap-C[k])*(1-Math.exp(-dmin/18));
+      // growth (logistic) consumes nutrient
+      const g=growth*D[k]*(1-D[k]/1.2)*dmin; D[k]=Math.max(0,D[k]+g); nUse+=Math.max(0,g);
+      gTot+=G[k];dTot+=D[k];cTot+=C[k];
+    }}
+  // onshore drift: wind and swash slowly gather plankton toward the beach
+  const drift=.0009*dmin*(0.4+sim.wave);
+  for(let j=GY-1;j>0;j--)for(let i=0;i<GX;i++){const k=j*GX+i,u=k-GX;const m=D[u]*drift;D[u]-=m;D[k]+=m}
+  sim.nutrient=clamp(sim.nutrient-nUse/N*1.6-dmin*.0006+(0.0004*dmin)); // slow baseline supply from the river
+  sim.flashTotal=gTot/N; sim.dAvg=dTot/N; sim.cAvg=cTot/N;
+  sim.amb=ambient(sim.clock); sim.vis=clamp(1-sim.amb*1.15);
+  sim.cap=cap; sim.crest=crest; sim.amp=amp;
+}
+function lerpN(a,b,t){return a+(b-a)*t}
+sim.step=step;sim.stir=stir;sim.throwStone=throwStone;sim.stepOn=stepOn;sim.splash=splash;
+sim.addNutrients=()=>{sim.nutrient=clamp(sim.nutrient+.45);snd.rain();say('雨が川から栄養を運んできました。数時間かけて夜光虫が増えます。')};
+sim.D=D;sim.C=C;sim.G=G;sim.GX=GX;sim.GY=GY;
+window.sim=sim;
+
+// ================= WebGL =================
+const cv=document.getElementById('gl');const gl=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});
+const VS=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+const FS=`precision highp float;varying vec2 uv;
+uniform vec2 res;uniform float t,moon,amb,vis,crest,amp,dawn,hy,sy;uniform vec2 moonPos;uniform sampler2D glowTex,fxTex;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+vec3 glowAt(vec2 g){ // g in grid space 0..1, soft blur
+  vec2 px=vec2(1./120.,1./60.);float s=0.;
+  s+=texture2D(glowTex,g).r*.36;
+  s+=(texture2D(glowTex,g+vec2(px.x,0)).r+texture2D(glowTex,g-vec2(px.x,0)).r+texture2D(glowTex,g+vec2(0,px.y)).r+texture2D(glowTex,g-vec2(0,px.y)).r)*.12;
+  s+=(texture2D(glowTex,g+px*2.).r+texture2D(glowTex,g-px*2.).r+texture2D(glowTex,g+vec2(px.x,-px.y)*2.).r+texture2D(glowTex,g+vec2(-px.x,px.y)*2.).r)*.04;
+  return vec3(s);}
+void main(){
+  vec2 fc=gl_FragCoord.xy;float aspect=res.x/res.y;
+  float y=1.-uv.y; // 0 top
+  vec2 q=vec2(uv.x*aspect,y);
+  vec3 col;
+  // ---- sky ----
+  vec3 skyTop=mix(vec3(.01,.02,.06),vec3(.18,.32,.55),dawn);
+  vec3 skyHor=mix(vec3(.05,.08,.16),vec3(.95,.62,.42),dawn);
+  vec3 sky=mix(skyTop,skyHor,pow(clamp(y/hy,0.,1.),2.2));
+  sky+=vec3(.06,.07,.09)*moon*.6;
+  float st=pow(h(floor(fc/2.)),180.)*(1.-dawn)*(1.-moon*.6)*(.6+.4*sin(t*3.+h(floor(fc/2.))*40.));
+  sky+=vec3(st);
+  // milky haze
+  sky+=vec3(.04,.05,.08)*fbm(q*3.+vec2(t*.003,0))*(1.-dawn)*(1.-moon*.7);
+  // moon
+  vec2 mp=vec2(moonPos.x*aspect,moonPos.y);float md=length(q-mp);
+  float mr=.045;
+  if(moonPos.y<hy){
+    float disc=smoothstep(mr,mr-.003,md);
+    // phase shading: lit portion shrinks with new moon
+    float lit=smoothstep(-.2,.2,((q.x-mp.x)/mr)*(1.-moon*2.)+ (moon*2.-1.)* .0 + (moon>.5? 1.:-1.)*0.)+0.;
+    float ph=clamp(moon*1.15,0.,1.);
+    float term=smoothstep(-.01,.01,(q.x-mp.x)+mr*(1.-2.*ph));
+    vec3 mc=vec3(.95,.9,.75)*(.75+.25*fbm((q-mp)*80.))*term + vec3(.06,.07,.1)*(1.-term);
+    sky=mix(sky,mc,disc*(1.-dawn*.6));
+    sky+=vec3(.95,.88,.65)*exp(-md*14.)*.35*ph*(1.-dawn);
+  }
+  col=sky;
+  // ---- headland silhouette ----
+  float hl=hy-.02-.06*smoothstep(.15,.0,uv.x)*fbm(vec2(uv.x*8.,1.))-.09*smoothstep(.62,1.,uv.x)*(.6+.4*fbm(vec2(uv.x*6.,3.)));
+  if(y>hl&&y<hy+.002){vec3 hc=mix(vec3(.02,.03,.05),vec3(.25,.2,.22),dawn);hc+=vec3(.02)*fbm(q*40.);col=hc;}
+  // ---- sea ----
+  float shore=sy+.012*sin(uv.x*9.+1.3)+.008*sin(uv.x*23.);
+  float swash=0.;
+  if(y>=hy&&y<shore+.06){
+    float v=(y-hy)/(shore-hy); // 0 horizon ->1 shore
+    float z=1./max(v,.02); // perspective distance
+    vec2 wp=vec2((uv.x-.5)*z*2.,z*1.2);
+    float wv=fbm(wp*vec2(1.2,.35)+vec2(t*.05,t*.22))*.6+fbm(wp*vec2(3.,1.)+vec2(-t*.1,t*.35))*.4;
+    float slope=(fbm(wp*vec2(1.2,.35)+vec2(t*.05,t*.22)+vec2(.02,0))-fbm(wp*vec2(1.2,.35)+vec2(t*.05,t*.22)))*30.;
+    vec3 deep=mix(vec3(.01,.025,.05),vec3(.12,.2,.3),max(amb,dawn*.8));
+    vec3 sea=mix(deep,deep*1.8+vec3(.01,.02,.03),wv);
+    // sky reflection near horizon (fresnel)
+    sea=mix(sea,skyHor*.7,pow(1.-v,6.)*.8);
+    // moon glitter path
+    float path=exp(-pow((uv.x-moonPos.x)*(3.+v*3.)/(1.),2.)*12.);
+    float glit=pow(clamp(h(floor(fc/vec2(3.,1.5))+floor(t*6.))*wv*1.6,0.,1.),9.)*path*moon*(moonPos.y<hy?1.:0.);
+    sea+=vec3(.9,.85,.65)*(glit*2.+path*.06*moon*(moonPos.y<hy?1.:0.)*wv);
+    // breaking wave crest band (foam)
+    float cb=exp(-pow((v-crest)/.018,2.))*amp*.25*(.5+.5*fbm(vec2(uv.x*30.,t)));
+    sea+=vec3(.5,.55,.6)*cb*max(amb,.15);
+    // ---- bioluminescence ----
+    vec2 g=vec2(uv.x,clamp(v,0.,1.));
+    float gl=glowAt(g).r;
+    float speck=.45+.9*pow(h(floor(fc/vec2(2.,2.))+floor(t*14.)),3.);
+    float persp=mix(.55,1.,v);
+    vec3 bio=vec3(.18,.95,.86)*gl*speck*persp;
+    bio+=vec3(.5,1.,.95)*pow(gl,2.)*.6;
+    sea+=bio*vis*1.4;
+    // the fx layer (trails, ripples) from 2D canvas
+    vec4 fx=texture2D(fxTex,vec2(uv.x,uv.y));
+    sea+=fx.rgb*vis*.9;
+    // shoreline blend into wet sand
+    float edge=smoothstep(shore-.004,shore+.004,y);
+    col=mix(sea,col,0.);
+    if(y<shore) col=sea; else swash=1.;
+    if(y>=shore) col=sea; // overwritten below by sand
+  }
+  // ---- beach ----
+  if(y>=shore){
+    float d=(y-shore);
+    vec2 sp=vec2(uv.x*aspect,y)*vec2(60.,90.);
+    float grain=fbm(sp)*.6+h(floor(fc))*.4;
+    float ripple=.5+.5*sin((uv.x*aspect*40.+fbm(sp*.05)*8.)+y*3.);
+    vec3 sand=mix(vec3(.11,.1,.09),vec3(.2,.18,.15),grain)*(.85+.15*ripple);
+    sand=mix(sand,vec3(.85,.75,.6)*grain,max(amb,dawn)*.55);
+    // wet band near water darker and glossy with moon reflection
+    float wet=smoothstep(.07,0.,d);
+    sand=mix(sand,sand*.55,wet);
+    sand+=vec3(.8,.75,.6)*wet*moon*exp(-pow((uv.x-moonPos.x)*4.,2.))*.12*(moonPos.y<hy?1.:0.);
+    // thin foam lace at waterline
+    float lace=smoothstep(.006,.0,abs(d-.004-.004*sin(uv.x*30.+t)))*(.25+.75*fbm(vec2(uv.x*40.,t*.5)));
+    sand+=vec3(.55,.6,.65)*lace*max(amb,.12)*(.3+amp);
+    // rocks
+    for(int r=0;r<2;r++){
+      vec2 rc=r==0?vec2(.12*aspect,shore+.11):vec2(.86*aspect,shore+.07);
+      vec2 rs=r==0?vec2(.13,.07):vec2(.09,.05);
+      vec2 dq=(q-rc)/rs; float rr=length(dq)+ (fbm(dq*2.+float(r)*4.)-.5)*.45;
+      // contact shadow
+      float shd=smoothstep(1.4,.6,length((q-rc-vec2(.0,.02))/(rs*vec2(1.2,.6))));
+      sand*=1.-shd*.35;
+      if(rr<1.){
+        vec3 rk=mix(vec3(.05,.05,.06),vec3(.16,.15,.15),fbm(dq*6.));
+        float light=clamp(.6-dq.y*.6-dq.x*.3,0.,1.);
+        rk*=.5+light*(.6+moon*.6);
+        rk+=vec3(.9,.85,.7)*pow(light,6.)*.18*moon;
+        rk=mix(rk,rk*2.5+vec3(.15,.12,.1),max(amb,dawn)*.5);
+        sand=rk*(.9+.1*smoothstep(1.,.9,rr));
+      }
+    }
+    vec4 fx=texture2D(fxTex,vec2(uv.x,uv.y));
+    sand+=fx.rgb*vis;
+    col=sand;
+  }
+  // vignette & grain
+  vec2 c=uv-.5;col*=1.-dot(c,c)*.9;
+  col+=(h(fc+fract(t)*91.)-.5)*.025;
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={};['res','t','moon','amb','vis','crest','amp','dawn','hy','sy','moonPos','glowTex','fxTex'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+function mkTex(unit){const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tx);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return tx}
+const glowT=mkTex(0),fxT=mkTex(1);gl.uniform1i(U.glowTex,0);gl.uniform1i(U.fxTex,1);
+const glowBytes=new Uint8Array(N*4);
+// 2D fx layer: finger trails, stone in flight, ripples, footprints
+const fx=document.createElement('canvas');const fctx=fx.getContext('2d');
+let HY=.34,SY=.72;
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(1.5,window.devicePixelRatio||1);W=Math.floor(innerWidth*DPR);H=Math.floor(innerHeight*DPR);cv.width=W;cv.height=H;fx.width=Math.max(2,Math.floor(W/2));fx.height=Math.max(2,Math.floor(H/2));gl.viewport(0,0,W,H);const portrait=innerWidth/innerHeight<.8;HY=portrait?.30:.34;SY=portrait?.60:.72}
+addEventListener('resize',resize);resize();
+function shoreAt(x){return SY+.012*Math.sin(x*9+1.3)+.008*Math.sin(x*23)}
+function drawFx(){const w=fx.width,h=fx.height;fctx.clearRect(0,0,w,h);fctx.globalCompositeOperation='lighter';
+  const cap=sim.cap;
+  // finger trail: faint wake lines (light only comes from plankton, so tint by local density × charge)
+  for(const p of sim.trail){const a=1-p.t/1.2;if(a<=0)continue;fctx.strokeStyle=`rgba(120,200,210,${a*.10})`;fctx.lineWidth=2;fctx.beginPath();fctx.moveTo(p.x0*w,p.y0*h);fctx.lineTo(p.x1*w,p.y1*h);fctx.stroke()}
+  // ripples
+  for(const r of sim.rings){const y=HY+r.v*(SY-HY);const rad=r.t*.12*w*.9;const a=Math.max(0,1-r.t/2);
+    fctx.strokeStyle=`rgba(170,210,220,${a*.25})`;fctx.lineWidth=2;fctx.beginPath();fctx.ellipse(r.u*w,y*h,rad,rad*.35*(.4+r.v),0,0,7);fctx.stroke()}
+  // splash droplets
+  for(const r of sim.rings){if(r.t>.6)continue;const y=HY+r.v*(SY-HY);const sR=1-r.t/.6;
+    for(let k=0;k<14;k++){const an=-Math.PI*(k/13);const d=r.t*60*(1+(k%3)*.3);fctx.fillStyle=`rgba(150,240,230,${sR*.5*cap})`;fctx.beginPath();fctx.arc(r.u*w+Math.cos(an)*d,y*h+Math.sin(an)*d*.8+r.t*r.t*120,2,0,7);fctx.fill()}}
+  // stone in flight with motion blur trail
+  fctx.globalCompositeOperation='source-over';
+  for(const s of sim.stones){if(s.done)continue;const p=s.t/s.dur;
+    for(let k=5;k>=0;k--){const pp=Math.max(0,p-k*.03);const x=lerpN(s.su,s.u,pp)*w,y0=lerpN(1.02,HY+s.v*(SY-HY),pp)*h-Math.sin(pp*Math.PI)*h*.22;const sz=lerpN(9,3+ (1-s.v)*-1+4*s.v,pp);
+      fctx.fillStyle=k?`rgba(140,140,150,${.12*(6-k)/6})`:'#8f8c88';fctx.beginPath();fctx.ellipse(x,y0,sz,sz*.7,s.spin+pp*8,0,7);fctx.fill();
+      if(!k){fctx.fillStyle='rgba(255,250,235,.35)';fctx.beginPath();fctx.ellipse(x-sz*.3,y0-sz*.25,sz*.35,sz*.22,0,0,7);fctx.fill()}}}
+  // footprints: glow fades over ~6 s, the sand mark stays dark a bit longer
+  for(const p of sim.prints){const x=p.x*w,y=p.y*h;const g=p.g*Math.exp(-p.t/2.2);const mark=Math.exp(-p.t/30);
+    fctx.save();fctx.translate(x+(p.side?8:-8),y);fctx.rotate(p.side?.12:-.12);
+    fctx.globalCompositeOperation='lighter';const sc=Math.max(.6,h/430);fctx.scale(sc,sc);
+    const blob=(x,y,rx,ry,a)=>{const gr=fctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));gr.addColorStop(0,`rgba(90,255,225,${a})`);gr.addColorStop(.6,`rgba(60,220,200,${a*.45})`);gr.addColorStop(1,'rgba(60,220,200,0)');fctx.fillStyle=gr;fctx.beginPath();fctx.ellipse(x,y,rx,ry,0,0,7);fctx.fill()};
+    blob(0,4,5.5,7,g*.7);blob(0,-6,6.5,8,g*.8);[[-4.5,-14],[-1.5,-15.5],[1.5,-15],[4,-13.5]].forEach(([tx,ty],k)=>blob(tx*(p.side?-1:1),ty,1.8-k*.15,2.2,g*.75));
+    for(let k=0;k<9;k++){fctx.fillStyle=`rgba(200,255,245,${g*(.5+.5*Math.sin(k*5.3+p.t*9))})`;fctx.fillRect(Math.sin(k*7.1+p.x*50)*5,Math.cos(k*3.3+p.y*40)*10-3,1.3,1.3)}
+    fctx.globalCompositeOperation='source-over';void mark;
+    fctx.restore()}
+  for(const p of sim.trail)p.t+=1/60; sim.trail=sim.trail.filter(p=>p.t<1.2);
+}
+let T0=performance.now(),last=T0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!sim.paused){sim.step(dt)}
+  render(now);ui(dt);snd.update(dt);
+  requestAnimationFrame(frame)}
+function render(now){
+  for(let k=0;k<N;k++){const v=Math.min(255,sim.G[k]*255);glowBytes[k*4]=v;glowBytes[k*4+1]=v;glowBytes[k*4+2]=v;glowBytes[k*4+3]=255}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,glowT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GX,GY,0,gl.RGBA,gl.UNSIGNED_BYTE,glowBytes);
+  drawFx();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fxT);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  const m=((sim.clock%1440)+1440)%1440;let dawn=0;if(m>=4.5*60&&m<7*60)dawn=Math.sin((m-270)/150*Math.PI/2);else if(m>=7*60&&m<17*60)dawn=1;else if(m>=17*60&&m<19*60)dawn=1-(m-1020)/120;
+  const alt=moonAltitude(sim.clock);const off=(1-sim.moon)*12*60;const hh=(((sim.clock-off)%1440+1440)%1440);const hr=(hh<720?hh:hh-1440)/60;
+  gl.uniform2f(U.res,W,H);gl.uniform1f(U.t,(now-T0)/1000);gl.uniform1f(U.moon,sim.moon);gl.uniform1f(U.amb,sim.amb||0);gl.uniform1f(U.vis,sim.vis??1);
+  gl.uniform1f(U.crest,sim.crest||.8);gl.uniform1f(U.amp,sim.amp||0);gl.uniform1f(U.dawn,dawn);gl.uniform1f(U.hy,HY);gl.uniform1f(U.sy,SY);
+  gl.uniform2f(U.moonPos,.5-hr/7*.45,alt>0?HY-alt*.24:1.5);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+
+// ================= input =================
+const tools={stir:document.getElementById('tStir'),stone:document.getElementById('tStone'),walk:document.getElementById('tWalk')};
+function setTool(t){sim.tool=t;for(const k in tools)tools[k].setAttribute('aria-pressed',k===t?'true':'false');
+  say({stir:'海面をなぞると、水がかき回されたところだけ光ります。',stone:'海をタップすると小石を投げます。落ちたところから光の輪が広がります。',walk:'波打ちぎわの濡れた砂をタップして歩いてみましょう。打ち上げられた夜光虫が足あとで光ります。'}[t])}
+for(const k in tools)tools[k].addEventListener('click',()=>setTool(k));
+let drag=null;
+function toN(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+function seaUV(x,y){const sy=shoreAt(x);if(y<HY||y>sy)return null;return [x,(y-HY)/(sy-HY)]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);snd.init();const [x,y]=toN(e);drag={x,y};
+  if(sim.tool==='stone'){const s=seaUV(x,y);if(s)throwStone(s[0],s[1]);else say('小石は海に向かって投げてください。')}
+  if(sim.tool==='walk'){const sy=shoreAt(x);if(y>sy&&y<sy+.09)stepOn(x,y);else if(y>sy)say('乾いた砂の上では光りません。波打ちぎわの濡れた砂を歩きましょう。');else say('海の中は「なぞる」で試してみてください。')}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=toN(e);
+  if(sim.tool==='stir'){const a=seaUV(drag.x,drag.y),b=seaUV(x,y);if(a&&b){const steps=4;for(let s=1;s<=steps;s++){const u=lerpN(a[0],b[0],s/steps),v=lerpN(a[1],b[1],s/steps);stir(u,v,(b[0]-a[0])/steps,(b[1]-a[1])/steps,1)}sim.trail.push({x0:drag.x,y0:drag.y,x1:x,y1:y,t:0});snd.swish(Math.hypot(x-drag.x,y-drag.y))}}
+  if(sim.tool==='walk'){const sy=shoreAt(x);if(Math.hypot(x-drag.x,(y-drag.y))>.035&&y>sy&&y<sy+.09){stepOn(x,y);drag.x=x;drag.y=y;return}}
+  if(sim.tool!=='walk'){drag.x=x;drag.y=y}});
+const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+// sliders & buttons
+const sMoon=document.getElementById('sMoon'),sWave=document.getElementById('sWave'),sTime=document.getElementById('sTime');
+const moonName=m=>m<.1?'新月':m<.35?'三日月':m<.65?'半月':m<.9?'十三夜':'満月';
+const waveName=w=>w<.12?'凪':w<.45?'さざ波':w<.75?'波あり':'うねり';
+const hm=min=>{const m=((Math.round(min)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+sMoon.addEventListener('input',()=>{sim.moon=+sMoon.value});
+sWave.addEventListener('input',()=>{sim.wave=+sWave.value});
+sTime.addEventListener('input',()=>{sim.clock=+sTime.value});
+document.getElementById('bRain').addEventListener('click',()=>{snd.init();sim.addNutrients()});
+const bSnd=document.getElementById('bSnd');bSnd.addEventListener('click',()=>{snd.init();snd.on=!snd.on;bSnd.textContent=snd.on?'♪ 音 オン':'♪ 音 オフ';bSnd.setAttribute('aria-pressed',snd.on);snd.master&&snd.master.gain.setTargetAtTime(snd.on?.8:0,snd.ctx.currentTime,.1)});
+
+// ================= UI =================
+const $=id=>document.getElementById(id);let msgHold=0;
+function say(s){$('msg').textContent=s;msgHold=5}
+function setBar(id,v){$(id).style.width=(clamp(v)*100).toFixed(1)+'%'}
+let uiAcc=0;
+function ui(dt){uiAcc+=dt;msgHold-=dt;if(uiAcc<.15)return;uiAcc=0;
+  $('clk').textContent=hm(sim.clock);$('moonTxt').textContent=moonName(sim.moon)+'・'+waveName(sim.wave);
+  $('sMoonV').textContent=moonName(sim.moon);$('sWaveV').textContent=waveName(sim.wave);$('sTimeV').textContent=hm(sim.clock);
+  const m=((sim.clock%1440)+1440)%1440;const sv=m<1080?m+1440:m;if(sv<=1860&&document.activeElement!==sTime)sTime.value=sv;
+  const d=sim.dAvg/1.2;$('dTxt').textContent=d>.66?'赤潮（多い）':d>.4?'多め':d>.2?'ふつう':'少ない';setBar('dBar',d);
+  $('cTxt').textContent=Math.round(sim.cAvg*100)+'%';setBar('cBar',sim.cAvg);
+  $('nTxt').textContent=sim.nutrient>.6?'豊富':sim.nutrient>.3?'ふつう':'少ない';setBar('nBar',sim.nutrient);
+  $('vTxt').textContent=sim.vis>.8?'よく見える':sim.vis>.5?'少し見えにくい':sim.vis>.2?'見えにくい':'ほぼ見えない';setBar('vBar',sim.vis);
+  if(msgHold>0)return;
+  if(sim.cap<.3)say(m>=240&&m<720?'夜が明けてきました。夜光虫は体内時計で、昼は光る力をしまいます。':'まだ明るい時間です。夜光虫は日が暮れてから光る準備をします。');
+  else if(sim.cAvg<.45)say('光の蓄えが減っています。続けて刺激すると光が弱くなります。少し休ませると戻ります。');
+  else if(sim.vis<.55)say('月明かりが強く、光が見えにくくなっています。新月の夜がいちばんよく見えます。');
+  else if(d>.66)say('夜光虫が増えすぎて赤潮になりました。昼の海は赤茶色ににごります。');
+  else if(sim.flashTotal>.02)say('かき回された水の中で、夜光虫が青く光っています。');
+  else if(sim.wave>.5)say('波が崩れるところで、波頭が青く光ります。');
+}
+
+// ================= sound (Web Audio) =================
+const snd={on:false,ctx:null,
+  init(){if(this.ctx)return;try{const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=c.createGain();this.master.gain.value=0;this.master.connect(c.destination);
+    const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=nb;
+    const src=c.createBufferSource();src.buffer=nb;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;this.surfG=c.createGain();this.surfG.gain.value=.05;src.connect(lp);lp.connect(this.surfG);this.surfG.connect(this.master);src.start();this.surfLP=lp;
+    const s2=c.createBufferSource();s2.buffer=nb;s2.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6000;bp.Q.value=3;this.shimG=c.createGain();this.shimG.gain.value=0;s2.connect(bp);bp.connect(this.shimG);this.shimG.connect(this.master);s2.start();
+  }catch(e){}},
+  burst(dur,f,q,g,type='bandpass'){if(!this.ctx)return;const c=this.ctx;const s=c.createBufferSource();s.buffer=this.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=c.createGain();gg.gain.setValueAtTime(g,c.currentTime);gg.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);s.connect(fl);fl.connect(gg);gg.connect(this.master);s.start();s.stop(c.currentTime+dur)},
+  tone(f0,f1,dur,g,type='sine'){if(!this.ctx)return;const c=this.ctx;const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,c.currentTime);o.frequency.exponentialRampToValueAtTime(f1,c.currentTime+dur);const gg=c.createGain();gg.gain.setValueAtTime(g,c.currentTime);gg.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);o.connect(gg);gg.connect(this.master);o.start();o.stop(c.currentTime+dur)},
+  plop(){this.tone(420,90,.25,.35);this.burst(.35,1800,1,.2)},
+  step(){this.burst(.12,900,.8,.25,'lowpass');this.burst(.08,3000,2,.06)},
+  swish(sp){this.lastSw=(this.lastSw||0);if(!this.ctx||performance.now()-this.lastSw<70)return;this.lastSw=performance.now();this.burst(.18,700+sp*4000,1.2,Math.min(.12,sp*3))},
+  rain(){if(!this.ctx)return;for(let i=0;i<14;i++)setTimeout(()=>this.burst(.05,4000+Math.random()*3000,4,.05),i*60)},
+  update(dt){if(!this.ctx)return;const c=this.ctx;
+    const surf=.04+sim.wave*.12*(.5+.5*Math.sin(sim.wavePh*6.283*1-1.2));this.surfG.gain.setTargetAtTime(surf,c.currentTime,.2);this.surfLP.frequency.setTargetAtTime(300+sim.wave*900*(.5+.5*Math.sin(sim.wavePh*6.283)),c.currentTime,.2);
+    this.shimG.gain.setTargetAtTime(Math.min(.12,sim.flashTotal*3*(sim.vis||0)),c.currentTime,.05);
+    if(sim.flashTotal>.015&&Math.random()<sim.flashTotal*4*dt*30)this.tone(1800+Math.random()*1600,1500,.4,.02,'triangle')}};
+
+// boot
+sim.step(.016);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

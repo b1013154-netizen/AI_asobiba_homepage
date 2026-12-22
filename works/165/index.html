@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>窓辺のミョウバン結晶</title>
+<meta name="claude:search" content="ミョウバンの水溶液から結晶を育てる、触って遊べるシミュレーション。湯を温めて溶かし、種結晶を糸で吊るし、冷ます速さやふた・タオル・かき混ぜで、透明な八面体の結晶が育つか、底に小さな結晶がたくさんできるかが変わります。夜の窓辺のガラス瓶を描いた理科実験ゲームです。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2229;--bg2:#163038;--ink:#f3ece2;--sub:#a9bfc2;--wood:#8a5a3a;--acc:#ff7a59;--ice:#9fe7f5;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;padding:12px max(16px,3vw);background:linear-gradient(#0b1a20,#0f2229);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:#f3ece2;color:#1b2a2e;text-decoration:none;font-weight:700;font-size:15px}
+.home:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.home svg{width:20px;height:20px}
+h1{font:800 clamp(24px,3.4vw,36px)/1.05 "Shippori Mincho",serif;margin:0;letter-spacing:.02em}
+header p{margin:0;color:var(--sub);font-size:14px;flex-basis:100%}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#0a161b}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(10,20,24,.72);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.panel{padding:18px max(16px,2.4vw) 24px;background:var(--bg2);display:flex;flex-direction:column;gap:16px}
+.msg{font-size:17px;font-weight:700;line-height:1.5;min-height:3em;padding:12px 14px;border-radius:12px;background:#0f2229;border:1px solid var(--line)}
+.msg b{color:var(--acc)}
+.g{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.6em;align-items:center;gap:8px;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#0b1a20;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5fb7c9,var(--ice));transition:width .2s}
+.bar i.hot{background:linear-gradient(90deg,#f3b45a,var(--acc))}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.7}
+.g span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#20414a;color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer;padding:8px 10px}
+button:hover{background:#285059}button.on{background:var(--acc);color:#2a120a;border-color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{flex:1}
+small{color:var(--sub);font-size:13px}
+.how{padding:18px max(16px,3vw) 32px;max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.how div{border-top:2px solid var(--wood);padding-top:10px}
+.how h2{font:800 20px/1.2 "Shippori Mincho",serif;margin:0 0 6px}
+.how p{margin:0;color:var(--sub);font-size:15px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head>
+<body>
+<header>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>窓辺のミョウバン結晶</h1>
+<p>湯に溶かして、ゆっくり冷ます。種結晶を吊るすと、溶けきれなくなったミョウバンが透明な八面体になって育ちます。</p>
+</header>
+<main>
+<div class="stage"><canvas id="cv" width="900" height="1000" aria-label="ガラス瓶の中で育つミョウバン結晶"></canvas>
+<div class="hud"><span class="chip" id="clock">経過 0:00</span><span class="chip" id="temp">48℃</span></div></div>
+<div class="panel">
+<div class="msg" id="msg">…</div>
+<div>
+<div class="g"><span>水の温度</span><div class="bar"><i id="bT" class="hot"></i></div><span id="vT"></span></div>
+<div class="g"><span>溶けている量</span><div class="bar"><i id="bD"></i><u id="mC"></u></div><span id="vD"></span></div>
+<div class="g"><span>過飽和</span><div class="bar"><i id="bS"></i></div><span id="vS"></span></div>
+<div class="g"><span>種結晶の重さ</span><div class="bar"><i id="bM"></i></div><span id="vM"></span></div>
+<div class="g"><span>透明さ</span><div class="bar"><i id="bQ"></i></div><span id="vQ"></span></div>
+<div class="g"><span>底の結晶</span><div class="bar"><i id="bN" class="hot"></i></div><span id="vN"></span></div>
+</div>
+<div class="btns">
+<button id="add">ミョウバン +5g</button>
+<button id="heat">ヒーター</button>
+<button id="seed">種結晶を吊るす</button>
+<button id="stir">かき混ぜる</button>
+<button id="lid">ふたをする</button>
+<button id="towel">タオルで包む</button>
+<button id="water">水を +20g</button>
+<button id="harvest">結晶を取り出す</button>
+</div>
+<div class="row"><button id="speed">早送り ×1</button><button id="snd">音：オン</button><button id="reset">最初から</button></div>
+<small>溶解度は中学理科でよく使う値（100gの水に20℃で約11g、40℃で約24g、60℃で約57g）をもとにした遊び用のモデルです。1秒が約2分にあたります。</small>
+</div>
+</main>
+<section class="how">
+<div><h2>溶ける限度は温度で決まる</h2><p>温かい水ほどたくさん溶けます。冷めると溶けきれない分が出てきて、それが結晶のもとになります。</p></div>
+<div><h2>ゆっくり冷ますと大きく透明に</h2><p>過飽和が小さいうちは種結晶の表面にだけ積み重なります。急に冷ますと底にも小さな結晶が次々と生まれ、種結晶も白く濁ります。</p></div>
+<div><h2>ほこりと振動に注意</h2><p>ふたを開けたままだとほこりが入り、かき混ぜると衝撃で結晶ができやすくなります。水が蒸発すると濃くなります。</p></div>
+</section>
+<script>
+{
+const cv=document.getElementById('cv'),X=cv.getContext('2d'),CW=900,CH=1000;
+const $=id=>document.getElementById(id);
+// ---------- model
+const SOL=[[0,5.7],[20,11.4],[40,23.8],[60,57.4],[80,110]];
+function sol(T){T=Math.max(0,Math.min(80,T));for(let i=1;i<SOL.length;i++){const[a,sa]=SOL[i-1],[b,sb]=SOL[i];if(T<=b){const k=(T-a)/(b-a);return sa*Math.pow(sb/sa,k)}}return 110}
+const ROOM=18;
+function fresh(){return{t:0,T:48,W:200,D:52,U:0,heat:false,lid:false,towel:false,seedOn:false,seedM:.4,clear:.4,cloud:0,nuc:[],dust:0,stir:0,harvested:[],speed:1,best:0}}
+let S=fresh();
+function cap(){return sol(S.T)*S.W/100}
+function sig(){return S.D/cap()-1}
+function step(dtMin){
+  // temperature
+  const tau=S.towel?150:(S.lid?70:45);
+  S.T+=(-(S.T-ROOM)/tau)*dtMin;
+  if(S.heat)S.T+=(85-S.T)/10*dtMin;
+  // evaporation (g/min)
+  const ev=(S.lid?.004:.03)*(1+Math.max(0,S.T-20)/12);S.W=Math.max(40,S.W-ev*dtMin);
+  // dust
+  if(!S.lid)S.dust=Math.min(1,S.dust+.0015*dtMin);
+  S.stir=Math.max(0,S.stir-dtMin*.25);
+  let s=sig();
+  // undissolved dissolves
+  if(S.U>0&&s<0){const r=Math.min(S.U,(.06+S.T/400)*(1+S.stir*4)*(-s)*Math.pow(S.U,2/3)*dtMin*3);S.U-=r;S.D+=r;s=sig()}
+  if(S.U>0&&s>0){const g=.4*Math.pow(S.U,2/3)*s*dtMin;S.U+=g;S.D-=g;s=sig()}
+  // seed
+  if(S.seedOn&&S.seedM>0){const A=Math.pow(S.seedM,2/3);let dm=(s>0?.3:3)*A*s*dtMin;
+    if(dm<0)dm=Math.max(dm,-S.seedM);if(dm>0)dm=Math.min(dm,S.D*.5);
+    S.seedM+=dm;S.D-=dm;
+    if(dm>0){const fast=Math.max(0,s-.1);const cl=dm*Math.min(1,fast*5);S.cloud+=cl;S.clear+=dm-cl}
+    else{const f=S.seedM/(S.seedM-dm||1);S.cloud*=f;S.clear*=f}
+    if(S.seedM<.005){S.seedM=0;S.cloud=0;S.clear=0;S.seedOn=false;S.lost=true}
+    s=sig()}
+  // nucleation on bottom
+  const sc=.34-.16*Math.min(1,S.stir)-.12*S.dust;
+  if(s>sc){const rate=60*Math.pow(s-sc,2)*(1+S.stir*3);if(Math.random()<rate*dtMin&&S.nuc.length<160){S.nuc.push({m:.01,x:Math.random()*2-1,a:Math.random()*6.28,ph:Math.random()*6.28});S.D-=.01}}
+  for(const n of S.nuc){const A=Math.pow(n.m,2/3);let dm=(s>0?.3:1.2)*A*s*dtMin;if(dm<0)dm=Math.max(dm,-n.m);n.m+=dm;S.D-=dm}
+  S.nuc=S.nuc.filter(n=>n.m>.004);
+  S.D=Math.max(0,S.D);S.t+=dtMin;
+}
+function quality(){const m=S.clear+S.cloud;return m>0?S.clear/m:1}
+function nucMass(){return S.nuc.reduce((a,n)=>a+n.m,0)}
+window.sim={get state(){return S},step,sol,sig,cap,quality,nucMass,reset:()=>{S=fresh()}};
+// ---------- textures
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function noise(size,cells,oct,seed,A,B,stretch=1){const c=mk(size,size),g=c.getContext('2d'),im=g.createImageData(size,size),r=rng(seed),L=[];
+  for(let o=0;o<oct;o++){const n=cells*(1<<o),a=[];for(let i=0;i<n*n;i++)a.push(r());L.push({n,a})}
+  const sm=t=>t*t*(3-2*t);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,am=1,tt=0;for(const l of L){const fx=x/size*l.n,fy=(y/size*l.n/stretch),ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,q=(i,j)=>l.a[(((iy+j)%l.n)+l.n)%l.n*l.n+((ix+i)%l.n)];
+    v+=am*((q(0,0)*(1-sm(tx))+q(1,0)*sm(tx))*(1-sm(ty))+(q(0,1)*(1-sm(tx))+q(1,1)*sm(tx))*sm(ty));tt+=am;am*=.5}v/=tt;
+    const k=(y*size+x)*4;for(let j=0;j<3;j++)im.data[k+j]=A[j]+(B[j]-A[j])*v;im.data[k+3]=255}
+  g.putImageData(im,0,0);return c}
+const woodBase=noise(256,4,4,9,[92,56,34],[156,102,64],1);
+(()=>{const g=woodBase.getContext('2d');g.globalAlpha=.25;for(let y=0;y<256;y+=3){g.strokeStyle=y%9?'#5a341e':'#c08a5a';g.lineWidth=1;g.beginPath();g.moveTo(0,y);for(let x=0;x<=256;x+=16)g.lineTo(x,y+Math.sin(x*.05+y*.3)*2);g.stroke()}})();
+const WOOD=X.createPattern(woodBase,'repeat');
+const towelTex=X.createPattern(noise(128,16,3,21,[200,120,96],[238,170,140]),'repeat');
+const grainTex=X.createPattern(noise(128,32,2,5,[220,226,228],[255,255,255]),'repeat');
+// night window background (prebaked)
+const BG=mk(CW,CH);(()=>{const g=BG.getContext('2d');const sky=g.createLinearGradient(0,0,0,640);sky.addColorStop(0,'#0c1a2e');sky.addColorStop(1,'#29405a');g.fillStyle=sky;g.fillRect(0,0,CW,640);
+  const r=rng(3);for(let i=0;i<90;i++){g.fillStyle=`rgba(255,${200+r()*55|0},${140+r()*80|0},${.25+r()*.5})`;const x=r()*CW,y=360+r()*260,s=6+r()*22;g.beginPath();g.arc(x,y,s,0,7);g.fill()}
+  // buildings silhouettes
+  g.fillStyle='#0a1422';for(let i=0;i<14;i++){const w=50+r()*90,h=80+r()*200;g.fillRect(i*70-20,640-h,w,h)}
+  g.globalAlpha=.8;for(let i=0;i<160;i++){g.fillStyle=r()<.5?'#ffd98a':'#bfe7ff';g.fillRect(r()*CW,480+r()*150,3,4)}g.globalAlpha=1;
+  // blur by downscale
+  const sm=mk(90,64);sm.getContext('2d').drawImage(BG,0,0,CW,640,0,0,90,64);g.clearRect(0,0,CW,640);g.imageSmoothingQuality='high';g.drawImage(sm,0,0,CW,640);
+  // window frame
+  g.fillStyle='#2b1d16';g.fillRect(0,0,CW,22);g.fillRect(0,0,26,660);g.fillRect(CW-26,0,26,660);g.fillRect(CW/2-11,0,22,660);
+  const wf=g.createLinearGradient(0,0,26,0);wf.addColorStop(0,'#5a3c2a');wf.addColorStop(1,'#2b1d16');g.fillStyle=wf;g.fillRect(CW/2-11,0,8,660);
+  // sill + wall
+  g.fillStyle='#d9cfc2';g.fillRect(0,640,CW,40);
+  g.fillStyle=WOOD;g.fillRect(0,660,CW,340);const sh=g.createLinearGradient(0,660,0,CH);sh.addColorStop(0,'rgba(255,220,180,.18)');sh.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=sh;g.fillRect(0,660,CW,340);
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,660,CW,10)})();
+// ---------- geometry
+const J={cx:450,top:250,bot:900,rx:210,ry:36};
+function liqY(){return J.bot-(S.W/200)*420}
+const OCT=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const FACES=[[0,2,4],[0,4,3],[0,3,5],[0,5,2],[1,4,2],[1,3,4],[1,5,3],[1,2,5]];
+function drawOct(cx,cy,r,ay,ax,cloud,alpha=1){const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
+  const P=OCT.map(([x,y,z])=>{x*=1.02;let X1=x*ca+z*sa,Z1=-x*sa+z*ca;let Y1=y*cb-Z1*sb,Z2=y*sb+Z1*cb;return[X1,Y1,Z2]});
+  const L=[-.5,-.7,.5];const ln=Math.hypot(...L);
+  const fs=FACES.map(f=>{const[a,b,c]=f.map(i=>P[i]);const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const nl=Math.hypot(...n);n=n.map(q=>q/nl);const cz=(a[2]+b[2]+c[2])/3;
+    if(n[0]*cz<0)n=n.map(q=>-q);return{pts:[a,b,c],n,z:cz}}).sort((p,q)=>p.z-q.z);
+  for(const f of fs){const d=Math.max(0,-(f.n[0]*L[0]+f.n[1]*L[1]+f.n[2]*L[2])/ln);const front=f.n[2]>0;
+    const base=[170+60*d,225+25*d,240+15*d];const cl=Math.min(1,cloud);const col=base.map((c,i)=>c+(250-c)*cl*.7);
+    X.beginPath();f.pts.forEach(([x,y],i)=>i?X.lineTo(cx+x*r,cy+y*r):X.moveTo(cx+x*r,cy+y*r));X.closePath();
+    X.fillStyle=`rgba(${col.map(Math.round).join(',')},${(front?.42+.3*cl:.22+.25*cl)*alpha})`;X.fill();
+    X.strokeStyle=`rgba(255,255,255,${(front?.75:.25)*alpha})`;X.lineWidth=Math.max(1,r*.03);X.stroke()}
+  // glint
+  if(r>8){const g=X.createRadialGradient(cx-r*.25,cy-r*.35,0,cx-r*.25,cy-r*.35,r*.5);g.addColorStop(0,`rgba(255,255,255,${.7*alpha})`);g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.beginPath();X.arc(cx-r*.25,cy-r*.35,r*.5,0,7);X.fill()}}
+let parts=[];
+function draw(now){X.drawImage(BG,0,0);
+  // lamp glow
+  const lg=X.createRadialGradient(120,560,20,120,560,520);lg.addColorStop(0,'rgba(255,200,130,.25)');lg.addColorStop(1,'rgba(255,200,130,0)');X.fillStyle=lg;X.fillRect(0,0,CW,CH);
+  const ly=liqY();
+  // heater plate
+  X.fillStyle='#2a2a2e';X.beginPath();X.ellipse(J.cx,J.bot+40,290,46,0,0,7);X.fill();X.fillStyle='#3d3d44';X.fillRect(J.cx-290,J.bot+10,580,30);X.beginPath();X.ellipse(J.cx,J.bot+10,290,46,0,0,7);X.fillStyle='#4b4b54';X.fill();
+  const hot=Math.max(0,Math.min(1,(S.heat?1:0)*.9+(S.T-30)/120));X.strokeStyle=`rgba(255,${120-hot*60|0},40,${.15+hot*.85})`;X.lineWidth=7;for(let i=1;i<4;i++){X.beginPath();X.ellipse(J.cx,J.bot+10,i*70,i*11,0,0,7);X.stroke()}
+  if(S.heat){X.save();X.globalCompositeOperation='lighter';const hg=X.createRadialGradient(J.cx,J.bot+10,10,J.cx,J.bot+10,300);hg.addColorStop(0,'rgba(255,90,30,.35)');hg.addColorStop(1,'rgba(255,60,20,0)');X.fillStyle=hg;X.fillRect(J.cx-300,J.bot-200,600,300);X.restore()}
+  // shadow
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(J.cx+30,J.bot+6,J.rx+20,J.ry,0,0,7);X.fill();
+  // liquid body
+  X.save();X.beginPath();X.moveTo(J.cx-J.rx,ly);X.lineTo(J.cx-J.rx,J.bot);X.ellipse(J.cx,J.bot,J.rx,J.ry,0,Math.PI,0,true);X.lineTo(J.cx+J.rx,ly);X.ellipse(J.cx,ly,J.rx,J.ry,0,0,Math.PI,false);X.closePath();X.clip();
+  const s=sig();const lq=X.createLinearGradient(J.cx-J.rx,0,J.cx+J.rx,0);lq.addColorStop(0,'rgba(150,200,215,.42)');lq.addColorStop(.5,'rgba(110,165,185,.28)');lq.addColorStop(1,'rgba(40,80,100,.55)');X.fillStyle=lq;X.fillRect(0,0,CW,CH);
+  X.globalAlpha=.06+Math.max(0,Math.min(.1,S.D/600));X.fillStyle=grainTex;X.save();X.translate(0,(now/80)%128);X.fillRect(0,ly-140,CW,800);X.restore();X.globalAlpha=1;
+  // caustic waves
+  X.strokeStyle='rgba(220,250,255,.12)';X.lineWidth=2;for(let i=0;i<6;i++){X.beginPath();for(let x=J.cx-J.rx;x<=J.cx+J.rx;x+=12){const y=ly+60+i*70+Math.sin(x*.03+now/700+i)*6+(S.stir*20*Math.sin(x*.08+now/120));x==J.cx-J.rx?X.moveTo(x,y):X.lineTo(x,y)}X.stroke()}
+  // undissolved pile
+  if(S.U>.02){const h=Math.min(90,10+Math.sqrt(S.U)*12),w=Math.min(J.rx-10,40+Math.sqrt(S.U)*28);X.fillStyle='#f5f5f2';X.beginPath();X.moveTo(J.cx-w,J.bot+4);X.quadraticCurveTo(J.cx,J.bot-h*1.6,J.cx+w,J.bot+4);X.closePath();X.fill();X.globalAlpha=.6;X.fillStyle=grainTex;X.fill();X.globalAlpha=1}
+  // bottom crystals
+  for(const n of S.nuc){const r=5+Math.cbrt(n.m)*26;drawOct(J.cx+n.x*(J.rx-r-10),J.bot+10-r*.7,r,n.a+now/9000,0.5+n.ph*.05,.5)}
+  // seed crystal
+  if(S.seedOn){const sw=Math.sin(now/1400)*.05+Math.sin(now/220)*S.stir*.08;const r=4+Math.cbrt(S.seedM)*34;const sy=Math.max(ly+r+40,J.bot-220-r);const sx=J.cx+Math.sin(sw)*(sy-150);
+    X.restore();X.strokeStyle='rgba(255,250,240,.85)';X.lineWidth=2;X.beginPath();X.moveTo(J.cx,J.top-38);X.lineTo(sx,sy-r);X.stroke();
+    X.save();X.beginPath();X.rect(0,ly,CW,CH);X.clip();drawOct(sx,sy,r,now/4000,.35,S.cloud/(S.clear+S.cloud||1));X.restore();X.save()}
+  X.restore();
+  // liquid surface
+  X.beginPath();X.ellipse(J.cx,ly,J.rx,J.ry,0,0,7);const sg=X.createLinearGradient(0,ly-J.ry,0,ly+J.ry);sg.addColorStop(0,'rgba(210,240,250,.45)');sg.addColorStop(1,'rgba(120,170,190,.3)');X.fillStyle=sg;X.fill();X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=2;X.stroke();
+  // glass walls
+  X.strokeStyle='rgba(230,250,255,.55)';X.lineWidth=4;X.beginPath();X.moveTo(J.cx-J.rx,J.top);X.lineTo(J.cx-J.rx,J.bot);X.moveTo(J.cx+J.rx,J.top);X.lineTo(J.cx+J.rx,J.bot);X.stroke();
+  X.beginPath();X.ellipse(J.cx,J.bot,J.rx,J.ry,0,0,Math.PI);X.stroke();
+  X.beginPath();X.ellipse(J.cx,J.top,J.rx,J.ry,0,0,7);X.strokeStyle='rgba(240,252,255,.7)';X.lineWidth=5;X.stroke();
+  const gl=X.createLinearGradient(J.cx-J.rx,0,J.cx-J.rx+70,0);gl.addColorStop(0,'rgba(255,255,255,.35)');gl.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=gl;X.fillRect(J.cx-J.rx+6,J.top+20,60,J.bot-J.top-40);
+  X.fillStyle='rgba(255,255,255,.18)';X.fillRect(J.cx+J.rx-40,J.top+30,14,J.bot-J.top-80);
+  // chopstick + seed hook
+  X.save();X.translate(J.cx,J.top-38);X.rotate(-.03);const cs=X.createLinearGradient(0,-8,0,8);cs.addColorStop(0,'#f1dcb5');cs.addColorStop(1,'#b88f5c');X.fillStyle=cs;X.fillRect(-300,-8,600,16);X.restore();
+  if(!S.seedOn&&S.seedM>0&&!S.lost){X.fillStyle='#e9e2d8';X.beginPath();X.ellipse(760,935,70,16,0,0,7);X.fill();drawOct(760,915,8+Math.cbrt(S.seedM)*30,now/5000,.4,S.cloud/(S.clear+S.cloud||1))}
+  // lid / towel
+  if(S.lid){X.fillStyle='rgba(220,235,240,.35)';X.beginPath();X.ellipse(J.cx,J.top-22,J.rx+20,J.ry+8,0,0,7);X.fill();X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=3;X.stroke()}
+  if(S.towel){X.save();const ty=J.bot-190;X.fillStyle=towelTex;X.beginPath();X.moveTo(J.cx-J.rx-24,ty+10);for(let i=0;i<=12;i++)X.lineTo(J.cx-J.rx-24+i*(J.rx*2+48)/12,ty+Math.sin(i*1.9)*10);X.lineTo(J.cx+J.rx+24,J.bot+24);X.quadraticCurveTo(J.cx,J.bot+60,J.cx-J.rx-24,J.bot+24);X.closePath();X.fill();
+    const tg=X.createLinearGradient(J.cx-J.rx,0,J.cx+J.rx,0);tg.addColorStop(0,'rgba(255,220,200,.25)');tg.addColorStop(.5,'rgba(0,0,0,0)');tg.addColorStop(1,'rgba(40,10,10,.45)');X.fillStyle=tg;X.fill();
+    X.globalAlpha=.35;X.strokeStyle='#7a3a28';X.lineWidth=3;for(let i=0;i<3;i++){X.beginPath();X.moveTo(J.cx-J.rx-20,ty+50+i*60);X.quadraticCurveTo(J.cx,ty+30+i*60,J.cx+J.rx+20,ty+60+i*60);X.stroke()}X.restore()}
+  // steam
+  if(S.T>40&&!S.lid&&Math.random()<(S.T-40)/40)parts.push({x:J.cx+(Math.random()-.5)*J.rx*1.4,y:ly-10,vy:-.6-Math.random(),a:.5,r:14+Math.random()*20,k:'s'});
+  if(S.heat&&S.T>70&&Math.random()<.4)parts.push({x:J.cx+(Math.random()-.5)*J.rx*1.6,y:J.bot-10,vy:-1.5-Math.random()*2,a:.8,r:3+Math.random()*4,k:'b'});
+  for(const p of parts){p.y+=p.vy;p.a-=p.k=='s'?.004:.002;if(p.k=='s'){p.r+=.25;X.fillStyle=`rgba(255,255,255,${Math.max(0,p.a)*.18})`}else{if(p.y<ly)p.a=0;X.strokeStyle=`rgba(255,255,255,${p.a})`}X.beginPath();X.arc(p.x,p.y,p.r,0,7);p.k=='s'?X.fill():X.stroke()}
+  parts=parts.filter(p=>p.a>0).slice(-140);
+  // dust specks
+  if(S.dust>.05){X.fillStyle='rgba(255,240,220,.5)';const r=rng(7);for(let i=0;i<S.dust*40;i++){X.fillRect(J.cx+(r()-.5)*J.rx*1.8,ly+5+r()*30+Math.sin(now/900+i)*4,2,2)}}
+}
+// ---------- UI
+const ctxA={on:true,ac:null};
+function ac(){if(!ctxA.ac){try{ctxA.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctxA.ac}
+function tone(f,d,type='sine',g=.15,sl=0){const a=ac();if(!a||!ctxA.on)return;const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(f*sl,a.currentTime+d);v.gain.setValueAtTime(g,a.currentTime);v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function hiss(d,g=.12,lo=800){const a=ac();if(!a||!ctxA.on)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=lo;const v=a.createGain();v.gain.value=g;s.connect(f).connect(v).connect(a.destination);s.start()}
+const clink=()=>{tone(2600,.25,'sine',.08);tone(3900,.18,'sine',.05)};
+let lastMile=0,lastN=0,msgOverride=null,msgT=0;
+function say(t){msgOverride=t;msgT=performance.now()}
+function upd(){const s=sig(),c=cap(),q=quality();
+  $('clock').textContent=`経過 ${Math.floor(S.t/60)}:${String(Math.floor(S.t%60)).padStart(2,'0')}`;$('temp').textContent=`${S.T.toFixed(1)}℃`;
+  $('bT').style.width=`${S.T/90*100}%`;$('vT').textContent=`${S.T.toFixed(1)}℃`;
+  $('bD').style.width=`${Math.min(100,S.D/120*100)}%`;$('mC').style.left=`${Math.min(100,c/120*100)}%`;$('vD').textContent=`${S.D.toFixed(1)}g`;
+  $('bS').style.width=`${Math.max(0,Math.min(100,s/.5*100))}%`;$('bS').className=s>.25?'hot':'';$('vS').textContent=s<0?'未飽和':`+${(s*100).toFixed(0)}%`;
+  $('bM').style.width=`${Math.min(100,S.seedM/15*100)}%`;$('vM').textContent=S.seedM>0?`${S.seedM.toFixed(2)}g`:'—';
+  $('bQ').style.width=`${q*100}%`;$('vQ').textContent=S.seedM>0?`${Math.round(q*100)}%`:'—';
+  $('bN').style.width=`${Math.min(100,S.nuc.length/60*100)}%`;$('vN').textContent=`${S.nuc.length}個`;
+  $('heat').classList.toggle('on',S.heat);$('lid').classList.toggle('on',S.lid);$('towel').classList.toggle('on',S.towel);$('seed').classList.toggle('on',S.seedOn);
+  $('seed').textContent=S.seedOn?'種結晶を引き上げる':'種結晶を吊るす';$('speed').textContent=`早送り ×${S.speed}`;
+  let m;
+  if(msgOverride&&performance.now()-msgT<4000)m=msgOverride;
+  else if(S.lost){m='種結晶が<b>溶けてなくなりました</b>。まだ溶ける余地がある液に吊るすと溶けます。底の結晶を拾って種にしましょう（取り出すボタン）。'}
+  else if(S.U>.05&&s<0)m=`底にミョウバンが<b>${S.U.toFixed(1)}g</b>残っています。かき混ぜるか温めると溶けます。`;
+  else if(S.U>.05)m=`これ以上は溶けません（<b>${S.T.toFixed(0)}℃では${c.toFixed(0)}gまで</b>）。温めるか水を足しましょう。`;
+  else if(s<-.02)m=`まだ<b>${(c-S.D).toFixed(0)}g</b>溶ける余地があります。冷めて飽和に近づいたら種結晶を吊るしましょう。`;
+  else if(s<.07)m=S.seedOn?'ちょうどいい過飽和です。種結晶の表面に<b>透明な層</b>が少しずつ積もっています。':'飽和しました。今が<b>種結晶を吊るす</b>ころあいです。';
+  else if(s<.25)m=S.seedOn?'過飽和がやや大きく、結晶の育ちが速いぶん<b>白く濁り</b>はじめています。タオルで包んで冷え方をゆっくりに。':'過飽和になっています。種結晶がないと、そのうち<b>底に小さな結晶</b>が生まれます。';
+  else m=`過飽和が大きすぎます。<b>底に結晶が次々に</b>できて、ミョウバンを取り合っています。`;
+  $('msg').innerHTML=m;
+  // sounds
+  const mile=Math.floor(S.seedM);if(S.seedOn&&mile>lastMile){tone(1320+mile*60,.6,'triangle',.08);tone(1980,.5,'sine',.05)}lastMile=mile;
+  if(S.nuc.length>lastN&&Math.random()<.5)tone(3000+Math.random()*800,.08,'sine',.03);lastN=S.nuc.length}
+const act={
+ add(){S.U+=5;hiss(.35,.18,3000);say('ミョウバンを5g入れました。');},
+ heat(){S.heat=!S.heat;tone(S.heat?220:160,.3,'sawtooth',.05);},
+ seed(){if(S.seedM<=0){say('種結晶がありません。底の結晶を「取り出す」と種にできます。');return}S.seedOn=!S.seedOn;S.lost=false;clink();if(S.seedOn&&sig()<-.02)say('まだ溶ける余地があるので、このままだと種結晶が<b>溶けて</b>しまいます。');},
+ stir(){S.stir=Math.min(2,S.stir+1);for(let i=0;i<4;i++)setTimeout(clink,i*130);},
+ lid(){S.lid=!S.lid;tone(S.lid?700:500,.15,'square',.03);if(S.lid)S.dust=Math.max(0,S.dust-.2)},
+ towel(){S.towel=!S.towel;hiss(.4,.08,500)},
+ water(){S.W=Math.min(260,S.W+20);hiss(.6,.1,600);say('水を20g足しました。溶ける限度が上がります。')},
+ harvest(){let got=0;if(S.seedOn&&S.seedM>0){got=S.seedM;S.harvested.push({m:S.seedM,q:quality()});say(`<b>${S.seedM.toFixed(2)}g</b>、透明さ${Math.round(quality()*100)}%の結晶を取り出しました。いちばん形のいい底の結晶を次の種にします。`);S.seedOn=false}
+   const big=S.nuc.sort((a,b)=>b.m-a.m)[0];if(big){S.seedM=big.m;S.clear=big.m*.8;S.cloud=big.m*.2;S.nuc.shift();S.lost=false;if(!got)say(`底の結晶（${big.m.toFixed(2)}g）を拾って種結晶にしました。`)}else if(got){S.seedM=.3;S.clear=.3;S.cloud=0;}else say('取り出せる結晶がまだありません。');clink()},
+ speed(){S.speed=S.speed==1?5:S.speed==5?20:1},
+ snd(){ctxA.on=!ctxA.on;$('snd').textContent=`音：${ctxA.on?'オン':'オフ'}`;$('snd').classList.toggle('on',!ctxA.on)},
+ reset(){S=fresh();parts=[];say('最初からやり直します。')}};
+for(const k in act)$(k).addEventListener('click',()=>{ac()?.resume?.();act[k]();upd()});
+// tap on jar = stir
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH;if(Math.abs(x-J.cx)<J.rx&&y>J.top&&y<J.bot){ac()?.resume?.();act.stir();upd()}});
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const sim=dt*2*S.speed;let n=Math.ceil(sim/.25);for(let i=0;i<n;i++)step(sim/n);draw(now);if((acc+=dt)>.15){acc=0;upd()}requestAnimationFrame(loop)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.W)S=Object.assign(fresh(),d);upd();requestAnimationFrame(loop)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>

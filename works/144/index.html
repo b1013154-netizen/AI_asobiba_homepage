@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>引っ越し箱の見積もり</title>
+<meta name="claude:search" content="引っ越しの荷造りで必要な段ボールの数を、本・服・食器・台所用品などの量から見積もる道具。S・M・L箱の数、荷物の体積と重さ、合う車の大きさ、ガムテープの本数、荷造りにかかる時間が出て、荷台に箱と家具を積んだ図が描かれる。段ボール計算、荷造りリスト、引っ越し準備のツール。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe3cf,#1d1914);--ink:light-dark(#2b2116,#f1e6d4);--card:light-dark(#fffaf1,#2a241c);--line:light-dark(#d9c4a2,#4a3f31);--kraft:#c8955a;--tape:#e3c46d;--acc:#2f6f5e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{font:400 clamp(30px,5vw,44px)/1.05 "Dela Gothic One",sans-serif;margin:8px 0 4px;flex-basis:100%}
+.lead{margin:0 0 14px;opacity:.85}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font:900 19px/1.2 "Zen Kaku Gothic New",sans-serif;margin:0 0 10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#f5ead8,#342c22);color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,.home:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0a030;outline-offset:2px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.item small{display:block;opacity:.7;font-size:13px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;padding:0;font-size:20px}
+.step input{width:64px;height:44px;text-align:center;font:700 16px "Zen Kaku Gothic New";border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.cat{font-weight:900;margin:14px 0 2px;color:var(--acc)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.box{position:relative;border-radius:10px;padding:12px 10px 10px;background:var(--kraft);color:#2b1a08;text-align:center;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
+.box::before{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:rgba(227,196,109,.75)}
+.box b{position:relative;display:block;font:400 clamp(28px,6vw,44px)/1 "Dela Gothic One"}
+.box span{position:relative;font-size:13px;font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0}
+.kv div{border-bottom:1px solid var(--line);padding:4px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kv b{font-variant-numeric:tabular-nums}
+#truck{width:100%;height:auto;display:block;margin:6px 0}
+.tip{font-size:14px;background:light-dark(#f6ecd9,#342c22);border-radius:12px;padding:10px 12px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:13px;opacity:.75;margin-top:10px}
+select{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Zen Kaku Gothic New";padding:0 8px}
+</style>
+
+<div class="wrap">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+  <h1>引っ越し箱の見積もり</h1>
+ </div>
+ <p class="lead">荷物の量を入れると、段ボールの数・車の大きさ・テープの本数・荷造りの時間が出ます。最初は「二人暮らし」の例が入っています。</p>
+ <div class="grid">
+  <div class="card">
+   <h2>荷物の量</h2>
+   <div class="presets" id="presets"></div>
+   <div id="items"></div>
+   <div class="row"><label for="ppl" style="align-self:center;font-weight:700">荷造りする人数</label><select id="ppl"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+   <label for="spare" style="align-self:center;font-weight:700">予備の箱</label><select id="spare"><option value="0">なし</option><option value="0.1" selected>1割</option><option value="0.2">2割</option></select></div>
+  </div>
+  <div class="card">
+   <h2>見積もり</h2>
+   <div class="big" id="boxes"></div>
+   <svg id="truck" viewBox="0 0 640 300" role="img" aria-label="荷台に箱と家具を積んだ図"></svg>
+   <div class="kv" id="kv"></div>
+   <div class="tip" id="tip"></div>
+   <div class="row"><button id="undo">ひとつ戻す</button><button id="copy" class="pri">結果をコピー</button><span id="copied" style="align-self:center;font-size:14px"></span></div>
+   <p class="note">箱の大きさの目安：S＝約32×25×30cm（本・食器）、M＝約40×30×35cm（服・台所）、L＝約50×35×40cm（軽くかさばる物）。車の積める量は、家具のすき間を考えた目安です。実際の見積もりは引っ越し会社に確かめてください。</p>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+const IT=[
+ {c:'本・書類',k:'books',n:'本棚の段（横90cmほど）',u:'段',S:1,kg:15},
+ {c:'本・書類',k:'papers',n:'書類・アルバムの山（高さ30cm）',u:'山',S:1,kg:10},
+ {c:'服',k:'drawer',n:'たんす・衣装ケースの引き出し',u:'段',M:1,kg:6},
+ {c:'服',k:'hang',n:'ハンガーの服',u:'着',L:1/20,kg:.6},
+ {c:'服',k:'shoes',n:'靴',u:'足',M:1/6,kg:.8},
+ {c:'台所',k:'dish',n:'食器（皿・茶碗・コップ）',u:'枚',S:1/18,kg:.35},
+ {c:'台所',k:'pot',n:'鍋・フライパン',u:'個',M:1/5,kg:1.2},
+ {c:'台所',k:'food',n:'調味料・乾物の棚',u:'段',M:1,kg:7},
+ {c:'その他',k:'bedding',n:'寝具（布団・毛布）',u:'組',L:1,kg:5},
+ {c:'その他',k:'toy',n:'趣味・おもちゃの箱',u:'箱分',M:1,kg:5},
+ {c:'その他',k:'bath',n:'洗面・風呂の小物の棚',u:'段',M:1/2,kg:3},
+ {c:'その他',k:'misc',n:'こまごました物の引き出し',u:'段',S:1/2,kg:3},
+ {c:'家具・家電',k:'fridge',n:'冷蔵庫',u:'台',v:.8,kg:70},
+ {c:'家具・家電',k:'washer',n:'洗濯機',u:'台',v:.5,kg:35},
+ {c:'家具・家電',k:'bed',n:'ベッド',u:'台',v:1.4,kg:50},
+ {c:'家具・家電',k:'sofa',n:'ソファ',u:'台',v:1.0,kg:35},
+ {c:'家具・家電',k:'shelf',n:'棚・たんす',u:'台',v:.6,kg:30},
+ {c:'家具・家電',k:'table',n:'机・テーブル',u:'台',v:.5,kg:20},
+ {c:'家具・家電',k:'tv',n:'テレビ・自転車など',u:'点',v:.35,kg:15}];
+const PR={'一人暮らし':{books:3,papers:1,drawer:6,hang:25,shoes:6,dish:20,pot:4,food:1,bedding:1,toy:2,bath:1,misc:3,fridge:1,washer:1,bed:1,sofa:0,shelf:1,table:1,tv:2},
+ '二人暮らし':{books:6,papers:2,drawer:12,hang:50,shoes:14,dish:45,pot:7,food:2,bedding:2,toy:4,bath:2,misc:6,fridge:1,washer:1,bed:1,sofa:1,shelf:2,table:2,tv:3},
+ '家族4人':{books:12,papers:4,drawer:24,hang:100,shoes:28,dish:90,pot:12,food:4,bedding:4,toy:10,bath:3,misc:12,fridge:1,washer:1,bed:3,sofa:1,shelf:4,table:3,tv:5}};
+const VS=.024,VM=.042,VL=.07; // m3
+const TR=[{n:'軽トラック',v:3.0},{n:'2トン車（ショート）',v:7.5},{n:'2トン車（ロング）',v:11},{n:'3トン車',v:15},{n:'4トン車',v:22}];
+let st;try{st=JSON.parse(localStorage.getItem('movebox')||'null')}catch(e){}
+if(!st)st={...PR['二人暮らし']};
+let hist=[];
+const $=id=>document.getElementById(id);
+$('presets').innerHTML=Object.keys(PR).map(k=>`<button data-p="${k}">${k}の例</button>`).join('')+'<button data-p="">すべて0に</button>';
+$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{push();st=b.dataset.p?{...PR[b.dataset.p]}:Object.fromEntries(IT.map(i=>[i.k,0]));build();calc();});
+function build(){let cat='',h='';for(const i of IT){if(i.c!==cat){cat=i.c;h+=`<div class="cat">${cat}</div>`;}
+ h+=`<div class="item"><div><label for="q_${i.k}">${i.n}</label><small>${i.v?'家具として荷台に積む':'箱に詰める'}</small></div><div class="step"><button data-k="${i.k}" data-d="-1" aria-label="${i.n}を減らす">−</button><input id="q_${i.k}" inputmode="numeric" value="${st[i.k]||0}" aria-label="${i.n}（${i.u}）"><button data-k="${i.k}" data-d="1" aria-label="${i.n}を増やす">＋</button></div></div>`;}
+ $('items').innerHTML=h;
+ $('items').querySelectorAll('button').forEach(b=>b.onclick=()=>{push();const k=b.dataset.k;const stp=k==='hang'||k==='dish'?5:1;st[k]=Math.max(0,(st[k]||0)+stp*(+b.dataset.d));$('q_'+k).value=st[k];calc();});
+ $('items').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{push();const k=inp.id.slice(2);st[k]=Math.max(0,parseInt(inp.value)||0);inp.value=st[k];calc();});}
+function push(){hist.push(JSON.stringify(st));if(hist.length>50)hist.shift();}
+$('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());build();calc();};
+$('ppl').onchange=calc;$('spare').onchange=calc;
+let last='';
+function calc(){try{localStorage.setItem('movebox',JSON.stringify(st))}catch(e){}
+ let S=0,M=0,L=0,kg=0,fv=0,furn=[];
+ for(const i of IT){const q=st[i.k]||0;if(i.v){fv+=i.v*q;for(let j=0;j<q;j++)furn.push(i);}S+=(i.S||0)*q;M+=(i.M||0)*q;L+=(i.L||0)*q;kg+=i.kg*q;}
+ const sp=+$('spare').value;S=Math.ceil(S*(1+sp));M=Math.ceil(M*(1+sp));L=Math.ceil(L*(1+sp));
+ const n=S+M+L,bv=S*VS+M*VM+L*VL,tot=bv+fv,need=tot/0.85;
+ const tr=TR.find(t=>t.v>=need)||TR[TR.length-1];const many=need>TR[TR.length-1].v;
+ const tape=n*1.6,rolls=Math.ceil(tape/50);const ppl=+$('ppl').value;const hrs=(S*12+M*18+L*12)/60/ppl;
+ $('boxes').innerHTML=[['S',S,'本・食器'],['M',M,'服・台所'],['L',L,'寝具・軽い物']].map(b=>`<div class="box"><span>${b[0]}箱</span><b>${b[1]}</b><span>${b[2]}</span></div>`).join('');
+ $('kv').innerHTML=[['箱の合計',n+'箱'],['荷物の体積',tot.toFixed(1)+' m³'],['重さの目安','約'+Math.round(kg/10)*10+' kg'],['合う車',many?'4トン車でも2台':tr.n],['ガムテープ',rolls+'巻（約'+Math.round(tape)+'m）'],['荷造りの時間','約'+(Math.round(hrs*2)/2)+'時間（'+ppl+'人）']].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ const heavy=S>0?Math.round(S*0+((st.books||0)*15)/Math.max(1,S)):0;
+ $('tip').textContent=(st.books>0?'本はS箱に詰めて1箱15kgまで。L箱に本を入れると持ち上がりません。':'')+(st.dish>0?' 食器は新聞紙で包み、皿は立てて入れると割れにくくなります。':'')+(hrs>12?' 荷造りに丸1日以上かかります。使わない部屋から1週間前に始めましょう。':' 前日から始めても間に合う量です。');
+ truck(S,M,L,furn,tr,need);
+ last=`引っ越し箱の見積もり\nS箱 ${S}／M箱 ${M}／L箱 ${L}（合計${n}箱）\n荷物の体積 約${tot.toFixed(1)}m³、重さ 約${Math.round(kg/10)*10}kg\n合う車：${many?'4トン車2台':tr.n}\nガムテープ ${rolls}巻、荷造り 約${Math.round(hrs*2)/2}時間（${ppl}人）`;}
+function truck(S,M,L,furn,tr,need){const sv=$('truck');const cw=470,ch=190,x0=30,y0=40;
+ const fill=Math.min(1,need/tr.v);
+ let h=`<defs><pattern id="kr" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c8955a"/><path d="M0 2h8M0 6h8" stroke="#b9854c" stroke-width="1"/></pattern><linearGradient id="cab" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f8d79"/><stop offset="1" stop-color="#245a4c"/></linearGradient></defs>`;
+ h+=`<ellipse cx="320" cy="282" rx="300" ry="10" fill="rgba(0,0,0,.18)"/>`;
+ h+=`<rect x="${x0-6}" y="${y0-6}" width="${cw+12}" height="${ch+12}" rx="8" fill="#e9e4da" stroke="#5a5048" stroke-width="4"/>`;
+ h+=`<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" fill="#d7d0c3"/>`;
+ // cab
+ h+=`<path d="M${x0+cw+8} ${y0+60} h70 q30 0 40 40 l10 60 v36 h-120z" fill="url(#cab)" stroke="#1d3d34" stroke-width="4"/><path d="M${x0+cw+22} ${y0+72} h52 q18 0 26 30 h-78z" fill="#bfe3ee" stroke="#1d3d34" stroke-width="3"/>`;
+ for(const wx of [110,400,560])h+=`<circle cx="${wx}" cy="${y0+ch+30}" r="26" fill="#2a2a2a" stroke="#111" stroke-width="3"/><circle cx="${wx}" cy="${y0+ch+30}" r="10" fill="#9a9a9a"/>`;
+ h+=`<text x="${x0+8}" y="${y0-14}" font-size="16" font-weight="700" fill="currentColor">${tr.n}（荷台の約${Math.round(fill*100)}%）</text>`;
+ // place furniture from left bottom, boxes after
+ const sc=cw/ (tr.v/(ch/100*1)) ; // not used
+ const unit=Math.sqrt((cw*ch)/ (tr.v*0.85))*0.8; // px per sqrt m3 rough
+ let items=[];furn.forEach(f=>items.push({w:Math.max(24,Math.sqrt(f.v)*unit*.9),h:Math.max(24,Math.sqrt(f.v)*unit*1.05),f:1,n:f.n.replace('・たんす','').replace('・テーブル','').replace('テレビ・自転車など','小物家電')}));
+ const bs=(v)=>Math.sqrt(v)*unit;for(let i=0;i<L;i++)items.push({w:bs(VL),h:bs(VL)*.85});for(let i=0;i<M;i++)items.push({w:bs(VM),h:bs(VM)*.85});for(let i=0;i<S;i++)items.push({w:bs(VS),h:bs(VS)*.85});
+ // shelf packing columns
+ let cx=x0+2,cy=y0+ch,colW=0,drawn='';let over=0;
+ for(const it of items){if(cy-it.h<y0){cx+=colW+2;cy=y0+ch;colW=0;}if(cx+it.w>x0+cw){over++;continue;}
+  const yy=cy-it.h;if(it.f)drawn+=`<rect x="${cx}" y="${yy}" width="${it.w}" height="${it.h}" rx="4" fill="#8aa1b8" stroke="#3b4a5a" stroke-width="2"/><text x="${cx+it.w/2}" y="${yy+it.h/2+5}" font-size="11" text-anchor="middle" fill="#fff" font-weight="700">${it.n}</text>`;
+  else drawn+=`<rect x="${cx}" y="${yy}" width="${it.w}" height="${it.h}" fill="url(#kr)" stroke="#7a5530" stroke-width="1.5"/><rect x="${cx+it.w*.42}" y="${yy}" width="${it.w*.16}" height="${it.h}" fill="#e3c46d" opacity=".85"/>`;
+  cy-=it.h+1;colW=Math.max(colW,it.w);}
+ h+=drawn;if(over)h+=`<text x="${x0+cw-8}" y="${y0+24}" text-anchor="end" font-size="16" font-weight="900" fill="#c8442f">入りきらない荷物 ${over}点</text>`;
+ sv.innerHTML=h;}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました';}catch(e){$('copied').textContent='コピーできませんでした';}setTimeout(()=>$('copied').textContent='',2500);};
+build();calc();
+window.MB={calc,get st(){return st},set(o){st={...st,...o};build();calc();},text:()=>last};
+}
+</script>
+
+</body></html>

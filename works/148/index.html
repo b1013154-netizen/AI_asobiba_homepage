@@ -1,0 +1,169 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>洗濯物の乾き時間</title>
+<meta name="claude:search" content="気温・湿度・風・日当たり・干す場所と、干す服の種類と枚数から、洗濯物それぞれが乾くまでの時間と全部乾く時刻を見積もる道具。物干しざおに服が並んだ絵で、時刻のつまみを動かすと乾いていくようすが色で分かります。部屋干しや梅雨のときの乾きにくさ、生乾きのにおい対策の目安も出ます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf4fb,#0f1d2a);--card:light-dark(#ffffff,#172a3b);--ink:light-dark(#13283a,#e6f1fa);--mut:light-dark(#4f6578,#9ab3c6);--acc:light-dark(#0f7bd6,#5ab4ff);--sun:#ffb21f;--line:light-dark(#cfe0ec,#29435a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(16px,3vw,32px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;border:1px solid var(--line)}
+.home svg{width:18px;height:18px}
+h1{font:800 clamp(30px,4.5vw,46px)/1.05 "M PLUS Rounded 1c";margin:14px 0 6px}
+.lead{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.scene{padding:0;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.tl{padding:12px 16px 16px}
+.tl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big{font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.1}
+.big em{font-style:normal;color:var(--acc)}
+.mut{color:var(--mut);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);height:34px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+select,input[type=number],input[type=time]{width:100%;font:16px "M PLUS Rounded 1c";min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+button{font:800 14px "M PLUS Rounded 1c";min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px 8px}
+button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.items{display:grid;gap:6px;margin-top:6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px 44px minmax(0,1.1fr);align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.it b{font-size:15px}.it .n{text-align:center;font-weight:800}
+.it .t{text-align:right;font-weight:800}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5ab4ff,#ffb21f)}
+.tips{margin:10px 0 0;padding-left:1.2em}.tips li{margin:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts button{flex:1 1 120px}
+.warn{padding:10px 12px;border-radius:12px;background:light-dark(#fff3d6,#3a2c10);border:1px solid #e0a63a;margin-top:10px;font-size:15px}
+.small{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<div class="band">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>洗濯物の乾き時間</h1>
+ <p class="lead">天気と干す場所、服の種類と枚数から、それぞれが乾くまでの時間と、全部乾く時刻を見積もります。</p>
+ <div class="grid">
+  <div>
+   <div class="card scene"><canvas id="cv" width="900" height="560" aria-label="物干しざおに並んだ洗濯物の絵"></canvas>
+    <div class="tl"><div class="row"><div class="big" id="sum"></div><div class="mut" id="sum2"></div></div>
+     <label for="scrub">時刻を動かして乾き具合を見る：<b id="scT"></b></label><input type="range" id="scrub" min="0" max="100" value="45">
+    </div></div>
+   <div class="card" style="margin-top:14px"><b>服ごとの乾く時間</b><div class="items" id="items"></div>
+    <div class="acts"><button id="addSel">＋ 服を足す</button><select id="addK" aria-label="足す服の種類"></select></div>
+    <div id="warn"></div>
+    <ul class="tips" id="tips"></ul>
+    <div class="acts"><button id="undo">ひとつ戻す</button><button id="copy">結果をコピー</button></div><div class="small" id="msg"></div>
+   </div>
+  </div>
+  <div class="card">
+   <b>例から選ぶ</b>
+   <div class="seg" id="presets" style="margin-top:6px"></div>
+   <label>干す場所</label><div class="seg" id="place"></div>
+   <div class="two"><div><label for="temp">気温（℃）</label><input type="number" id="temp" min="-5" max="40" step="1"></div><div><label for="rh">湿度（%）</label><input type="number" id="rh" min="10" max="100" step="1"></div></div>
+   <label>空の具合（外干し）</label><div class="seg" id="sky"></div>
+   <label>風・空気の動き</label><div class="seg" id="wind"></div>
+   <label for="gap">服と服のすき間：<b id="gapV"></b></label><input type="range" id="gap" min="2" max="25" step="1">
+   <div class="two"><div><label for="spin">脱水</label><select id="spin"><option value="1">ふつう</option><option value="0.8">長め（＋3分ほど）</option><option value="1.25">短め・手しぼり</option></select></div><div><label for="start">干しはじめ</label><input type="time" id="start"></div></div>
+   <p class="small">乾く速さは、空気が水を受け取れる量（飽差）に風と日差しの係数をかけた目安です。厚さや生地、干し方で実際は前後します。日没後の外干しは気温と湿度が変わるので、夕方に一度確かめてください。</p>
+  </div>
+ </div>
+</div>
+<script>
+{
+const K={tee:{n:'Tシャツ',w:150,a:.6,col:'#e85d5d',sh:'tee'},shirt:{n:'ワイシャツ',w:180,a:.75,col:'#f4f6fb',sh:'tee'},jeans:{n:'ジーンズ',w:620,a:1.0,col:'#3a5f9a',sh:'pants'},towel:{n:'フェイスタオル',w:160,a:.38,col:'#ffd166',sh:'towel'},bath:{n:'バスタオル',w:520,a:.9,col:'#7ec8a5',sh:'bath'},sock:{n:'靴下（1足）',w:45,a:.17,col:'#8a6ad8',sh:'sock'},hoodie:{n:'パーカー',w:700,a:1.1,col:'#9aa3ad',sh:'tee'},under:{n:'下着',w:40,a:.15,col:'#ff9ec0',sh:'sock'}};
+const PL={out:{n:'外',f:1},in:{n:'部屋',f:.7},bath:{n:'浴室乾燥',f:.9}};
+const SKY={sun:{n:'晴れ',f:1.8},cloud:{n:'くもり',f:1},rain:{n:'雨（軒下）',f:.75}};
+const WI={none:{n:'なし',f:1},weak:{n:'そよ風・扇風機',f:1.45},strong:{n:'強め',f:1.9}};
+const PRESETS=[{n:'夏の晴れ',s:{place:'out',temp:31,rh:55,sky:'sun',wind:'weak',gap:12,spin:'1',items:{tee:3,towel:3,jeans:1,sock:3}}},{n:'冬の部屋干し',s:{place:'in',temp:18,rh:50,sky:'cloud',wind:'none',gap:6,spin:'1',items:{tee:2,shirt:2,bath:1,sock:4,under:3}}},{n:'梅雨',s:{place:'in',temp:24,rh:80,sky:'rain',wind:'weak',gap:10,spin:'0.8',items:{tee:3,towel:4,hoodie:1,sock:2}}}];
+let S;const def=()=>JSON.parse(JSON.stringify({...PRESETS[1].s,start:'08:30'}));
+try{S=JSON.parse(localStorage.getItem('drying')||'null')}catch(e){}if(!S||!S.items)S=def();
+const hist=[];const save=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const $=id=>document.getElementById(id);
+function es(T){return 6.11*Math.pow(10,7.5*T/(237.3+T))}
+function env(){let T=+S.temp,R=+S.rh;let f=PL[S.place].f;if(S.place==='out')f*=SKY[S.sky].f;if(S.place==='bath'){T=Math.max(T,35);R=Math.min(R,35)}if(S.place==='out'&&S.sky==='rain')R=Math.max(R,90);
+ const vpd=Math.max(.3,es(T)*(1-R/100));const wf=WI[S.wind].f*(S.place==='bath'?1.4:1);const g=+S.gap;const gf=g<4?.6:g<8?.6+(g-4)*.07:g<15?.88+(g-8)*.017:1;return{T,R,vpd,rate:5.34*vpd*f*wf*gf}}
+function times(){const e=env();const sp=+S.spin;return Object.entries(S.items).filter(([k,n])=>n>0).map(([k,n])=>{const it=K[k];const h=it.w*sp/(it.a*e.rate);return{k,n,h}})}
+const fmtH=h=>h>=48?'2日以上':h<1?Math.round(h*60)+'分':Math.floor(h)+'時間'+(Math.round((h%1)*60)?Math.round((h%1)*60)+'分':'');
+function clock(h){const [a,b]=S.start.split(':').map(Number);let m=Math.round(a*60+b+h*60);const d=Math.floor(m/1440);m%=1440;return (d?`${d>1?d+'日後':'翌日'}の`:'')+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function seg(el,obj,key){el.innerHTML=Object.entries(obj).map(([k,v])=>`<button data-k="${k}" aria-pressed="${S[key]===k}">${v.n}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;save();S[key]=b.dataset.k;render()}}
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;save();const st=S.start;S=JSON.parse(JSON.stringify(PRESETS[+b.dataset.i].s));S.start=st;render()};
+$('addK').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('addSel').onclick=()=>{save();const k=$('addK').value;S.items[k]=(S.items[k]||0)+1;render()};
+for(const id of ['temp','rh','spin','start']){$(id).addEventListener('focus',save);$(id).addEventListener('change',()=>{S[id]=$(id).value;render()})}
+$('gap').addEventListener('pointerdown',save);$('gap').addEventListener('input',()=>{S.gap=$('gap').value;render()});
+$('scrub').addEventListener('input',()=>draw());
+$('undo').onclick=()=>{const h=hist.pop();if(h){S=JSON.parse(h);render()}};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;save();const k=b.dataset.k;S.items[k]=Math.max(0,(S.items[k]||0)+(+b.dataset.d));if(!S.items[k])delete S.items[k];render()};
+$('copy').onclick=async()=>{const r=times();const max=Math.max(...r.map(x=>x.h));const txt=[`洗濯物の乾き時間（${PL[S.place].n}・${S.temp}℃・湿度${S.rh}%）`,...r.map(x=>`${K[x.k].n}×${x.n}：${fmtH(x.h)}（${clock(x.h)}ごろ）`),`全部乾くのは ${clock(max)}ごろ`].join('\n');try{await navigator.clipboard.writeText(txt);$('msg').textContent='コピーしました'}catch(e){$('msg').textContent='コピーできませんでした。下の内容を選んでコピーしてください：'+txt}};
+function render(){seg($('place'),PL,'place');seg($('sky'),SKY,'sky');seg($('wind'),WI,'wind');$('sky').style.opacity=S.place==='out'?1:.45;
+ for(const id of ['temp','rh','spin','start'])$(id).value=S[id];$('gap').value=S.gap;$('gapV').textContent=S.gap+' cm';
+ const r=times();const e=env();const max=r.length?Math.max(...r.map(x=>x.h)):0;
+ $('sum').innerHTML=r.length?`全部乾くのは <em>${clock(max)}</em>ごろ`:'服を足してください';$('sum2').textContent=r.length?`いちばん遅い服まで ${fmtH(max)}・飽差 ${e.vpd.toFixed(1)} hPa`:'';
+ $('items').innerHTML=r.map(x=>`<div class="it"><b>${K[x.k].n}</b><button data-k="${x.k}" data-d="-1" aria-label="${K[x.k].n}を減らす">−</button><span class="n">${x.n}</span><button data-k="${x.k}" data-d="1" aria-label="${K[x.k].n}を増やす">＋</button><div class="t">${fmtH(x.h)}<div class="bar"><i style="width:${Math.min(100,x.h/Math.max(max,.1)*100)}%"></i></div></div></div>`).join('');
+ const tips=[];const total=r.reduce((a,x)=>a+x.n,0);
+ if(+S.gap<8)tips.push('すき間を10cmほど空けると、服のあいだに湿った空気がたまりにくくなります。');
+ if(S.place==='in'&&S.wind==='none')tips.push('部屋干しは空気が動かないと乾きにくいので、扇風機やサーキュレーターで風を当てると早まります。');
+ if(r.some(x=>x.k==='jeans'||x.k==='hoodie'||x.k==='bath'))tips.push('ジーンズ・パーカー・バスタオルなど厚いものは、外側に干すか、裏返したり筒状に広げたりすると乾きが早くなります。');
+ if(e.R>=75)tips.push('湿度が高い日は、除湿機をつけた部屋で干すと空気が水を受け取りやすくなります。');
+ if(S.spin==='1.25')tips.push('脱水が短いと水が多く残ります。もう一度脱水するだけでも時間が縮みます。');
+ if(total>16)tips.push('枚数が多いので、さおを2本に分けるとすき間を確保できます。');
+ $('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
+ $('warn').innerHTML=max>5&&r.length?`<div class="warn">乾くまで5時間をこえる服があります。乾くのに時間がかかるほど生乾きのにおいが出やすくなるので、風を当てる、すき間を空けるなどで短くしてみてください。</div>`:'';
+ $('scrub').max=Math.max(1,Math.ceil(max*1.1*12));
+ try{localStorage.setItem('drying',JSON.stringify(S))}catch(e){}
+ draw()}
+// ---------- drawing
+const cv=$('cv'),c=cv.getContext('2d');const W=cv.width,H=cv.height;
+const TEX=(()=>{const t=document.createElement('canvas');t.width=t.height=64;const x=t.getContext('2d');const id=x.createImageData(64,64);for(let j=0;j<64;j++)for(let i=0;i<64;i++){const k=(j*64+i)*4;const v=128+((i%2)^(j%2))*30+(Math.random()-.5)*50;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=255}x.putImageData(id,0,0);return t})();
+function mixc(a,b,k){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`}
+function cloth(x,y,it,wet,sway){c.save();c.translate(x,y);c.rotate(sway);const col=wet>0?mixc(it.col,'#203040',.38*wet):it.col;
+ c.beginPath();const s=it.sh;
+ if(s==='tee'){c.moveTo(-40,0);c.lineTo(-70,18);c.lineTo(-58,48);c.lineTo(-38,40);c.lineTo(-38,120);c.quadraticCurveTo(0,128,38,120);c.lineTo(38,40);c.lineTo(58,48);c.lineTo(70,18);c.lineTo(40,0);c.quadraticCurveTo(0,18,-40,0)}
+ else if(s==='pants'){c.moveTo(-36,0);c.lineTo(36,0);c.lineTo(42,150);c.lineTo(10,152);c.lineTo(0,40);c.lineTo(-10,152);c.lineTo(-42,150);c.closePath()}
+ else if(s==='towel'){c.moveTo(-22,0);c.lineTo(22,0);c.lineTo(24,92);c.quadraticCurveTo(0,96,-24,92);c.closePath()}
+ else if(s==='bath'){c.moveTo(-52,0);c.lineTo(52,0);c.lineTo(54,150);c.quadraticCurveTo(0,156,-54,150);c.closePath()}
+ else{c.moveTo(-10,0);c.lineTo(10,0);c.lineTo(10,50);c.quadraticCurveTo(24,54,24,66);c.lineTo(-6,66);c.quadraticCurveTo(-12,60,-10,50);c.closePath()}
+ c.fillStyle=col;c.fill();c.save();c.clip();c.globalAlpha=.18;c.globalCompositeOperation='multiply';c.fillStyle=c.createPattern(TEX,'repeat');c.fillRect(-80,-10,160,180);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+ const g=c.createLinearGradient(-70,0,70,0);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=g;c.fillRect(-80,-10,160,180);
+ if(wet>0){const wg=c.createLinearGradient(0,0,0,160);wg.addColorStop(0,'rgba(20,40,70,0)');wg.addColorStop(1,`rgba(20,40,70,${.35*wet})`);c.fillStyle=wg;c.fillRect(-80,-10,160,180)}
+ c.restore();c.strokeStyle='rgba(20,30,40,.55)';c.lineWidth=2;c.stroke();
+ // clothespins
+ c.fillStyle='#d9b27a';c.fillRect(-30,-8,8,18);c.fillRect(22,-8,8,18);
+ // drip
+ if(wet>.55){const t=performance.now()/600;const dy=((t+x*.01)%1)*60;c.fillStyle=`rgba(120,190,255,${(wet-.55)*1.6})`;c.beginPath();c.ellipse(0,(s==='pants'||s==='bath'?156:s==='tee'?128:s==='towel'?98:70)+dy,3,5,0,0,7);c.fill()}
+ c.restore()}
+let anim=0;
+function draw(){const r=times();const e=env();const th=(+$('scrub').value)/12;$('scT').textContent=clock(th)+`（${fmtH(th)}後）`;
+ const out=S.place==='out';
+ // sky / wall
+ const g=c.createLinearGradient(0,0,0,H);if(out){const sky=S.sky==='sun'?['#7cc4ff','#d9f0ff']:S.sky==='cloud'?['#9fb3c4','#dfe6ec']:['#5f7384','#a9b8c4'];g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1])}else if(S.place==='bath'){g.addColorStop(0,'#dfeef3');g.addColorStop(1,'#b9d3dc')}else{g.addColorStop(0,'#f2e6d6');g.addColorStop(1,'#dccab3')}c.fillStyle=g;c.fillRect(0,0,W,H);
+ if(out){if(S.sky==='sun'){const sg=c.createRadialGradient(780,90,10,780,90,180);sg.addColorStop(0,'rgba(255,235,150,1)');sg.addColorStop(.2,'rgba(255,220,120,.6)');sg.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=sg;c.fillRect(560,0,340,300)}
+  const cl=S.sky==='sun'?.5:1;for(let i=0;i<5;i++){const x=((i*230+anim*12*(WI[S.wind].f))%(W+300))-150,y=60+(i%3)*45;c.fillStyle=`rgba(255,255,255,${.7*cl})`;for(const [dx,dy,r] of [[0,0,40],[40,-14,50],[90,0,38]]){c.beginPath();c.arc(x+dx,y+dy,r,0,7);c.fill()}}
+  if(S.sky==='rain'){c.strokeStyle='rgba(220,235,255,.5)';c.lineWidth=2;for(let i=0;i<70;i++){const x=(i*61+anim*40)%W,y=(i*97+anim*300)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x-6,y+18);c.stroke()}}
+  // far roofs
+  c.fillStyle='rgba(70,90,110,.35)';for(let i=0;i<8;i++){c.fillRect(i*120-10,300-(i%3)*30,100,300)}
+  // balcony rail
+  c.fillStyle='#e9eef2';c.fillRect(0,430,W,16);for(let x=10;x<W;x+=34){c.fillStyle='#d3dbe1';c.fillRect(x,446,8,130)}c.fillStyle='#b9c4cc';c.fillRect(0,446,W,4);
+  c.fillStyle='#8a96a0';c.fillRect(0,540,W,20)}
+ else{c.fillStyle='rgba(0,0,0,.05)';for(let x=0;x<W;x+=60)c.fillRect(x,0,2,H);if(S.place==='in'){const wg=c.createLinearGradient(640,60,640,330);wg.addColorStop(0,'#bfe0ff');wg.addColorStop(1,'#eaf5ff');c.fillStyle=wg;c.fillRect(640,60,200,270);c.strokeStyle='#8a7a66';c.lineWidth=10;c.strokeRect(640,60,200,270);c.fillStyle='#e6d5bd';c.fillRect(0,470,W,90)}else{c.fillStyle='rgba(255,255,255,.4)';for(let y=0;y<H;y+=50)c.fillRect(0,y,W,2);c.fillStyle='#c8dbe2';c.fillRect(0,470,W,90)}
+  if(S.wind!=='none'){c.save();c.translate(80,400);c.fillStyle='#4a5a66';c.fillRect(-6,0,12,70);c.beginPath();c.arc(0,0,44,0,7);c.fillStyle='#dfe7ec';c.fill();c.strokeStyle='#4a5a66';c.lineWidth=4;c.stroke();c.rotate(anim*8);c.fillStyle='rgba(120,170,210,.7)';for(let i=0;i<3;i++){c.rotate(2.09);c.beginPath();c.ellipse(0,-20,10,20,0,0,7);c.fill()}c.restore()}}
+ // pole
+ const py=150;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(30,py+4,W-60,10);const pg=c.createLinearGradient(0,py-6,0,py+6);pg.addColorStop(0,'#f4f7fa');pg.addColorStop(.5,'#9aa8b3');pg.addColorStop(1,'#5c6a75');c.fillStyle=pg;c.fillRect(30,py-6,W-60,12);
+ // items along pole
+ const list=[];r.forEach(x=>{for(let i=0;i<Math.min(x.n,6);i++)list.push(x)});const n=list.length;
+ if(n){const span=W-140;const step=Math.min(150,span/n);list.forEach((x,i)=>{const it=K[x.k];const wet=Math.max(0,1-th/x.h);const sway=Math.sin(anim*2*WI[S.wind].f+i)*.03*(WI[S.wind].f-.8);const sc=Math.min(1.3,step/92);c.save();c.translate(70+step*(i+.5),py);c.scale(sc,sc);cloth(0,0,it,wet,sway);c.restore()})}
+ // label
+ c.fillStyle='rgba(0,0,0,.55)';c.font='800 26px "M PLUS Rounded 1c",sans-serif';c.fillText(`${PL[S.place].n}${out?'・'+SKY[S.sky].n:''}  ${e.T}℃  湿度${e.R}%`,24,W>600?520:500);
+ // steam when drying fast
+ }
+function loop(){anim+=1/60;draw();requestAnimationFrame(loop)}
+window.dry={S,times,env,set:o=>{Object.assign(S,o);render()}};
+render();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

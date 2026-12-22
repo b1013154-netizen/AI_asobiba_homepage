@@ -1,0 +1,359 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夏夜の流星写真</title>
+<meta name="claude:search" content="夏の夜の草原で三脚のカメラを構え、ペルセウス座流星群を撮影するシミュレーション。焦点距離・絞り・ISO・シャッター速度・ピントを合わせてシャッターを切ると、地球の自転による星の線、空の明るさによる白飛び、ノイズ、夜露によるにじみまで写真に反映されます。星景写真や天体撮影の練習ゲームのようなページです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Antique+B1&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed night toy
+   IDEA a real night of astrophotography: tripod, camera body, the sky turning overhead
+   PICTURE the live sky with the camera frame you drag to aim, the rear LCD showing what you caught
+   COLOUR blue-black night, pale silver ink, meteor green accent, sodium orange for town glow
+   TYPE Shippori Antique B1 title + Zen Kaku Gothic New text
+   LAYOUT laptop: sky left (wide), camera body right; phone: sky, LCD, controls, gallery */
+:root{color-scheme:dark;--bg:#070b16;--panel:#11151d;--ink:#e3e8f2;--dim:#8f9bb3;--acc:#7dffc4;--warm:#ffb15a;--red:#ff5a4a;--line:#2a3142}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 700px at 30% 0%,#122040,transparent),var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-block:14px 40px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid #33405a;background:#0d1322cc;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px}
+.home:hover{border-color:var(--acc);color:var(--acc)}
+.home svg{width:18px;height:18px}
+h1{font:400 clamp(28px,4vw,44px)/1.05 "Shippori Antique B1",serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--dim);font-size:14px;flex:1 1 260px}
+.snd{margin-left:auto}
+button{font:inherit;color:inherit}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:'sky body' 'info body';grid-template-rows:auto 1fr;gap:16px;align-items:start}
+.skycol{grid-area:sky}.info{grid-area:info}.body{grid-area:body}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'sky' 'body' 'info'}}
+.sky{position:relative;border-radius:14px;overflow:hidden;border:1px solid #1c2436;aspect-ratio:16/11;background:#02040a;touch-action:none}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.hud{position:absolute;left:12px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.chip{background:#050911b8;border:1px solid #ffffff1f;border-radius:8px;padding:4px 9px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--acc);font-weight:700}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#050911d9;border:1px solid #7dffc455;color:var(--acc);padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.body{border-radius:18px;padding:14px;background:linear-gradient(180deg,#22262e,#14171d 60%,#0e1015);border:1px solid #333a47;box-shadow:inset 0 1px 0 #ffffff14,0 18px 40px #0008;position:relative}
+.body::before{content:"";position:absolute;inset:0;border-radius:18px;opacity:.35;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lcdwrap{position:relative;border-radius:10px;padding:8px;background:#05070a;border:1px solid #000;box-shadow:inset 0 0 0 2px #2a2f38}
+.lcd{display:block;width:100%;aspect-ratio:3/2;border-radius:4px;background:#000}
+.lcdinfo{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#cfd7e6;margin-top:6px;flex-wrap:wrap}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:#432;margin-right:6px;vertical-align:middle}
+.rec.on{background:var(--red);box-shadow:0 0 10px var(--red)}
+.verdict{min-height:3.1em;margin:8px 2px 0;font-size:14px;color:#dfe6f3}
+.verdict .ok{color:var(--acc)}.verdict .ng{color:var(--warm)}
+.ctrls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin-top:12px;position:relative}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl label,.lab{font-size:12.5px;color:var(--dim)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;min-width:44px;min-height:36px;border-radius:8px;border:1px solid #3a4254;background:linear-gradient(#2a303b,#1b1f27);font-size:13.5px;cursor:pointer;padding:4px 6px}
+.seg button.on{border-color:var(--acc);color:#04120c;background:linear-gradient(#a8ffdc,#57e5a7);font-weight:700}
+.wide{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #3a4254;background:linear-gradient(#2c323d,#1a1e26);cursor:pointer;font-size:14px}
+.btn:hover{border-color:#6c7a96}.btn.on{border-color:var(--warm);color:var(--warm)}
+.shutter{flex:1 1 160px;min-height:56px;border-radius:999px;border:2px solid #b9c2d3;background:radial-gradient(circle at 40% 35%,#f3f6fb,#9aa3b4 60%,#5d6473);color:#0b0f17;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #2c313b}
+.shutter:active{transform:translateY(2px);box-shadow:0 2px 0 #2c313b}
+.shutter:disabled{opacity:.55;cursor:not-allowed}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-top:16px}
+.g{background:#0b111ecc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.g .v{font-size:19px;font-weight:700;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:#1e2636;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:50%}
+.gal{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x mandatory}
+.gal button{flex:0 0 auto;scroll-snap-align:start;border:1px solid #2c3446;border-radius:8px;padding:0;background:#000;cursor:pointer;position:relative}
+.gal button.sel{border-color:var(--acc)}
+.gal img{display:block;width:120px;height:80px;border-radius:7px}
+.gal span{position:absolute;right:4px;top:3px;font-size:12px;color:var(--acc);text-shadow:0 0 4px #000}
+.note{color:var(--dim);font-size:13.5px;margin-top:14px;max-width:70em}
+h2{font:400 22px/1.2 "Shippori Antique B1",serif;margin:20px 0 4px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+    <h1>夏夜の流星写真</h1>
+    <div class="sub">8月12日の夜、ペルセウス座流星群。空の枠をドラッグして向きを決め、シャッターを切りましょう。</div>
+    <button class="btn snd" id="snd" aria-pressed="true">音：オン</button>
+  </div>
+  <div class="grid">
+    <div class="skycol">
+      <div class="sky" id="skybox"><canvas id="sky"></canvas>
+        <div class="hud"><span class="chip" id="hClock">21:00</span><span class="chip" id="hRad">放射点 <b>0°</b></span><span class="chip" id="hRate">流星 0個</span></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="gauges">
+        <div class="g"><div class="lab">気温 / 露点</div><div class="v" id="gTemp">24℃ / 19℃</div></div>
+        <div class="g"><div class="lab">レンズの曇り</div><div class="v" id="gDew">0%</div><div class="bar"><i id="bDew"></i></div></div>
+        <div class="g"><div class="lab">電池（予備 <span id="spare">2</span>本）</div><div class="v" id="gBat">100%</div><div class="bar"><i id="bBat"></i></div></div>
+        <div class="g"><div class="lab">空の明るさ</div><div class="v" id="gSky">暗い</div><div class="bar"><i id="bSky"></i></div></div>
+        <div class="g"><div class="lab">撮った枚数</div><div class="v" id="gShots">0枚</div></div>
+        <div class="g"><div class="lab">流星が写った</div><div class="v" id="gHits">0枚</div></div>
+      </div>
+      <h2>撮った写真</h2>
+      <div class="gal" id="gal"><span class="lab" id="galEmpty">まだありません。最初の1枚は 24mm・F2.8・ISO1600・15秒あたりがおすすめです。</span></div>
+    </div>
+    <div class="body">
+      <div class="lcdwrap"><canvas class="lcd" id="lcd" width="960" height="640"></canvas>
+        <div class="lcdinfo"><span><span class="rec" id="rec"></span><span id="lcdState">待機中</span></span><span id="lcdSet">24mm F2.8 ISO1600 15秒</span></div></div>
+      <div class="verdict" id="verdict">ライブビュー：明るい星で枠の向きを確かめてから撮影します。</div>
+      <div class="ctrls">
+        <div class="ctl"><span class="lab">焦点距離</span><div class="seg" id="sFocal"></div></div>
+        <div class="ctl"><span class="lab">絞り</span><div class="seg" id="sF"></div></div>
+        <div class="ctl"><span class="lab">ISO感度</span><div class="seg" id="sIso"></div></div>
+        <div class="ctl"><span class="lab">シャッター速度（秒）</span><div class="seg" id="sExp"></div></div>
+        <div class="ctl wide"><label for="focus">ピントリング <span id="fLab">∞マーク</span></label><input type="range" id="focus" min="0" max="100" value="100"></div>
+        <div class="ctl wide"><span class="lab">撮影地</span><div class="seg" id="sSite"></div></div>
+        <div class="row wide">
+          <button class="shutter" id="shoot">シャッター</button>
+          <button class="btn" id="interval" aria-pressed="false">インターバル連写</button>
+        </div>
+        <div class="row wide">
+          <button class="btn" id="heater" aria-pressed="false">レンズヒーター</button>
+          <button class="btn" id="wipe">レンズを拭く</button>
+          <button class="btn" id="swap">電池交換</button>
+          <button class="btn" id="ff">時間を早送り</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">北緯36度・8月12日の夜を、実際の約8倍の速さで進めています。星は地球の自転で1時間に15度ずつ回り、望遠ほど・長い露光ほど線になります（目安は「500÷焦点距離」秒）。放射点が高くなる明け方ほど流星は増え、1時40分ごろには月が昇って東の空が明るくなります。湿った夏の夜はレンズが露点より冷えると曇ります。</p>
+</div>
+
+<script>
+{
+const D2R=Math.PI/180,R2D=180/Math.PI,LAT=36*D2R;
+const $=id=>document.getElementById(id);
+let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);}
+// ---------- catalogue ----------
+const stars=[];
+const NGP={ra:192.86*D2R,dec:27.13*D2R};
+function eqVec(ra,dec){return[Math.cos(dec)*Math.cos(ra),Math.cos(dec)*Math.sin(ra),Math.sin(dec)];}
+const gpole=eqVec(NGP.ra,NGP.dec);
+for(let i=0;i<9000;i++){let v;const faint=i>2200;
+  for(let k=0;k<20;k++){const z=rnd()*2-1,t=rnd()*6.2832;v=[Math.sqrt(1-z*z)*Math.cos(t),Math.sqrt(1-z*z)*Math.sin(t),z];
+    const b=Math.abs(v[0]*gpole[0]+v[1]*gpole[1]+v[2]*gpole[2]);if(!faint||rnd()>b*1.6)break;}
+  const m=faint?5.2+rnd()*2.6:Math.min(6.4,-1+Math.pow(rnd(),0.42)*7.4);
+  const ct=rnd();const col=ct<.15?[255,205,160]:ct<.35?[255,240,220]:ct<.8?[235,240,255]:[200,215,255];
+  stars.push({ra:Math.atan2(v[1],v[0]),dec:Math.asin(v[2]),m,col,alt:0,az:0});}
+// milky way clouds
+const clouds=[];for(let i=0;i<260;i++){const t=rnd()*6.2832;const u=[ -gpole[1],gpole[0],0];const un=Math.hypot(...u);const a=[u[0]/un,u[1]/un,0];
+  const b=[gpole[1]*a[2]-gpole[2]*a[1],gpole[2]*a[0]-gpole[0]*a[2],gpole[0]*a[1]-gpole[1]*a[0]];const off=(rnd()-.5)*0.22;
+  const v=[0,1,2].map(k=>a[k]*Math.cos(t)+b[k]*Math.sin(t)+gpole[k]*off);const n=Math.hypot(...v);const w=0.4+0.6*Math.pow(Math.cos((t-4.6)/2),2);
+  clouds.push({ra:Math.atan2(v[1],v[0]),dec:Math.asin(v[2]/n),r:6+rnd()*14,w});}
+const RAD={ra:48*D2R,dec:58*D2R};
+// ---------- state ----------
+const S={t:21*3600,speed:8,az:50,alt:42,focal:24,F:2.8,iso:1600,exp:15,focus:100,site:0,heater:false,interval:false,
+  temp:24,dew:0,bat:100,spare:2,shots:0,hits:0,exposing:null,photos:[],meteors:[],meteorCount:0,sound:true,sel:-1,ff:false};
+const SITES=[{n:'山の上',sky:0.0045,glow:0.3},{n:'郊外',sky:0.016,glow:1},{n:'町の近く',sky:0.042,glow:2.4}];
+const FOCALS=[14,24,50,135],FS=[1.8,2.8,4,5.6],ISOS=[800,1600,3200,6400,12800],EXPS=[5,10,15,20,30,60,120];
+const INF=82; // true infinity on the ring (lenses go past ∞)
+function lst(t){return ((18.55+(t-21*3600)/3600*1.0027)*15)%360*D2R;}
+function altaz(ra,dec,L){const H=L-ra;const sa=Math.sin(dec)*Math.sin(LAT)+Math.cos(dec)*Math.cos(LAT)*Math.cos(H);const alt=Math.asin(sa);
+  const az=Math.atan2(-Math.cos(dec)*Math.sin(H),Math.sin(dec)*Math.cos(LAT)-Math.cos(dec)*Math.sin(LAT)*Math.cos(H));return[alt,(az+6.2832)%6.2832];}
+function hvec(alt,az){return[Math.cos(alt)*Math.sin(az),Math.cos(alt)*Math.cos(az),Math.sin(alt)];}
+function moonAlt(t){const h=(t-(25*3600+40*60))/3600;return h<0?-5:Math.min(40,h*11);}
+function airTemp(t){const h=(t-21*3600)/3600;return 24-h*0.75;}
+const DEWPT=19.4;
+function radAlt(t){return altaz(RAD.ra,RAD.dec,lst(t))[0]*R2D;}
+function skyRate(altDeg,azDeg,t){const s=SITES[S.site];const ma=moonAlt(t);let r=s.sky*(1+2.2*Math.pow(1-Math.max(0,altDeg)/90,3));
+  const townDir=Math.cos((azDeg-225)*D2R);r+=s.sky*s.glow*Math.max(0,townDir)*Math.pow(1-Math.max(0,altDeg)/90,4)*2;
+  if(ma>0){const md=Math.cos((azDeg-75)*D2R);r+=0.0009*ma*(1+Math.max(0,md)*1.5);}return r;}
+// ---------- meteors ----------
+function spawnMeteors(dt){const ra=radAlt(S.t);if(ra<=0)return;const perSec=100*Math.sin(ra*D2R)/3600*0.9;let n=perSec*dt;
+  while(n>0){if(rnd()<Math.min(1,n)){const L=lst(S.t);const[ralt,raz]=altaz(RAD.ra,RAD.dec,L);const r0=hvec(ralt,raz);
+      // random direction away from radiant
+      const d0=(8+rnd()*60)*D2R,ang=rnd()*6.2832;const len=(6+rnd()*22)*D2R;
+      const p=rotAway(r0,d0,ang),q=rotAway(r0,d0+len,ang);if(p[2]>0.02||q[2]>0.02){const mag=Math.min(4,-2.5+Math.pow(rnd(),0.6)*6.5);
+        S.meteors.push({p,q,mag,t0:S.t,dur:0.25+rnd()*0.6,green:rnd()<0.5});S.meteorCount++;}}n-=1;}}
+function rotAway(c,dist,ang){const up=Math.abs(c[2])<0.9?[0,0,1]:[1,0,0];let e1=cross(c,up);const n1=Math.hypot(...e1);e1=e1.map(x=>x/n1);const e2=cross(c,e1);
+  const dir=e1.map((x,i)=>x*Math.cos(ang)+e2[i]*Math.sin(ang));return c.map((x,i)=>x*Math.cos(dist)+dir[i]*Math.sin(dist));}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+// ---------- camera projection ----------
+function camBasis(az,alt){const c=hvec(alt*D2R,az*D2R);const r=[Math.cos(az*D2R),-Math.sin(az*D2R),0];const u=cross(r,c);return{c,r,u};}
+function fovH(f){return 2*Math.atan(18/f);}
+function proj(v,B,fpx,w,h){const z=v[0]*B.c[0]+v[1]*B.c[1]+v[2]*B.c[2];if(z<=0.05)return null;
+  return[w/2+(v[0]*B.r[0]+v[1]*B.r[1]+v[2]*B.r[2])/z*fpx,h/2-(v[0]*B.u[0]+v[1]*B.u[1]+v[2]*B.u[2])/z*fpx];}
+// ---------- landscape (for photo too) ----------
+function hsh(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function ridge(azDeg){const az=((azDeg%360)+360)%360,a=az*D2R;let h=2.0+1.5*Math.sin(a*3+1)+1.0*Math.sin(a*7+2)+0.4*Math.sin(a*17);
+  const forest=Math.sin(a*2+0.5)>-0.35;if(forest){for(const sc of [0.55,0.9]){const c=Math.floor(az/sc),f=az/sc-c;const r=hsh(c*7.3+sc);if(r>0.25){const th=(0.9+r*2.4)*(sc>0.6?1:0.75);const tri=Math.max(0,1-Math.abs(f-0.5)*2.1);const jag=tri*(0.85+0.15*Math.sin(f*40));h=Math.max(h,h*0.4+2.0+th*Math.pow(jag,0.9));}}}
+  return h;}
+// ---------- photo ----------
+const sprite=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.55)');g.addColorStop(.45,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c;})();
+const cloudSpr=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(205,212,235,1)');g.addColorStop(.5,'rgba(190,200,230,.45)');g.addColorStop(1,'rgba(180,190,225,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c;})();
+function makePhoto(sh){const w=960,h=640;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const B=camBasis(sh.az,sh.alt);const fpx=(w/2)/Math.tan(fovH(sh.focal)/2);const G=sh.iso/1600*Math.pow(2.8/sh.F,2);const E=sh.exp;
+  // sky background gradient by elevation
+  for(let yy=0;yy<h;yy+=8){const v=[0,0,0];const dy=(h/2-yy)/fpx;const vv=B.c.map((k,i)=>k+B.u[i]*dy);const n=Math.hypot(...vv);const alt=Math.asin(vv[2]/n)*R2D;
+    const lum=Math.min(1.4,skyRate(alt,sh.az,sh.t0+E/2)*E*G);const base=Math.min(255,lum*255);x.fillStyle=`rgb(${base*0.72+3|0},${base*0.82+5|0},${base*1.0+10|0})`;if(sh.site==2)x.fillStyle=`rgb(${base*1.0+3|0},${base*0.78+5|0},${base*0.6+8|0})`;x.fillRect(0,yy,w,8);}
+  x.globalCompositeOperation='lighter';
+  const blur=Math.abs(sh.focus-INF)*0.35+sh.dew*7;const halo=sh.dew;
+  const L0=lst(sh.t0),L1=lst(sh.t0+E);const apert=Math.pow((sh.focal/24)/(sh.F/2.8),2)*sh.iso/1600;
+  let maxTrail=0;
+  // milky way glow
+  for(const cl of clouds){const[a0,z0]=altaz(cl.ra,cl.dec,L0);const p=proj(hvec(a0,z0),B,fpx,w,h);if(!p)continue;const rr=cl.r*D2R*fpx;if(p[0]<-rr||p[0]>w+rr||p[1]<-rr||p[1]>h+rr)continue;
+    x.globalAlpha=Math.min(0.12,0.0011*cl.w*E*G*(sh.site==2?0.25:sh.site==1?0.55:1)*(1-sh.dew*0.5));x.drawImage(cloudSpr,p[0]-rr,p[1]-rr,rr*2,rr*2);}
+  for(const s of stars){const[a0,z0]=altaz(s.ra,s.dec,L0);if(a0<-0.05)continue;const p0=proj(hvec(a0,z0),B,fpx,w,h);if(!p0||p0[0]<-20||p0[0]>w+20||p0[1]<-20||p0[1]>h+20)continue;
+    const[a1,z1]=altaz(s.ra,s.dec,L1);const p1=proj(hvec(a1,z1),B,fpx,w,h);if(!p1)continue;
+    const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);if(p0[0]>0&&p0[0]<w&&p0[1]>0&&p0[1]<h)maxTrail=Math.max(maxTrail,L);
+    const tot=Math.pow(10,-0.4*(s.m-1.5))*E*apert*0.12;const rad=1.1+blur+Math.min(3,tot*0.5);
+    const [r,g,b]=s.col;
+    if(L<rad){x.globalAlpha=Math.min(1,tot/(rad*rad*0.6));x.drawImage(sprite,p0[0]-rad*2.2,p0[1]-rad*2.2,rad*4.4,rad*4.4);
+      if(halo>0.15&&s.m<3){x.globalAlpha=Math.min(0.5,halo*tot*0.2);x.drawImage(sprite,p0[0]-30*halo-10,p0[1]-30*halo-10,60*halo+20,60*halo+20);}}
+    else{x.globalAlpha=Math.min(1,tot/(L*0.9+1));x.strokeStyle=`rgb(${r},${g},${b})`;x.lineWidth=Math.max(1,rad*0.9);x.lineCap='round';x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}}
+  // meteors during exposure
+  let caught=0;
+  for(const m of S.meteors){if(m.t0<sh.t0||m.t0>sh.t0+E)continue;const a=proj(m.p,B,fpx,w,h),b=proj(m.q,B,fpx,w,h);if(!a||!b)continue;
+    const inside=[a,b].some(p=>p[0]>0&&p[0]<w&&p[1]>0&&p[1]<h)||segHits(a,b,w,h);if(!inside)continue;
+    const br=Math.min(1,Math.pow(10,-0.4*(m.mag-1))*G*apert*0.9/(sh.focal/24));if(br<0.05)continue;caught++;
+    const gr=x.createLinearGradient(a[0],a[1],b[0],b[1]);const c1=m.green?'150,255,190':'255,245,220';gr.addColorStop(0,`rgba(${c1},0)`);gr.addColorStop(.35,`rgba(${c1},${br})`);gr.addColorStop(.85,`rgba(255,255,255,${br})`);gr.addColorStop(1,`rgba(255,220,180,0)`);
+    x.globalAlpha=1;x.strokeStyle=gr;x.lineWidth=1.6+blur*0.6+(m.mag<0?1.5:0);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+    x.globalAlpha=0.35*br;x.lineWidth=7+blur;x.stroke();}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  // landscape silhouette, lit by sky glow
+  const skyL=Math.min(1,skyRate(5,sh.az,sh.t0)*E*G);x.fillStyle=`rgb(${10+skyL*40|0},${10+skyL*34|0},${12+skyL*28|0})`;x.beginPath();x.moveTo(0,h);
+  for(let px=0;px<=w;px+=4){const ang=Math.atan((px-w/2)/fpx)*R2D;const azp=sh.az+ang;const ra_=ridge(azp)*D2R;const v=hvec(ra_,azp*D2R);const pp=proj(v,B,fpx,w,h);x.lineTo(px,pp?pp[1]:h);}
+  x.lineTo(w,h);x.closePath();x.fill();
+  // dew veil
+  if(sh.dew>0.05){x.fillStyle=`rgba(200,210,230,${sh.dew*0.25*Math.min(1,skyL*3+0.2)})`;x.fillRect(0,0,w,h);}
+  // noise
+  const id=x.getImageData(0,0,w,h),d=id.data;const sig=3.2*Math.sqrt(sh.iso/1600)*(1+E/90)*(sh.temp>22?1.15:1);const hot=Math.floor(E*sh.iso/1600*0.6);
+  for(let i=0;i<d.length;i+=4){const n=gauss()*sig,nc=gauss()*sig*0.6;d[i]+=n+nc;d[i+1]+=n;d[i+2]+=n-nc;}
+  for(let k=0;k<hot;k++){const i=((rnd()*w*h)|0)*4;d[i]=255;d[i+1]=120+rnd()*100;d[i+2]=80;}
+  x.putImageData(id,0,0);
+  // evaluation
+  let sum=0;for(let i=0;i<d.length;i+=4*97)sum+=d[i]+d[i+1]+d[i+2];const mean=sum/(d.length/(4*97))/3;
+  return{canvas:c,caught,maxTrail,mean,blur,noise:sig};}
+function segHits(a,b,w,h){for(let k=0;k<=10;k++){const x=a[0]+(b[0]-a[0])*k/10,y=a[1]+(b[1]-a[1])*k/10;if(x>0&&x<w&&y>0&&y<h)return true;}return false;}
+function judge(ph,sh){const out=[];const rule=Math.round(500/sh.focal);
+  if(ph.caught)out.push(`<span class="ok">流星が${ph.caught}本写りました！</span>`);
+  if(ph.mean>205)out.push('<span class="ng">空が白飛びしています。</span>ISOを下げるか、露光を短く。');
+  else if(ph.mean<14)out.push('<span class="ng">暗すぎて星が少なめです。</span>');
+  if(ph.maxTrail>3.5)out.push(`<span class="ng">星が約${Math.round(ph.maxTrail)}pxの線に流れています。</span>${sh.focal}mmなら${rule}秒くらいまでが点で写る目安です。`);
+  else out.push('<span class="ok">星は点で写っています。</span>');
+  if(Math.abs(sh.focus-INF)>4)out.push('<span class="ng">ピントが合っていません。</span>∞マークの少し手前が本当の無限遠です。');
+  if(sh.dew>0.15)out.push('<span class="ng">レンズが曇ってにじんでいます。</span>');
+  if(ph.noise>8)out.push('ノイズが目立ちます。');
+  return out.join(' ');}
+// ---------- sound ----------
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function noiseBurst(dur,f,q,g,when=0){const a=ac();if(!a||!S.sound)return;const n=a.sampleRate*dur|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const gn=a.createGain();gn.gain.value=g;s.connect(fl).connect(gn).connect(a.destination);s.start(a.currentTime+when);}
+function beep(f,d,g=0.06){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),gn=a.createGain();o.frequency.value=f;o.type='sine';gn.gain.setValueAtTime(g,a.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+d);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+d);}
+const sfx={shutter(){noiseBurst(0.05,3000,1.2,0.5);noiseBurst(0.04,1800,1,0.35,0.06);},close(){noiseBurst(0.05,2600,1.2,0.45);},wipe(){noiseBurst(0.5,5000,0.7,0.12);},click(){noiseBurst(0.03,4000,2,0.25);},meteor(){beep(1568,0.12,0.03);}};
+// ---------- UI ----------
+function seg(el,arr,key,fmt){el.innerHTML=arr.map(v=>`<button data-v="${v}">${fmt(v)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b||S.exposing)return;S[key]=key==='site'?+b.dataset.v:+b.dataset.v;sfx.click();sync();};}
+seg($('sFocal'),FOCALS,'focal',v=>v+'mm');seg($('sF'),FS,'F',v=>'F'+v);seg($('sIso'),ISOS,'iso',v=>v);seg($('sExp'),EXPS,'exp',v=>v);seg($('sSite'),[0,1,2],'site',v=>SITES[v].n);
+function sync(){for(const [id,k] of [['sFocal','focal'],['sF','F'],['sIso','iso'],['sExp','exp'],['sSite','site']])for(const b of $(id).children)b.classList.toggle('on',+b.dataset.v===S[k]);
+  $('lcdSet').textContent=`設定 ${S.focal}mm F${S.F} ISO${S.iso} ${S.exp}秒`;$('heater').classList.toggle('on',S.heater);$('heater').setAttribute('aria-pressed',S.heater);
+  $('interval').classList.toggle('on',S.interval);$('interval').setAttribute('aria-pressed',S.interval);$('ff').classList.toggle('on',S.ff);
+  const fe=S.focus-INF;$('fLab').textContent=Math.abs(fe)<=2?'ピント合致':fe>0?'∞の向こう側（甘い）':'手前すぎ（甘い）';$('snd').textContent='音：'+(S.sound?'オン':'オフ');}
+$('focus').oninput=e=>{S.focus=+e.target.value;sync();};
+$('heater').onclick=()=>{S.heater=!S.heater;sfx.click();sync();};
+$('interval').onclick=()=>{S.interval=!S.interval;sfx.click();sync();if(S.interval&&!S.exposing)shoot();};
+$('wipe').onclick=()=>{if(S.exposing)return toast('露光中はさわれません');S.dew=Math.max(0,S.dew-0.8);sfx.wipe();toast('クロスでレンズを拭きました');};
+$('swap').onclick=()=>{if(S.exposing)return;if(S.spare<=0)return toast('予備の電池がありません');S.spare--;S.bat=100;sfx.click();toast('電池を交換しました');};
+$('ff').onclick=()=>{S.ff=!S.ff;sync();};
+$('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)ac()?.resume?.();sync();};
+$('shoot').onclick=()=>{ac()?.resume?.();shoot();};
+let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1800);}
+function shoot(){if(S.exposing)return;if(S.bat<=1){S.interval=false;sync();return toast('電池切れです。交換してください');}
+  if(S.t>=28.5*3600){S.interval=false;sync();return toast('夜が明けました');}
+  S.exposing={t0:S.t,az:S.az,alt:S.alt,focal:S.focal,F:S.F,iso:S.iso,exp:S.exp,focus:S.focus,site:S.site,dew:S.dew,temp:S.temp};S.bat-=0.4;sfx.shutter();$('shoot').disabled=true;}
+function finishExposure(){const sh=S.exposing;sh.dew=Math.max(sh.dew,S.dew);S.exposing=null;sfx.close();const ph=makePhoto(sh);S.shots++;if(ph.caught)S.hits++;
+  const url=ph.canvas.toDataURL('image/jpeg',0.85);const v=judge(ph,sh);S.photos.unshift({url,canvas:ph.canvas,v,caught:ph.caught,set:`${sh.focal}mm F${sh.F} ISO${sh.iso} ${sh.exp}秒`,clock:clock(sh.t0)});
+  if(S.photos.length>40){S.photos.pop();}S.sel=0;showPhoto(0);renderGal();$('shoot').disabled=false;if(ph.caught)toast('流星が写った！');
+  window.__last={ph:{caught:ph.caught,maxTrail:ph.maxTrail,mean:ph.mean,blur:ph.blur,noise:ph.noise},sh};
+  if(S.interval)setTimeout(()=>{if(S.interval)shoot();},400);}
+function showPhoto(i){const p=S.photos[i];if(!p)return;const l=$('lcd').getContext('2d');l.drawImage(p.canvas,0,0);$('verdict').innerHTML=`<b>${p.clock}</b>　${p.set}<br>${p.v}`;$('lcdState').textContent='再生';}
+function renderGal(){const g=$('gal');g.innerHTML=S.photos.map((p,i)=>`<button class="${i===S.sel?'sel':''}" data-i="${i}" aria-label="${p.clock}の写真"><img src="${p.url}" alt="">${p.caught?'<span>★'+p.caught+'</span>':''}</button>`).join('');}
+$('gal').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;showPhoto(S.sel);renderGal();};
+function clock(t){const h=Math.floor(t/3600)%24,m=Math.floor(t%3600/60);return `${h}:${String(m).padStart(2,'0')}`;}
+// ---------- simulation step ----------
+function step(dt){S.t+=dt;S.temp=airTemp(S.t);
+  const lensT=S.temp-1.6*Math.max(0.3,Math.sin(S.alt*D2R))+(S.heater?6:0);
+  if(lensT<DEWPT)S.dew=Math.min(1,S.dew+(DEWPT-lensT)*0.00045*dt);else S.dew=Math.max(0,S.dew-(lensT-DEWPT)*0.0006*dt);
+  if(S.heater)S.bat=Math.max(0,S.bat-0.004*dt);
+  spawnMeteors(dt);S.meteors=S.meteors.filter(m=>S.t-m.t0<200);
+  if(S.exposing){S.bat=Math.max(0,S.bat-0.003*dt);S.exposing.dew=Math.max(S.exposing.dew,S.dew);if(S.t>=S.exposing.t0+S.exposing.exp)finishExposure();}
+  if(S.bat<=0&&S.heater){S.heater=false;sync();toast('電池切れでヒーターが止まりました');}}
+// ---------- sky drawing ----------
+const cv=$('sky'),cx=cv.getContext('2d');let CW=0,CH=0,DPR=1;
+const land=document.createElement('canvas');
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=r.width;CH=r.height;cv.width=CW*DPR;cv.height=CH*DPR;buildLand();}
+const viewW=()=>Math.max(100,Math.min(140,CW/7));
+let viewAz=50;
+function E(azDeg,altDeg){const ppd=CW/viewW();let da=((azDeg-viewAz+540)%360)-180;return[CW/2+da*ppd,CH*0.80-altDeg*ppd];}
+function buildLand(){land.width=CW*DPR*1;land.height=CH*DPR;const x=land.getContext('2d');x.scale(DPR,DPR);}
+const tex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const id=x.createImageData(256,256);for(let i=0;i<256*256;i++){const v=Math.random()*40;id.data[i*4]=v;id.data[i*4+1]=v;id.data[i*4+2]=v*1.1;id.data[i*4+3]=70;}x.putImageData(id,0,0);return c;})();
+function drawSky(){const x=cx;x.setTransform(DPR,0,0,DPR,0,0);const ppd=CW/viewW();
+  // background by altitude
+  const g=x.createLinearGradient(0,0,0,CH);const sr=Math.min(1,Math.max(0,(skyRate(10,viewAz,S.t)-0.012)/0.07)+0.04);const town=S.site;
+  g.addColorStop(0,'#01030a');g.addColorStop(0.55,`rgb(${8+sr*30|0},${14+sr*30|0},${32+sr*30|0})`);g.addColorStop(0.8,town==2?`rgb(${70+sr*80|0},${45+sr*40|0},${35})`:`rgb(${18+sr*50|0},${26+sr*40|0},${48+sr*30|0})`);g.addColorStop(1,'#05060a');
+  x.fillStyle=g;x.fillRect(0,0,CW,CH);
+  // town glow toward SW
+  {const[px,py]=E(225,0);const tg=x.createRadialGradient(px,py,10,px,py,CH*0.9);const a=[0.08,0.2,0.45][S.site];tg.addColorStop(0,`rgba(255,160,80,${a})`);tg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=tg;x.fillRect(0,0,CW,CH);}
+  // moon
+  const ma=moonAlt(S.t);if(ma>-2){const[px,py]=E(75,ma);const mg=x.createRadialGradient(px,py,2,px,py,CH*0.6);mg.addColorStop(0,'rgba(220,230,255,0.35)');mg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=mg;x.fillRect(0,0,CW,CH);
+    x.fillStyle='#f2f0e6';x.beginPath();x.arc(px,py,ppd*0.5+3,0,7);x.fill();x.fillStyle='#01030a';x.beginPath();x.arc(px+ppd*0.25+1.5,py-1,ppd*0.5+3,0,7);x.globalAlpha=0.85;x.fill();x.globalAlpha=1;}
+  const L=lst(S.t);const dim=1/(1+sr*2.5+(ma>0?ma/40:0));
+  // milky way
+  x.globalCompositeOperation='lighter';for(const c of clouds){const[a,z]=altaz(c.ra,c.dec,L);if(a<0)continue;const[px,py]=E(z*R2D,a*R2D);const r=c.r*ppd;if(px<-r||px>CW+r)continue;x.globalAlpha=0.03*c.w*dim*(S.site==2?0.2:S.site==1?0.5:1);x.drawImage(cloudSpr,px-r,py-r,r*2,r*2);}
+  for(const s of stars){if(s.m>6.2-sr*3)continue;const[a,z]=altaz(s.ra,s.dec,L);s.alt=a;s.az=z;if(a<0)continue;const[px,py]=E(z*R2D,a*R2D);if(px<0||px>CW)continue;
+    const b=Math.pow(10,-0.4*(s.m-1))*dim;const tw=0.75+0.25*Math.sin(performance.now()*0.004+s.ra*90);const r=Math.max(1.0,Math.min(3.4,1.8*Math.sqrt(b)));x.globalAlpha=Math.min(1,0.38+b*1.6)*tw;x.fillStyle=`rgb(${s.col})`;x.fillRect(px-r/2,py-r/2,r,r);
+    if(b>0.8){x.globalAlpha=Math.min(0.5,b*0.15);x.drawImage(sprite,px-r*4,py-r*4,r*8,r*8);}}
+  // meteors (live)
+  for(const m of S.meteors){const age=(S.t-m.t0)/S.speed/(m.dur);if(age<0||age>1.6)continue;const head=Math.min(1,age);const tail=Math.max(0,age-0.45);
+    const P=f=>{const v=m.p.map((k,i)=>k+(m.q[i]-k)*f);const n=Math.hypot(...v);return E(Math.atan2(v[0],v[1])*R2D,Math.asin(v[2]/n)*R2D);};
+    const a=P(tail),b=P(head);const fade=age>1?1-(age-1)/0.6:1;const br=Math.min(1,Math.pow(10,-0.4*(m.mag-1)))*fade;
+    const gr=x.createLinearGradient(a[0],a[1],b[0],b[1]);const c1=m.green?'160,255,200':'255,245,225';gr.addColorStop(0,`rgba(${c1},0)`);gr.addColorStop(1,`rgba(255,255,255,${br})`);x.globalAlpha=1;x.strokeStyle=gr;x.lineWidth=m.mag<0?2.6:1.6;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  // radiant marker
+  {const[a,z]=altaz(RAD.ra,RAD.dec,L);if(a>0){const[px,py]=E(z*R2D,a*R2D);x.strokeStyle='rgba(125,255,196,0.5)';x.setLineDash([3,4]);x.beginPath();x.arc(px,py,10,0,7);x.stroke();x.setLineDash([]);x.fillStyle='rgba(125,255,196,0.75)';x.font='12px "Zen Kaku Gothic New",sans-serif';x.fillText('放射点',px+13,py+4);}}
+  // landscape
+  const lit=Math.min(1,sr*2+0.1);x.beginPath();x.moveTo(0,CH);for(let px=0;px<=CW;px+=3){const az=viewAz+(px-CW/2)/ppd;const[,py]=E(az,ridge(az));x.lineTo(px,py);}x.lineTo(CW,CH);x.closePath();
+  const lg=x.createLinearGradient(0,CH*0.7,0,CH);lg.addColorStop(0,`rgb(${14+lit*30|0},${16+lit*24|0},${22+lit*18|0})`);lg.addColorStop(1,'#020305');x.fillStyle=lg;x.fill();
+  x.save();x.clip();x.globalAlpha=0.6;x.fillStyle=x.createPattern(tex,'repeat');x.fillRect(0,0,CW,CH);x.restore();
+  // hut with lit window
+  {const[px,py]=E(300,ridge(300));if(px>-60&&px<CW+60){const s=ppd*0.9;x.fillStyle='#07080b';x.fillRect(px-s*1.6,py-s*2.2,s*3.2,s*2.2);x.beginPath();x.moveTo(px-s*2,py-s*2.2);x.lineTo(px,py-s*3.6);x.lineTo(px+s*2,py-s*2.2);x.fill();
+    const wg=x.createRadialGradient(px+s*0.6,py-s*1.2,0,px+s*0.6,py-s*1.2,s*3);wg.addColorStop(0,'rgba(255,190,110,0.5)');wg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=wg;x.fillRect(px-s*3,py-s*4,s*7,s*6);x.fillStyle='#ffc177';x.fillRect(px+s*0.3,py-s*1.5,s*0.7,s*0.6);}}
+  // camera frame
+  const fh=fovH(S.focal)*R2D,fv=fh*2/3;const[fx,fy]=E(S.az,S.alt);const fw=fh*ppd,fhh=fv*ppd;
+  x.strokeStyle=S.exposing?'rgba(255,90,74,0.95)':'rgba(240,246,255,0.85)';x.lineWidth=2;const k=Math.min(26,fw*0.2);
+  for(const[sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const cx0=fx+sx*fw/2,cy0=fy+sy*fhh/2;x.beginPath();x.moveTo(cx0-sx*k,cy0);x.lineTo(cx0,cy0);x.lineTo(cx0,cy0-sy*k);x.stroke();}
+  x.fillStyle='rgba(240,246,255,0.85)';x.font='12px "Zen Kaku Gothic New",sans-serif';x.fillText(`${S.focal}mm`,fx-fw/2+4,fy-fhh/2-6);
+  // tripod + camera silhouette foreground
+  {const bx=CW*0.86,by=CH;x.fillStyle='#0a0b0e';x.strokeStyle='#1c1f26';x.lineWidth=4;x.beginPath();x.moveTo(bx,by-CH*0.22);x.lineTo(bx-CH*0.12,by);x.moveTo(bx,by-CH*0.22);x.lineTo(bx+CH*0.1,by);x.moveTo(bx,by-CH*0.22);x.lineTo(bx+CH*0.01,by);x.stroke();
+    x.save();x.translate(bx,by-CH*0.25);x.rotate(-(S.alt-30)*D2R*0.6);const cg=x.createLinearGradient(0,-CH*0.05,0,CH*0.04);cg.addColorStop(0,'#2a2e36');cg.addColorStop(1,'#0c0d10');x.fillStyle=cg;x.beginPath();x.roundRect(-CH*0.07,-CH*0.045,CH*0.12,CH*0.07,6);x.fill();
+    x.fillStyle='#15171c';x.beginPath();x.roundRect(-CH*0.1,-CH*0.035,CH*0.05,CH*0.05,4);x.fill();x.fillStyle=S.exposing&&Math.floor(performance.now()/400)%2?'#ff5a4a':'#3a1d1a';x.beginPath();x.arc(CH*0.035,-CH*0.03,2.5,0,7);x.fill();x.restore();}
+  // vignette
+  const vg=x.createRadialGradient(CW/2,CH/2,CH*0.4,CW/2,CH/2,CW*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.55)');x.fillStyle=vg;x.fillRect(0,0,CW,CH);}
+// drag to aim
+let drag=null;cv.addEventListener('pointerdown',e=>{if(S.exposing)return toast('露光中は動かせません');drag={x:e.clientX,y:e.clientY,az:S.az,alt:S.alt};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const ppd=CW/viewW();S.az=(drag.az+(e.clientX-drag.x)/ppd+360)%360;S.alt=Math.max(8,Math.min(78,drag.alt-(e.clientY-drag.y)/ppd));});
+cv.addEventListener('pointerup',()=>drag=null);
+// ---------- HUD ----------
+function hud(){$('hClock').textContent=clock(S.t)+(S.ff?' ≫':'');$('hRad').innerHTML=`放射点 <b>${Math.max(0,Math.round(radAlt(S.t)))}°</b>`;$('hRate').textContent=`流星 ${S.meteorCount}個`;
+  $('gTemp').textContent=`${S.temp.toFixed(1)}℃ / ${DEWPT}℃`;$('gDew').textContent=Math.round(S.dew*100)+'%';$('bDew').style.width=S.dew*100+'%';$('bDew').style.background=S.dew>0.15?'var(--warm)':'var(--acc)';
+  $('gBat').textContent=Math.round(S.bat)+'%';$('bBat').style.width=S.bat+'%';$('bBat').style.background=S.bat<20?'var(--red)':'var(--acc)';$('spare').textContent=S.spare;
+  const sr=skyRate(40,S.az,S.t)*S.exp*S.iso/1600*Math.pow(2.8/S.F,2);$('gSky').textContent=sr>0.8?'白飛び寸前':sr>0.4?'明るい':sr>0.15?'ほどよい':'暗い';$('bSky').style.width=Math.min(100,sr*100)+'%';$('bSky').style.background=sr>0.8?'var(--red)':sr>0.4?'var(--warm)':'var(--acc)';
+  $('gShots').textContent=S.shots+'枚';$('gHits').textContent=S.hits+'枚';$('rec').classList.toggle('on',!!S.exposing);
+  if(S.exposing){$('lcdState').textContent=`露光中 ${Math.min(S.exposing.exp,Math.floor(S.t-S.exposing.t0))}/${S.exposing.exp}秒`;}}
+// ---------- loop ----------
+let last=performance.now(),hudT=0;
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;step(dt*S.speed*(S.ff&&!S.exposing?6:1));
+  viewAz+=(((S.az-viewAz+540)%360)-180)*Math.min(1,dt*4);drawSky();if(now-hudT>200){hud();hudT=now;}requestAnimationFrame(loop);}
+window.addEventListener('resize',resize);resize();sync();hud();requestAnimationFrame(loop);
+// initial example shot so the LCD is not empty
+(()=>{const sh={t0:S.t-60,az:S.az,alt:S.alt,focal:24,F:2.8,iso:1600,exp:15,focus:INF,site:0,dew:0,temp:24};S.meteors.push({p:rotAway(hvec(radAlt(S.t)*D2R,40*D2R),25*D2R,1.2),q:rotAway(hvec(radAlt(S.t)*D2R,40*D2R),40*D2R,1.2),mag:-1,t0:S.t-55,dur:0.5,green:true});
+  const ph=makePhoto(sh);S.photos.unshift({url:ph.canvas.toDataURL('image/jpeg',0.85),canvas:ph.canvas,v:'見本の1枚：'+judge(ph,sh),caught:ph.caught,set:'24mm F2.8 ISO1600 15秒',clock:'20:59'});S.sel=0;showPhoto(0);renderGal();sync();})();
+window.sim={S,step,shoot,makePhoto,judge,radAlt,INF};
+}
+</script>
+
+</body></html>

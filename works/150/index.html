@@ -1,0 +1,159 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>大掃除の段取り帳</title>
+<meta name="claude:search" content="年末の大掃除を、締め切りの日と1日に使える時間から日ごとに割りふる段取りツール。キッチン・浴室・窓などの作業を選んで分数を調整すると、上から下へ・乾いた所から水回りへの順で予定表ができ、家の断面図で進み具合が見えます。大掃除の計画表、掃除スケジュール、チェックリスト。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fbf9,#0d1b1c);--card:light-dark(#ffffff,#132628);--ink:light-dark(#0f3533,#e4f3ef);--mut:light-dark(#4f6d69,#9dbcb6);--line:light-dark(#d5e6e1,#24403f);--acc:#ffcf33;--tea:light-dark(#127a6e,#3fc8b4);--warn:#d8452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;border:2px solid var(--line)}
+.home svg{width:22px;height:22px}.home:hover{border-color:var(--tea)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font:900 clamp(30px,5vw,46px)/1.05 "Zen Maru Gothic",sans-serif;margin:14px 0 6px}
+.lead{color:var(--mut);margin:0 0 6px;max-width:62em}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font:900 19px/1.25 "Zen Maru Gothic";margin:0 0 10px}
+#house{width:100%;height:auto;display:block}
+.big{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+.big div{flex:1 1 120px}.big b{display:block;font:900 34px/1.1 "Zen Maru Gothic";color:var(--tea)}.big span{font-size:14px;color:var(--mut)}
+.big .ng b{color:var(--warn)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mut)}
+input[type=date],input[type=number],select{font:16px "Zen Kaku Gothic New";padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:700 15px "Zen Kaku Gothic New";min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--tea);border-color:var(--tea);color:#fff}
+button:hover{border-color:var(--tea)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.area h3{margin:0 0 6px;font:900 16px "Zen Maru Gothic";display:flex;align-items:center;gap:8px}
+.area h3 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.t{display:grid;grid-template-columns:28px minmax(0,1fr) 74px;gap:8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
+.t input[type=checkbox]{width:24px;height:24px;accent-color:var(--tea)}
+.t input[type=number]{padding:6px;min-height:40px;text-align:right}
+.t small{display:block;color:var(--mut);font-size:13px}
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:14px;background:var(--bg);border:2px solid var(--line)}
+.day.today{border-color:var(--acc)}
+.dd{font:900 18px/1.1 "Zen Maru Gothic"}.dd small{display:block;font:500 13px "Zen Kaku Gothic New";color:var(--mut)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-bottom:6px}
+.bar span{height:100%}
+.job{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.job input{width:22px;height:22px;accent-color:var(--tea);flex:none}
+.job.done span{text-decoration:line-through;color:var(--mut)}
+.job em{font-style:normal;color:var(--mut);font-size:13px;margin-left:auto;flex:none}
+.tip{font-size:13px;color:var(--mut);margin:4px 0 0}
+.over{border:2px solid var(--warn);background:light-dark(#fff3ef,#2a1510)}
+.note{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="band"><div class="in">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+ <h1>大掃除の段取り帳</h1>
+ <p class="lead">終わらせたい日と、1日に使える時間を決めるだけ。選んだ掃除を「上から下へ」「乾いた所から水回りへ」の順で日ごとに割りふります。終わった作業にチェックすると、家の絵がぴかぴかになっていきます。</p>
+</div></div>
+<div class="band" style="padding-top:0"><div class="in hero">
+ <div class="card"><svg id="house" viewBox="0 0 640 430" role="img" aria-label="家の断面図と掃除の進み具合"></svg>
+  <div class="big"><div><b id="pct">0%</b><span>終わった割合</span></div><div><b id="left">0分</b><span>のこりの時間</span></div><div id="ovw"><b id="fit">-</b><span id="fitL">予定</span></div></div></div>
+ <div class="card"><h2>いつまでに、どれくらい</h2>
+  <div class="f">
+   <label>始める日<input type="date" id="dStart"></label>
+   <label>終わらせたい日<input type="date" id="dEnd"></label>
+   <label>平日に使える時間（分）<input type="number" id="cWd" min="0" max="600" step="10"></label>
+   <label>休日に使える時間（分）<input type="number" id="cHd" min="0" max="720" step="10"></label>
+   <label>窓・網戸の枚数<input type="number" id="nWin" min="0" max="40"></label>
+   <label>例から選ぶ<select id="preset"><option value="">（選ぶ）</option><option value="solo">一人暮らし</option><option value="family">家族4人の家</option><option value="min">最低限だけ</option></select></label>
+  </div>
+  <div class="btns"><button class="pri" id="bCopy">予定表をコピー</button><button id="bUndo">ひとつ戻す</button><button id="bClear">チェックを外す</button></div>
+  <p class="note" id="copyNote" aria-live="polite"></p>
+  <p class="tip">目安：換気扇やコンロの五徳はつけ置きの間に別の作業を。窓は、洗剤がすぐ乾く晴れの日中より、くもりの日のほうがすじが残りにくいと言われます。</p>
+ </div>
+</div></div>
+<div class="band"><div class="in"><div class="card"><h2>日ごとの予定</h2><div class="days" id="days"></div></div></div></div>
+<div class="band"><div class="in"><div class="card"><h2>やる掃除と時間（分）</h2><div class="tasks" id="tasks"></div></div></div></div>
+<script>
+{
+const AREAS=[
+ {k:'high',n:'高い所・照明',c:'#7c6cf0',room:'living'},{k:'win',n:'窓・網戸',c:'#3fb7e8',room:'win'},{k:'kit',n:'キッチン',c:'#f39a2b',room:'kit'},
+ {k:'bath',n:'浴室・洗面',c:'#2bb39a',room:'bath'},{k:'wc',n:'トイレ',c:'#e8648c',room:'wc'},{k:'floor',n:'床・玄関・ベランダ',c:'#a0743f',room:'floor'}];
+const BASE=[
+ ['high','照明のかさ・電球',15,'上から始めると、落ちたほこりを床でまとめて取れます'],['high','エアコンのフィルター',30,''],['high','カーテンの洗濯',20,'洗濯機に入れている間に別の作業'],
+ ['win','窓・網戸（1枚あたり）',15,'枚数ぶん時間がかかります'],
+ ['kit','換気扇・レンジフード',60,'部品はつけ置き'],['kit','コンロと五徳',30,''],['kit','冷蔵庫の中',40,'中身が少ない日に'],['kit','電子レンジ・トースター',15,''],['kit','シンク・排水口',20,''],
+ ['bath','浴室のカビとり',40,'換気しながら'],['bath','排水口・鏡',25,''],['bath','洗面台',20,''],
+ ['wc','トイレ',25,''],
+ ['floor','床のふき掃除',40,'最後に'],['floor','玄関・靴箱',20,''],['floor','ベランダ',30,'']];
+const ORDER={high:1,win:2,kit:3,bath:4,wc:5,floor:6};
+const pad=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=new Date();today.setHours(0,0,0,0);
+const endDef=()=>{const e=new Date(today.getFullYear(),11,30);return e<today?new Date(today.getFullYear()+1,11,30):e};
+let st={start:ymd(today),end:ymd(endDef()),wd:60,hd:180,win:6,tasks:BASE.map(([a,n,m],i)=>({id:i,a,n,m,on:true})),done:{}};
+try{const s=JSON.parse(localStorage.getItem('oosouji-v1')||'null');if(s&&s.tasks&&s.tasks.length===BASE.length)st=s}catch(e){}
+const hist=[];const save=()=>{try{localStorage.setItem('oosouji-v1',JSON.stringify(st))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(st));if(hist.length>40)hist.shift()};
+const $=id=>document.getElementById(id);
+function dur(t){return t.a==='win'?t.m*st.win:t.m}
+const HOL=['01-01','01-02','01-03','12-29','12-30','12-31'];
+function isOff(d){const w=d.getDay();return w===0||w===6||HOL.includes(`${pad(d.getMonth()+1)}-${pad(d.getDate())}`)}
+function plan(){const s=parse(st.start),e=parse(st.end);const days=[];for(let d=new Date(s);d<=e&&days.length<120;d.setDate(d.getDate()+1)){const off=isOff(d);days.push({d:new Date(d),cap:off?st.hd:st.wd,left:off?st.hd:st.wd,off,jobs:[]})}
+ const jobs=st.tasks.filter(t=>t.on&&dur(t)>0).map(t=>({...t,min:dur(t)})).sort((x,y)=>ORDER[x.a]-ORDER[y.a]||y.min-x.min);
+ const over=[];let last=0;for(const j of jobs){// keep the top-to-bottom order: start from the day of the previous job
+  let placed=false;const from=last;
+  for(let i=from;i<days.length;i++){if(days[i].left>=j.min){days[i].jobs.push(j);days[i].left-=j.min;placed=true;last=i;break}}
+  if(!placed){let bi=-1,bl=-1;days.forEach((d,i)=>{if(d.left>bl&&d.left>=Math.min(j.min,d.cap*.6)){bl=d.left;bi=i}});if(bi>=0&&j.min<=days[bi].cap*1.15){days[bi].jobs.push(j);days[bi].left-=j.min;placed=true}}
+  if(!placed)over.push(j)}
+ return{days,over,total:jobs.reduce((a,j)=>a+j.min,0)}}
+window.oosouji={st,plan,dur};
+const fmt=m=>m>=60?`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`:`${m}分`;
+const WD='日月火水木金土';
+function house(P){const prog={};AREAS.forEach(a=>{const ts=st.tasks.filter(t=>t.on&&t.a===a.k);prog[a.k]=ts.length?ts.filter(t=>st.done[t.id]).length/ts.length:1});
+ const g=(k)=>prog[k];const dirt=(k,x,y,w,h)=>{const p=g(k);let s='';for(let i=0;i<9;i++){const px=x+((i*53)%w),py=y+((i*37)%h);s+=`<circle cx="${px}" cy="${py}" r="${5+i%3*3}" fill="#7a6a52" opacity="${(1-p)*.35}"/>`}
+  if(p>=1)for(let i=0;i<3;i++){const px=x+w*(.2+.3*i),py=y+h*(.25+.2*(i%2));s+=`<path d="M${px} ${py-12}L${px+3} ${py-3}L${px+12} ${py}L${px+3} ${py+3}L${px} ${py+12}L${px-3} ${py+3}L${px-12} ${py}L${px-3} ${py-3}Z" fill="#ffcf33"/>`}return s};
+ const room=(k,x,y,w,h,fill,label,extra='')=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#0f3533" stroke-width="4"/>${extra}${dirt(k,x+10,y+10,w-20,h-20)}<rect x="${x+8}" y="${y+h-30}" width="${label.length*16+16}" height="24" rx="12" fill="#ffffffd9"/><text x="${x+16}" y="${y+h-13}" font-size="15" font-weight="700" fill="#0f3533">${label}</text></g>`;
+ $('house').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe1f0"/><stop offset="1" stop-color="#e9f8f5"/></linearGradient></defs>
+ <rect width="640" height="430" fill="url(#sky)"/><circle cx="560" cy="70" r="36" fill="#ffe27a"/><rect y="395" width="640" height="35" fill="#8fcf8a"/>
+ <path d="M70 150 L320 30 L570 150 Z" fill="#c8553d" stroke="#0f3533" stroke-width="5" stroke-linejoin="round"/><path d="M320 30 L570 150 L520 150 Z" fill="#00000022"/>
+ ${room('high',95,150,290,120,'#f4efe6','リビング',`<line x1="240" y1="150" x2="240" y2="170" stroke="#0f3533" stroke-width="3"/><path d="M220 170h40l-8 16h-24z" fill="#ffd96a" stroke="#0f3533" stroke-width="3"/><rect x="300" y="160" width="70" height="22" rx="5" fill="#fff" stroke="#0f3533" stroke-width="3"/>`)}
+ ${room('kit',385,150,160,120,'#fff4e2','キッチン',`<rect x="400" y="200" width="130" height="30" fill="#d9e3e2" stroke="#0f3533" stroke-width="3"/><rect x="440" y="160" width="60" height="26" fill="#cfd8d7" stroke="#0f3533" stroke-width="3"/>`)}
+ ${room('bath',95,270,170,125,'#e6f6f4','浴室・洗面',`<rect x="110" y="320" width="110" height="40" rx="14" fill="#fff" stroke="#0f3533" stroke-width="3"/>`)}
+ ${room('wc',265,270,110,125,'#fbeef2','トイレ',`<ellipse cx="320" cy="345" rx="22" ry="14" fill="#fff" stroke="#0f3533" stroke-width="3"/>`)}
+ ${room('floor',375,270,170,125,'#f2ead8','玄関・床',`<rect x="470" y="295" width="50" height="100" fill="#a0743f" stroke="#0f3533" stroke-width="3"/>`)}
+ <g>${[0,1].map(i=>`<rect x="${130+i*180}" y="185" width="50" height="50" fill="${g('win')>=1?'#d8f6ff':'#b7c7c9'}" stroke="#0f3533" stroke-width="4"/><path d="M${155+i*180} 185v50M${130+i*180} 210h50" stroke="#0f3533" stroke-width="3"/>`).join('')}</g>
+ <rect x="545" y="300" width="60" height="95" fill="#e9e2d0" stroke="#0f3533" stroke-width="4"/><text x="552" y="290" font-size="14" font-weight="700" fill="#0f3533">ベランダ</text>`;}
+function render(){const P=plan();$('dStart').value=st.start;$('dEnd').value=st.end;$('cWd').value=st.wd;$('cHd').value=st.hd;$('nWin').value=st.win;
+ // tasks
+ $('tasks').innerHTML=AREAS.map(a=>`<div class="area"><h3><i style="background:${a.c}"></i>${a.n}</h3>${st.tasks.filter(t=>t.a===a.k).map(t=>`<div class="t"><input type="checkbox" data-on="${t.id}" ${t.on?'checked':''} aria-label="${t.n}をやる"><div>${t.n}<small>${BASE[t.id][3]||''}${t.a==='win'?`（${st.win}枚で${fmt(dur(t))}）`:''}</small></div><input type="number" min="0" max="600" step="5" value="${t.m}" data-m="${t.id}" aria-label="${t.n}の分数"></div>`).join('')}</div>`).join('');
+ // days
+ const col=k=>AREAS.find(a=>a.k===k).c;const tday=ymd(today);
+ $('days').innerHTML=P.days.filter(d=>d.jobs.length||d.cap).map(d=>{const used=d.cap-d.left;return`<div class="day${ymd(d.d)===tday?' today':''}"><div class="dd">${d.d.getMonth()+1}/${d.d.getDate()}<small>${WD[d.d.getDay()]}曜${d.off?'・休み':''}</small><small>${fmt(used)}／${fmt(d.cap)}</small></div><div>
+  <div class="bar" aria-hidden="true">${d.jobs.map(j=>`<span style="width:${Math.min(100,j.min/Math.max(d.cap,used)*100)}%;background:${col(j.a)}"></span>`).join('')}</div>
+  ${d.jobs.length?d.jobs.map(j=>`<label class="job${st.done[j.id]?' done':''}"><input type="checkbox" data-done="${j.id}" ${st.done[j.id]?'checked':''}><span>${j.a==='win'?`窓・網戸（${st.win}枚）`:j.n}</span><em>${fmt(j.min)}</em></label>`).join(''):'<p class="note" style="margin:0">予定なし（予備の日）</p>'}</div></div>`}).join('')
+  +(P.over.length?`<div class="day over"><div class="dd">入りきらない<small>${fmt(P.over.reduce((a,j)=>a+j.min,0))}</small></div><div>${P.over.map(j=>`<div class="job"><span>${j.n}</span><em>${fmt(j.min)}</em></div>`).join('')}<p class="note" style="margin:4px 0 0">使える時間を増やすか、終わらせたい日を延ばすか、作業を減らしてください。</p></div></div>`:'');
+ // stats
+ const on=st.tasks.filter(t=>t.on&&dur(t)>0);const tot=on.reduce((a,t)=>a+dur(t),0),dn=on.filter(t=>st.done[t.id]).reduce((a,t)=>a+dur(t),0);
+ $('pct').textContent=tot?Math.round(dn/tot*100)+'%':'0%';$('left').textContent=fmt(tot-dn);
+ const lastDay=[...P.days].reverse().find(d=>d.jobs.length);$('ovw').className=P.over.length?'ng':'';
+ $('fit').textContent=P.over.length?`${P.over.length}件あふれ`:lastDay?`${lastDay.d.getMonth()+1}/${lastDay.d.getDate()}`:'-';$('fitL').textContent=P.over.length?'時間が足りません':'に終わる予定';
+ house(P);save()}
+function upd(fn){push();fn();render()}
+$('dStart').addEventListener('change',e=>upd(()=>st.start=e.target.value||st.start));$('dEnd').addEventListener('change',e=>upd(()=>st.end=e.target.value||st.end));
+$('cWd').addEventListener('change',e=>upd(()=>st.wd=Math.max(0,+e.target.value||0)));$('cHd').addEventListener('change',e=>upd(()=>st.hd=Math.max(0,+e.target.value||0)));$('nWin').addEventListener('change',e=>upd(()=>st.win=Math.max(0,+e.target.value||0)));
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.on!=null)upd(()=>st.tasks[+t.dataset.on].on=t.checked);if(t.dataset.m!=null)upd(()=>st.tasks[+t.dataset.m].m=Math.max(0,+t.value||0));if(t.dataset.done!=null)upd(()=>{t.checked?st.done[t.dataset.done]=1:delete st.done[t.dataset.done]})});
+$('preset').addEventListener('change',e=>{const v=e.target.value;if(!v)return;upd(()=>{st.done={};if(v==='solo'){st.wd=40;st.hd=150;st.win=4;st.tasks.forEach(t=>t.on=!['カーテンの洗濯','ベランダ'].includes(t.n))}
+ if(v==='family'){st.wd=60;st.hd=240;st.win=10;st.tasks.forEach(t=>t.on=true)}if(v==='min'){st.wd=30;st.hd=90;st.win=2;st.tasks.forEach(t=>t.on=['換気扇・レンジフード','コンロと五徳','浴室のカビとり','トイレ','床のふき掃除','窓・網戸（1枚あたり）'].includes(t.n))}});e.target.value=''});
+$('bUndo').addEventListener('click',()=>{const h=hist.pop();if(!h){$('copyNote').textContent='戻せる操作はありません。';return}st=JSON.parse(h);render()});
+$('bClear').addEventListener('click',()=>upd(()=>st.done={}));
+$('bCopy').addEventListener('click',async()=>{const P=plan();const txt=P.days.filter(d=>d.jobs.length).map(d=>`${d.d.getMonth()+1}/${d.d.getDate()}(${WD[d.d.getDay()]})\n`+d.jobs.map(j=>`・${j.a==='win'?`窓・網戸（${st.win}枚）`:j.n} ${fmt(j.min)}`).join('\n')).join('\n\n')+(P.over.length?`\n\n入りきらない：${P.over.map(j=>j.n).join('、')}`:'');
+ try{await navigator.clipboard.writeText(txt);$('copyNote').textContent='予定表をコピーしました。'}catch(e){$('copyNote').textContent='コピーできませんでした。'}});
+render();
+}
+</script>
+
+</body></html>

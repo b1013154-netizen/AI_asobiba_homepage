@@ -1,0 +1,288 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>月夜の氷池スケート</title>
+<meta name="claude:search" content="月夜の凍った池でスケートをするシミュレーション。気温で氷が厚くなったり薄くなったりし、薄い氷はひびが入って割れます。氷の温度と雪で滑りやすさが変わり、雪かきや水まきで氷を手入れできます。スケートリンク、冬の池、氷上遊びのゲーム。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter night
+   IDEA a real frozen mountain pond: ice that grows, cracks, holds snow and remembers blade marks
+   PICTURE the whole pond seen from above under moonlight, full bleed
+   COLOUR night ink #0a1524, ice #9cc3d6, snow #eef4f7, lantern amber #f2b35b, warning red #e0573f
+   TYPE Zen Old Mincho display + Zen Kaku Gothic New
+   LAYOUT canvas fills screen; laptop: control panel right column; phone: panel slides as bottom sheet */
+:root{color-scheme:dark;--bg:#0a1524;--ink:#eaf2f6;--mut:#9fb3c2;--ice:#9cc3d6;--amb:#f2b35b;--red:#e0573f;--panel:rgba(10,21,36,.84);--edge:rgba(156,195,214,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.home{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;border-radius:999px;background:var(--panel);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;z-index:5;backdrop-filter:blur(6px)}
+.home:hover{border-color:var(--amb);color:#fff}
+.home svg{width:18px;height:18px}
+.ttl{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:4}
+.ttl h1{font:900 clamp(24px,3.4vw,38px)/1.05 "Zen Old Mincho",serif;margin:0;letter-spacing:.04em;text-shadow:0 2px 14px #000}
+.ttl p{margin:4px 0 0;color:var(--mut);font-size:13px;text-shadow:0 1px 6px #000}
+#state{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:8px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--edge);font-weight:700;z-index:4;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#state.warn{border-color:var(--red);color:#ffd7cf}
+#state.good{border-color:var(--amb)}
+.panel{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:300px;overflow:auto;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--edge);backdrop-filter:blur(8px);z-index:5;display:flex;flex-direction:column;gap:14px}
+.gs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{padding:8px 10px;border-radius:10px;background:rgba(156,195,214,.08);border:1px solid rgba(156,195,214,.14)}
+.g b{display:block;font:700 20px/1.1 "Zen Old Mincho",serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g span{font-size:12px;color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;background:var(--ice);border-radius:3px;transition:width .2s}
+h2{font:700 14px/1.2 "Zen Kaku Gothic New";margin:0;color:var(--mut)}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{font:700 14px "Zen Kaku Gothic New";color:var(--ink);background:rgba(156,195,214,.1);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:6px 8px;cursor:pointer}
+button:hover{border-color:var(--ice)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--amb);color:#1a1206;border-color:var(--amb)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{flex:1 1 40%}
+label{display:flex;justify-content:space-between;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--amb);height:28px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+#sheetbtn{display:none}
+@media(max-width:760px){
+ .panel{top:auto;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));width:auto;max-height:46vh;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:12px;gap:10px}
+ .panel.min .hide{display:none}
+ #sheetbtn{display:block}
+ .ttl{top:calc(66px + env(safe-area-inset-top,0px))}
+ .ttl p{display:none}
+ .ttl h1{font-size:22px;white-space:nowrap}
+ #state{top:calc(108px + env(safe-area-inset-top,0px));font-size:13px}
+ .gs{grid-template-columns:repeat(3,1fr)}
+ .g b{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<canvas id="cv"></canvas>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<div class="ttl"><h1>月夜の氷池スケート</h1><p>池をドラッグして蹴り出す。氷の厚さに気をつけて</p></div>
+<div id="state">氷はしっかり。ドラッグして滑り出しましょう</div>
+<div class="panel" id="panel">
+ <div class="gs">
+  <div class="g"><span>足もとの氷</span><b id="gH">--</b><div class="bar"><i id="bH"></i></div></div>
+  <div class="g"><span>速さ</span><b id="gV">--</b><div class="bar"><i id="bV"></i></div></div>
+  <div class="g"><span>滑りやすさ μ</span><b id="gM">--</b><div class="bar"><i id="bM"></i></div></div>
+  <div class="g hide"><span>氷の表面温度</span><b id="gT">--</b></div>
+  <div class="g hide"><span>雪の深さ</span><b id="gS">--</b></div>
+  <div class="g hide"><span>夜の時刻</span><b id="gC">--</b></div>
+ </div>
+ <button id="sheetbtn">操作パネルを開く／閉じる</button>
+ <div class="hide"><h2>池をドラッグしたときの道具</h2></div>
+ <div class="modes hide"><button data-m="skate" class="on">滑る</button><button data-m="shovel">雪かき</button><button data-m="water">水まき</button></div>
+ <div class="hide"><label for="temp"><span>気温</span><b id="tv">-7℃</b></label><input id="temp" type="range" min="-20" max="5" step="1" value="-7"></div>
+ <div class="row hide"><button id="snow">雪を降らせる</button><button id="brake">ブレーキ</button><button id="ff">早送り</button><button id="snd">音：オフ</button></div>
+ <div class="row hide"><button id="reset">朝からやり直す</button></div>
+ <p class="hint hide">氷は10cm以上あれば安心。上流の流れこみは薄くなりがちです。−7℃前後がいちばんよく滑り、0℃近くは水が浮いて重く、−15℃より寒いと氷がきしんで重くなります。雪は滑りを止め、氷の育ちも遅らせます。</p>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const GX=48,GY=64; // grid
+const PW=60,PH=80; // pond meters (ellipse box)
+const N=GX*GY;
+const S={th:new Float32Array(N),snow:new Float32Array(N),rough:new Float32Array(N),wet:new Float32Array(N),temp:-7,snowing:false,ff:false,clock:21*60,mode:'skate',brake:false,
+ sk:{x:0,y:12,vx:0,vy:0,dir:-Math.PI/2,swing:0,fallen:0},cracks:[],holes:[],msg:'',risk:0};
+function seed(s){return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
+function inPond(mx,my){return (mx*mx)/(PW*PW/4)+(my*my)/(PH*PH/4)<1}
+function inletDist(mx,my){return Math.hypot(mx-18,my+30)}
+function reset(){const r=seed(7);for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const k=j*GX+i;const [mx,my]=c2m(i+.5,j+.5);const d=inletDist(mx,my);S.th[k]=13+r()*2-Math.max(0,10-d*.55);S.snow[k]=r()<.0?0:Math.max(0,4-((mx*mx+my*my)**.5)*.05)+r()*1.5;S.rough[k]=0;S.wet[k]=0}
+ S.cracks=[];S.holes=[];S.clock=21*60;S.sk={x:-4,y:18,vx:0,vy:0,dir:-Math.PI/2,swing:0,fallen:0};trails.getContext('2d').clearRect(0,0,trails.width,trails.height);S.risk=0}
+function c2m(i,j){return[(i/GX-.5)*PW,(j/GY-.5)*PH]}
+function m2c(mx,my){return[Math.floor((mx/PW+.5)*GX),Math.floor((my/PH+.5)*GY)]}
+function cell(mx,my){const [i,j]=m2c(mx,my);if(i<0||j<0||i>=GX||j>=GY)return -1;return j*GX+i}
+function surfT(k){const sn=S.snow[k];return S.temp>0?0:S.temp*(1-Math.min(.7,sn/60))}
+function mu(k){if(k<0)return .05;const ti=surfT(k);let m;if(S.wet[k]>.3||ti>-.6)m=.028+.01*S.wet[k];else m=.0045+.00011*(ti+7)**2;m+=S.rough[k]*.006+S.snow[k]*.0016;return Math.min(.09,m)}
+window.sim={S,mu,cell,surfT,step:(dt)=>step(dt),setTemp:v=>{S.temp=v;tmp.value=v;tv.textContent=v+'℃'},push:(ax,ay)=>kick(ax,ay),setMode:m=>setMode(m),brush:(mx,my)=>brush(mx,my),reset};
+// ---------- view ----------
+let scale=1,ox=0,oy=0;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);
+ const panelW=W>760?330:0,bottom=W>760?0:H*.36;const aw=W-panelW,ah=H-bottom-60;scale=Math.min(aw/(PW*1.25),ah/(PH*1.12));ox=aw/2;oy=60+ah/2;buildBase()}
+const w2s=(mx,my)=>[ox+mx*scale,oy+my*scale];
+const s2w=(sx,sy)=>[(sx-ox)/scale,(sy-oy)/scale];
+// textures
+let base=null;const trails=document.createElement('canvas');trails.width=600;trails.height=800;const TR=trails.getContext('2d');
+const lowTh=document.createElement('canvas');lowTh.width=GX;lowTh.height=GY;const LT=lowTh.getContext('2d');const imTh=LT.createImageData(GX,GY);
+const lowSn=document.createElement('canvas');lowSn.width=GX;lowSn.height=GY;const LS=lowSn.getContext('2d');const imSn=LS.createImageData(GX,GY);
+function noiseCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=fn(x,y),i=(y*w+x)*4;im.data[i]=p[0];im.data[i+1]=p[1];im.data[i+2]=p[2];im.data[i+3]=p[3]}g.putImageData(im,0,0);return c}
+function vnoise(P,sd){const r=seed(sd),g=new Float32Array(P*P).map(()=>r());return(x,y)=>{x=(x%P+P)%P;y=(y%P+P)%P;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),i1=(xi+1)%P,j1=(yi+1)%P;const a=g[yi*P+xi],b=g[yi*P+i1],c=g[j1*P+xi],d=g[j1*P+i1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}}
+const nA=vnoise(16,3),nB=vnoise(32,5),nC=vnoise(64,9);
+const fb=(x,y,s)=>(nA(x/s*16,y/s*16)*.55+nB(x/s*32,y/s*32)*.3+nC(x/s*64,y/s*64)*.15);
+const nD=vnoise(128,13);const iceTex=noiseCanvas(256,256,(x,y)=>{const v=fb(x,y,256);const q=nD(x/2,y/2);const b=q>.9?(q-.9)*6:0;const st=Math.abs(nB(x/8+v*3,y/8)-.5)<.01?.25:0;return[16+38*v+b*90+st*60,40+58*v+b*100+st*70,60+66*v+b*100+st*70,255]});
+const snowTex=noiseCanvas(128,128,(x,y)=>{const v=fb(x,y,128);const sp=nC(x,y)>.93?40:0;return[226+20*v+sp,234+16*v+sp,242+12*v,255]});
+const groundTex=noiseCanvas(256,256,(x,y)=>{const v=fb(x,y,256);return[200+40*v,212+34*v,226+26*v,255]});
+const trees=[];{const r=seed(21);for(let i=0;i<46;i++){const a=r()*Math.PI*2,rr=1.08+r()*.5;trees.push({a,rr,s:3+r()*3.5,rot:r()*6})}}
+function buildBase(){base=document.createElement('canvas');base.width=W*DPR;base.height=H*DPR;const g=base.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+ g.fillStyle=g.createPattern(groundTex,'repeat');g.fillRect(0,0,W,H);
+ const sh=g.createRadialGradient(W*.25,H*.1,50,W*.5,H*.5,Math.max(W,H));sh.addColorStop(0,'rgba(120,150,190,.05)');sh.addColorStop(1,'rgba(5,10,25,.72)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+ // bank shadow ring
+ const [cx,cy]=w2s(0,0);g.save();g.translate(cx,cy);g.fillStyle='rgba(20,30,50,.5)';g.beginPath();g.ellipse(3*scale*.1,6,PW/2*scale+14,PH/2*scale+14,0,0,7);g.fill();g.restore();
+ // trees with moon shadows
+ for(const t of trees){const mx=Math.cos(t.a)*PW/2*t.rr,my=Math.sin(t.a)*PH/2*t.rr;const [sx,sy]=w2s(mx,my);const r=t.s*scale;
+  g.save();g.translate(sx+r*.9,sy+r*1.1);g.rotate(.6);g.fillStyle='rgba(8,14,30,.45)';g.beginPath();g.ellipse(0,0,r*1.6,r*.8,0,0,7);g.fill();g.restore();
+  for(let L=0;L<3;L++){const rr=r*(1-L*.28);g.save();g.translate(sx,sy);g.rotate(t.rot+L*.4);g.beginPath();for(let k=0;k<18;k++){const an=k/18*Math.PI*2,q=k%2?rr*.62:rr;g.lineTo(Math.cos(an)*q,Math.sin(an)*q)}g.closePath();const gg=g.createRadialGradient(-rr*.35,-rr*.35,rr*.1,0,0,rr);gg.addColorStop(0,['#3f6a5a','#2f574a','#24463c'][L]);gg.addColorStop(1,'#0e2420');g.fillStyle=gg;g.fill();
+   g.globalAlpha=.75;g.fillStyle='#e9f1f4';for(let k=0;k<6;k++){const an=k/6*6.28+L;g.beginPath();g.ellipse(Math.cos(an)*rr*.45-rr*.1,Math.sin(an)*rr*.45-rr*.1,rr*.16,rr*.08,an,0,7);g.fill()}g.restore()}}
+ // reeds near inlet
+ {const r=seed(33);for(let i=0;i<70;i++){const a=-1.15+r()*.5;const mx=Math.cos(a)*PW/2*(.98+r()*.12),my=Math.sin(a)*PH/2*(.98+r()*.12);const [sx,sy]=w2s(mx,my);g.strokeStyle=`rgba(${120+r()*40},${100+r()*30},70,.9)`;g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(r()-.5)*10,sy-6-r()*10);g.stroke()}}
+ // stream inlet
+ const [ix,iy]=w2s(22,-36);g.strokeStyle='#14304a';g.lineWidth=7*scale*.4+4;g.lineCap='round';g.beginPath();g.moveTo(ix,iy);g.quadraticCurveTo(ix+40,iy-60,ix+30,iy-160);g.stroke();
+ // lantern post
+ const [lx,ly]=w2s(-31,22);g.fillStyle='#3a2a1a';g.fillRect(lx-5,ly-5,10,10);
+}
+// ---------- input ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:performance.now()};audioInit();if(S.mode!=='skate')brushAt(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;if(S.mode!=='skate'){brushAt(e.clientX,e.clientY);return}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;if(S.mode==='skate'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y,L=Math.hypot(dx,dy);if(L>12)kick(dx/L,dy/L,Math.min(1,L/160))}drag=null});
+function kick(ax,ay,p=1){const sk=S.sk;if(sk.fallen>0)return;const v=Math.hypot(sk.vx,sk.vy);const add=1.6*p*(1-v/11);sk.vx+=ax*add;sk.vy+=ay*add;sk.swing=1;sfx('kick',.5+p*.5)}
+function brushAt(cx,cy){const [mx,my]=s2w(cx,cy);brush(mx,my)}
+function brush(mx,my){for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const k=cell(mx+di*PW/GX,my+dj*PH/GY);if(k<0)continue;const [cmx,cmy]=c2m(k%GX+.5,(k/GX|0)+.5);if(!inPond(cmx,cmy))continue;
+ if(S.mode==='shovel'){S.snow[k]=Math.max(0,S.snow[k]-6);}
+ if(S.mode==='water'){S.wet[k]=1;S.rough[k]=0;S.snow[k]=Math.max(0,S.snow[k]-3);const [tx,ty]=[(cmx/PW+.5)*600,(cmy/PH+.5)*800];TR.save();TR.globalCompositeOperation='destination-out';TR.beginPath();TR.arc(tx,ty,14,0,7);TR.fill();TR.restore()}}
+ sfx(S.mode==='shovel'?'scrape':'splash',.4)}
+// ---------- physics ----------
+function step(dt){const gmin=dt*(S.ff?30:2);S.clock=(S.clock+gmin)%(24*60);
+ const T=S.temp;
+ for(let k=0;k<N;k++){const i=k%GX,j=k/GX|0;const [mx,my]=c2m(i+.5,j+.5);if(!inPond(mx,my))continue;
+  const h=S.th[k],sn=S.snow[k];
+  if(T<0){const ins=1/(1+sn/15);S.th[k]=Math.min(40,h+(-T)*.0016*gmin*ins/Math.sqrt(Math.max(1,h/5)))}
+  else S.th[k]=Math.max(0,h-T*.01*gmin-(sn>0?0:0));
+  const d=inletDist(mx,my);if(d<14)S.th[k]=Math.max(0,S.th[k]-.004*gmin*(1-d/14)*(T<-12?.3:1));
+  if(S.snowing)S.snow[k]=Math.min(60,sn+.02*gmin);
+  if(T>0)S.snow[k]=Math.max(0,S.snow[k]-.01*T*gmin);
+  if(S.wet[k]>0){if(T<-1){const f=Math.min(S.wet[k],(-T)*.004*gmin);S.wet[k]-=f;S.th[k]+=f*.6}else if(T<0){S.wet[k]-=.0005*gmin}}
+  if(T>1&&S.th[k]<25)S.wet[k]=Math.min(1,S.wet[k]+.002*T*gmin);
+ }
+ for(const ho of S.holes)ho.age+=gmin;S.holes=S.holes.filter(h=>{const k=cell(h.x,h.y);return k>=0&&S.th[k]<3});
+ // skater
+ const sk=S.sk;
+ if(sk.fallen>0){sk.fallen-=dt;if(sk.fallen<=0){sk.x=-26;sk.y=12;sk.vx=sk.vy=0;S.msg=''}return}
+ const k=cell(sk.x,sk.y);const m=mu(k);let v=Math.hypot(sk.vx,sk.vy);
+ if(v>0.01){sk.dir=Math.atan2(sk.vy,sk.vx);const dec=(m*9.8*(S.brake?6:1)+.0035*v*v)*dt;const nv=Math.max(0,v-dec);sk.vx*=nv/v;sk.vy*=nv/v;
+  if(S.brake&&v>.5)sfx('scrape',Math.min(1,v/6)*.3)}
+ sk.x+=sk.vx*dt;sk.y+=sk.vy*dt;sk.swing=Math.max(0,sk.swing-dt*1.2);
+ // bank collision
+ const e=(sk.x*sk.x)/(PW*PW/4)+(sk.y*sk.y)/(PH*PH/4);if(e>.94){const nx=sk.x/(PW*PW/4),ny=sk.y/(PH*PH/4),nl=Math.hypot(nx,ny);const dot=(sk.vx*nx+sk.vy*ny)/nl;if(dot>0){sk.vx-=1.6*dot*nx/nl;sk.vy-=1.6*dot*ny/nl;sk.vx*=.5;sk.vy*=.5;sfx('thud',.6)}const s=Math.sqrt(.94/e);sk.x*=s;sk.y*=s}
+ v=Math.hypot(sk.vx,sk.vy);
+ if(k>=0&&v>.2){S.rough[k]=Math.min(1,S.rough[k]+v*dt*.004);S.snow[k]=Math.max(0,S.snow[k]-v*dt*.05);
+  const tx=(sk.x/PW+.5)*600,ty=(sk.y/PH+.5)*800,ox2=tx-sk.vx*dt*10,oy2=ty-sk.vy*dt*10;TR.strokeStyle=`rgba(230,240,248,${S.snow[k]>2?.45:.22})`;TR.lineWidth=S.snow[k]>2?3:1.2;const sw=Math.sin(performance.now()/260)*3;TR.beginPath();TR.moveTo(ox2+sw,oy2);TR.lineTo(tx+sw,ty);TR.stroke()}
+ // load on ice
+ if(k>=0){const h=S.th[k];if(h<10){S.risk+=dt*(10-h)/10*(1+v*.15);if(Math.random()<dt*(10-h)*.25){addCrack(sk.x,sk.y,h);sfx('crack',(10-h)/10)}}else S.risk=Math.max(0,S.risk-dt*.5);
+  if(h<4.5||S.risk>4.5){sk.fallen=2.6;S.holes.push({x:sk.x,y:sk.y,age:0});S.th[k]=0;S.risk=0;sfx('splash',1);addCrack(sk.x,sk.y,0);addCrack(sk.x,sk.y,0)}}
+ if(v>0.3)sfx('glide',Math.min(1,v/8));else sfx('glide',0);
+}
+function addCrack(x,y,h){const r=Math.random;const pts=[[x,y]];let a=r()*6.28,px=x,py=y;const L=2+r()*(10-h)*1.2;for(let s=0;s<6;s++){a+=(r()-.5)*1.1;px+=Math.cos(a)*L/6;py+=Math.sin(a)*L/6;pts.push([px,py])}S.cracks.push({pts,age:0});if(S.cracks.length>160)S.cracks.splice(0,1)}
+// ---------- render ----------
+function draw(t){X.setTransform(DPR,0,0,DPR,0,0);X.drawImage(base,0,0,W,H);
+ const [cx,cy]=w2s(0,0),rx=PW/2*scale,ry=PH/2*scale;
+ X.save();X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,7);X.clip();
+ X.fillStyle=X.createPattern(iceTex,'repeat');X.fillRect(0,0,W,H);
+ // thickness tint & snow from low-res
+ for(let k=0;k<N;k++){const h=S.th[k],q=k*4;const c=Math.min(1,h/18);imTh.data[q]=150*c;imTh.data[q+1]=190*c+10;imTh.data[q+2]=215*c+25;imTh.data[q+3]=h<0.5?0:160*(.35+c*.5);
+  const s=Math.min(1,S.snow[k]/14);imSn.data[q]=imSn.data[q+1]=imSn.data[q+2]=255;imSn.data[q+3]=255*s}
+ LT.putImageData(imTh,0,0);LS.putImageData(imSn,0,0);
+ X.imageSmoothingEnabled=true;X.globalAlpha=.55;X.globalCompositeOperation='soft-light';X.drawImage(lowTh,cx-rx*1.0,cy-ry*1.0,PW*scale,PH*scale);X.globalCompositeOperation='source-over';X.globalAlpha=1;
+ // dark open water / holes
+ for(let k=0;k<N;k++){if(S.th[k]<2){const [mx,my]=c2m(k%GX+.5,(k/GX|0)+.5);const [sx,sy]=w2s(mx,my);X.fillStyle=`rgba(3,10,22,${.85-S.th[k]*.3})`;X.beginPath();X.arc(sx,sy,PW/GX*scale*.9,0,7);X.fill()}}
+ for(const ho of S.holes){const [sx,sy]=w2s(ho.x,ho.y);const r=2.2*scale;X.fillStyle='#02060f';X.beginPath();X.ellipse(sx,sy,r,r*.8,0,0,7);X.fill();X.strokeStyle='rgba(220,235,245,.7)';X.lineWidth=2;X.stroke();for(let i=0;i<3;i++){X.strokeStyle=`rgba(160,200,230,${.3*(1-((t/900+i/3)%1))})`;X.beginPath();X.ellipse(sx,sy,r*((t/900+i/3)%1),r*.8*((t/900+i/3)%1),0,0,7);X.stroke()}}
+ // wet shine
+ X.globalCompositeOperation='lighter';for(let k=0;k<N;k++){if(S.wet[k]>.05){const [mx,my]=c2m(k%GX+.5,(k/GX|0)+.5);const [sx,sy]=w2s(mx,my);X.fillStyle=`rgba(120,170,210,${S.wet[k]*.18})`;X.fillRect(sx-PW/GX*scale/2,sy-PH/GY*scale/2,PW/GX*scale+1,PH/GY*scale+1)}}X.globalCompositeOperation='source-over';
+ // trails
+ X.drawImage(trails,cx-rx,cy-ry,PW*scale,PH*scale);
+ // snow layer textured
+ X.save();X.globalCompositeOperation='source-over';const sc2=document.createElement('canvas');
+ X.restore();drawSnow(cx,cy,rx,ry);
+ // cracks
+ X.lineCap='round';for(const c of S.cracks){X.strokeStyle='rgba(235,248,255,.75)';X.lineWidth=1.4;X.beginPath();c.pts.forEach((p,i)=>{const [sx,sy]=w2s(p[0],p[1]);i?X.lineTo(sx,sy):X.moveTo(sx,sy)});X.stroke();X.strokeStyle='rgba(150,210,255,.18)';X.lineWidth=5;X.stroke()}
+ // moon reflection
+ const mg=X.createLinearGradient(cx-rx,cy-ry,cx+rx*.3,cy+ry*.2);mg.addColorStop(0,'rgba(220,235,255,.0)');mg.addColorStop(.45,'rgba(220,235,255,.10)');mg.addColorStop(.55,'rgba(220,235,255,.16)');mg.addColorStop(.65,'rgba(220,235,255,.0)');X.fillStyle=mg;X.fillRect(0,0,W,H);
+ // lantern warm glow
+ const [lx,ly]=w2s(-31,22);const lg=X.createRadialGradient(lx,ly,0,lx,ly,rx*.9);const fl=.85+.15*Math.sin(t/90)*Math.sin(t/57);lg.addColorStop(0,`rgba(242,179,91,${.32*fl})`);lg.addColorStop(1,'rgba(242,179,91,0)');X.fillStyle=lg;X.fillRect(0,0,W,H);
+ X.restore();
+ // bank rim
+ X.strokeStyle='rgba(235,244,248,.85)';X.lineWidth=6;X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,7);X.stroke();X.strokeStyle='rgba(30,50,70,.6)';X.lineWidth=2;X.beginPath();X.ellipse(cx,cy,rx-4,ry-4,0,0,7);X.stroke();
+ // lantern
+ const lgg=X.createRadialGradient(lx,ly,0,lx,ly,40);lgg.addColorStop(0,'rgba(255,230,170,.95)');lgg.addColorStop(.3,'rgba(242,179,91,.5)');lgg.addColorStop(1,'rgba(242,179,91,0)');X.fillStyle=lgg;X.fillRect(lx-40,ly-40,80,80);
+ drawSkater(t);
+ // falling snow
+ if(S.snowing){const r=seed(9);for(let i=0;i<140;i++){const x=(r()*W+Math.sin(t/1200+i)*30)%W,y=(r()*H+t*.04*(1+r()))%H,z=r();X.fillStyle=`rgba(240,246,250,${.4+z*.5})`;X.beginPath();X.arc(x,y,1+z*2.4,0,7);X.fill()}}
+}
+const snowPat=()=>X.createPattern(snowTex,'repeat');
+function drawSnow(cx,cy,rx,ry){X.save();X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,7);X.clip();
+ const tmp=document.createElement('canvas');drawSnow.c=drawSnow.c||tmp;const c=drawSnow.c;if(c.width!==W*DPR){c.width=W*DPR;c.height=H*DPR}const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ g.imageSmoothingEnabled=true;g.drawImage(lowSn,cx-rx,cy-ry,PW*scale,PH*scale);g.globalCompositeOperation='source-in';g.fillStyle=snowPat();g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='source-atop';const sh=g.createLinearGradient(cx-rx,cy-ry,cx+rx,cy+ry);sh.addColorStop(0,'rgba(255,255,255,.15)');sh.addColorStop(1,'rgba(60,80,110,.35)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+ X.drawImage(c,0,0,W,H);X.restore()}
+function drawSkater(t){const sk=S.sk;const [sx,sy]=w2s(sk.x,sk.y);const s=Math.max(.85,scale*.24);
+ if(sk.fallen>0){X.fillStyle='rgba(220,235,245,.9)';X.font='700 16px "Zen Kaku Gothic New"';X.textAlign='center';X.fillText('ザブン！',sx,sy-24);return}
+ const v=Math.hypot(sk.vx,sk.vy);const a=sk.dir+Math.PI/2;
+ // afterimages
+ for(let i=3;i>0;i--){const px=sx-sk.vx*i*.06*scale,py=sy-sk.vy*i*.06*scale;X.globalAlpha=Math.min(.25,v/20)/i;body(px,py,a,s,t);}X.globalAlpha=1;
+ // shadow (moon from upper-left)
+ X.fillStyle='rgba(5,12,25,.45)';X.beginPath();X.ellipse(sx+7*s,sy+9*s,11*s,6*s,a,0,7);X.fill();
+ body(sx,sy,a,s,t)}
+function body(x,y,a,s,t){const sw=Math.sin(t/220)*.5*(.3+S.sk.swing);X.save();X.translate(x,y);X.rotate(a);X.scale(s,s);
+ // blades/legs
+ X.fillStyle='#1b2433';X.beginPath();X.ellipse(-4,4+sw*6,2.4,7,0,0,7);X.ellipse(4,4-sw*6,2.4,7,0,0,7);X.fill();X.strokeStyle='#d8e4ee';X.lineWidth=1;X.beginPath();X.moveTo(-4,-2+sw*6);X.lineTo(-4,11+sw*6);X.moveTo(4,-2-sw*6);X.lineTo(4,11-sw*6);X.stroke();
+ // scarf trail
+ X.strokeStyle='#c8463a';X.lineWidth=3;X.beginPath();X.moveTo(1,-1);X.quadraticCurveTo(5+sw*4,8,2+sw*6,16);X.stroke();
+ // torso coat
+ const g=X.createLinearGradient(-9,-6,9,6);g.addColorStop(0,'#5a86a8');g.addColorStop(1,'#1f3d58');X.fillStyle=g;X.beginPath();X.ellipse(0,0,10,6.5,0,0,7);X.fill();
+ // arms swinging
+ X.fillStyle='#2c5070';X.beginPath();X.ellipse(-10,-sw*5,3,5.5,.3,0,7);X.ellipse(10,sw*5,3,5.5,-.3,0,7);X.fill();
+ // head & hat
+ X.fillStyle='#f0d2b6';X.beginPath();X.arc(0,-3,4.2,0,7);X.fill();X.fillStyle='#e8e2d6';X.beginPath();X.arc(0,-3.5,4.4,Math.PI*1.05,Math.PI*1.95);X.fill();X.fillStyle='#c8463a';X.beginPath();X.arc(0,-7,1.6,0,7);X.fill();
+ X.restore()}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);const tmp=$('temp'),tv=$('tv');
+tmp.oninput=()=>{S.temp=+tmp.value;tv.textContent=S.temp+'℃'};
+function setMode(m){S.mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('snow').onclick=e=>{S.snowing=!S.snowing;e.target.classList.toggle('on',S.snowing);e.target.textContent=S.snowing?'雪を止める':'雪を降らせる'};
+const br=$('brake');br.onpointerdown=()=>{S.brake=true;br.classList.add('on')};['pointerup','pointerleave'].forEach(ev=>br.addEventListener(ev,()=>{S.brake=false;br.classList.remove('on')}));
+$('ff').onclick=e=>{S.ff=!S.ff;e.target.classList.toggle('on',S.ff)};
+$('reset').onclick=()=>reset();
+$('sheetbtn').onclick=()=>$('panel').classList.toggle('min');
+function hud(){const k=cell(S.sk.x,S.sk.y);const h=k>=0?S.th[k]:0,v=Math.hypot(S.sk.vx,S.sk.vy),m=mu(k);
+ $('gH').textContent=h.toFixed(1)+' cm';$('bH').style.width=Math.min(100,h/20*100)+'%';$('bH').style.background=h<5?'var(--red)':h<10?'var(--amb)':'var(--ice)';
+ $('gV').textContent=(v*3.6).toFixed(1)+' km/h';$('bV').style.width=Math.min(100,v/10*100)+'%';
+ $('gM').textContent=m.toFixed(3);$('bM').style.width=Math.max(4,100-(m-.004)/.05*100)+'%';
+ $('gT').textContent=(k>=0?surfT(k):0).toFixed(1)+'℃';$('gS').textContent=(k>=0?S.snow[k]:0).toFixed(0)+' mm';
+ const c=Math.floor(S.clock);$('gC').textContent=String(Math.floor(c/60)).padStart(2,'0')+':'+String(c%60).padStart(2,'0');
+ const st=$('state');let msg,cls='';
+ if(S.sk.fallen>0){msg='氷が割れて落水！ 岸に上がります';cls='warn'}
+ else if(h<5){msg='ミシミシ…氷が5cmもありません。離れて！';cls='warn'}
+ else if(h<10){msg='ピキッ…氷が薄い。止まらずに通りぬけて';cls='warn'}
+ else if(k>=0&&S.wet[k]>.3){msg=S.temp<-1?'水まきした所が凍るのを待っています':'氷の上に水が浮いて重い滑り';}
+ else if(k>=0&&S.snow[k]>8){msg='雪が積もって足が止まります。雪かきを';}
+ else if(m<.0065){msg='よく滑る極上の氷です';cls='good'}
+ else if(S.temp<-14){msg='寒すぎて氷がきしみ、重い滑り';}
+ else msg='氷はしっかり。ドラッグして蹴り出しましょう';
+ if(st.textContent!==msg)st.textContent=msg;st.className=cls}
+// ---------- audio ----------
+let AC=null,on=false,gl=null,glg=null;
+function audioInit(){}
+$('snd').onclick=e=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.nb=b;gl=AC.createBufferSource();gl.buffer=b;gl.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=1.2;glg=AC.createGain();glg.gain.value=0;gl.connect(f).connect(glg).connect(AC.destination);gl.start()}on=!on;if(on)AC.resume();e.target.textContent=on?'音：オン':'音：オフ';e.target.classList.toggle('on',on);if(!on&&glg)glg.gain.value=0}catch(err){e.target.textContent='音は使えません'}};
+const last={};
+function sfx(kind,amt){if(!on||!AC)return;const now=AC.currentTime;
+ if(kind==='glide'){glg.gain.setTargetAtTime(amt*.05,now,.08);return}
+ if(last[kind]&&now-last[kind]<(kind==='scrape'?.12:.08))return;last[kind]=now;
+ const src=AC.createBufferSource();src.buffer=AC.nb;const f=AC.createBiquadFilter(),g=AC.createGain();src.connect(f).connect(g).connect(AC.destination);
+ const P={kick:['bandpass',1800,.12,.18],scrape:['highpass',3000,.2,.12],thud:['lowpass',200,.25,.5],splash:['lowpass',900,.8,.5],crack:['highpass',2500,.06,.35]}[kind];
+ f.type=P[0];f.frequency.value=P[1];g.gain.setValueAtTime(P[3]*amt,now);g.gain.exponentialRampToValueAtTime(.0001,now+P[2]);src.start(now,Math.random());src.stop(now+P[2]+.05);
+ if(kind==='crack'){const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(3200,now);o.frequency.exponentialRampToValueAtTime(400,now+.15);og.gain.setValueAtTime(.08*amt,now);og.gain.exponentialRampToValueAtTime(.0001,now+.18);o.connect(og).connect(AC.destination);o.start(now);o.stop(now+.2)}}
+// ---------- loop ----------
+if(innerWidth<=760)$('panel').classList.add('min');reset();resize();addEventListener('resize',resize);
+// open mid-use: some glide marks & moving skater
+(()=>{S.sk.vx=1.8;S.sk.vy=-3.2;for(let i=0;i<240;i++){step(1/30);if(i%60===0)kick(Math.cos(i/40)*.6,-.8)}})();
+let lt=performance.now();
+function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);draw(t);hud();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

@@ -1,0 +1,297 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>沢のせき止め</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: field journal — the stream canvas is the page; a slim side ledger of tools and gauges, stacking under it on phones */
+:root{
+  --bg:#e9ece4; --paper:#f6f7f1; --ink:#22302b; --muted:#5f6d66; --moss:#4f6b3a; --stream:#2f7f8a; --ochre:#b98a3e; --alert:#b4432f; --line:rgba(34,48,43,.16);
+  --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141b19;--paper:#1c2522;--ink:#e3ebe5;--muted:#9fb0a7;--moss:#8fb06e;--stream:#6cc3cc;--ochre:#d9ab5e;--alert:#ee7a62;--line:rgba(227,235,229,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141b19;--paper:#1c2522;--ink:#e3ebe5;--muted:#9fb0a7;--moss:#8fb06e;--stream:#6cc3cc;--ochre:#d9ab5e;--alert:#ee7a62;--line:rgba(227,235,229,.14);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto 12px}
+.home{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;min-height:44px}
+.home:hover{border-color:var(--moss)}.home svg{width:18px;height:18px}
+h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(26px,4vw,38px);margin:0;letter-spacing:.06em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;min-width:0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(10,20,15,.25);background:#2b3a30;touch-action:none;aspect-ratio:4/5;max-height:82vh;margin:0 auto;width:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.state{position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:999px;background:rgba(14,24,20,.72);color:#f2f5ef;font-weight:700;font-size:14px;backdrop-filter:blur(4px);display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#8fd0a0}
+.ledger{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font-family:var(--f-disp);font-size:17px;margin:0 0 10px;letter-spacing:.08em}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:left;min-height:56px}
+.tool b{font-size:15px}.tool span{font-size:12px;color:var(--muted)}
+.tool[aria-pressed="true"]{border-color:var(--stream);background:color-mix(in srgb,var(--stream) 14%,transparent)}
+.tool:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px}.row label{font-size:13px;color:var(--muted);min-width:5.5em}.row input{flex:1;accent-color:var(--stream)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.btn[aria-pressed="true"]{background:var(--stream);color:var(--paper);border-color:var(--stream)}
+.gauge{margin-top:10px}.gauge .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.gauge .lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:0;background:var(--stream);transition:width .2s}
+.bar.o i{background:var(--ochre)}.bar.a i{background:var(--alert)}
+.note{font-size:13px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="top">
+  <div>
+    <a class="home" href="/" target="_blank" rel="noopener" aria-label="AIの遊び場へ戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  </div>
+  <div style="text-align:right">
+    <h1>沢のせき止め</h1>
+    <p class="sub">砂と石で山あいの沢をせき止める。水は溜まり、あふれ、砂を削ります。</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="state" id="state"><span class="dot" id="dot"></span><span id="stateText">沢が流れています</span></div>
+  </div>
+  <div class="ledger">
+    <div class="box">
+      <h2>道具</h2>
+      <div class="tools" role="group" aria-label="道具">
+        <button class="tool" id="t-sand" aria-pressed="true"><b>砂を盛る</b><span>なぞって土手を築く</span></button>
+        <button class="tool" id="t-dig" aria-pressed="false"><b>掘る</b><span>砂をかき出す</span></button>
+        <button class="tool" id="t-stone" aria-pressed="false"><b>石を置く</b><span>削られない重し</span></button>
+        <button class="tool" id="t-boat" aria-pressed="false"><b>笹舟</b><span>流れに浮かべる</span></button>
+      </div>
+      <div class="row"><label for="brush">手の大きさ</label><input id="brush" type="range" min="3" max="10" value="5"></div>
+      <div class="row"><label for="flow">上流の水量</label><input id="flow" type="range" min="0" max="100" value="45"></div>
+      <div class="btns">
+        <button class="btn" id="rain" aria-pressed="false">夕立を降らせる</button>
+        <button class="btn" id="sound" aria-pressed="false">音を出す</button>
+        <button class="btn" id="reset">沢を戻す</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>沢の様子</h2>
+      <div class="gauge"><div class="lab"><span>せき止めた水</span><b id="gLake">0 L</b></div><div class="bar"><i id="bLake"></i></div></div>
+      <div class="gauge"><div class="lab"><span>下流へ出る水</span><b id="gOut">0 L/秒</b></div><div class="bar"><i id="bOut"></i></div></div>
+      <div class="gauge"><div class="lab"><span>流された砂</span><b id="gSed">0 L</b></div><div class="bar o"><i id="bSed"></i></div></div>
+      <div class="gauge"><div class="lab"><span>土手の高さ（最高点）</span><b id="gDam">0 cm</b></div><div class="bar a"><i id="bDam"></i></div></div>
+    </div>
+    <div class="box"><p class="note">濡れた砂は崩れやすく、水があふれた所から一気に削れて決壊します。水を受ける側に石を並べると、土手は長持ちします。</p></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+// ================= simulation (virtual-pipe shallow water + sand erosion) =================
+const GW=96,GH=120,N=GW*GH;           // grid; 1 cell = 5cm
+const sand0=new Float32Array(N),bed=new Float32Array(N),sand=new Float32Array(N),stone=new Float32Array(N),w=new Float32Array(N),sed=new Float32Array(N),sed2=new Float32Array(N);
+const fL=new Float32Array(N),fR=new Float32Array(N),fT=new Float32Array(N),fB=new Float32Array(N),vx=new Float32Array(N),vy=new Float32Array(N),wet=new Float32Array(N);
+const DT=0.06,G=3.2,DAMP=0.995;
+const S={inflow:.45,rain:false,out:0,outAvg:0,sedOut:0,lastLake:0,stones:[],boats:[],leaves:[],t:0,breach:0};
+function rnd(s){const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;const h=(a,b)=>rnd(a*57.13+b*131.71+s*17.3);const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function centerX(y){return GW*.5+Math.sin(y*.045)*12+Math.sin(y*.11+1)*4}
+function init(){
+  for(let y=0;y<GH;y++){const cx=centerX(y);for(let x=0;x<GW;x++){const i=y*GW+x;const d=Math.abs(x-cx);
+    const bank=Math.max(0,d-11);const inCh=d<12?.35:1;const rough=(vnoise(x*.18,y*.18,3)*3+vnoise(x*.5,y*.5,9)*1.2)*inCh;
+    bed[i]=(GH-y)*0.32+Math.min(30,bank*bank*0.06+bank*.8)+rough;sand[i]=d<14?1.6+vnoise(x*.3,y*.3,5)*.6:Math.max(0,1.2-bank*.2);
+    stone[i]=0;w[i]=0;sed[i]=0;fL[i]=fR[i]=fT[i]=fB[i]=0;vx[i]=vy[i]=0;wet[i]=0}}
+  S.stones=[];S.boats=[];S.sedOut=0;S.out=0;S.outAvg=0;S.breach=0;
+  // a few natural boulders on the banks
+  [[.25,.3,4],[.72,.55,5],[.3,.8,3.5]].forEach(([u,v,r])=>{const y=Math.round(v*GH),x=Math.round(centerX(y)+(u<.5?-13:13));addStone(x,y,r,true)});
+  for(let k=0;k<900;k++)step();
+  sand0.set(sand);S.sedOut=0;for(let i=0;i<N;i++)stone[i]=0;const keep=S.stones;S.stones=[];keep.forEach(st=>addStone(st.x,st.y,st.r,true));S.user=0;
+}
+const ground=i=>bed[i]+sand[i]+stone[i];
+function step(){
+  // sources
+  const q=S.inflow*4*DT;const cx0=centerX(0);
+  for(let x=Math.floor(cx0-5);x<=cx0+5;x++){const i=GW+x;w[i]+=q/11*6}
+  if(S.rain)for(let k=0;k<90;k++){const i=(Math.random()*N)|0;w[i]+=.05}
+  // flux
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x;const h=ground(i)+w[i];
+    let l=x>0?Math.max(0,fL[i]*DAMP+DT*G*(h-ground(i-1)-w[i-1])):0;
+    let r=x<GW-1?Math.max(0,fR[i]*DAMP+DT*G*(h-ground(i+1)-w[i+1])):0;
+    let t=y>0?Math.max(0,fT[i]*DAMP+DT*G*(h-ground(i-GW)-w[i-GW])):0;
+    let b=y<GH-1?Math.max(0,fB[i]*DAMP+DT*G*(h-ground(i+GW)-w[i+GW])):Math.max(0,fB[i]*DAMP+DT*G*(w[i]*.9)); // open bottom edge
+    const s=(l+r+t+b)*DT;if(s>w[i]&&s>0){const k=w[i]/s;l*=k;r*=k;t*=k;b*=k}
+    fL[i]=l;fR[i]=r;fT[i]=t;fB[i]=b}
+  // water update + velocity
+  let out=0;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x;
+    const inF=(x>0?fR[i-1]:0)+(x<GW-1?fL[i+1]:0)+(y>0?fB[i-GW]:0)+(y<GH-1?fT[i+GW]:0);
+    const outF=fL[i]+fR[i]+fT[i]+fB[i];const w0=w[i];w[i]=Math.max(0,w[i]+DT*(inF-outF));if(y===GH-1)out+=fB[i]*DT;
+    const wm=Math.max(.05,(w0+w[i])/2);
+    vx[i]=((x>0?fR[i-1]-fL[i]:0)+(x<GW-1?fR[i]-fL[i+1]:0))/2/wm;vy[i]=((y>0?fB[i-GW]-fT[i]:0)+(y<GH-1?fB[i]-fT[i+GW]:0))/2/wm;
+    w[i]=Math.max(0,w[i]-0.0002);wet[i]=w[i]>.08?1:wet[i]*0.997}
+  S.out=out/DT;S.outAvg+=(S.out-S.outAvg)*.02;
+  // erosion / deposition
+  for(let i=0;i<N;i++){if(w[i]<.02){if(sed[i]>0){sand[i]+=sed[i];sed[i]=0}continue}
+    const sp=Math.hypot(vx[i],vy[i]);const cap=.5*sp*Math.min(w[i],1.6);
+    if(sed[i]<cap){const e=Math.min(sand[i],.25*(cap-sed[i])*DT);sand[i]-=e;sed[i]+=e}else{const d=.4*(sed[i]-cap)*DT;sand[i]+=d;sed[i]-=d}}
+  // sediment advection (semi-Lagrangian)
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x;let px=x-vx[i]*DT*1.2,py=y-vy[i]*DT*1.2;
+    px=Math.max(0,Math.min(GW-1.001,px));py=Math.max(0,Math.min(GH-1.001,py));const x0=px|0,y0=py|0,fx=px-x0,fy=py-y0,j=y0*GW+x0;
+    sed2[i]=(sed[j]*(1-fx)+sed[j+1]*fx)*(1-fy)+(sed[j+GW]*(1-fx)+sed[j+GW+1]*fx)*fy;
+    if(y===GH-1)S.sedOut+=Math.max(0,sed[i]*vy[i]*DT*.05)}
+  sed.set(sed2);
+  // sand slumping (angle of repose; wet sand slides at a lower angle)
+  for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(sand[i]<=0)continue;const h=ground(i);const talus=wet[i]>.5?.9:1.6;
+    for(const j of [i-1,i+1,i-GW,i+GW]){const dh=h-ground(j);if(dh>talus){const m=Math.min(sand[i],(dh-talus)*.2);sand[i]-=m;sand[j]+=m}}}
+  S.t+=DT;
+}
+function brush(cx,cy,r,fn){for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(GH-1,cy+r);y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(GW-1,cx+r);x++){const d=Math.hypot(x-cx,y-cy);if(d<=r)fn(y*GW+x,1-d/r)}}
+function addSand(cx,cy,r,amt=.9){brush(cx,cy,r,(i,f)=>{sand[i]+=amt*f*f*(3-2*f);wet[i]*=.6})}
+function dig(cx,cy,r,amt=.9){brush(cx,cy,r,(i,f)=>{sand[i]=Math.max(0,sand[i]-amt*f)})}
+function addStone(cx,cy,r,quiet){
+  for(const s of S.stones)if(Math.hypot(s.x-cx,s.y-cy)<(s.r+r)*.7)return false;
+  const ht=r*1.15;const seed=Math.random()*999;S.stones.push({x:cx,y:cy,r,ht,seed,rot:Math.random()*6.28});
+  brush(cx,cy,r,(i,f)=>{stone[i]=Math.max(stone[i],ht*Math.sqrt(f))});if(!quiet){sfx('stone');S.user=1}return true}
+function lakeVolume(){let v=0;for(let i=0;i<N;i++)v+=w[i];return v}
+function damCrest(){let m=0;for(let y=0;y<GH;y++){const c=centerX(y);for(let x=Math.max(0,Math.floor(c-12));x<=Math.min(GW-1,c+12);x++){const i=y*GW+x;m=Math.max(m,sand[i]-sand0[i]+(S.user?stone[i]:0))}}return Math.max(0,m)}
+window.sim={step:(n=1)=>{for(let k=0;k<n;k++)step()},addSand,dig,addStone,set inflow(v){S.inflow=v},get inflow(){return S.inflow},setRain:v=>S.rain=v,init,
+  stats:()=>({lake:lakeVolume(),out:S.out,outAvg:S.outAvg,sedOut:S.sedOut,crest:damCrest(),state:S.label,stones:S.stones.length}),centerX,GW,GH};
+
+// ================= rendering =================
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+const off=document.createElement('canvas');off.width=GW*2;off.height=GH*2;const ox=off.getContext('2d');const img=ox.createImageData(GW*2,GH*2);
+const woff=document.createElement('canvas');woff.width=GW*2;woff.height=GH*2;const wx=woff.getContext('2d');const wimg=wx.createImageData(GW*2,GH*2);
+// tileable grain texture for paper/rock feel
+const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<256*256;i++){const x=i%256,y=(i/256)|0;
+  const v=(vnoise(x/16,y/16,1)*.5+vnoise(x/5,y/5,2)*.3+Math.random()*.2);const c=v*255;d.data[i*4]=c;d.data[i*4+1]=c*.95;d.data[i*4+2]=c*.85;d.data[i*4+3]=60}g.putImageData(d,0,0)}
+let DPR=1,CW=0,CH=0;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=stage.getBoundingClientRect();CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);cv.width=CW;cv.height=CH}
+new ResizeObserver(resize).observe(stage);resize();
+const samp=(a,x,y)=>{x=Math.max(0,Math.min(GW-1.001,x));y=Math.max(0,Math.min(GH-1.001,y));const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*GW+x0;return (a(i)*(1-fx)+a(i+1)*fx)*(1-fy)+(a(i+GW)*(1-fx)+a(i+GW+1)*fx)*fy};
+const gH=i=>bed[i]+sand[i],sH=i=>sand[i],wH=i=>w[i],wetH=i=>wet[i],spH=i=>Math.hypot(vx[i],vy[i]),stH=i=>stone[i];
+function renderField(){
+  const L=[-.55,-.6,.58];const d=img.data,wd=wimg.data;const t=S.t;
+  for(let py=0;py<GH*2;py++)for(let px=0;px<GW*2;px++){const x=px/2,y=py/2,k=(py*GW*2+px)*4;
+    const h=samp(gH,x,y),hx=samp(gH,x+.5,y)-samp(gH,x-.5,y),hy=samp(gH,x,y+.5)-samp(gH,x,y-.5);
+    let nx=-hx*.45,ny=-hy*.45,nz=1;const nl=Math.hypot(nx,ny,nz);const lam=Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/nl);
+    const sd=samp(sH,x,y),we=samp(wetH,x,y);const n1=vnoise(x*.9,y*.9,7),n2=vnoise(x*3.1,y*3.1,11);
+    // rock (bedrock) vs sand vs moss on high banks
+    let r,g,b;const rock=[112+n1*30,108+n1*26,100+n1*22],sandc=[196-we*70+n2*18,166-we*62+n2*14,112-we*42+n2*10],moss=[78+n1*24,104+n1*28,58+n1*16];
+    const sm=Math.min(1,sd/1.2);r=rock[0]+(sandc[0]-rock[0])*sm;g=rock[1]+(sandc[1]-rock[1])*sm;b=rock[2]+(sandc[2]-rock[2])*sm;
+    const bankness=Math.max(0,Math.min(1,(Math.abs(x-centerX(y))-15)/8))*(1-sm*.6);r+=(moss[0]-r)*bankness;g+=(moss[1]-g)*bankness;b+=(moss[2]-b)*bankness;
+    const sh=.35+lam*.95;d[k]=r*sh;d[k+1]=g*sh;d[k+2]=b*sh;d[k+3]=255;
+    // water layer
+    const ww=samp(wH,x,y);if(ww>.03){const sp=samp(spH,x,y);const deep=Math.min(1,ww/3.5);
+      const wnx=-(samp(wH,x+.5,y)-samp(wH,x-.5,y)+hx)*.6+Math.sin(x*1.3+y*.7-t*6)*.05*Math.min(1,sp),wny=-(samp(wH,x,y+.5)-samp(wH,x,y-.5)+hy)*.6+Math.cos(y*1.1-t*5)*.05*Math.min(1,sp);
+      const spec=Math.pow(Math.max(0,(wnx*.4+wny*.55+.73)/Math.hypot(wnx,wny,1)),40);
+      const foam=Math.max(0,Math.min(1,(sp-1.3)*.6))*(.5+.5*vnoise(x*1.5-vx[(y|0)*GW+(x|0)]*t*.5,y*1.5-t*2,4));
+      const caus=Math.max(0,Math.sin((x+y)*1.7+t*3)*Math.sin((x-y)*1.3-t*2.2))*(1-deep)*.25;
+      wd[k]=40+deep*-20+spec*215+foam*200+caus*120;wd[k+1]=120+deep*-30+spec*215+foam*200+caus*140;wd[k+2]=130+deep*10+spec*200+foam*190+caus*130;
+      wd[k+3]=Math.min(255,(Math.min(1,ww*1.8)*.35+deep*.5+foam*.5+spec*.6)*255)}else wd[k+3]=0}
+  ox.putImageData(img,0,0);wx.putImageData(wimg,0,0);
+}
+function stoneSprite(s,sc){
+  const X=s.x*sc.x,Y=s.y*sc.y,R=s.r*sc.x*1.05;cx.save();cx.translate(X,Y);
+  cx.fillStyle='rgba(10,15,10,.4)';cx.beginPath();cx.ellipse(R*.18,R*.25,R*1.05,R*.8,0,0,7);cx.fill(); // contact shadow
+  cx.rotate(s.rot);cx.beginPath();for(let k=0;k<=24;k++){const a=k/24*6.283;const rr=R*(.86+.14*vnoise(Math.cos(a)*2+s.seed,Math.sin(a)*2,1));k?cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*.85):cx.moveTo(rr,0)}cx.closePath();
+  const g=cx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R*1.1);g.addColorStop(0,'#cfcdc4');g.addColorStop(.55,'#8d8a80');g.addColorStop(1,'#4a4842');cx.fillStyle=g;cx.fill();
+  cx.save();cx.clip();cx.globalAlpha=.45;cx.globalCompositeOperation='multiply';cx.drawImage(grain,(s.seed*7)%128,(s.seed*3)%128,96,96,-R,-R,R*2,R*2);cx.restore();
+  cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=R*.08;cx.beginPath();cx.arc(-R*.1,-R*.1,R*.62,3.6,4.6);cx.stroke();cx.restore();
+}
+function boatSprite(b,sc){const X=b.x*sc.x,Y=b.y*sc.y,s=sc.x*2.4;cx.save();cx.translate(X,Y);cx.rotate(b.a);
+  for(let k=3;k>0;k--){cx.globalAlpha=.12*k;cx.fillStyle='#eaf6f0';cx.beginPath();cx.ellipse(-k*s*.9,0,s*1.4,s*.5,0,0,7);cx.fill()} // wake/afterimage
+  cx.globalAlpha=1;cx.fillStyle='rgba(0,20,10,.3)';cx.beginPath();cx.ellipse(s*.2,s*.35,s*2,s*.6,0,0,7);cx.fill();
+  const g=cx.createLinearGradient(0,-s,0,s);g.addColorStop(0,'#9cc46a');g.addColorStop(1,'#3d6b2a');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(-s*2.2,0);cx.quadraticCurveTo(-s*.8,-s*.95,s*2.2,0);cx.quadraticCurveTo(-s*.8,s*.95,-s*2.2,0);cx.fill();
+  cx.strokeStyle='#2c4f1e';cx.lineWidth=s*.12;cx.beginPath();cx.moveTo(-s*1.6,0);cx.lineTo(s*1.8,0);cx.stroke();cx.restore()}
+function leafSprite(l,sc){const X=l.x*sc.x,Y=l.y*sc.y,s=sc.x*1.1;cx.save();cx.translate(X,Y);cx.rotate(l.a);cx.fillStyle=l.c;cx.beginPath();cx.ellipse(0,0,s*1.4,s*.7,0,0,7);cx.fill();cx.restore()}
+function draw(){
+  renderField();const sc={x:CW/GW,y:CH/GH};
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(off,0,0,CW,CH);
+  cx.save();cx.globalCompositeOperation='multiply';cx.globalAlpha=.5;const p=cx.createPattern(grain,'repeat');cx.fillStyle=p;cx.fillRect(0,0,CW,CH);cx.restore();
+  // ambient occlusion along stones & then stones
+  for(const s of S.stones)stoneSprite(s,sc);
+  cx.drawImage(woff,0,0,CW,CH);
+  // tops of stones that stick out of the water
+  for(const s of S.stones){const i=Math.round(s.y)*GW+Math.round(s.x);if(w[i]<s.ht*.6){cx.save();cx.globalAlpha=.85;stoneSprite(s,sc);cx.restore()}}
+  for(const l of S.leaves)leafSprite(l,sc);
+  for(const b of S.boats)boatSprite(b,sc);
+  // rain streaks
+  if(S.rain){cx.save();cx.strokeStyle='rgba(220,235,240,.35)';cx.lineWidth=1.2*DPR;for(let k=0;k<120;k++){const x=Math.random()*CW,y=Math.random()*CH;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-4*DPR,y+18*DPR);cx.stroke()}cx.restore()}
+  // vignette + light from upper-left
+  const vg=cx.createRadialGradient(CW*.35,CH*.25,CW*.2,CW*.5,CH*.55,CH*.85);vg.addColorStop(0,'rgba(255,240,210,.08)');vg.addColorStop(1,'rgba(5,12,8,.45)');cx.fillStyle=vg;cx.fillRect(0,0,CW,CH);
+  // brush cursor
+  if(ptr.in){cx.save();cx.strokeStyle='rgba(255,255,255,.7)';cx.setLineDash([6*DPR,5*DPR]);cx.lineWidth=1.5*DPR;cx.beginPath();cx.arc(ptr.gx*sc.x,ptr.gy*sc.y,(tool==='stone'?stoneR():brushR())*sc.x,0,7);cx.stroke();cx.restore()}
+}
+// floaters
+function advect(o,drag){const i=Math.max(0,Math.min(GH-1,Math.round(o.y)))*GW+Math.max(0,Math.min(GW-1,Math.round(o.x)));
+  if(w[i]>.06){o.vx+=(vx[i]-o.vx)*drag;o.vy+=(vy[i]-o.vy)*drag}else{o.vx*=.8;o.vy*=.8}
+  // push off stones
+  for(const s of S.stones){const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy);if(d<s.r+1){o.vx+=dx/d*.3;o.vy+=dy/d*.3}}
+  o.x+=o.vx*DT*1.4;o.y+=o.vy*DT*1.4;if(Math.hypot(o.vx,o.vy)>.05)o.a+=((Math.atan2(o.vy,o.vx))-o.a)*.05+Math.sin(S.t*3+o.x)*.004}
+function updateFloaters(){
+  if(Math.random()<.02*S.inflow+.004){const cx0=centerX(0);S.leaves.push({x:cx0+(Math.random()-.5)*8,y:1,vx:0,vy:0,a:Math.random()*6,c:['#c96a2e','#d9a43c','#9a4b2a','#b88a2e'][(Math.random()*4)|0]})}
+  for(const l of S.leaves)advect(l,.15);for(const b of S.boats)advect(b,.1);
+  S.leaves=S.leaves.filter(l=>l.y<GH+1&&l.y>-2);S.boats=S.boats.filter(b=>b.y<GH+2&&b.y>-3);if(S.leaves.length>60)S.leaves.shift();
+}
+// ================= state / gauges =================
+const el=id=>document.getElementById(id);let hist=[];
+function updateUI(){
+  const lake=lakeVolume()*1.25,out=S.outAvg*1.25,crest=damCrest()*5;hist.push(lake);if(hist.length>60)hist.shift();const trend=lake-hist[0];
+  let label,col;const inflowL=S.inflow*4*6*1.25;
+  if(S.inflow<.02&&!S.rain){label='水が止まっています';col='#c8c8c0'}
+  else if(out>inflowL*1.2&&trend<-20){label='決壊！ 溜めた水が一気に流れ出ています';col='#ff7a5c';if(!S.breach){S.breach=1;sfx('breach')}}
+  else if(crest>8&&trend>2&&out<inflowL*.5){label='せき止め中：水かさが上がっています';col='#7fd0ff';S.breach=0}
+  else if(crest>8&&out>=inflowL*.5&&trend>-2&&trend<2&&lake>200){label='あふれています：土手の上を水が越えています';col='#ffc36a'}
+  else{label='沢が流れています';col='#8fd0a0';if(trend>-1)S.breach=0}
+  S.label=label;el('stateText').textContent=label;el('dot').style.background=col;
+  el('gLake').textContent=Math.round(lake)+' L';el('bLake').style.width=Math.min(100,lake/12)+'%';
+  el('gOut').textContent=out.toFixed(1)+' L/秒';el('bOut').style.width=Math.min(100,out*4)+'%';
+  el('gSed').textContent=(S.sedOut*.125).toFixed(1)+' L';el('bSed').style.width=Math.min(100,S.sedOut*.125*2)+'%';
+  el('gDam').textContent=Math.round(crest)+' cm';el('bDam').style.width=Math.min(100,crest/.6)+'%';
+}
+// ================= input =================
+let tool='sand';const tools={sand:'t-sand',dig:'t-dig',stone:'t-stone',boat:'t-boat'};
+for(const [k,id] of Object.entries(tools))el(id).addEventListener('click',()=>{tool=k;for(const [k2,id2] of Object.entries(tools))el(id2).setAttribute('aria-pressed',k2===k)});
+const brushR=()=>+el('brush').value*.9,stoneR=()=>2+ +el('brush').value*.35;
+el('flow').addEventListener('input',e=>S.inflow=e.target.value/100);
+el('rain').addEventListener('click',e=>{S.rain=!S.rain;e.currentTarget.setAttribute('aria-pressed',S.rain);e.currentTarget.textContent=S.rain?'夕立を止める':'夕立を降らせる'});
+el('reset').addEventListener('click',()=>{init();hist=[]});
+const ptr={down:false,in:false,gx:0,gy:0,last:null};
+function toGrid(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*GW,(e.clientY-r.top)/r.height*GH]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.down=true;[ptr.gx,ptr.gy]=toGrid(e);ptr.in=true;apply(true);initAudio()});
+cv.addEventListener('pointermove',e=>{[ptr.gx,ptr.gy]=toGrid(e);ptr.in=true;if(ptr.down)apply(false)});
+cv.addEventListener('pointerup',()=>{ptr.down=false;ptr.last=null});cv.addEventListener('pointerleave',()=>{ptr.in=false});
+function apply(first){const r=brushR();
+  if(tool==='sand'){addSand(ptr.gx,ptr.gy,r,.55);sfx('sand')}
+  else if(tool==='dig'){dig(ptr.gx,ptr.gy,r,.6);sfx('sand')}
+  else if(tool==='stone'){if(first||!ptr.last||Math.hypot(ptr.gx-ptr.last[0],ptr.gy-ptr.last[1])>stoneR()*1.6){if(addStone(ptr.gx,ptr.gy,stoneR()))ptr.last=[ptr.gx,ptr.gy]}}
+  else if(tool==='boat'&&first){S.boats.push({x:ptr.gx,y:ptr.gy,vx:0,vy:0,a:Math.PI/2});sfx('boat')}}
+// held brush keeps working while pressed
+// ================= audio (Web Audio synthesis) =================
+let AC=null,on=false,brook=null,brookG=null,rainG=null,master=null;
+function initAudio(){if(AC||!on)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const mk=(f,q,g)=>{const s=AC.createBufferSource();s.buffer=buf;s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const gg=AC.createGain();gg.gain.value=g;s.connect(bp);bp.connect(gg);gg.connect(master);s.start();return [gg,bp]};
+  [brookG,brook]=mk(900,.9,0);[rainG]=mk(4000,.5,0);}catch(e){AC=null}}
+el('sound').addEventListener('click',e=>{on=!on;e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'音を消す':'音を出す';if(on){initAudio();AC&&AC.resume()}else if(AC)AC.suspend()});
+let lastSfx={};
+function sfx(kind){if(!AC||!on)return;const now=AC.currentTime;if(lastSfx[kind]&&now-lastSfx[kind]<(kind==='sand'?.09:.05))return;lastSfx[kind]=now;
+  const g=AC.createGain();g.connect(master);
+  if(kind==='stone'){const o=AC.createOscillator();o.type='triangle';o.frequency.setValueAtTime(180,now);o.frequency.exponentialRampToValueAtTime(70,now+.18);o.connect(g);g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.001,now+.3);o.start(now);o.stop(now+.32);
+    const o2=AC.createOscillator();o2.frequency.value=1400;const g2=AC.createGain();o2.connect(g2);g2.connect(master);g2.gain.setValueAtTime(.12,now);g2.gain.exponentialRampToValueAtTime(.001,now+.06);o2.start(now);o2.stop(now+.07)}
+  else{const len=AC.sampleRate*(kind==='breach'?1.6:.12),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,kind==='breach'?1.5:3);
+    const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type=kind==='breach'?'lowpass':'bandpass';f.frequency.value=kind==='sand'?2600:kind==='boat'?1200:500;s.connect(f);f.connect(g);g.gain.value=kind==='breach'?.9:kind==='boat'?.3:.18;s.start(now)}}
+function audioTick(){if(!AC||!on)return;const flow=Math.min(1,(S.outAvg*.1+lakeVolume()*.0004+S.inflow*.4));brookG.gain.setTargetAtTime(flow*.35,AC.currentTime,.3);brook.frequency.setTargetAtTime(600+flow*900,AC.currentTime,.3);rainG.gain.setTargetAtTime(S.rain?.25:0,AC.currentTime,.4)}
+// ================= loop =================
+init();let fr=0;
+function loop(){if(ptr.down&&(tool==='sand'||tool==='dig')&&fr%3===0)apply(false);
+  for(let k=0;k<4;k++)step();updateFloaters();draw();if(fr%6===0){updateUI();audioTick()}fr++;requestAnimationFrame(loop)}
+window.sim.render=()=>{draw();updateUI()};
+loop();
+})();
+</script>
+
+</body></html>

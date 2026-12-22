@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鉢植えの水やり帳</title>
+<meta name="claude:search" content="鉢植えの植物ごとに、種類・鉢の大きさ・置き場所・季節から水やりの間隔を見積もり、今日水をあげる鉢と次の水やり日を一覧にする道具。棚に並んだ鉢の土の色で乾き具合が分かり、水をあげたら記録、2週間の予定表、ひとつ戻す、一覧のコピーができます。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#16201a);--ink:light-dark(#22301f,#eef3e8);--sub:light-dark(#5e6b56,#a9b8a0);--card:light-dark(#fffaf0,#1f2c24);--line:light-dark(#d9cdb5,#33463a);--leaf:#3f8f4e;--terra:#c7623a;--water:#2f8fd6;--warn:#d9462b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px max(16px,3vw)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--leaf);color:#fff;font-weight:900;text-decoration:none}
+.home svg{width:20px;height:20px}
+h1{margin:0;font:900 clamp(28px,5vw,42px)/1.05 "Zen Maru Gothic";flex:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 32px;display:grid;gap:16px}
+.shelf{background:linear-gradient(light-dark(#cfe7f1,#1d3340),light-dark(#eaf4ee,#22362c));border-radius:22px;padding:16px;border:2px solid var(--line)}
+#pots{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.pot{flex:none;width:128px;text-align:center;cursor:pointer;border:0;background:none;color:var(--ink);font:inherit;padding:4px;border-radius:14px}
+.pot:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.pot svg{width:112px;height:132px;display:block;margin:0 auto}
+.pot b{display:block;font-size:15px;line-height:1.3}.pot small{display:block;font-size:13px;color:var(--sub)}
+.pot.due small{color:var(--warn);font-weight:900}
+.board{height:16px;border-radius:8px;background:linear-gradient(#a8743f,#7b4f27);margin-top:-6px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.card h2{margin:0 0 10px;font-size:20px}
+.today{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:light-dark(#f1ead9,#26362c)}
+.row.due{background:light-dark(#fde3d9,#3d2a22)}
+.row b{font-size:17px}.row span{display:block;color:var(--sub);font-size:14px}
+button{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Zen Maru Gothic";cursor:pointer}
+button.w{background:var(--water);border-color:var(--water);color:#fff}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}
+input,select{min-height:44px;font:16px "Zen Maru Gothic";padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.full{grid-column:1/-1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(34px,1fr));gap:4px;overflow-x:auto}
+.cal div{border-radius:10px;padding:6px 2px;text-align:center;font-size:13px;background:light-dark(#efe7d4,#26362c)}
+.cal div.t{outline:2px solid var(--leaf)}
+.cal i{display:block;width:10px;height:10px;border-radius:50%;background:var(--water);margin:4px auto 0}
+.cal em{font-style:normal;font-weight:900;font-size:13px}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0}
+.drop{animation:dr .7s ease-in}
+@keyframes dr{0%{transform:translateY(-30px);opacity:1}100%{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.drop{animation:none}}
+</style></head><body>
+<header>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>鉢植えの水やり帳</h1>
+</header>
+<div class="wrap">
+<section class="shelf"><div id="pots"></div><div class="board"></div><p class="note" id="season"></p></section>
+<div class="grid">
+<section class="card"><h2 id="todayH">今日の水やり</h2><div class="today" id="today"></div>
+<div class="tools"><button type="button" id="undo">ひとつ戻す</button><button type="button" id="copy">一覧をコピー</button><button type="button" id="sample">例を読み込む</button></div>
+<p class="note" id="copied"></p>
+<h2 style="margin-top:16px">これから2週間</h2><div class="cal" id="cal"></div>
+<p class="note">表の例は見本です。間隔は「土の表面が乾いたら」の目安を日数にしたもので、実際は指で土をさわって確かめてください。</p>
+</section>
+<section class="card"><h2 id="formH">鉢を追加</h2>
+<form id="f">
+<label class="full">名前<input id="fName" placeholder="例：窓辺のポトス" required></label>
+<label>種類<select id="fType"></select></label>
+<label>鉢の大きさ<select id="fPot"><option value="0.8">小（3〜4号）</option><option value="1" selected>中（5〜6号）</option><option value="1.3">大（7号以上）</option></select></label>
+<label>置き場所<select id="fPlace"><option value="0.8">日なた・窓辺</option><option value="1" selected>明るい日かげ</option><option value="1.25">暗め・北向き</option></select></label>
+<label>最後に水をあげた日<input id="fLast" type="date"></label>
+<div class="full tools"><button class="w" type="submit" id="fSave">追加する</button><button type="button" id="fCancel" hidden>やめる</button><button type="button" id="fDel" hidden>この鉢を消す</button></div>
+</form>
+<p class="note" id="explain"></p>
+</section>
+</div></div>
+<script>
+{
+const TYPES=[['観葉植物（ポトスなど）',6],['多肉植物',14],['サボテン',21],['ハーブ（バジルなど）',2],['花の鉢（ゼラニウムなど）',3],['シダ類',3],['ラン（胡蝶蘭）',10],['トマト・野菜の鉢',1]];
+const $=i=>document.getElementById(i);
+$('fType').innerHTML=TYPES.map((t,i)=>`<option value="${i}">${t[0]}（基本${t[1]}日）</option>`).join('');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((b-a)/86400000);
+const W='日月火水木金土';
+const fmt=d=>`${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}）`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seasonF(d){const m=d.getMonth()+1;return m>=6&&m<=8?[0.7,'夏（間隔を短め）']:m===12||m<=2?[1.6,'冬（間隔を長め）']:[1,'春・秋（基本の間隔）']}
+let plants=[],hist=[],editId=null;
+const KEY='mizuyari-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({plants}))}catch(e){}}
+function sampleData(){const t=today();return[
+ {id:1,name:'窓辺のポトス',type:0,pot:1,place:0.8,last:ymd(addD(t,-5)),log:[]},
+ {id:2,name:'玄関のサボテン',type:2,pot:0.8,place:1,last:ymd(addD(t,-12)),log:[]},
+ {id:3,name:'台所のバジル',type:3,pot:0.8,place:0.8,last:ymd(addD(t,-2)),log:[]},
+ {id:4,name:'リビングのシダ',type:5,pot:1.3,place:1.25,last:ymd(addD(t,-3)),log:[]},
+ {id:5,name:'多肉の寄せ植え',type:1,pot:1,place:0.8,last:ymd(addD(t,-20)),log:[]}]}
+function interval(p,d){const s=seasonF(d)[0];return Math.max(1,Math.round(TYPES[p.type][1]*p.pot*p.place*s))}
+function info(p){const t=today(),iv=interval(p,t),last=parse(p.last),since=diff(last,t),next=addD(last,iv);const left=diff(t,next);return{iv,since,next,left,moist:Math.max(0,Math.min(1,1-since/iv))}}
+function potSVG(p,i){const m=i.moist;const soil=`rgb(${Math.round(90+m*-40+ (1-m)*90)},${Math.round(60+(1-m)*70)},${Math.round(40+(1-m)*50)})`;
+ const leaf=['#3f8f4e','#5aa86b','#2f7a5a','#6fbf73','#4e9b6a','#3a8f6f','#8bbf5a','#3f8f4e'][p.type];const droop=(1-m)>0.9?14:0;
+ const tp=p.type;let plant='';
+ if(tp===2)plant=`<rect x="44" y="30" width="24" height="48" rx="12" fill="${leaf}" stroke="#20402a" stroke-width="2"/><rect x="30" y="44" width="14" height="22" rx="7" fill="${leaf}" stroke="#20402a" stroke-width="2"/><path d="M50 40h2M56 52h2M50 64h2" stroke="#fff" stroke-width="2"/>`;
+ else if(tp===1)plant=[0,1,2,3,4].map(k=>`<ellipse cx="${56+Math.cos(k*1.26)*14}" cy="${66+Math.sin(k*1.26)*6}" rx="10" ry="14" transform="rotate(${k*72} ${56+Math.cos(k*1.26)*14} ${66+Math.sin(k*1.26)*6})" fill="${leaf}" stroke="#20402a" stroke-width="2"/>`).join('');
+ else if(tp===6)plant=`<path d="M56 78C54 50 60 30 64 20" stroke="#4a6b3a" stroke-width="3" fill="none"/>${[0,1,2].map(k=>`<g transform="translate(${66+k*6} ${24+k*12})"><circle r="8" fill="#f6d1ef" stroke="#7a3d6e" stroke-width="2"/><circle r="3" fill="#e05aa8"/></g>`).join('')}<ellipse cx="44" cy="74" rx="16" ry="7" fill="${leaf}" stroke="#20402a" stroke-width="2"/><ellipse cx="70" cy="74" rx="16" ry="7" fill="${leaf}" stroke="#20402a" stroke-width="2"/>`;
+ else if(tp===4)plant=`${[0,1,2,3,4,5].map(k=>`<ellipse cx="${36+k*8}" cy="${62+droop/2-(k%2)*8}" rx="11" ry="8" fill="${leaf}" stroke="#20402a" stroke-width="2"/>`).join('')}${[0,1,2].map(k=>`<circle cx="${42+k*14}" cy="${34+droop/3+(k%2)*6}" r="9" fill="#e8463c" stroke="#7a1f17" stroke-width="2"/>`).join('')}`;
+ else if(tp===7)plant=`<path d="M56 78V24" stroke="#4a7a3a" stroke-width="4"/>${[0,1,2].map(k=>`<ellipse cx="${k%2?70:42}" cy="${40+k*12+droop/2}" rx="14" ry="7" fill="${leaf}" stroke="#20402a" stroke-width="2"/>`).join('')}<circle cx="66" cy="${30+droop/2}" r="8" fill="#e8463c" stroke="#7a1f17" stroke-width="2"/>`;
+ else plant=[0,1,2,3,4,5,6].map(k=>{const a=-2.6+k*0.55;const x2=56+Math.cos(a)*34,y2=74+Math.sin(a)*38+droop*(1-Math.abs(Math.sin(a)));return`<path d="M56 76Q${56+Math.cos(a)*18} ${74+Math.sin(a)*30} ${x2} ${y2}" stroke="#2f6b3c" stroke-width="3" fill="none"/><ellipse cx="${x2}" cy="${y2}" rx="${tp===5?12:10}" ry="${tp===5?5:8}" transform="rotate(${a*57} ${x2} ${y2})" fill="${leaf}" stroke="#20402a" stroke-width="2"/>`}).join('');
+ return`<svg viewBox="0 0 112 132" aria-hidden="true"><ellipse cx="56" cy="126" rx="40" ry="5" fill="rgba(0,0,0,.18)"/>${plant}<path d="M24 80h64l-8 44H32z" fill="#c7623a" stroke="#5a2a16" stroke-width="2.5"/><path d="M28 86h7l-4 34h-3z" fill="rgba(255,255,255,.25)"/><rect x="20" y="74" width="72" height="12" rx="4" fill="#d9774c" stroke="#5a2a16" stroke-width="2.5"/><ellipse cx="56" cy="80" rx="31" ry="4" fill="${soil}"/>${m>0.6?'<circle cx="46" cy="79" r="1.6" fill="#9fd3ff"/><circle cx="66" cy="80" r="1.4" fill="#9fd3ff"/>':''}</svg>`}
+function render(){const t=today(),[sf,sn]=seasonF(t);
+ $('season').textContent=`今日は${fmt(t)}。季節：${sn}。鉢をタップすると内容を直せます。土の色が明るいほど乾いています。`;
+ const list=plants.map(p=>({p,i:info(p)})).sort((a,b)=>a.i.left-b.i.left);
+ $('pots').innerHTML=list.map(({p,i})=>`<button class="pot ${i.left<=0?'due':''}" data-id="${p.id}" type="button">${potSVG(p,i)}<b>${esc(p.name)}</b><small>${i.left<=0?(i.left<0?`${-i.left}日すぎ`:'今日'):`あと${i.left}日`}</small></button>`).join('')||'<p class="note">まだ鉢がありません。右から追加するか、「例を読み込む」を押してください。</p>';
+ const due=list.filter(x=>x.i.left<=0);
+ $('todayH').textContent=`今日の水やり（${due.length}鉢）`;
+ $('today').innerHTML=list.map(({p,i})=>`<div class="row ${i.left<=0?'due':''}"><div><b>${esc(p.name)}</b><span>${TYPES[p.type][0]}・${i.iv}日ごと・前回 ${fmt(parse(p.last))}（${i.since}日前）・次 ${fmt(i.next)}${i.left<0?`　${-i.left}日すぎています`:''}</span></div><button class="w" type="button" data-w="${p.id}">水をあげた</button></div>`).join('');
+ const days=[...Array(14)].map((_,k)=>addD(t,k));
+ $('cal').innerHTML=days.map(d=>{const n=plants.filter(p=>{const i=info(p);let x=i.next<t?t:i.next;while(x<d)x=addD(x,i.iv);return diff(x,d)===0}).length;return`<div class="${diff(t,d)===0?'t':''}"><em>${d.getDate()}</em><br>${W[d.getDay()]}${n?`<i title="${n}鉢"></i>${n}`:''}</div>`}).join('');
+ $('undo').disabled=!hist.length;save();}
+function snap(){hist.push(JSON.stringify(plants));if(hist.length>40)hist.shift()}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){const p=plants.find(x=>x.id==w.dataset.w);snap();p.log=(p.log||[]).concat(p.last).slice(-10);p.last=ymd(today());render();return}
+ const pt=e.target.closest('.pot');if(pt){const p=plants.find(x=>x.id==pt.dataset.id);editId=p.id;$('fName').value=p.name;$('fType').value=p.type;$('fPot').value=p.pot;$('fPlace').value=p.place;$('fLast').value=p.last;$('formH').textContent='鉢を直す';$('fSave').textContent='保存する';$('fCancel').hidden=false;$('fDel').hidden=false;explain();$('fName').focus()}});
+function resetForm(){editId=null;$('f').reset();$('fLast').value=ymd(today());$('formH').textContent='鉢を追加';$('fSave').textContent='追加する';$('fCancel').hidden=true;$('fDel').hidden=true;explain()}
+$('f').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;snap();const d={name,type:+$('fType').value,pot:+$('fPot').value,place:+$('fPlace').value,last:$('fLast').value||ymd(today())};
+ if(editId){Object.assign(plants.find(x=>x.id===editId),d)}else plants.push({id:Date.now(),log:[],...d});resetForm();render()});
+$('fCancel').onclick=resetForm;
+$('fDel').onclick=()=>{snap();plants=plants.filter(x=>x.id!==editId);resetForm();render()};
+$('undo').onclick=()=>{if(!hist.length)return;plants=JSON.parse(hist.pop());render()};
+$('sample').onclick=()=>{snap();plants=sampleData();render()};
+$('copy').onclick=async()=>{const t=today();const txt=`水やり帳 ${fmt(t)}\n`+plants.map(p=>{const i=info(p);return`・${p.name}：${i.left<=0?'今日あげる':'次は'+fmt(i.next)}（${i.iv}日ごと・前回${fmt(parse(p.last))}）`}).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copied').textContent='コピーしました。'}catch(e){$('copied').textContent='コピーできませんでした。下の文を選んでコピーしてください：\n'+txt}};
+function explain(){const t=today();const p={type:+$('fType').value,pot:+$('fPot').value,place:+$('fPlace').value};const [sf,sn]=seasonF(t);
+ $('explain').textContent=`間隔のめやす：基本${TYPES[p.type][1]}日 × 鉢${p.pot} × 置き場所${p.place} × ${sn}${sf} ＝ ${interval(p,t)}日ごと`}
+['fType','fPot','fPlace'].forEach(i=>$(i).addEventListener('change',explain));
+addEventListener('claude:export',e=>e.detail.setRows('#today',plants.map(p=>{const i=info(p);return{'名前':p.name,'種類':TYPES[p.type][0],'間隔':i.iv+'日','前回':p.last,'次回':ymd(i.next)}})));
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');plants=s?.plants||sampleData()}catch(e){plants=sampleData()}
+$('fLast').value=ymd(today());explain();render();
+window.mizu={get plants(){return plants},info,interval,seasonF};
+}
+</script></body></html>

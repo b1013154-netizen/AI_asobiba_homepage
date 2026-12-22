@@ -1,0 +1,231 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜なべの機織り</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed night craft
+   IDEA a wooden hand loom on a lamp-lit workbench, working
+   PICTURE the loom itself: warp, heddles, reed, shuttle and the cloth growing
+   COLOUR walnut night ground, lamp amber, indigo and madder threads
+   TYPE Shippori Mincho + Zen Kaku Gothic New
+   LAYOUT loom canvas left, tools column right on laptop; loom then tools on phone */
+:root{color-scheme:dark;--bg:#16100c;--panel:#221812;--edge:#4a3424;--ink:#f3e6d2;--dim:#bba58a;--amber:#f0b560;--indigo:#3b5c9e;--red:#c0473a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 40% 20%,#2a1d14,#120c09 70%);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);height:100%;gap:0 18px;padding:max(12px,env(safe-area-inset-top,0px)) max(3vw,16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:10px}
+.home{display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 11px;border:1px solid var(--edge);border-radius:10px;background:#2a1e15;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;min-height:44px}
+.home:hover{background:#3a2a1d;border-color:var(--amber)}
+.home svg{width:20px;height:20px;fill:none;stroke:var(--amber);stroke-width:2}
+h1{font:800 clamp(24px,3vw,34px)/1.05 "Shippori Mincho",serif;letter-spacing:-.01em;margin:0;flex:1}
+h1 small{display:block;font:400 13px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--dim);margin-top:4px}
+.snd{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:#2a1e15;color:var(--ink);font:700 14px inherit;cursor:pointer}
+.snd[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid #3a281b;box-shadow:inset 0 0 60px #000a;min-height:420px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.msg{position:absolute;left:14px;right:14px;bottom:12px;padding:9px 14px;border-radius:10px;background:#120c09d9;border:1px solid #4a3424;font-size:14px;pointer-events:none}
+aside{display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:6px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.box h2{font:700 14px/1.2 "Zen Kaku Gothic New",sans-serif;margin:0 0 10px;color:var(--dim)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.b{min-height:48px;border-radius:10px;border:1px solid #6a4a30;background:linear-gradient(#5a3b24,#3d2817);color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer;touch-action:manipulation}
+button.b:hover{border-color:var(--amber)}
+button.b:active{transform:translateY(1px);filter:brightness(1.15)}
+button.b.wide{grid-column:1/-1}
+button.b kbd{font:400 12px inherit;color:var(--dim);margin-left:6px}
+.beat{position:relative;overflow:hidden}
+.beat i{position:absolute;left:0;bottom:0;height:4px;background:var(--amber);width:0}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;font-size:13px;color:var(--dim)}
+input[type=range]{flex:1;accent-color:var(--amber);height:32px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid #0006;cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--amber);outline-offset:2px}
+.g{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.g span:first-child{color:var(--dim)}
+.g b{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:5px;background:#0006;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:5px;transition:width .15s}
+.bar i.warn{background:var(--red)}
+.note{font-size:12.5px;color:var(--dim);margin:0}
+@media(max-width:820px){h1{flex-basis:100%;order:3}.snd{margin-left:auto}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 56vh auto;height:auto}aside{overflow:visible}.stage{min-height:360px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="app">
+<header>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>夜なべの機織り<small>踏み木で杼口を開け、杼を通し、筬で打ち込む。張りと打つ強さで布が変わります。</small></h1>
+ <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</header>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="msg" id="msg">踏み木を踏んで杼口を開けましょう。</div></div>
+<aside>
+ <div class="box"><h2>手順</h2>
+  <div class="btns">
+   <button class="b" id="bTr">踏み木を踏む<kbd>A</kbd></button>
+   <button class="b" id="bSh">杼を通す<kbd>S</kbd></button>
+   <button class="b wide beat" id="bBt">筬を打つ（長押しで強く）<kbd>D</kbd><i id="bBi"></i></button>
+   <button class="b" id="bAd">布を巻き取る<kbd>F</kbd></button>
+   <button class="b" id="bRs">新しい経糸</button>
+  </div>
+ </div>
+ <div class="box"><h2>経糸の張りと緯糸</h2>
+  <div class="row"><label for="ten">張り</label><input type="range" id="ten" min="0" max="100" value="55"></div>
+  <div class="sw" id="sw"></div>
+  <p class="note" style="margin-top:8px">切れた経糸は、布の上でその糸をタップすると結び直せます。</p>
+ </div>
+ <div class="box"><h2>機の様子</h2><div id="gg"></div></div>
+</aside>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const NW=40,FRAG=Array.from({length:40},(_,i)=>.5+((i*7919)%97)/97),COLORS=[['藍','#2f4f8f'],['茜','#b2412f'],['生成り','#e6d8bb'],['黄檗','#d9ad3c'],['墨','#2a2622']];
+let S;
+function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
+function reset(){S={t:0,tension:.55,shed:0,shedTarget:0,parity:0,openSide:0,shuttle:null,picks:[],loose:null,weft:0,
+ wear:new Array(NW).fill(0),broken:new Array(NW).fill(false),fell:0,woven:0,advanced:0,flaws:0,breaks:0,reed:0,reedV:0,charge:0,charging:false,msg:'踏み木を踏んで杼口を開けましょう。',shake:0};
+ // sample: some cloth already woven
+ for(let j=0;j<46;j++){const c=[0,0,0,0,2,2,0,0,1,0,0,2][j%12];S.picks.push({c,sp:0.85+Math.random()*.08,par:j%2,draw:.04,flaw:-1})}
+ S.parity=0;S.fell=46*0.85;S.woven=S.fell}
+reset();
+// ---------- simulation ----------
+const shedMax=()=>Math.max(0,Math.min(1,(S.tension-.05)/.45));
+function treadle(){S.parity^=1;S.shedTarget=1;S.openSide=S.parity;S.shed=Math.min(S.shed,.25);sfx('creak');
+ S.msg=S.loose?'踏みかえると、打ち込む前の緯糸がゆるんだまま挟まります。':'杼口が開きました。杼を通しましょう。';if(S.loose){S.loose.held=true}}
+function throwShuttle(){if(S.shuttle)return;const open=S.shed*shedMax();
+ const dir=S.picks.length%2?-1:1;S.shuttle={x:dir>0?-.1:1.1,dir,v:1.9,snag:open<.35,stopAt:open<.35?.3+Math.random()*.4:9,skip:open<.6&&open>=.35};
+ sfx('whoosh')}
+function laid(sh){const p={c:S.weft,sp:2.4,par:S.parity,draw:0,flaw:-1,beaten:false};
+ if(sh.skip){p.flaw=Math.floor(Math.random()*NW);S.flaws++;S.msg='杼口が狭く、杼が経糸を拾いそこねて「とび」ができました。張りを上げましょう。'}
+ else S.msg='緯糸が入りました。筬で打ち込みましょう。';
+ S.broken.forEach((b,i)=>{if(b&&p.flaw<0){p.flaw=i}});
+ S.loose=p}
+function beat(str){str=Math.max(.15,Math.min(1,str));S.reedV=4+str*7;sfx('thunk',str);S.shake=str*6;
+ if(!S.loose){S.msg='打ち込む緯糸がありません。';return}
+ const room=60-(S.fell-S.advanced);if(room<4){S.msg='織り前が筬に近すぎて打てません。布を巻き取りましょう。';return}
+ const t=S.tension;
+ // spacing in mm: stronger beat and moderate tension pack tighter
+ let sp=1.55-1.0*str+(.5-t)*.35+(S.loose.held?.25:0);sp=Math.max(.45,Math.min(1.8,sp));
+ S.loose.sp=sp;S.loose.beaten=true;
+ // draw-in: high tension straight weft pulls selvedges
+ S.loose.draw=Math.max(0,(t-.45)*.18+(str>.85?.02:0));
+ S.picks.push(S.loose);S.fell+=sp;S.woven+=sp;S.loose=null;S.shedTarget=0;
+ // warp wear
+ let snapped=-1;for(let i=0;i<NW;i++){if(S.broken[i])continue;S.wear[i]+=Math.max(0,t-.6)**2*str*str*.6*FRAG[i];if(S.wear[i]>1){S.broken[i]=true;S.breaks++;snapped=i}}
+ if(snapped>=0){sfx('snap');S.msg='経糸がぷつりと切れました。張りがきつすぎます。布の上の切れた糸をタップして結びましょう。'}
+ else if(sp>1.4)S.msg='打ち込みが弱く、目の粗い布になっています。';
+ else if(sp<.6)S.msg='ぎゅっと詰まった、かたい布になりました。';
+ else S.msg='よい打ち込みです。次は踏みかえて杼を通しましょう。'}
+function advance(){const n=Math.min(25,S.fell-S.advanced);S.advanced+=n;sfx('creak');S.msg='布を巻き取りました。織り前に余裕ができました。'}
+function tie(i){if(S.broken[i]){S.broken[i]=false;S.wear[i]=.2;S.msg=(i+1)+'本目の経糸を結び直しました。';sfx('tick')}}
+function step(dt){S.t+=dt;const tgt=S.shedTarget;S.shed+=(tgt-S.shed)*Math.min(1,dt*6);
+ S.reedV-=S.reed*60*dt+S.reedV*6*dt;S.reed+=S.reedV*dt;if(S.reed<0){S.reed=0;S.reedV=0}
+ if(S.charging)S.charge=Math.min(1,S.charge+dt*.9);S.shake*=Math.pow(.02,dt);
+ const sh=S.shuttle;if(sh){sh.x+=sh.dir*sh.v*dt;const prog=sh.dir>0?sh.x:1-sh.x;
+  if(sh.snag&&prog>sh.stopAt){S.shuttle=null;sfx('snap');S.msg='杼口が開いていないので、杼が経糸にひっかかりました。';
+   const i=Math.floor(Math.random()*NW);if(Math.random()<.5&&!S.broken[i]){S.broken[i]=true;S.breaks++}}
+  else if(prog>1.1){S.shuttle=null;laid(sh);sfx('tick')}}}
+window.loom={get state(){return S},step,treadle,throwShuttle,beat,advance,tie,reset,setTension:v=>S.tension=v,setWeft:c=>S.weft=c,
+ density:()=>{const r=S.picks.slice(-10);return r.length?10/ (r.reduce((a,p)=>a+p.sp,0)/r.length)/1:0}};
+// ---------- textures ----------
+function noiseCanvas(w,h,gw,gh,seed,col,stripe){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),r=rnd(seed),im=g.createImageData(w,h);
+ const oct=[[gw,gh,1],[gw*2,gh*2,.5],[gw*4,gh*4,.25]].map(([a,b,amp])=>{const gr=[];for(let i=0;i<a*b;i++)gr.push(r());return[a,b,amp,gr]});
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(const[a,b,amp,gr] of oct){const fx=x/w*a,fy=y/h*b,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),I=(i,j)=>gr[(j%b)*a+(i%a)];
+  v+=amp*((I(x0,y0)*(1-sx)+I(x0+1,y0)*sx)*(1-sy)+(I(x0,y0+1)*(1-sx)+I(x0+1,y0+1)*sx)*sy)}v/=1.75;
+  if(stripe)v=.55+.45*Math.sin(v*14+y/h*Math.PI*2*stripe);const k=(y*w+x)*4;im.data[k]=col[0]*v;im.data[k+1]=col[1]*v;im.data[k+2]=col[2]*v;im.data[k+3]=255}
+ g.putImageData(im,0,0);return c}
+const WOOD=noiseCanvas(512,64,4,8,11,[160,100,58],3),WOOD2=noiseCanvas(512,64,5,8,23,[125,78,44],2),FLOOR=noiseCanvas(256,256,6,6,5,[70,50,36]);
+let woodP,woodP2,floorP;
+// ---------- drawing ----------
+let Wd,Ht,dpr;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);Wd=stage.clientWidth;Ht=stage.clientHeight;cv.width=Wd*dpr;cv.height=Ht*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ woodP=ctx.createPattern(WOOD,'repeat');woodP2=ctx.createPattern(WOOD2,'repeat');floorP=ctx.createPattern(FLOOR,'repeat')}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+function beam(x,y,w,h,p){ctx.save();ctx.fillStyle=p;ctx.translate(0,y);ctx.fillRect(x,0,w,h);const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,220,170,.35)');g.addColorStop(.4,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(x,0,w,h);ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+6,y+h,w,6)}
+function geom(){const cw=Math.min(Wd*.72,520),cx=Wd/2,left=cx-cw/2,dx=cw/NW;
+ const fellY=Ht*.6;return{cw,cx,left,dx,fellY,mm:Math.max(3,Math.min(6,Ht/120))}}
+function draw(){const G=geom();ctx.clearRect(0,0,Wd,Ht);ctx.save();ctx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake*.6);
+ // floor & lamp
+ ctx.fillStyle=floorP;ctx.fillRect(-20,-20,Wd+40,Ht+40);ctx.fillStyle='rgba(15,9,6,.55)';ctx.fillRect(-20,-20,Wd+40,Ht+40);
+ const lamp=ctx.createRadialGradient(Wd*.55,Ht*.45,20,Wd*.55,Ht*.5,Math.max(Wd,Ht)*.75);lamp.addColorStop(0,'rgba(255,190,110,.32)');lamp.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=lamp;ctx.fillRect(-20,-20,Wd+40,Ht+40);
+ // side frames
+ for(const sx of [G.left-46,G.left+G.cw+22]){ctx.fillStyle=woodP2;ctx.fillRect(sx,Ht*.04,24,Ht*.95);const g=ctx.createLinearGradient(sx,0,sx+24,0);g.addColorStop(0,'rgba(255,210,160,.3)');g.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=g;ctx.fillRect(sx,Ht*.04,24,Ht*.95)}
+ const topY=Ht*.07,backY=topY+20;beam(G.left-50,topY,G.cw+100,26,woodP);
+ // reed position
+ const room=Math.max(0,60-(S.fell-S.advanced));const reedRest=G.fellY-Math.min(room,40)*G.mm-30;const reedY=reedRest+S.reed*Math.min(room,40)*G.mm/6+ (S.reed>0?0:0);
+ // heddle frames
+ const hy1=Ht*.24,hy2=Ht*.31;const op=S.shed*shedMax();
+ // warp threads
+ const looseY=S.loose?Math.min(reedY+14,G.fellY-6):null;
+ for(let i=0;i<NW;i++){const x=G.left+(i+.5)*G.dx;const topX=G.cx+(x-G.cx)*.82;const raised=(i%2)===S.openSide;const lift=raised?op*5:-op*3;
+  if(S.broken[i]){ctx.strokeStyle='rgba(220,200,170,.8)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(topX,backY+6);ctx.quadraticCurveTo(x+8,hy2,x+14+Math.sin(S.t*2+i)*4,hy2+60);ctx.stroke();continue}
+  const tens=S.tension;const sag=(1-tens)*6*Math.sin(S.t*1.3+i*.7)*.3;
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(topX+2,backY+8);ctx.lineTo(x+2+sag,G.fellY+4);ctx.stroke();
+  ctx.strokeStyle=raised&&op>.2?'#f6ead2':'#cdbb9a';ctx.lineWidth=raised&&op>.2?1.9:1.5;ctx.beginPath();ctx.moveTo(topX,backY+6);ctx.lineTo(x+lift*.6+sag,hy1);ctx.lineTo(x+lift+sag,(hy1+hy2)/2);ctx.lineTo(x+sag,reedY);ctx.lineTo(x,G.fellY);ctx.stroke()}
+ // heddles bars
+ for(const[y,k] of [[hy1,0],[hy2,1]]){const up=(k===S.openSide)?-op*10:op*6;beam(G.left-30,y-6+up,G.cw+60,9,woodP2);
+  ctx.strokeStyle='rgba(200,200,210,.35)';ctx.lineWidth=1;for(let i=k;i<NW;i+=2){const x=G.left+(i+.5)*G.dx;ctx.beginPath();ctx.moveTo(x,y-14+up);ctx.lineTo(x,y+14+up);ctx.stroke()}}
+ // loose weft
+ if(S.loose){ctx.strokeStyle=COLORS[S.loose.c][1];ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=30;k++){const x=G.left-6+(G.cw+12)*k/30;ctx.lineTo(x,looseY+Math.sin(k*.9+S.t)*2.5)}ctx.stroke()}
+ // cloth
+ drawCloth(G);
+ // reed (comb) with beater
+ beam(G.left-40,reedY-16,G.cw+80,14,woodP);ctx.fillStyle='rgba(210,210,220,.55)';for(let i=0;i<=NW;i++){ctx.fillRect(G.left+i*G.dx-.5,reedY-2,1.2,18)}beam(G.left-40,reedY+16,G.cw+80,8,woodP2);
+ // shuttle
+ if(S.shuttle){const sh=S.shuttle;const sy=(hy2+reedY)/2+8;const x=G.left+sh.x*G.cw;for(let k=4;k>=0;k--){drawShuttle(x-sh.dir*k*16,sy,1-k*.2)}}
+ else{const sy=(hy2+reedY)/2+8;drawShuttle(S.picks.length%2?G.left+G.cw+60:G.left-60,sy,1)}
+ // breast beam
+ beam(G.left-50,Ht*.9,G.cw+100,28,woodP);
+ ctx.restore()}
+function drawShuttle(x,y,a){ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(4,8,62,10,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-66,0);ctx.quadraticCurveTo(-40,-14,0,-14);ctx.quadraticCurveTo(40,-14,66,0);ctx.quadraticCurveTo(40,14,0,14);ctx.quadraticCurveTo(-40,14,-66,0);ctx.closePath();
+ ctx.fillStyle=woodP;ctx.fill();const g=ctx.createLinearGradient(0,-14,0,14);g.addColorStop(0,'rgba(255,220,170,.55)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fill();
+ ctx.fillStyle='#1a120c';ctx.fillRect(-26,-6,52,12);ctx.fillStyle=COLORS[S.weft][1];ctx.fillRect(-22,-4,44,8);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(-22,-4,44,2);ctx.restore()}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.min(255,r*k)|0;g=Math.min(255,g*k)|0;b=Math.min(255,b*k)|0;return`rgb(${r},${g},${b})`}
+function drawCloth(G){let y=G.fellY;const warpC='#d8c8a6';const bottom=Ht*.9;
+ for(let j=S.picks.length-1;j>=0&&y<bottom;j--){const p=S.picks[j];const h=Math.max(1.6,p.sp*G.mm);const d=p.draw*G.cw/2;const l=G.left+d,w=G.cw-2*d,dx=w/NW;
+  for(let i=0;i<NW;i++){const warpUp=((i+p.par)%2===0)&&p.flaw!==i;const x=l+i*dx;
+   if(warpUp){ctx.fillStyle=shade(warpC,.75);ctx.fillRect(x,y,dx,h);ctx.fillStyle=shade(warpC,1.05);ctx.fillRect(x+dx*.25,y,dx*.5,h)}
+   else{ctx.fillStyle=shade(COLORS[p.c][1],.7);ctx.fillRect(x,y,dx,h);ctx.fillStyle=COLORS[p.c][1];ctx.fillRect(x,y+h*.18,dx,h*.55)}}
+  if(p.sp>1.35){ctx.fillStyle='rgba(10,6,4,.35)';ctx.fillRect(l,y+h-1,w,1)}
+  y+=h}
+ // fiber texture & shading over cloth
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.35;ctx.fillStyle=floorP;ctx.fillRect(G.left,G.fellY,G.cw,bottom-G.fellY);ctx.restore();
+ const g=ctx.createLinearGradient(0,G.fellY,0,bottom);g.addColorStop(0,'rgba(255,220,170,.15)');g.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=g;ctx.fillRect(G.left,G.fellY,G.cw,bottom-G.fellY)}
+// ---------- audio ----------
+let AC=null,sound=false;
+function sfx(k,v=.6){if(!sound||!AC)return;const t=AC.currentTime,o=AC.createGain();o.connect(AC.destination);
+ const noise=(d,f,q)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;s.connect(bp);bp.connect(o);s.start(t);return bp};
+ if(k==='whoosh'){o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(.25,t+.15);o.gain.linearRampToValueAtTime(0,t+.55);const f=noise(.6,800,1.2);f.frequency.linearRampToValueAtTime(2200,t+.5)}
+ if(k==='thunk'){const s=AC.createOscillator();s.frequency.setValueAtTime(140,t);s.frequency.exponentialRampToValueAtTime(55,t+.2);s.connect(o);o.gain.setValueAtTime(.5*v+.1,t);o.gain.exponentialRampToValueAtTime(.001,t+.3);s.start(t);s.stop(t+.3);noise(.05,2500,1)}
+ if(k==='creak'){o.gain.setValueAtTime(.15,t);o.gain.exponentialRampToValueAtTime(.001,t+.35);const f=noise(.35,400,8);f.frequency.linearRampToValueAtTime(650,t+.3)}
+ if(k==='snap'){o.gain.setValueAtTime(.4,t);o.gain.exponentialRampToValueAtTime(.001,t+.12);noise(.12,4200,3)}
+ if(k==='tick'){o.gain.setValueAtTime(.2,t);o.gain.exponentialRampToValueAtTime(.001,t+.06);noise(.06,3000,2)}}
+document.getElementById('snd').onclick=e=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();sound=!sound;e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.textContent=sound?'音：オン':'音：オフ'}catch(err){}};
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+$('sw').innerHTML=COLORS.map((c,i)=>`<button style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}" data-i="${i}" aria-pressed="${i===0}"></button>`).join('');
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.weft=+b.dataset.i;[...$('sw').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('ten').oninput=e=>S.tension=e.target.value/100;
+$('bTr').onclick=treadle;$('bSh').onclick=throwShuttle;$('bAd').onclick=advance;$('bRs').onclick=()=>{reset();$('ten').value=55};
+const startCharge=()=>{S.charging=true;S.charge=.15};const endCharge=()=>{if(!S.charging)return;S.charging=false;beat(S.charge);S.charge=0};
+$('bBt').addEventListener('pointerdown',startCharge);$('bBt').addEventListener('pointerup',endCharge);$('bBt').addEventListener('pointerleave',endCharge);
+addEventListener('keydown',e=>{if(e.repeat&&e.key!=='d')return;const k=e.key.toLowerCase();if(k==='a')treadle();if(k==='s')throwShuttle();if(k==='f')advance();if(k==='d'&&!S.charging)startCharge()});
+addEventListener('keyup',e=>{if(e.key.toLowerCase()==='d')endCharge()});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),G=geom(),x=e.clientX-r.left;const i=Math.floor((x-G.left)/G.dx);if(i>=0&&i<NW){if(S.broken[i])tie(i);else{const n=S.broken.findIndex(b=>b);if(n>=0&&Math.abs(n-i)<=2)tie(n)}}});
+function gauges(){const d=loom.density(),room=Math.max(0,60-(S.fell-S.advanced)),wearMax=Math.max(...S.wear.map((w,i)=>S.broken[i]?0:w)),draw=S.picks.length?S.picks[S.picks.length-1].draw*100:0;
+ const rows=[['張り',S.tension*100,Math.round(S.tension*100)+'%',S.tension>.8],['杼口',S.shed*shedMax()*100,Math.round(S.shed*shedMax()*100)+'%',S.shed>.5&&shedMax()<.6],
+  ['打ち込み',d/16*100,d.toFixed(1)+'本/cm',d<7||d>16],['経糸の傷み',wearMax*100,Math.round(wearMax*100)+'%',wearMax>.7],['織り前',room/60*100,room.toFixed(0)+'mm',room<8],
+  ['幅の縮み',draw*5,draw.toFixed(1)+'%',draw>3]];
+ $('gg').innerHTML=rows.map(r=>`<div class="g"><span>${r[0]}</span><div class="bar"><i class="${r[3]?'warn':''}" style="width:${Math.max(0,Math.min(100,r[1]))}%"></i></div><b>${r[2]}</b></div>`).join('')+
+ `<div class="g"><span>織った長さ</span><span></span><b>${(S.woven/10).toFixed(1)}cm</b></div><div class="g"><span>糸切れ・とび</span><span></span><b>${S.breaks}・${S.flaws}</b></div>`}
+let last=performance.now(),gt=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();$('bBi').style.width=(S.charging?S.charge*100:0)+'%';$('msg').textContent=S.msg;gt+=dt;if(gt>.12){gauges();gt=0}requestAnimationFrame(loop)}
+gauges();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

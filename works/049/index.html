@@ -1,0 +1,420 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>柱時計の調整台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 夜の時計店の作業台。左に柱時計（canvas）、右に調整台の計器と操作。狭い画面では縦に積む。 */
+:root{
+  --walnut:#2a1912; --walnut-2:#3b241a; --plaster:#efe3cc; --brass:#d6a64a; --brass-hi:#f6d78b;
+  --verdigris:#5fa598; --ink:#f3e8d4; --muted:#bfa98c; --warn:#e5734f; --ok:#8fc7a1;
+  --panel:rgba(30,18,12,.86); --line:rgba(214,166,74,.28);
+  --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--walnut);color:var(--ink);font-family:var(--f-body);margin:0}
+.wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:20px;padding-block:16px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:radial-gradient(1200px 800px at 25% 10%, #4a2e1f 0%, var(--walnut) 60%) ;box-sizing:border-box;max-width:1280px;margin:0 auto}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;min-width:0}
+canvas{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 30px 60px rgba(0,0,0,.5);touch-action:manipulation;cursor:pointer}
+.home{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;box-sizing:border-box;
+  background:rgba(30,18,12,.78);color:var(--brass-hi);border:1px solid var(--line);border-radius:999px;font:700 14px var(--f-body);text-decoration:none;backdrop-filter:blur(6px)}
+.home:hover,.home:focus-visible{background:rgba(60,36,22,.92);outline:2px solid var(--brass)}
+.home svg{width:18px;height:18px}
+.panel{min-width:0;display:flex;flex-direction:column;gap:14px}
+h1{font:800 clamp(28px,4vw,40px)/1.15 var(--f-disp);margin:4px 0 0;letter-spacing:.04em;color:var(--brass-hi);text-wrap:balance}
+.lead{margin:0;color:var(--muted);font-size:14px;line-height:1.75;max-width:40em}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.m .k{font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
+.m .v{font:500 22px var(--f-num);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .s{font-size:12px;color:var(--muted);margin-top:2px;min-height:1.2em}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),var(--brass-hi));border-radius:4px}
+.status{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6}
+.status.warn{border-left-color:var(--warn)}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.grp h2{margin:0;font:600 15px var(--f-disp);letter-spacing:.06em;color:var(--brass-hi)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--f-body);color:var(--ink);background:linear-gradient(#4a2f20,#2f1c13);border:1px solid rgba(214,166,74,.45);border-radius:10px;
+  padding:10px 12px;min-height:44px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,230,180,.15)}
+button:hover{border-color:var(--brass)}
+button:focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+button[aria-pressed="true"]{background:linear-gradient(#7a5426,#4a3015);color:#fff3d6;border-color:var(--brass-hi)}
+button.big{flex:1 1 140px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv" width="900" height="1200" aria-label="柱時計。振り子をタップすると押せます"></canvas>
+    <a class="home" href="/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+      AIの遊び場へ戻る
+    </a>
+  </div>
+  <div class="panel">
+    <h1>柱時計の調整台</h1>
+    <p class="lead">冬の夜の時計店。秒振り子の柱時計を、ゼンマイ・調整ナット・片振り・室温で合わせ込みます。早送りで一日ぶんのずれを確かめ、時報とぴったりそろえてください。</p>
+    <div class="status" id="status">準備中…</div>
+    <div class="meters">
+      <div class="m"><div class="k">日差（1日の進み遅れ）</div><div class="v" id="rate">—</div><div class="s" id="rateS"></div></div>
+      <div class="m"><div class="k">時報との差</div><div class="v" id="diff">—</div><div class="s" id="clockT"></div></div>
+      <div class="m"><div class="k">ゼンマイ</div><div class="v" id="spring">—</div><div class="bar"><i id="springBar"></i></div></div>
+      <div class="m"><div class="k">振り角</div><div class="v" id="amp">—</div><div class="s" id="beatS"></div></div>
+      <div class="m"><div class="k">室温</div><div class="v" id="temp">—</div><div class="s" id="tempS"></div></div>
+      <div class="m"><div class="k">振り子の長さ</div><div class="v" id="len">—</div><div class="s" id="lenS"></div></div>
+    </div>
+    <div class="grp"><h2>動かす</h2>
+      <div class="row">
+        <button class="big" id="bWind">ゼンマイを巻く</button>
+        <button class="big" id="bPush">振り子を押す</button>
+        <button class="big" id="bStop">振り子を止める</button>
+      </div></div>
+    <div class="grp"><h2>合わせる</h2>
+      <div class="row">
+        <button id="bNutUp">ナットを上げる（進む）</button>
+        <button id="bNutDn">ナットを下げる（遅れる）</button>
+      </div>
+      <div class="row">
+        <button id="bBeatL">片振り直し ←</button>
+        <button id="bBeatR">片振り直し →</button>
+        <button id="bSet">針を時報に合わせる</button>
+      </div>
+      <p class="note">ナット1回転で振り子が0.25mm動き、日差はおよそ11秒変わります。カチ・コチの間隔がそろうまでクラッチをずらすのが片振り直しです。</p></div>
+    <div class="grp"><h2>部屋と部品</h2>
+      <div class="row">
+        <button id="bStove" aria-pressed="false">ストーブ</button>
+        <button id="bWin" aria-pressed="false">窓を開ける</button>
+      </div>
+      <div class="row" role="group" aria-label="振り子棒の材質">
+        <button data-rod="steel" aria-pressed="true">鋼の棒</button>
+        <button data-rod="brass" aria-pressed="false">真鍮の棒</button>
+        <button data-rod="wood" aria-pressed="false">木の棒</button>
+      </div>
+      <p class="note">金属の棒は温まると伸びて時計が遅れます。伸びにくい木の棒は、昔から温度に強い振り子として使われてきました。</p></div>
+    <div class="grp"><h2>時間</h2>
+      <div class="row" role="group" aria-label="早送り">
+        <button data-sp="1" aria-pressed="true">等速</button>
+        <button data-sp="60">×60</button>
+        <button data-sp="3600">×3600</button>
+        <button id="bSnd" aria-pressed="false">音を出す</button>
+      </div></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+// ================= simulation =================
+const G=9.80665, ALPHA={steel:11.5e-6,brass:19e-6,wood:4e-6}, ROD_NAME={steel:'鋼',brass:'真鍮',wood:'木'};
+const LOCK=0.018; // rad: 振り角がこれ以下だと脱進機が外れず止まる
+const C=0.05;      // 減衰
+const A_REF=0.063;  // 基準振り角
+const L0=G*Math.pow(2/(2*Math.PI*(1+A_REF*A_REF/16)),2); // 20℃・ナット0・振り角A_REFで周期ちょうど2秒
+const S={th:0.05,om:0,tension:.7,temp:18,stove:false,win:false,rod:'steel',nut:0,beat:0.012,
+  clock:8*3600+12*60+5, ref:8*3600+12*60, speed:1, pom:0, lastSide:1, amp:0.05, tickT:[], lastTick:0, simT:0, push:0, windAnim:0, chimeQ:[], lastHour:8};
+function L(){return L0*(1+ALPHA[S.rod]*(S.temp-20)) - S.nut*0.00025;}
+function period(A){return 2*Math.PI*Math.sqrt(L()/G)*(1+A*A/16);}
+function targetTemp(){return S.stove&&S.win?16:S.stove?27:S.win?4:15;}
+function impulse(){return (0.38+0.62*S.tension)*0.0049*(S.tension>0.004?1:0);}
+function running(){return S.amp>LOCK+Math.abs(S.beat)*0.9 && S.tension>0.004;}
+// 1ステップ（実時間 dt、内部の時間は speed 倍）
+function step(dt){
+  const simDt=dt*S.speed;
+  S.simT+=simDt; S.ref+=simDt; S.realT=(S.realT||0)+dt;
+  // 室温（時定数20分）
+  S.temp+= (targetTemp()-S.temp)*(1-Math.exp(-simDt/1200));
+  // 振り子（見た目は実時間で積分）
+  const n=8, h=dt/n, w2=G/L();
+  for(let i=0;i<n;i++){
+    const prev=S.th-S.beat;
+    S.om+=(-w2*Math.sin(S.th)-C*S.om)*h; S.th+=S.om*h;
+    const cur=S.th-S.beat;
+    if(prev*cur<0){ // 中心（脱進機の位置）を通過
+      const side=cur>0?1:-1;
+      // 振り切った角度で脱進機が外れるか
+      const reach=S.amp;
+      if(reach>LOCK+Math.abs(S.beat)*0.9 && S.tension>0.004){
+        S.om+=Math.sign(S.om)*impulse();
+        if(S.speed===1){S.clock+=1; S.tension=Math.max(0,S.tension-1/(8*86400));}
+        const now=S.realT+h*i; S.tickT.push(now-S.lastTick); if(S.tickT.length>6)S.tickT.shift(); S.lastTick=now;
+        sfx.tick(side);
+      }
+    }
+    // 振り角の追跡（折り返し点で記録）
+    if(S.pom*S.om<0) S.amp=Math.abs(S.th-S.beat)+Math.abs(S.beat)*0; 
+    S.pom=S.om;
+  }
+  if(Math.abs(S.th-S.beat)>S.amp) S.amp=Math.abs(S.th-S.beat);
+  // 早送り中は解析的に時計を進める
+  if(S.speed>1 && running()){
+    const P=period(S.amp);
+    S.clock+=simDt*2/P; S.tension=Math.max(0,S.tension-simDt/(8*86400));
+  }
+  // 時打ち
+  const hr=Math.floor(((S.clock%86400)+86400)%86400/3600);
+  if(hr!==S.lastHour){S.lastHour=hr; if(S.speed<=60){const n=hr%12||12; sfx.chime(n);} }
+  if(S.windAnim>0)S.windAnim=Math.max(0,S.windAnim-dt);
+}
+function A_steady(){ // 減衰と衝撃がつり合う振り角
+  return 2*impulse()/(Math.sqrt(G/L())*C);
+}
+function rateSecPerDay(){
+  if(!running())return null;
+  const P=period(S.amp);
+  return (2/P-1)*86400;
+}
+// 公開（テスト用）
+window.sim={S,step,L,period,rateSecPerDay,A_steady,running,
+  wind,push,stop,nut:(d)=>{S.nut+=d},beat:(d)=>{S.beat+=d},setHands,setRod,setSpeed,stove:(v)=>{S.stove=v},win:(v)=>{S.win=v}};
+function wind(){ if(S.tension>=1){flash('これ以上は巻けません。ゼンマイはいっぱいです。');return;} S.tension=Math.min(1,S.tension+1/16); S.windAnim=.45; sfx.ratchet(); }
+function push(){ S.om+= (S.th>=S.beat?-1:1)*0.11; sfx.thud(); }
+function stop(){ S.om=0; S.th=S.beat; S.amp=0; sfx.thud(); }
+function setHands(){ S.clock=S.ref; S.lastHour=Math.floor((S.clock%86400)/3600); sfx.click(); }
+function setRod(r){ S.rod=r; sfx.click(); }
+function setSpeed(v){ S.speed=v; S.tickT=[]; }
+
+// ================= sound =================
+let AC=null, soundOn=false;
+function ac(){ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();} return AC; }
+function noiseBuf(d){const a=ac();const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate);const c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;return b;}
+const sfx={
+  tick(side){ if(!soundOn||S.speed>1)return; const a=ac(),t=a.currentTime;
+    const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='square';o.frequency.value=side>0?2200:1750;
+    f.type='bandpass';f.frequency.value=side>0?3200:2600;f.Q.value=6;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.06);
+    const n=a.createBufferSource();n.buffer=noiseBuf(.04);const g2=a.createGain();g2.gain.setValueAtTime(.12,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.035);const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;n.connect(hp).connect(g2).connect(a.destination);n.start(t);},
+  chime(n){ if(!soundOn)return; const a=ac(); for(let k=0;k<n;k++){const t=a.currentTime+.05+k*1.6;
+    [[196,1],[392*1.01,.5],[588*.99,.35],[784*1.02,.2],[1050,.12]].forEach(([fq,amp])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*amp,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+3.3);});}},
+  ratchet(){ if(!soundOn)return; const a=ac(); for(let k=0;k<5;k++){const t=a.currentTime+k*.07;const n=a.createBufferSource();n.buffer=noiseBuf(.03);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=4200;f.Q.value=8;const g=a.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.025);n.connect(f).connect(g).connect(a.destination);n.start(t);}},
+  thud(){ if(!soundOn)return; const a=ac(),t=a.currentTime;const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+.15);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.22);},
+  click(){ if(!soundOn)return; const a=ac(),t=a.currentTime;const o=a.createOscillator(),g=a.createGain();o.frequency.value=1200;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.05);},
+};
+// 環境音（ストーブのはぜる音・窓の風）
+let ambNodes=null;
+function updateAmbience(){ if(!soundOn||!AC)return; const a=ac();
+  if(!ambNodes){const src=a.createBufferSource();src.buffer=noiseBuf(4);src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.6;const g=a.createGain();g.gain.value=0;src.connect(f).connect(g).connect(a.destination);src.start();ambNodes={g,f};}
+  ambNodes.g.gain.setTargetAtTime(S.win?0.06:0.0,a.currentTime,.4);
+  if(S.stove&&Math.random()<.02){const t=a.currentTime;const n=a.createBufferSource();n.buffer=noiseBuf(.02);const g=a.createGain();g.gain.setValueAtTime(.2*Math.random(),t);g.gain.exponentialRampToValueAtTime(.0001,t+.02);n.connect(g).connect(a.destination);n.start(t);}
+}
+
+// ================= drawing =================
+const cv=document.getElementById('cv'),g=cv.getContext('2d');const W=900,H=1200;
+function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;}}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function noise(size,cells,oct,seed){const r=rng(seed),c=mk(size,size),x=c.getContext('2d'),im=x.createImageData(size,size);const L=[];
+  for(let o=0;o<oct;o++){const n=cells<<o,a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=r();L.push([n,a]);}
+  for(let y=0;y<size;y++)for(let xx=0;xx<size;xx++){let v=0,amp=1,t=0;for(const[n,a]of L){const fx=xx/size*n,fy=y/size*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),I=(p,q)=>a[(q%n)*n+(p%n)];
+    v+=amp*((I(x0,y0)*(1-sx)+I(x0+1,y0)*sx)*(1-sy)+(I(x0,y0+1)*(1-sx)+I(x0+1,y0+1)*sx)*sy);t+=amp;amp*=.5;}v/=t;const k=(y*size+xx)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v*255;im.data[k+3]=255;}
+  x.putImageData(im,0,0);return c;}
+const NZ=noise(256,4,5,7), NZF=noise(256,16,3,9);
+// 木目（くるみ材）
+function woodTex(w,h,seed,base){const c=mk(w,h),x=c.getContext('2d');const im=x.createImageData(w,h);const nd=NZ.getContext('2d').getImageData(0,0,256,256).data;const r=rng(seed);const ph=r()*10;
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const n=nd[(((y*3)%256)*256+((xx*0.7+y*.1)|0)%256)*4]/255;const ring=Math.sin((xx*0.045+n*6+ph)+Math.sin(y*0.004)*2)*.5+.5;const fine=nd[(((y*5+50)%256)*256+((xx*4)|0)%256)*4]/255;
+    const v=.55+ring*.3+fine*.15;const k=(y*w+xx)*4;im.data[k]=base[0]*v;im.data[k+1]=base[1]*v;im.data[k+2]=base[2]*v;im.data[k+3]=255;}
+  x.putImageData(im,0,0);return c;}
+const WOOD=woodTex(420,1100,3,[150,86,52]), WOODD=woodTex(300,700,5,[92,52,32]);
+const PLASTER=(()=>{const c=mk(W,H),x=c.getContext('2d');x.fillStyle='#e8d9bc';x.fillRect(0,0,W,H);x.globalCompositeOperation='multiply';x.globalAlpha=.35;x.drawImage(NZ,0,0,W,H);x.globalAlpha=.25;x.fillStyle=x.createPattern(NZF,'repeat');x.fillRect(0,0,W,H);return c;})();
+const snow=Array.from({length:70},(_,i)=>{const r=rng(i+50);return[r(),r(),r()*2+1,r()];});
+const CX=450, PIV=520; // 時計の中心X、振り子の支点Y
+function roundRect(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);}
+function bevel(x,y,w,h,d){ // 立体の縁
+  g.fillStyle='rgba(255,220,170,.22)';g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y);g.lineTo(x+w,y);g.lineTo(x+w-d,y+d);g.lineTo(x+d,y+d);g.lineTo(x+d,y+h-d);g.closePath();g.fill();
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.moveTo(x+w,y);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.lineTo(x+d,y+h-d);g.lineTo(x+w-d,y+h-d);g.lineTo(x+w-d,y+d);g.closePath();g.fill();}
+let trail=[];
+function draw(t){
+  // 壁
+  g.drawImage(PLASTER,0,0);
+  // 窓（左上）
+  const wx=40,wy=120,ww=170,wh=260;
+  const sky=g.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,'#0d1630');sky.addColorStop(1,'#243a5e');g.fillStyle=sky;g.fillRect(wx,wy,ww,wh);
+  g.save();g.beginPath();g.rect(wx,wy,ww,wh);g.clip();
+  for(const[a,b,s,p]of snow){const x=wx+((a*ww+Math.sin(t+p*6)*10+(S.win?t*30:0))%ww),y=wy+((b*wh+t*(20+s*12))%wh);g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(x,y,s,0,7);g.fill();}
+  // 屋根の雪
+  g.fillStyle='#cfd9ea';g.beginPath();g.moveTo(wx,wy+wh-50);g.quadraticCurveTo(wx+60,wy+wh-80,wx+ww,wy+wh-40);g.lineTo(wx+ww,wy+wh);g.lineTo(wx,wy+wh);g.fill();
+  g.restore();
+  // 窓枠と開いた障子
+  g.strokeStyle='#3a2418';g.lineWidth=12;g.strokeRect(wx,wy,ww,wh);
+  const op=S.win?1:0;win.o+=(op-win.o)*.08;
+  g.save();g.translate(wx+ww*win.o*0.85,0);g.fillStyle='rgba(250,240,220,.92)';g.fillRect(wx,wy,ww,wh);g.drawImage(NZ,0,0,80,80,wx,wy,ww,wh);g.globalAlpha=1;
+  g.strokeStyle='#4a2e1f';g.lineWidth=5;for(let i=1;i<3;i++){g.beginPath();g.moveTo(wx+i*ww/3,wy);g.lineTo(wx+i*ww/3,wy+wh);g.stroke();}for(let j=1;j<4;j++){g.beginPath();g.moveTo(wx,wy+j*wh/4);g.lineTo(wx+ww,wy+j*wh/4);g.stroke();}g.lineWidth=10;g.strokeRect(wx,wy,ww,wh);g.restore();
+  // 冷気
+  if(win.o>.05){const cg=g.createLinearGradient(wx,0,wx+500,0);cg.addColorStop(0,`rgba(140,180,255,${.22*win.o})`);cg.addColorStop(1,'rgba(140,180,255,0)');g.fillStyle=cg;g.fillRect(0,0,W,H);}
+  // ストーブの照り返し（右下）
+  stv.o+=((S.stove?1:0)-stv.o)*.05;
+  if(stv.o>.02){const fl=.85+.15*Math.sin(t*13)+.08*Math.sin(t*31);const sg=g.createRadialGradient(W,H,40,W,H,700);sg.addColorStop(0,`rgba(255,140,60,${.55*stv.o*fl})`);sg.addColorStop(1,'rgba(255,120,40,0)');g.save();g.globalCompositeOperation='screen';g.fillStyle=sg;g.fillRect(0,0,W,H);g.restore();}
+  // ランプの光（左上から）＋四隅の陰（乗算）
+  g.save();g.globalCompositeOperation='multiply';const lg=g.createRadialGradient(330,60,80,330,300,1100);lg.addColorStop(0,'rgba(255,240,215,1)');lg.addColorStop(.6,'rgba(170,120,90,1)');lg.addColorStop(1,'rgba(60,35,25,1)');g.fillStyle=lg;g.fillRect(0,0,W,H);g.restore();
+  // 温度計（右の壁）
+  drawThermo(790,150);
+  // 時計の影
+  g.save();g.filter='blur(18px)';g.fillStyle='rgba(20,10,5,.55)';roundRect(CX-170+26,70+30,340,1080,30);g.fill();g.restore();
+  // 本体
+  const bx=CX-170,by=60,bw=340,bh=1080;
+  g.save();roundRect(bx,by,bw,bh,22);g.clip();g.drawImage(WOOD,bx,by,bw,bh);
+  const sh=g.createLinearGradient(bx,0,bx+bw,0);sh.addColorStop(0,'rgba(255,220,180,.18)');sh.addColorStop(.5,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.4)');g.fillStyle=sh;g.fillRect(bx,by,bw,bh);g.restore();
+  // 冠（上の飾り）
+  g.save();const crg=g.createLinearGradient(0,30,0,90);crg.addColorStop(0,'#6b3f27');crg.addColorStop(1,'#3a2216');g.fillStyle=crg;g.beginPath();g.moveTo(bx-24,92);g.lineTo(bx-10,62);g.quadraticCurveTo(CX,6,bx+bw+10,62);g.lineTo(bx+bw+24,92);g.closePath();g.fill();
+  g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=.6;g.drawImage(WOOD,0,0,300,80,bx-24,6,bw+48,86);g.restore();
+  g.fillStyle='rgba(255,220,170,.35)';g.fillRect(bx-24,90,bw+48,4);
+  // 文字盤
+  drawDial(CX,240,t);
+  // 振り子室（奥の板）
+  const px=bx+30,py=420,pw=bw-60,ph=680;
+  g.save();roundRect(px,py,pw,ph,14);g.clip();g.drawImage(WOODD,px,py,pw,ph);
+  const ig=g.createLinearGradient(0,py,0,py+ph);ig.addColorStop(0,'rgba(0,0,0,.55)');ig.addColorStop(.3,'rgba(0,0,0,.15)');ig.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=ig;g.fillRect(px,py,pw,ph);
+  // ラベル（時計店の札）
+  g.save();g.translate(px+58,py+70);g.rotate(-.06);g.fillStyle='rgba(235,220,190,.88)';g.fillRect(-42,-28,84,58);g.fillStyle='#4a2e1f';g.font='600 15px "Shippori Mincho B1",serif';g.textAlign='center';g.fillText('調整済',0,-4);g.font='500 10px "IBM Plex Mono",monospace';g.fillText('SEC. PEND.',0,16);g.restore();
+  drawPendulum(t,px,py,pw,ph);
+  g.restore();
+  bevel(px,py,pw,ph,8);
+  // ガラス戸の反射
+  g.save();roundRect(px,py,pw,ph,14);g.clip();g.globalCompositeOperation='screen';const rf=g.createLinearGradient(px,py,px+pw,py+ph);rf.addColorStop(0,'rgba(255,255,255,0)');rf.addColorStop(.38,'rgba(255,255,255,0)');rf.addColorStop(.42,'rgba(255,245,225,.16)');rf.addColorStop(.47,'rgba(255,255,255,0)');rf.addColorStop(.55,'rgba(255,245,225,.07)');rf.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=rf;g.fillRect(px,py,pw,ph);g.restore();
+  g.strokeStyle='#2a170f';g.lineWidth=6;roundRect(px,py,pw,ph,14);g.stroke();
+  // 戸のつまみ（真鍮）
+  brassKnob(px+pw-10,py+ph/2,9);
+  // 台座
+  bevel(bx,by,bw,bh,10);
+}
+const win={o:0},stv={o:0};
+function brassKnob(x,y,r){const b=g.createRadialGradient(x-r*.4,y-r*.4,1,x,y,r);b.addColorStop(0,'#fff0c0');b.addColorStop(.5,'#c8923a');b.addColorStop(1,'#5a3a10');g.fillStyle=b;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function drawThermo(x,y){
+  g.save();g.translate(x,y);g.fillStyle='rgba(30,18,12,.5)';g.filter='blur(6px)';roundRect(6,8,60,300,14);g.fill();g.filter='none';
+  const bg=g.createLinearGradient(0,0,60,0);bg.addColorStop(0,'#f1e6cf');bg.addColorStop(1,'#cdb995');g.fillStyle=bg;roundRect(0,0,60,300,14);g.fill();g.strokeStyle='#6b4a2a';g.lineWidth=2;g.stroke();
+  g.fillStyle='#3b2418';g.font='500 11px "IBM Plex Mono",monospace';g.textAlign='right';
+  for(let c=-10;c<=40;c+=5){const yy=250-(c+10)*4.2;g.fillRect(36,yy,c%10?6:10,1.5);if(c%10===0)g.fillText(c,33,yy+4);}
+  const tv=250-(S.temp+10)*4.2;g.fillStyle='#ece9e4';g.fillRect(44,40,7,215);g.fillStyle='#c0322b';g.fillRect(45,tv,5,262-tv);g.beginPath();g.arc(47.5,268,11,0,7);g.fill();
+  g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(44,264,3,0,7);g.fill();
+  g.textAlign='center';g.font='600 13px "Shippori Mincho B1",serif';g.fillStyle='#3b2418';g.fillText('℃',30,24);g.restore();}
+function drawDial(x,y,t){
+  // 真鍮のベゼル
+  g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.shadowOffsetY=8;
+  const bz=g.createLinearGradient(x-150,y-150,x+150,y+150);bz.addColorStop(0,'#fff0b8');bz.addColorStop(.3,'#d6a64a');bz.addColorStop(.6,'#7a5418');bz.addColorStop(1,'#e6bf6a');
+  g.fillStyle=bz;g.beginPath();g.arc(x,y,148,0,7);g.fill();g.restore();
+  g.strokeStyle='rgba(60,35,5,.7)';g.lineWidth=2;g.beginPath();g.arc(x,y,134,0,7);g.stroke();
+  // ほうろうの文字盤
+  const en=g.createRadialGradient(x-40,y-50,10,x,y,135);en.addColorStop(0,'#fffaf0');en.addColorStop(.8,'#f0e4cc');en.addColorStop(1,'#d9c7a6');g.fillStyle=en;g.beginPath();g.arc(x,y,132,0,7);g.fill();
+  g.save();g.beginPath();g.arc(x,y,132,0,7);g.clip();g.globalAlpha=.12;g.globalCompositeOperation='multiply';g.drawImage(NZF,x-132,y-132,264,264);g.restore();
+  // 目盛り
+  g.strokeStyle='#2a1a12';for(let i=0;i<60;i++){const a=i/60*Math.PI*2;g.lineWidth=i%5?1.2:3;const r1=124,r2=i%5?118:110;g.beginPath();g.moveTo(x+Math.sin(a)*r1,y-Math.cos(a)*r1);g.lineTo(x+Math.sin(a)*r2,y-Math.cos(a)*r2);g.stroke();}
+  const RN=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];g.fillStyle='#2a1a12';g.font='800 22px "Shippori Mincho B1",serif';g.textAlign='center';g.textBaseline='middle';
+  RN.forEach((n,i)=>{const a=i/12*Math.PI*2;g.save();g.translate(x+Math.sin(a)*92,y-Math.cos(a)*92);g.rotate(a);g.fillText(n,0,0);g.restore();});
+  // 秒の小窓
+  const sx=x,sy=y+52;g.strokeStyle='rgba(42,26,18,.6)';g.lineWidth=1;g.beginPath();g.arc(sx,sy,24,0,7);g.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;g.beginPath();g.moveTo(sx+Math.sin(a)*24,sy-Math.cos(a)*24);g.lineTo(sx+Math.sin(a)*20,sy-Math.cos(a)*20);g.stroke();}
+  // ゼンマイの巻き穴
+  for(const dx of[-46,46]){g.fillStyle='#5a3a10';g.beginPath();g.arc(x+dx,y+18,9,0,7);g.fill();g.fillStyle='#1a0f08';g.fillRect(x+dx-3,y+15,6,6);}
+  const cs=((S.clock%43200)+43200)%43200;const hA=cs/43200*6.283,mA=(cs%3600)/3600*6.283,sA=Math.floor(cs%60)/60*6.283;
+  hand(sx,sy,sA,20,1.5,'#8a1f1a');
+  hand(x,y,hA,62,7,null,true);hand(x,y,mA,100,4.5,null,false);
+  const cap=g.createRadialGradient(x-2,y-2,1,x,y,8);cap.addColorStop(0,'#fff0b8');cap.addColorStop(1,'#7a5418');g.fillStyle=cap;g.beginPath();g.arc(x,y,7,0,7);g.fill();
+  // ゼンマイの鍵
+  if(S.windAnim>0){const k=S.windAnim/.45;g.save();g.translate(x+46,y+18);g.rotate((1-k)*Math.PI*1.5);const kg=g.createLinearGradient(-30,0,30,0);kg.addColorStop(0,'#f6d78b');kg.addColorStop(1,'#8a5a1a');g.fillStyle=kg;g.beginPath();g.ellipse(0,0,34,14,0,0,7);g.fill();g.strokeStyle='#4a3010';g.lineWidth=2;g.stroke();g.fillStyle='#3a2410';g.beginPath();g.ellipse(-16,0,8,6,0,0,7);g.fill();g.beginPath();g.ellipse(16,0,8,6,0,0,7);g.fill();g.restore();}
+  // ガラスの艶
+  g.save();g.globalCompositeOperation='screen';const gl=g.createLinearGradient(x-130,y-130,x+40,y+40);gl.addColorStop(0,'rgba(255,255,255,.35)');gl.addColorStop(.45,'rgba(255,255,255,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,132,0,7);g.fill();g.restore();
+}
+function hand(x,y,a,len,w,col,spade){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=4;g.shadowOffsetX=3;g.shadowOffsetY=4;
+  const hg=g.createLinearGradient(-w,0,w,0);hg.addColorStop(0,col||'#1b2a5a');hg.addColorStop(.5,col||'#3d5aa8');hg.addColorStop(1,col||'#101a3a');g.fillStyle=hg;
+  g.beginPath();g.moveTo(-w/2,14);g.lineTo(-w/3,-len*.75);if(spade){g.quadraticCurveTo(-w*2.2,-len*.86,0,-len);g.quadraticCurveTo(w*2.2,-len*.86,w/3,-len*.75);}else{g.lineTo(0,-len);g.lineTo(w/3,-len*.75);}g.lineTo(w/2,14);g.closePath();g.fill();g.restore();}
+function drawPendulum(t,px,py,pw,ph){
+  const sc=1.6; // 振り角の見た目の強調
+  const a=S.th*sc;const len=560*L()/L0;const ox=CX,oy=py-10;
+  // 軌跡（残像）
+  trail.push(a);if(trail.length>6)trail.shift();
+  // 影
+  g.save();g.translate(14,10);g.filter='blur(8px)';g.globalAlpha=.45;pendShape(ox,oy,a,len,true);g.restore();
+  trail.forEach((ta,i)=>{if(i===trail.length-1)return;g.save();g.globalAlpha=.06*(i+1);pendShape(ox,oy,ta,len,false,true);g.restore();});
+  pendShape(ox,oy,a,len,false);
+  // 振り角の目盛り板
+  g.save();g.translate(ox,oy);const by=len+74;g.strokeStyle='rgba(246,215,139,.7)';g.lineWidth=2;g.beginPath();g.arc(0,0,by,Math.PI/2-0.16,Math.PI/2+0.16);g.stroke();
+  for(let d=-5;d<=5;d++){const aa=Math.PI/2+d*Math.PI/180*sc;g.beginPath();g.moveTo(Math.cos(aa)*by,Math.sin(aa)*by);g.lineTo(Math.cos(aa)*(by+(d%5?8:14)),Math.sin(aa)*(by+(d%5?8:14)));g.stroke();}
+  g.restore();
+}
+function pendShape(ox,oy,a,len,shadow,ghost){
+  g.save();g.translate(ox,oy);g.rotate(a);
+  const rodCol={steel:['#9aa3ad','#e8eef4','#5a636d'],brass:['#b98a35','#f6d78b','#6a4a12'],wood:['#9a6a3e','#d7a777','#5a381e']}[S.rod];
+  if(shadow){g.fillStyle='#000';g.fillRect(-5,0,10,len);g.beginPath();g.arc(0,len,62,0,7);g.fill();g.restore();return;}
+  // 吊りばね
+  g.fillStyle='#c9ccd2';g.fillRect(-6,-4,12,22);
+  // 棒
+  const rg=g.createLinearGradient(-6,0,6,0);rg.addColorStop(0,rodCol[2]);rg.addColorStop(.45,rodCol[1]);rg.addColorStop(1,rodCol[0]);g.fillStyle=rg;g.fillRect(-5,18,10,len-18+40);
+  if(S.rod==='wood'&&!ghost){g.globalAlpha=.4;g.drawImage(WOOD,0,0,10,400,-5,18,10,len);g.globalAlpha=1;}
+  // クラッチ（片振り調整）
+  g.fillStyle='#d6a64a';g.fillRect(-14,120,28,8);
+  // おもり（真鍮のレンズ形）
+  const R=62;const bg=g.createRadialGradient(-22,len-26,4,0,len,R);bg.addColorStop(0,'#fff6d0');bg.addColorStop(.25,'#f0c460');bg.addColorStop(.7,'#a8741e');bg.addColorStop(1,'#4a300a');
+  g.fillStyle=bg;g.beginPath();g.arc(0,len,R,0,7);g.fill();
+  if(!ghost){
+    g.strokeStyle='rgba(255,240,190,.8)';g.lineWidth=3;g.beginPath();g.arc(0,len,R-4,Math.PI*1.05,Math.PI*1.6);g.stroke();
+    g.strokeStyle='rgba(60,35,5,.8)';g.lineWidth=2;g.beginPath();g.arc(0,len,R,0,7);g.stroke();
+    // 部屋の映り込み（ランプと窓）
+    g.fillStyle='rgba(255,255,240,.7)';g.beginPath();g.ellipse(-24,len-28,10,6,-.6,0,7);g.fill();
+    g.fillStyle=`rgba(150,190,255,${.15+.3*win.o})`;g.fillRect(-40,len+8,14,18);
+    if(stv.o>.05){g.fillStyle=`rgba(255,130,60,${.4*stv.o})`;g.beginPath();g.ellipse(28,len+30,16,8,.5,0,7);g.fill();}
+    // 調整ナット
+    const ny=len+R+12-S.nut*2;g.fillStyle='#c9ccd2';g.beginPath();for(let k=0;k<6;k++){const aa=k*Math.PI/3;g.lineTo(Math.cos(aa)*13,ny+Math.sin(aa)*8);}g.closePath();g.fill();g.strokeStyle='#4a4f56';g.lineWidth=1.5;g.stroke();
+  }
+  g.restore();
+}
+
+// ================= UI =================
+const $=id=>document.getElementById(id);
+let flashMsg='',flashT=0;
+function flash(m){flashMsg=m;flashT=performance.now();}
+function fmt(sec){sec=((sec%86400)+86400)%86400;const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
+function sgn(v,d){return (v>=0?'+':'−')+Math.abs(v).toFixed(d);}
+function ui(){
+  const r=rateSecPerDay();
+  $('rate').textContent=r==null?'止まっています':`${sgn(r,1)} 秒/日`;
+  $('rateS').textContent=r==null?'':Math.abs(r)<1?'ほぼぴったり':r>0?'進んでいます':'遅れています';
+  const d=S.clock-S.ref; $('diff').textContent=`${sgn(d,0)} 秒`; $('clockT').textContent=`時計 ${fmt(S.clock)} ／ 時報 ${fmt(S.ref)}`;
+  const days=S.tension*8; $('spring').textContent=`残り ${days.toFixed(1)} 日`; $('springBar').style.width=(S.tension*100)+'%';
+  $('amp').textContent=`${(S.amp*180/Math.PI).toFixed(1)}°`;
+  const tk=S.tickT.slice(-4);let beatTxt='';if(tk.length>=4&&running()){const a=(tk[1]+tk[3])/2,b=(tk[0]+tk[2])/2;const diff=Math.abs(a-b)*1000;beatTxt=diff<25?'カチ・コチの間隔がそろっています':`片振り：間隔の差 ${diff.toFixed(0)}ms`;}
+  else if(!running())beatTxt=''; else beatTxt='測定中…';
+  $('beatS').textContent=S.speed>1?'早送り中':beatTxt;
+  $('temp').textContent=`${S.temp.toFixed(1)} ℃`; $('tempS').textContent=S.stove&&S.win?'ストーブと窓が打ち消し合っています':S.stove?'ストーブで暖まっています':S.win?'外の冷気が入っています':'冬の店内';
+  $('len').textContent=`${(L()*1000).toFixed(2)} mm`; $('lenS').textContent=`${ROD_NAME[S.rod]}の棒・ナット ${S.nut>0?'+':''}${S.nut}回転`;
+  // 状態
+  const st=$('status');let msg,warn=false;
+  if(performance.now()-flashT<2500){msg=flashMsg;}
+  else if(S.tension<=0.004){msg='ゼンマイがほどけきって止まりました。「ゼンマイを巻く」で巻き上げてから振り子を押してください。';warn=true;}
+  else if(!running()&&Math.abs(S.beat)>0.012&&S.amp>0.005){msg='片振りがひどく、脱進機が外れきらずに止まりかけています。クラッチをずらしてカチ・コチをそろえてください。';warn=true;}
+  else if(!running()){msg='振り子が止まっています。振り子をタップするか「振り子を押す」で動かしてください。';warn=true;}
+  else if(S.tension<0.15){msg='ゼンマイが弱って振り角が小さくなっています。振り角が小さいと、振り子はわずかに速くなります。';warn=true;}
+  else if(Math.abs(r)<1&&Math.abs(d)<2){msg='日差1秒以内、時報ともぴったり。よく合っています。';}
+  else if(Math.abs(r)>=1){msg=r>0?`1日に${r.toFixed(1)}秒進みます。ナットを下げて振り子を長くしましょう。`:`1日に${(-r).toFixed(1)}秒遅れます。ナットを上げて振り子を短くしましょう。`;}
+  else msg='日差は合っています。「針を時報に合わせる」で針をそろえましょう。';
+  st.textContent=msg;st.classList.toggle('warn',warn);
+}
+$('bWind').onclick=()=>{startAudio();wind();};
+$('bPush').onclick=()=>{startAudio();push();};
+$('bStop').onclick=()=>{startAudio();stop();};
+$('bNutUp').onclick=()=>{S.nut+=1;sfx.click();};
+$('bNutDn').onclick=()=>{S.nut-=1;sfx.click();};
+$('bBeatL').onclick=()=>{S.beat-=0.003;sfx.click();};
+$('bBeatR').onclick=()=>{S.beat+=0.003;sfx.click();};
+$('bSet').onclick=()=>setHands();
+$('bStove').onclick=e=>{S.stove=!S.stove;e.currentTarget.setAttribute('aria-pressed',S.stove);sfx.click();};
+$('bWin').onclick=e=>{S.win=!S.win;e.currentTarget.setAttribute('aria-pressed',S.win);e.currentTarget.textContent=S.win?'窓を閉める':'窓を開ける';sfx.click();};
+document.querySelectorAll('[data-rod]').forEach(b=>b.onclick=()=>{setRod(b.dataset.rod);document.querySelectorAll('[data-rod]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{setSpeed(+b.dataset.sp);document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+function startAudio(){if(soundOn){ac().resume();}}
+$('bSnd').onclick=e=>{soundOn=!soundOn;if(soundOn)ac().resume();e.currentTarget.setAttribute('aria-pressed',soundOn);e.currentTarget.textContent=soundOn?'音を消す':'音を出す';};
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  if(y>420&&y<1100&&Math.abs(x-CX)<150){startAudio();push();}
+  else if(Math.hypot(x-CX,y-240)<150){startAudio();wind();}});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw(now/1000);ui();updateAmbience();requestAnimationFrame(loop);}
+// 最初は少し片振り・少し遅れた状態から
+S.nut=-1; S.th=0.06;
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

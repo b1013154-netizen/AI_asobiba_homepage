@@ -1,0 +1,326 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>砂鉄と磁石の机</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* layout: one-screen desk app — slim brass header, the paper on a walnut desk fills the middle, a tool tray along the bottom */
+:root{
+  --walnut:#22160f; --walnut-2:#33231a; --paper:#ece3d1; --ink:#f3ead8; --ink-dim:#b9a88f;
+  --iron:#1c1a19; --brass:#c9a25a; --brass-dim:#8a6b35; --enamel-n:#b8342b; --enamel-s:#2c4d86;
+  --ok:#8fc27a; --warn:#e0a54a;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --ui:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--walnut);color:var(--ink);font-family:var(--ui);overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:8px;gap:8px;box-sizing:border-box}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#3a2a1d,#281b12);border:1px solid var(--brass-dim);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 2px 0 #120b07,inset 0 1px 0 rgba(255,230,180,.15);min-height:40px;box-sizing:border-box}
+.home:hover{border-color:var(--brass)}
+.home svg{width:18px;height:18px;fill:none;stroke:var(--brass);stroke-width:1.8}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(20px,3.2vw,30px);margin:0;letter-spacing:.08em;color:var(--ink);text-wrap:balance}
+h1 small{font-family:var(--ui);font-weight:500;font-size:12px;color:var(--ink-dim);letter-spacing:.1em;margin-left:10px}
+.spacer{flex:1}
+.snd{min-height:40px;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid var(--brass-dim);color:var(--ink);font:700 13px var(--ui);cursor:pointer}
+.snd[aria-pressed="true"]{background:rgba(201,162,90,.18);border-color:var(--brass)}
+.stage{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,220,170,.06)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.gauges{position:absolute;left:10px;top:10px;display:grid;gap:6px;pointer-events:none;width:min(230px,46%)}
+.g{background:rgba(20,13,9,.72);backdrop-filter:blur(4px);border:1px solid rgba(201,162,90,.25);border-radius:8px;padding:6px 9px}
+.g b{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ink-dim);letter-spacing:.06em}
+.g b span{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass-dim),var(--brass));transition:width .2s}
+.status{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:min(560px,92%);text-align:center;font-size:13.5px;line-height:1.5;padding:7px 14px;border-radius:999px;background:rgba(20,13,9,.78);border:1px solid rgba(201,162,90,.28);pointer-events:none}
+.tray{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.grp{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:10px;background:linear-gradient(180deg,#2c1e15,#1d130d);border:1px solid rgba(201,162,90,.22)}
+.grp .lbl{font-size:10.5px;color:var(--ink-dim);letter-spacing:.14em;writing-mode:vertical-rl;align-self:center;padding:0 2px}
+button.t{min-height:42px;min-width:44px;padding:6px 12px;border-radius:8px;border:1px solid rgba(201,162,90,.3);background:linear-gradient(180deg,#3b2b1f,#2a1c13);color:var(--ink);font:700 13px var(--ui);cursor:pointer;box-shadow:0 2px 0 #0f0905}
+button.t:hover{border-color:var(--brass)}
+button.t:active{transform:translateY(1px);box-shadow:none}
+button.t[aria-pressed="true"]{background:linear-gradient(180deg,#5a4122,#3b2a16);border-color:var(--brass);color:#fff3da}
+button.t:focus-visible,.home:focus-visible,.snd:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button.t:disabled{opacity:.4;cursor:default}
+.tap{background:linear-gradient(180deg,#6b4a22,#4a3115)!important;border-color:var(--brass)!important}
+@media (max-width:640px){header{display:grid;grid-template-columns:1fr auto;gap:6px}header h1{grid-column:1/-1;grid-row:2;font-size:17px}.spacer{display:none}.home{font-size:13px;padding:8px 12px}.gauges{left:6px;right:6px;top:6px;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.g{padding:4px 6px}.g b{flex-direction:column;font-size:10px;gap:1px}h1 small{display:none}.grp .lbl{display:none}button.t{padding:6px 9px;font-size:12px}.status{font-size:12px;bottom:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="app">
+<header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <h1>砂鉄と磁石の机<small>理科室の放課後</small></h1>
+  <div class="spacer"></div>
+  <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</header>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="砂鉄と磁石の机。紙の上に砂鉄をまき、紙をたたくと磁力線の模様が浮かびます"></canvas>
+  <div class="gauges">
+    <div class="g"><b>瓶の砂鉄<span id="gJar">—</span></b><div class="bar"><i id="bJar"></i></div></div>
+    <div class="g"><b>磁力線へのそろい<span id="gAl">—</span></b><div class="bar"><i id="bAl"></i></div></div>
+    <div class="g"><b>指先の磁場<span id="gB">—</span></b><div class="bar"><i id="bB"></i></div></div>
+  </div>
+  <div class="status" id="status">紙をトントンたたくと、砂鉄が磁力線にそって並びます</div>
+</div>
+<div class="tray">
+  <div class="grp" role="group" aria-label="手に持つ道具"><span class="lbl">道具</span>
+    <button class="t" id="mSprinkle" aria-pressed="true">砂鉄をまく</button>
+    <button class="t" id="mMagnet" aria-pressed="false">磁石を動かす</button>
+    <button class="t" id="mBrush" aria-pressed="false">刷毛で払う</button>
+    <button class="t" id="mCompass" aria-pressed="false">方位磁針</button>
+  </div>
+  <div class="grp" role="group" aria-label="紙"><span class="lbl">紙</span>
+    <button class="t tap" id="aTap">トントン</button>
+    <button class="t" id="aCollect">瓶に戻す</button>
+  </div>
+  <div class="grp" role="group" aria-label="磁石"><span class="lbl">磁石</span>
+    <button class="t" id="addBar">＋棒磁石</button>
+    <button class="t" id="addU">＋U字</button>
+    <button class="t" id="addDisc">＋丸磁石</button>
+    <button class="t" id="aRot">回す</button>
+    <button class="t" id="aFlip">N⇄S</button>
+    <button class="t" id="aDel">片付ける</button>
+  </div>
+</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+let DPR=Math.min(2,window.devicePixelRatio||1),CW=0,CH=0;
+const portrait=stage.clientHeight>stage.clientWidth*1.05;
+const PW=portrait?700:1000,PH=portrait?980:700; // paper world size
+let sc=1,ox=0,oy=0; // world->css px
+const rnd=(()=>{let a=20261202;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+// ---------- periodic noise for textures ----------
+function h2(x,y,s){let h=x*374761393+y*668265263+s*1442695;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
+function pn(x,y,P,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const m=a=>((a%P)+P)%P;
+ const a=h2(m(xi),m(yi),s),b=h2(m(xi+1),m(yi),s),c=h2(m(xi),m(yi+1),s),d=h2(m(xi+1),m(yi+1),s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function pfbm(x,y,P,s,o){let t=0,amp=.5,f=1;for(let i=0;i<o;i++){t+=amp*pn(x*f,y*f,P*f,s+i);f*=2;amp*=.5}return t}
+function tex(S,fn){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const r=fn(x,y);const i=(y*S+x)*4;id.data[i]=r[0];id.data[i+1]=r[1];id.data[i+2]=r[2];id.data[i+3]=r[3]??255}g.putImageData(id,0,0);return c}
+const WOOD=tex(256,(x,y)=>{const n=pfbm(x/256*2,y/256*16,2,3,4);const ring=Math.sin((x/256*6+n*5)*Math.PI*2)*.5+.5;const f=pfbm(x/16,y/16,16,9,2);const v=.55+.3*ring*.6+.25*n+.08*f;return[52*v+8,34*v+5,22*v+3]});
+const PAPERT=tex(256,(x,y)=>{const n=pfbm(x/64,y/64,4,21,4),f=pfbm(x/6,y/40,42,31,2);const v=224+16*(n-.5)+14*(f-.5);return[v+12,v+4,v-14]});
+const ENAMEL=tex(128,(x,y)=>{const n=pfbm(x/32,y/32,4,41,4);const v=128+60*(n-.5);return[v,v,v]});
+// ---------- state ----------
+const magnets=[];let selected=null;
+function addMagnet(type,x,y,ang,flip=false){const m={type,x,y,ang,flip,s:type==='disc'?0.8:type==='U'?1.3:1};magnets.push(m);selected=m;return m}
+function poles(m){// returns [{x,y,q}] world
+ const c=Math.cos(m.ang),s=Math.sin(m.ang),sg=m.flip?-1:1;const P=[];
+ if(m.type==='bar'){const d=96;P.push({x:m.x+c*d,y:m.y+s*d,q:sg},{x:m.x-c*d,y:m.y-s*d,q:-sg})}
+ else if(m.type==='U'){const f=70,w=46;// tips forward along ang, separated perpendicular
+  P.push({x:m.x+c*f-s*w,y:m.y+s*f+c*w,q:sg},{x:m.x+c*f+s*w,y:m.y+s*f-c*w,q:-sg})}
+ else P.push({x:m.x,y:m.y,q:sg});
+ return P}
+let PO=[];// flattened poles with strength
+function updatePoles(){PO=[];for(const m of magnets)for(const p of poles(m))PO.push({x:p.x,y:p.y,q:p.q,s:m.s})}
+const A2=90; // softening^2
+function field(x,y,out){let bx=0,by=0,gx=0,gy=0,psi=0,px=0,py=0;for(let i=0;i<PO.length;i++){const p=PO[i];const dx=x-p.x,dy=y-p.y;const r2=dx*dx+dy*dy+A2;const k=p.q*p.s*900/r2;bx+=dx*k;by+=dy*k;
+  psi+=p.q*Math.atan2(dy,dx);const kq=p.q/r2;px+=-dy*kq;py+=dx*kq; // grad psi (perp to field)
+  const kk=p.s*p.s*1/(r2*Math.sqrt(r2));gx-=dx*kk;gy-=dy*kk}
+ out[0]=bx;out[1]=by;out[2]=psi;out[3]=px;out[4]=py;out[5]=gx;out[6]=gy;return out}
+// filings
+const MAXF=16000;const fx=new Float32Array(MAXF),fy=new Float32Array(MAXF),fa=new Float32Array(MAXF),fl=new Float32Array(MAXF),fvx=new Float32Array(MAXF),fvy=new Float32Array(MAXF),fpx=new Float32Array(MAXF),fpy=new Float32Array(MAXF),fz=new Float32Array(MAXF);
+let NF=0,jar=MAXF,agit=0,shake=0;
+function spawn(x,y){if(jar<=0||NF>=MAXF)return false;fx[NF]=x;fy[NF]=y;fa[NF]=rnd()*Math.PI;fl[NF]=2.2+rnd()*2.6;fvx[NF]=0;fvy[NF]=0;fpx[NF]=x;fpy[NF]=y;fz[NF]=8+rnd()*10;NF++;jar--;return true}
+function sprinkle(x,y,n,rad=38){let k=0;for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(-2*Math.log(rnd()+1e-9))*rad*.5;const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(X<6||Y<6||X>PW-6||Y>PH-6)continue;if(spawn(X,Y))k++}return k}
+const DLT=Math.PI*2/40;const F=new Float32Array(7);
+function step(dt){
+ agit*=Math.pow(.18,dt);if(agit<.002)agit=0;shake*=Math.pow(.02,dt);
+ let alSum=0,alW=0;
+ for(let i=0;i<NF;i++){fpx[i]=fx[i];fpy[i]=fy[i];
+  if(fz[i]>0){fz[i]-=dt*120;if(fz[i]<0)fz[i]=0}
+  field(fx[i],fy[i],F);const B=Math.hypot(F[0],F[1]);const th=Math.atan2(F[1],F[0]);
+  // alignment (bidirectional)
+  let d=th-fa[i];d=d-Math.PI*Math.round(d/Math.PI);
+  const grip=clamp((B-14)/30); // static friction: only strong fields turn resting filings
+  const rate=grip*1.2+clamp(B/6)*agit*2.2+(fz[i]>0?clamp(B/25)*4:0);
+  fa[i]+=d*clamp(rate*dt);
+  if(B>.8){alSum+=Math.abs(Math.cos(d));alW+=1}
+  // translation when agitated or very strong
+  const mob=agit+(B>28?.35:0)+(fz[i]>0?.4:0);
+  if(mob>0){const gm=Math.hypot(F[5],F[6])+1e-9;
+   // pull toward poles (∇B²)
+   const pull=Math.min(gm*1.2e5,60)*mob*clamp((B-1)/3);let vx=F[5]/gm*pull,vy=F[6]/gm*pull;
+   // cluster to field lines
+   const gp=Math.hypot(F[3],F[4])+1e-9;let dp=F[2]-DLT*Math.round(F[2]/DLT);const lw=clamp(B/4)*clamp(1.6-B/60);
+   const mv=-dp/gp;const cs=7*lw*clamp((B-1.5)/4)*mob*1.6*(.4+((i*2654435761)>>>0)%100/100);vx+=F[3]/gp*mv*cs;vy+=F[4]/gp*mv*cs;
+   // jitter
+   vx+=(rnd()-.5)*55*agit;vy+=(rnd()-.5)*55*agit;
+   fvx[i]=fvx[i]*.6+vx*.4;fvy[i]=fvy[i]*.6+vy*.4;
+   fx[i]+=fvx[i]*dt;fy[i]+=fvy[i]*dt;
+   // don't enter pole core
+   for(const p of PO){const dx=fx[i]-p.x,dy=fy[i]-p.y,r=Math.hypot(dx,dy);const core=9+Math.sqrt(p.s)*6;if(r<core&&r>1e-3){fx[i]=p.x+dx/r*core;fy[i]=p.y+dy/r*core}}
+   if(fx[i]<3)fx[i]=3;if(fy[i]<3)fy[i]=3;if(fx[i]>PW-3)fx[i]=PW-3;if(fy[i]>PH-3)fy[i]=PH-3}
+ }
+ return alW>0?alSum/alW:0}
+let lastAlign=0;
+// drag filings stuck on poles along with a moving magnet
+function dragWith(m,dx,dy){const P=poles(m);for(let i=0;i<NF;i++){for(const p of P){const ex=fx[i]-p.x,ey=fy[i]-p.y;const r2=ex*ex+ey*ey;if(r2<34*34){const f=clamp(1.4-Math.sqrt(r2)/26);fx[i]+=dx*f;fy[i]+=dy*f;fx[i]=clamp(fx[i],3,PW-3);fy[i]=clamp(fy[i],3,PH-3);break}}}}
+function brush(x,y,dx,dy){const R=46;let back=0;for(let i=0;i<NF;i++){const ex=fx[i]-x,ey=fy[i]-y;if(ex*ex+ey*ey<R*R){field(fx[i],fy[i],F);const B=Math.hypot(F[0],F[1]);const hold=clamp((B-20)/40);
+  fx[i]+=dx*(1-hold)*(.8+rnd()*.5)+(rnd()-.5)*3;fy[i]+=dy*(1-hold)*(.8+rnd()*.5)+(rnd()-.5)*3;fa[i]+=(rnd()-.5)*.8;
+  if(fx[i]<0||fy[i]<0||fx[i]>PW||fy[i]>PH){fx[i]=-999}}}
+ // swept off the paper edge -> back into jar
+ let j=0;for(let i=0;i<NF;i++){if(fx[i]===-999){back++;continue}if(j!==i){fx[j]=fx[i];fy[j]=fy[i];fa[j]=fa[i];fl[j]=fl[i];fvx[j]=fvx[i];fvy[j]=fvy[i];fpx[j]=fpx[i];fpy[j]=fpy[i];fz[j]=fz[i]}j++}NF=j;jar+=back;return back}
+function collectAll(){jar+=NF;NF=0}
+// compass
+const compass={on:false,x:PW*.82,y:PH*.2,a:-Math.PI/2,w:0};
+function stepCompass(dt){field(compass.x,compass.y,F);const tx=F[0],ty=F[1]-3; // earth field points up (north)
+ const th=Math.atan2(ty,tx);let d=th-compass.a;d=Math.atan2(Math.sin(d),Math.cos(d));compass.w+=d*clamp(Math.hypot(tx,ty)/4,0.2,4)*30*dt;compass.w*=Math.pow(.08,dt);compass.a+=compass.w*dt}
+// ---------- layout ----------
+let BG=null;
+function resize(){const r=stage.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
+ const m=Math.min(CW,CH)*.06+8;sc=Math.min((CW-2*m)/PW,(CH-2*m)/PH);ox=(CW-PW*sc)/2;oy=(CH-PH*sc)/2;buildBG()}
+function buildBG(){BG=document.createElement('canvas');BG.width=cv.width;BG.height=cv.height;const g=BG.getContext('2d');g.scale(DPR,DPR);
+ g.fillStyle=g.createPattern(WOOD,'repeat');g.save();g.scale(2.2,2.2);g.fillRect(0,0,CW,CH);g.restore();
+ // lamp light from upper left
+ let gr=g.createRadialGradient(CW*.25,CH*.05,10,CW*.35,CH*.25,Math.max(CW,CH)*.95);gr.addColorStop(0,'rgba(255,200,130,.32)');gr.addColorStop(.5,'rgba(255,170,90,.06)');gr.addColorStop(1,'rgba(0,0,0,.55)');
+ g.fillStyle=gr;g.fillRect(0,0,CW,CH);
+ // tray groove at bottom of desk
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,CH-6,CW,6)}
+// ---------- drawing ----------
+const W2S=(x,y)=>[ox+x*sc,oy+y*sc];
+function drawMagnet(g,m,alpha){const c=Math.cos(m.ang),s=Math.sin(m.ang);g.save();const [X,Y]=W2S(m.x,m.y);g.translate(X,Y);g.rotate(m.ang);g.scale(sc,sc);g.globalAlpha=alpha;
+ const N=m.flip?'#2c4d86':'#b8342b',S=m.flip?'#b8342b':'#2c4d86',NL=m.flip?'S':'N',SL=m.flip?'N':'S';
+ const shade=(x0,y0,x1,y1,col)=>{const gg=g.createLinearGradient(x0,y0,x1,y1);gg.addColorStop(0,'rgba(255,255,255,.35)');gg.addColorStop(.25,'rgba(255,255,255,.05)');gg.addColorStop(.7,'rgba(0,0,0,.15)');gg.addColorStop(1,'rgba(0,0,0,.45)');return gg};
+ g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=18;g.shadowOffsetX=8*sc;g.shadowOffsetY=10;
+ if(m.type==='bar'){g.fillStyle=N;g.fillRect(0,-26,118,52);g.fillStyle=S;g.fillRect(-118,-26,118,52);g.shadowColor='transparent';
+  g.globalCompositeOperation='overlay';g.fillStyle=g.createPattern(ENAMEL,'repeat');g.fillRect(-118,-26,236,52);g.globalCompositeOperation='source-over';
+  g.fillStyle=shade(0,-26,0,26);g.fillRect(-118,-26,236,52);
+  // chipped corners showing steel
+  g.fillStyle='#9aa0a6';g.beginPath();g.moveTo(118,-26);g.lineTo(108,-26);g.lineTo(118,-18);g.fill();g.beginPath();g.moveTo(-118,26);g.lineTo(-104,26);g.lineTo(-118,17);g.fill();
+  g.fillStyle='rgba(255,245,230,.9)';g.font='800 30px "Shippori Mincho B1",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NL,88,1);g.fillText(SL,-88,1)}
+ else if(m.type==='U'){const R=46,T=24;g.lineWidth=T*2;g.lineCap='butt';g.strokeStyle='#8f2a23';g.beginPath();g.arc(0,0,R,Math.PI/2,Math.PI*1.5);g.stroke();g.shadowColor='transparent';
+  g.fillStyle='#8f2a23';g.fillRect(0,R-T,30,T*2);g.fillRect(0,-R-T,30,T*2);
+  g.fillStyle='#c9ccd0';g.fillRect(30,R-T,40,T*2);g.fillRect(30,-R-T,40,T*2);// steel tips
+  g.fillStyle=shade(0,-R-T,0,R+T);g.globalAlpha=alpha*.6;g.beginPath();g.arc(0,0,R+T,Math.PI/2,Math.PI*1.5);g.lineTo(70,-R-T);g.lineTo(70,-R+T);g.lineTo(0,-R+T);g.arc(0,0,R-T,Math.PI*1.5,Math.PI/2,true);g.lineTo(70,R-T);g.lineTo(70,R+T);g.closePath();g.fill();g.globalAlpha=alpha;
+  g.fillStyle='#1d1d22';g.font='800 22px "Shippori Mincho B1",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NL,52,R);g.fillText(SL,52,-R)}
+ else{const R=34;g.fillStyle=m.flip?S:N;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.shadowColor='transparent';const gg=g.createRadialGradient(-10,-12,4,0,0,R);gg.addColorStop(0,'rgba(255,255,255,.4)');gg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gg;g.fill();
+  g.strokeStyle='#a9aeb4';g.lineWidth=4;g.stroke();g.fillStyle='rgba(255,245,230,.92)';g.font='800 28px "Shippori Mincho B1",serif';g.textAlign='center';g.textBaseline='middle';g.rotate(-m.ang);g.fillText(m.flip?'S':'N',0,1)}
+ g.restore()}
+function drawPaper(g){const [X,Y]=W2S(0,0);const w=PW*sc,h=PH*sc;g.save();
+ g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=22;g.shadowOffsetY=6;g.fillStyle='rgba(236,227,209,.86)';g.fillRect(X,Y,w,h);g.shadowColor='transparent';
+ g.globalAlpha=.55;g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(PAPERT,'repeat');g.fillRect(X,Y,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ // lamp falloff on the paper + slight curl at corner
+ const gr=g.createRadialGradient(X+w*.2,Y,10,X+w*.3,Y+h*.3,Math.max(w,h)*1.1);gr.addColorStop(0,'rgba(255,220,160,.18)');gr.addColorStop(1,'rgba(60,30,10,.22)');g.fillStyle=gr;g.fillRect(X,Y,w,h);
+ const cg=g.createLinearGradient(X+w-60,Y+h-60,X+w,Y+h);cg.addColorStop(0,'rgba(0,0,0,0)');cg.addColorStop(1,'rgba(255,255,255,.22)');g.fillStyle=cg;g.fillRect(X+w-60,Y+h-60,60,60);
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.strokeRect(X+.5,Y+.5,w-1,h-1);g.restore()}
+function drawFilings(g,t){const ag=agit;g.save();g.lineCap='round';
+ const hop=ag>0.02?ag*1.6:0;
+ // contact shadows
+ g.strokeStyle='rgba(40,25,10,.22)';g.lineWidth=Math.max(1,sc*1.6);g.beginPath();
+ for(let i=0;i<NF;i++){const L=fl[i]*sc*.5,c=Math.cos(fa[i])*L,s=Math.sin(fa[i])*L;const X=ox+fx[i]*sc+.9,Y=oy+fy[i]*sc+1.2;g.moveTo(X-c,Y-s);g.lineTo(X+c,Y+s)}g.stroke();
+ // motion trail
+ if(ag>.03){g.strokeStyle=`rgba(30,26,24,${Math.min(.35,ag)})`;g.lineWidth=Math.max(.7,sc*.9);g.beginPath();for(let i=0;i<NF;i+=2){const X=ox+fx[i]*sc,Y=oy+fy[i]*sc,PX=ox+fpx[i]*sc,PY=oy+fpy[i]*sc;if((X-PX)**2+(Y-PY)**2>.5){g.moveTo(PX,PY);g.lineTo(X,Y)}}g.stroke()}
+ // bodies
+ g.strokeStyle='#1d1b1a';g.lineWidth=Math.max(1,sc*1.25);g.beginPath();
+ for(let i=0;i<NF;i++){const z=fz[i]>0?fz[i]:(hop?((i*7919)%13)/13*hop:0);const L=fl[i]*sc*.5*(1+z*.03),c=Math.cos(fa[i])*L,s=Math.sin(fa[i])*L;const X=ox+fx[i]*sc,Y=oy+fy[i]*sc-z*sc*.6;g.moveTo(X-c,Y-s);g.lineTo(X+c,Y+s)}g.stroke();
+ // glints: filings whose axis faces the lamp
+ g.strokeStyle='rgba(225,215,200,.75)';g.lineWidth=Math.max(.6,sc*.6);g.beginPath();
+ for(let i=0;i<NF;i++){const k=Math.cos(2*(fa[i]-.6));if(k<.93)continue;const L=fl[i]*sc*.3,c=Math.cos(fa[i])*L,s=Math.sin(fa[i])*L;const X=ox+fx[i]*sc-.4,Y=oy+fy[i]*sc-.5;g.moveTo(X-c,Y-s);g.lineTo(X+c,Y+s)}g.stroke();
+ g.restore()}
+function drawCompass(g){if(!compass.on)return;const [X,Y]=W2S(compass.x,compass.y);const R=44*sc*1.4;g.save();g.translate(X,Y);
+ g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;g.shadowOffsetY=6;const br=g.createLinearGradient(-R,-R,R,R);br.addColorStop(0,'#f0d28c');br.addColorStop(.5,'#a77d34');br.addColorStop(1,'#5e4316');g.fillStyle=br;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.shadowColor='transparent';
+ g.fillStyle='#f3ecdc';g.beginPath();g.arc(0,0,R*.84,0,7);g.fill();g.strokeStyle='rgba(60,40,20,.6)';g.lineWidth=1;for(let i=0;i<32;i++){const a=i/32*6.283,l=i%8?R*.06:R*.13;g.beginPath();g.moveTo(Math.cos(a)*(R*.82-l),Math.sin(a)*(R*.82-l));g.lineTo(Math.cos(a)*R*.82,Math.sin(a)*R*.82);g.stroke()}
+ g.fillStyle='#3a2a18';g.font=`800 ${Math.max(9,R*.2)}px "Shippori Mincho B1",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('北',0,-R*.6);
+ g.rotate(compass.a);g.fillStyle='#b8342b';g.beginPath();g.moveTo(R*.72,0);g.lineTo(0,-R*.09);g.lineTo(0,R*.09);g.fill();g.fillStyle='#d9dde2';g.beginPath();g.moveTo(-R*.72,0);g.lineTo(0,-R*.09);g.lineTo(0,R*.09);g.fill();
+ g.fillStyle='#6b4c1e';g.beginPath();g.arc(0,0,R*.07,0,7);g.fill();
+ // glass glare
+ g.rotate(-compass.a);const gl=g.createLinearGradient(-R,-R,R*.2,R*.2);gl.addColorStop(0,'rgba(255,255,255,.35)');gl.addColorStop(.5,'rgba(255,255,255,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,R*.84,0,7);g.fill();g.restore()}
+const ptr={x:0,y:0,down:false,in:false,lx:0,ly:0,trail:[]};let mode='sprinkle';
+function drawTool(g,t){if(!ptr.in)return;const [X,Y]=W2S(ptr.x,ptr.y);g.save();
+ if(mode==='sprinkle'){// shaker jar tilted
+  if(ptr.down&&jar>0){g.strokeStyle='rgba(30,26,24,.45)';g.lineWidth=1.2;for(let i=0;i<24;i++){const a=(i*2.399)%6.283,r=((i*37)%19)/19*24*sc+4;const yy=Y-30-((t*900+i*41)%60);g.beginPath();g.moveTo(X+Math.cos(a)*r*.7,yy);g.lineTo(X+Math.cos(a)*r*.7,yy+9);g.stroke()}}
+  g.translate(X+18,Y-74);g.rotate(.5);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=14;g.shadowOffsetY=8;
+  const gg=g.createLinearGradient(-22,0,22,0);gg.addColorStop(0,'rgba(170,190,190,.55)');gg.addColorStop(.3,'rgba(240,250,250,.75)');gg.addColorStop(1,'rgba(120,140,140,.6)');g.fillStyle=gg;g.fillRect(-22,-36,44,72);g.shadowColor='transparent';
+  const fill=clamp(jar/MAXF);g.fillStyle='rgba(30,28,27,.9)';g.fillRect(-19,36-66*fill,38,66*fill);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-15,-32,5,64);
+  g.fillStyle='#a8814a';g.fillRect(-24,-46,48,12);g.fillStyle='#6d5128';for(let i=-2;i<=2;i++){g.beginPath();g.arc(i*8,-46,2,0,7);g.fill()}}
+ else if(mode==='brush'){g.translate(X,Y);const a=Math.atan2(ptr.y-ptr.ly,ptr.x-ptr.lx)||0;g.rotate(-.3);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=12;g.shadowOffsetY=6;
+  const w=60*sc*1.2;const hb=g.createLinearGradient(0,-8,0,10);hb.addColorStop(0,'#e9d7b0');hb.addColorStop(1,'#8b6f43');g.fillStyle=hb;g.fillRect(-w/2,-6,w,18);g.shadowColor='transparent';
+  g.fillStyle='#d0b07a';g.fillRect(-w/2-4,-24,w+8,20);g.fillStyle='#4b3520';g.fillRect(-10,-70,20,48);g.strokeStyle='rgba(70,50,25,.6)';for(let i=-w/2;i<w/2;i+=3){g.beginPath();g.moveTo(i,-6);g.lineTo(i+Math.sin(i)*2,12);g.stroke()}}
+ else if(mode==='magnet'&&!ptr.down){g.strokeStyle='rgba(201,162,90,.7)';g.lineWidth=1.5;g.beginPath();g.arc(X,Y,10,0,7);g.stroke()}
+ g.restore()}
+function drawSelection(g,t){if(!selected||mode!=='magnet')return;const [X,Y]=W2S(selected.x,selected.y);g.save();g.strokeStyle='rgba(201,162,90,.85)';g.setLineDash([6,6]);g.lineDashOffset=-t*20;g.lineWidth=1.5;const r=(selected.type==='bar'?130:selected.type==='U'?90:46)*sc;g.beginPath();g.arc(X,Y,r,0,7);g.stroke();g.restore()}
+let tPrev=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;T+=dt;
+ if(ptr.down&&ptr.in){if(mode==='sprinkle'){const n=sprinkle(ptr.x,ptr.y,Math.round(900*dt),30+10*Math.sin(T*7));if(n>0)snd.grains(n)}}
+ lastAlign=step(dt);stepCompass(dt);
+ ctx.setTransform(DPR,0,0,DPR,0,0);const sx=(Math.random()-.5)*shake*6,sy=(Math.random()-.5)*shake*6;
+ ctx.drawImage(BG,0,0,CW,CH);ctx.save();ctx.translate(sx,sy);
+ for(const m of magnets)drawMagnet(ctx,m,1);drawPaper(ctx);
+ // magnets faintly through paper
+ ctx.save();ctx.globalCompositeOperation='multiply';for(const m of magnets)drawMagnet(ctx,m,.38);ctx.restore();
+ drawFilings(ctx,T);drawSelection(ctx,T);drawCompass(ctx);ctx.restore();drawTool(ctx,T);
+ if((T*10|0)%3===0)updateUI();
+ requestAnimationFrame(frame)}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function updateUI(){$('gJar').textContent=Math.round(jar/MAXF*100)+'%';$('bJar').style.width=(jar/MAXF*100)+'%';
+ $('gAl').textContent=NF?Math.round(lastAlign*100)+'%':'—';$('bAl').style.width=(NF?lastAlign*100:0)+'%';
+ field(ptr.x,ptr.y,F);const B=Math.hypot(F[0],F[1]);const lv=B>30?'とても強い':B>8?'強い':B>2?'弱い':'ほぼなし';$('gB').textContent=ptr.in?lv:'—';$('bB').style.width=(ptr.in?clamp(Math.log10(1+B)/1.8)*100:0)+'%';
+ let msg;
+ if(jar<=0&&mode==='sprinkle')msg='瓶が空です。刷毛で紙の外へ払うか「瓶に戻す」で砂鉄を戻せます';
+ else if(NF<200)msg='「砂鉄をまく」で紙の上をなぞると、瓶から砂鉄が落ちます';
+ else if(agit>.15)msg='トントン…砂鉄が跳ねて、磁力線の向きにそろっていきます';
+ else if(magnets.length===0)msg='磁石がありません。「＋棒磁石」などで紙の下に置いてみましょう';
+ else if(lastAlign<.6)msg='まだばらばら。紙をトントンたたくと、磁力線にそって並びます';
+ else if(lastAlign<.85)msg='線が見えてきました。もう少したたくと、極に砂鉄がこんもり集まります';
+ else msg='N極からS極へ、磁力線がくっきり。磁石を動かすと、極の砂鉄が引きずられます';
+ if(mode==='compass')msg='方位磁針を紙の上で動かすと、針が磁力線の向きを指します（磁石から遠いと北）';
+ $('status').textContent=msg}
+function setMode(m){mode=m;for(const [id,k] of [['mSprinkle','sprinkle'],['mMagnet','magnet'],['mBrush','brush'],['mCompass','compass']])$(id).setAttribute('aria-pressed',String(m===k));
+ if(m==='compass')compass.on=true;updateUI()}
+$('mSprinkle').onclick=()=>setMode('sprinkle');$('mMagnet').onclick=()=>setMode('magnet');$('mBrush').onclick=()=>setMode('brush');
+$('mCompass').onclick=()=>{if(mode==='compass'){compass.on=false;setMode('sprinkle')}else setMode('compass')};
+function tap(){agit=Math.min(1.4,agit+.75);shake=1;for(let i=0;i<NF;i++)if(rnd()<.5)fz[i]=Math.max(fz[i],1+rnd()*3);snd.tap()}
+$('aTap').onclick=tap;$('aCollect').onclick=()=>{const n=NF;collectAll();if(n)snd.sweep()};
+const place=(type)=>{setMode('magnet');addMagnet(type,PW*(.3+rnd()*.4),PH*(.3+rnd()*.4),rnd()*Math.PI,false);updatePoles();snd.clack()};
+$('addBar').onclick=()=>place('bar');$('addU').onclick=()=>place('U');$('addDisc').onclick=()=>place('disc');
+$('aRot').onclick=()=>{const m=selected||magnets[magnets.length-1];if(!m)return;m.ang+=Math.PI/4;updatePoles();snd.clack()};
+$('aFlip').onclick=()=>{const m=selected||magnets[magnets.length-1];if(!m)return;m.flip=!m.flip;updatePoles();snd.clack()};
+$('aDel').onclick=()=>{const m=selected||magnets[magnets.length-1];if(!m)return;magnets.splice(magnets.indexOf(m),1);selected=magnets[magnets.length-1]||null;updatePoles();snd.clack()};
+// pointer
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]}
+let dragM=null,dragOff=[0,0],lastTapT=0;
+function hitMagnet(x,y){for(let i=magnets.length-1;i>=0;i--){const m=magnets[i];const c=Math.cos(-m.ang),s=Math.sin(-m.ang);const lx=(x-m.x)*c-(y-m.y)*s,ly=(x-m.x)*s+(y-m.y)*c;
+ if(m.type==='bar'&&Math.abs(lx)<125&&Math.abs(ly)<34)return m;if(m.type==='U'&&lx>-75&&lx<75&&Math.abs(ly)<75)return m;if(m.type==='disc'&&lx*lx+ly*ly<42*42)return m}return null}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);snd.unlock();const [x,y]=toWorld(e);ptr.x=ptr.lx=x;ptr.y=ptr.ly=y;ptr.down=true;ptr.in=true;
+ const now=performance.now();if(now-lastTapT<300&&mode!=='magnet'){tap()}lastTapT=now;
+ if(mode==='magnet'){dragM=hitMagnet(x,y);if(dragM){selected=dragM;dragOff=[dragM.x-x,dragM.y-y];snd.clack()}}
+ if(mode==='compass'){compass.x=clamp(x,30,PW-30);compass.y=clamp(y,30,PH-30)}});
+cv.addEventListener('pointermove',e=>{const [x,y]=toWorld(e);const dx=x-ptr.x,dy=y-ptr.y;ptr.lx=ptr.x;ptr.ly=ptr.y;ptr.x=x;ptr.y=y;ptr.in=x>-40&&y>-40&&x<PW+40&&y<PH+40;
+ if(!ptr.down)return;
+ if(mode==='magnet'&&dragM){const nx=clamp(x+dragOff[0],40,PW-40),ny=clamp(y+dragOff[1],40,PH-40);const mx=nx-dragM.x,my=ny-dragM.y;dragM.x=nx;dragM.y=ny;dragWith(dragM,mx,my);updatePoles()}
+ if(mode==='brush'){const n=brush(x,y,dx,dy);snd.brush(Math.hypot(dx,dy))}
+ if(mode==='compass'){compass.x=clamp(x,30,PW-30);compass.y=clamp(y,30,PH-30)}});
+const up=()=>{ptr.down=false;dragM=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.in=false});
+window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();tap()}});
+// ---------- sound (Web Audio, synthesized) ----------
+const snd=(()=>{let ac=null,on=false,master=null,nb=null;
+ function unlock(){if(!on)return;if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);
+   nb=ac.createBuffer(1,ac.sampleRate*1,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}
+ function noise(dur,freq,q,gain,type='bandpass'){if(!on||!ac)return;const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=ac.createGain();const t=ac.currentTime;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+ function tone(f0,f1,dur,gain,type='sine'){if(!on||!ac)return;const o=ac.createOscillator();o.type=type;const g=ac.createGain();const t=ac.currentTime;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+ let gAcc=0;
+ return{unlock,get on(){return on},set on(v){on=v;if(v)unlock()},
+  grains(n){gAcc+=n;if(gAcc>30){gAcc=0;noise(.05,3000+Math.random()*3000,3,.08)}},
+  tap(){tone(110,55,.18,.5);noise(.25,2600,1.2,.18);setTimeout(()=>noise(.18,4200,2,.08),60)},
+  clack(){tone(900,500,.05,.18,'triangle');noise(.06,1800,6,.12)},
+  brush(v){if(Math.random()<clamp(v/6))noise(.09,1400+v*80,.8,.06)},
+  sweep(){noise(.5,1200,.7,.15)}}})();
+$('snd').onclick=()=>{snd.on=!snd.on;$('snd').setAttribute('aria-pressed',String(snd.on));$('snd').textContent=snd.on?'音：オン':'音：オフ';snd.unlock()};
+// ---------- initial working state: two bar magnets, filings already tapped ----------
+if(portrait){addMagnet('bar',PW*.5,PH*.36,Math.PI/2);addMagnet('disc',PW*.5,PH*.76,0,true)}
+else{addMagnet('bar',PW*.33,PH*.5,0);addMagnet('bar',PW*.72,PH*.5,0,true)}
+updatePoles();
+for(let i=0;i<7200;i++){spawn(10+rnd()*(PW-20),10+rnd()*(PH-20))}
+agit=1.0;for(let k=0;k<55;k++)step(1/30);agit=.6;for(let k=0;k<40;k++)step(1/30);agit=0;for(let i=0;i<NF;i++)fz[i]=0;
+selected=null;
+window.sim={step,tap:()=>{tap()},sprinkle:(x,y,n)=>sprinkle(x,y,n),stats:()=>({filings:NF,jar,align:lastAlign,agit,magnets:magnets.length}),collectAll,brush,
+ addMagnet:(t,x,y,a,f)=>{addMagnet(t,x,y,a,f);updatePoles()},clearMagnets:()=>{magnets.length=0;updatePoles()},world:{PW,PH},field:(x,y)=>{field(x,y,F);return Math.hypot(F[0],F[1])}};
+window.addEventListener('resize',resize);resize();updateUI();requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

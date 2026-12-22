@@ -1,0 +1,255 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>冬夜のショコラ工房</title>
+<meta name="claude:search" content="チョコレートのテンパリング（温度調整）を体験するシミュレーション。湯せんで溶かし、大理石で冷やし、かき混ぜてから型に流すと、温度と結晶の具合でつや・パキッとした割れ・白いブルームが変わります。夜の菓子工房を描いた遊べるページで、料理ゲームやお菓子作りシミュレーターに近いものです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a100b;--panel:#24170f;--ink:#f3e6d6;--sub:#c9b19a;--acc:#e7a54a;--red:#ff7a5c;--ok:#9ed39a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px,env(safe-area-inset-left,0px)) 8px;padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#3a2616;color:var(--ink);text-decoration:none;border:1px solid #6b4a2c;font-weight:700;font-size:15px}
+.home:hover{background:#4a311d}.home svg{width:20px;height:20px}
+h1{font:800 clamp(26px,4.4vw,40px)/1.05 "Shippori Mincho",serif;margin:0;flex:1 1 auto}
+.top button{margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:0 max(4vw,16px,env(safe-area-inset-left,0px)) 24px;padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{align-self:start;position:relative;border-radius:14px;overflow:hidden;background:#0d0805;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+canvas#cv{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab}
+.msg{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(20,10,5,.78);font-weight:700;font-size:15px;pointer-events:none}
+.panel{background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:14px;align-content:start;border:1px solid #3d2a1b}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #6b4a2c;background:#3a2616;color:var(--ink);cursor:pointer}
+button:hover{background:#4c321e}button[aria-pressed=true]{background:var(--acc);color:#2a1608;border-color:var(--acc);font-weight:700}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffd58f;outline-offset:2px}
+.big{background:#7a3d1c;border-color:#b0602e;font-weight:700}
+h2{font:800 18px/1.2 "Shippori Mincho",serif;margin:0 0 6px;color:var(--acc)}
+.g{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#140b06;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.v{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.steps span{padding:4px 10px;border-radius:999px;background:#140b06;color:var(--sub)}
+.steps span.on{background:var(--acc);color:#2a1608;font-weight:700}
+.result{font-size:14px;color:var(--sub)}
+.result b{color:var(--ink)}
+small{color:var(--sub);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="top">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>冬夜のショコラ工房</h1>
+ <button id="snd" aria-pressed="false">音：オフ</button>
+</div>
+<main>
+ <div class="stage"><canvas id="cv" width="1200" height="900" aria-label="湯せん鍋、銅のボウル、大理石の台、型が並ぶ工房の作業台"></canvas><div class="msg" id="msg">ボウルの中をドラッグしてかき混ぜます</div></div>
+ <div class="panel">
+  <div><h2>チョコレート</h2><div class="row"><select id="kind" aria-label="チョコの種類"><option value="d">ダーク</option><option value="m">ミルク</option><option value="w">ホワイト</option></select><button id="reset">最初から</button></div></div>
+  <div><h2>ボウルの置き場所</h2><div class="row" id="place"><button data-p="bath">湯せん</button><button data-p="table">作業台</button><button data-p="marble">大理石に流す</button></div></div>
+  <div><h2>湯せんの火</h2><div class="row" id="fire"><button data-f="0">消す</button><button data-f="1">弱</button><button data-f="2">中</button><button data-f="3">強</button></div></div>
+  <div class="row"><button id="seed">刻みチョコを足す</button><button id="pour" class="big">型に流して固める</button></div>
+  <div>
+   <h2>いまの状態</h2>
+   <div class="g"><span>温度</span><div class="bar"><i id="bT"></i></div><span class="v" id="vT"></span></div>
+   <div class="g"><span>安定した結晶</span><div class="bar"><i id="bV" style="background:var(--ok)"></i></div><span class="v" id="vV"></span></div>
+   <div class="g"><span>不安定な結晶</span><div class="bar"><i id="bU" style="background:var(--red)"></i></div><span class="v" id="vU"></span></div>
+   <div class="g"><span>とろみ</span><div class="bar"><i id="bK" style="background:#c98a52"></i></div><span class="v" id="vK"></span></div>
+  </div>
+  <div><h2>目安の温度</h2><div class="steps" id="steps"></div></div>
+  <div class="result" id="res">まだ型に流していません。</div>
+  <small>温度は本物の手順の目安に合わせていますが、結晶の増え方は遊びのための簡単なモデルです。時間は約8倍で進みます。</small>
+ </div>
+</main>
+<script>
+{
+const KIND={d:{name:'ダーク',melt:50,cool:27.5,work:31.5,burn:55,col:[62,34,22]},m:{name:'ミルク',melt:45,cool:26.5,work:29.5,burn:50,col:[120,72,42]},w:{name:'ホワイト',melt:42,cool:25.5,work:28.5,burn:46,col:[236,220,190]}};
+const S={};const cv=document.getElementById('cv'),cx=cv.getContext('2d');const CW=1200,CH=900;
+function reset(k){Object.assign(S,{kind:k||S.kind||'d',T:20,V:.22,U:.06,place:'table',fire:0,water:20,stir:0,moist:0,burnt:0,seized:false,melted:false,mass:1,hist:[],time:0,trail:[],ang:0,phase:'start',result:null,spread:0,pourT:-1,cool:0});}
+reset('d');
+const PL={bath:[300,470],table:[600,520],marble:[890,470]};let bx=600,by=520;
+function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function noise(size,cells,oct,seed,f){const c=mk(size,size),g=c.getContext('2d'),im=g.createImageData(size,size);const L=[];for(let o=0;o<oct;o++){const n=cells<<o,a=[];for(let i=0;i<n*n;i++)a.push(hash(i*1.31+seed*77+o*13));L.push([n,a])}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,am=1,t=0;for(const[n,a]of L){const fx=x/size*n,fy=y/size*n,ix=fx|0,iy=fy|0,tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);const q=(i,j)=>a[((iy+j)%n)*n+(ix+i)%n];v+=am*((q(0,0)*(1-sx)+q(1,0)*sx)*(1-sy)+(q(0,1)*(1-sx)+q(1,1)*sx)*sy);t+=am;am*=.5}
+ v/=t;const r=f(v,x,y),i=(y*size+x)*4;im.data[i]=r[0];im.data[i+1]=r[1];im.data[i+2]=r[2];im.data[i+3]=r[3]??255}g.putImageData(im,0,0);return c}
+const TX={wood:noise(256,3,4,1,(v,x,y)=>{const s=Math.sin(y/256*30*Math.PI+v*10)*.5+.5,k=s*26+v*40;return[78+k,46+k*.7,26+k*.45]}),
+ marble:noise(256,4,5,2,(v)=>{const vein=Math.abs(Math.sin(v*22));const k=vein<.12?-60*(1-vein/.12):0;return[226+k*.9,224+k*.9,220+k*.8]}),
+ copper:noise(128,6,3,3,v=>{const k=v*50;return[170+k,92+k*.6,50+k*.4]}),
+ grain:noise(128,32,2,4,v=>{const k=v*255;return[k,k,k,255]})};
+// ---------- physics ----------
+function step(dt){const K=KIND[S.kind];S.time+=dt;
+ const tgt=[20,52,68,96][S.fire];S.water+=(tgt-S.water)*(1-Math.exp(-dt/40));
+ let env=19,k=1/260;
+ if(S.place==='bath'){env=S.water;k=1/45}
+ if(S.place==='marble'){env=17;k=(1/40)*(0.5+S.stir)}
+ S.T+=(env-S.T)*(1-Math.exp(-dt*k))+ (S.place==='bath'&&S.fire===3?0:0);
+ if(S.place==='bath'&&S.fire===3&&S.water>90){S.moist+=dt*0.004*(0.5+S.stir);}
+ if(S.moist>0.25&&!S.seized){S.seized=true;say('湯気の水が入って、チョコがボソボソに固まりました（シーズ）。最初からやり直しましょう','bad');sfx('bad')}
+ if(S.T>K.burn){S.burnt+=dt*(S.T-K.burn)*0.01}
+ if(S.T>K.melt-3)S.melted=true;
+ // crystals
+ if(S.T>33.5)S.V-=S.V*Math.min(1,dt*0.02*(S.T-33.5));
+ if(S.T>K.cool+1.5)S.U-=S.U*Math.min(1,dt*0.3*(S.T-K.cool-1.5));
+ const visc0=viscosity();const mob=1/(1+visc0*0.3);
+ if(S.T<K.cool+1.5&&S.melted){const d=(K.cool+1.5-S.T);S.U+=dt*d*0.0025*(0.3+S.stir)*mob;S.V+=dt*(d*0.0012*(0.3+S.stir)+S.V*0.02*S.stir)*mob}
+ else if(S.T<33.5&&S.V>0){S.V+=dt*S.V*0.004*(0.2+S.stir)}
+ S.V=Math.min(1,Math.max(0,S.V));S.U=Math.min(1,Math.max(0,S.U));
+ S.stir=Math.max(0,S.stir-dt*0.25);
+ if(S.place==='marble')S.spread=Math.min(1,S.spread+dt*.2);else S.spread=Math.max(0,S.spread-dt*.6);
+ if(S.hist.length===0||S.time-S.hist[S.hist.length-1][0]>2)S.hist.push([S.time,S.T]);if(S.hist.length>240)S.hist.shift();
+ if(S.pourT>=0){S.cool+=dt;}
+}
+function viscosity(){const c=S.V+S.U;return (S.seized?9:1)*(1+9*c)*Math.exp(Math.max(0,30-S.T)*0.09)}
+function evaluate(){const K=KIND[S.kind];let gloss,snap,bloom,release;const V=S.V,U=S.U,dT=S.T-K.work;
+ const temper=V>=0.012&&V<=0.12&&U<0.025;
+ if(S.seized){return{score:0,txt:'ボソボソに固まっていて、型に流せませんでした。'}}
+ if(S.burnt>1){return{score:5,txt:'焦げて苦く、ざらついた仕上がりです。湯せんの温度が高すぎました。'}}
+ if(!S.melted){return{score:10,txt:'一度しっかり溶かしていないので、元の結晶が残ってムラのある固まりになりました。'}}
+ if(V<0.008){gloss=.2;snap=.2;bloom=1;release=.2}
+ else if(U>0.03){gloss=.4;snap=.5;bloom=.6;release=.6}
+ else if(V>0.18){gloss=.45;snap=.7;bloom=.2;release=.8}
+ else {gloss=1;snap=1;bloom=0;release=1}
+ if(temper&&Math.abs(dT)>1.5){gloss*=.75;snap*=.85}
+ if(S.T>34){gloss=.25;bloom=1;snap=.2;release=.2}
+ const score=Math.round((gloss*.35+snap*.3+(1-bloom)*.2+release*.15)*100);
+ let txt;
+ if(score>=85)txt='つやがあって、割るとパキッと鳴ります。型からもすっと外れました。';
+ else if(bloom>=.9)txt='表面に白いすじ（ブルーム）が出て、やわらかく、型にくっつきました。安定した結晶が足りません。';
+ else if(U>0.03)txt='不安定な結晶が残って、つやが鈍く、ところどころ白っぽくなりました。冷やしたあと少し温め直すと消せます。';
+ else if(V>0.18)txt='結晶が増えすぎて、どろっと重くなり、つやの少ない仕上がりです。';
+ else txt='まずまずの仕上がりです。流すときの温度を目安に近づけると、もっとつやが出ます。';
+ return{score,gloss,snap,bloom,txt}}
+// ---------- input ----------
+let drag=null;function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag=pt(e);audioInit()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);const dx=p[0]-drag[0],dy=p[1]-drag[1];const d=Math.hypot(dx,dy);
+ const cxb=S.place==='marble'?890:bx,cyb=S.place==='marble'?470:by;
+ if(Math.hypot(p[0]-cxb,p[1]-cyb)<230&&!S.seized){const v=viscosity();S.stir=Math.min(1,S.stir+d/(600*(0.6+v*.12)));S.trail.push([p[0]-cxb,p[1]-cyb,S.time]);if(S.trail.length>60)S.trail.shift();stirSound(d)}
+ drag=p});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
+function say(t,c){const m=document.getElementById('msg');m.textContent=t;m.style.color=c==='bad'?'#ffb3a0':c==='ok'?'#c8f0c4':''}
+document.getElementById('place').onclick=e=>{const p=e.target.dataset.p;if(!p)return;if(S.pourT>=0)return;S.place=p;sfx('clank');
+ say(p==='bath'?'湯せんで温めています。火加減に注意':p==='marble'?'大理石の上で、パレットナイフのようにドラッグして広げると早く冷えます':'作業台に置きました。ゆっくり冷めます');ui()};
+document.getElementById('fire').onclick=e=>{const f=e.target.dataset.f;if(f==null)return;S.fire=+f;sfx('click');ui()};
+document.getElementById('seed').onclick=()=>{if(S.seized||S.pourT>=0)return;const m=0.15;S.T=(S.T*S.mass+20*m)/(S.mass+m);S.mass+=m;S.V=Math.min(1,(S.V*(S.mass-m)+0.5*m)/S.mass);S.seedFx=1;sfx('drop');say('刻んだチョコ（もともと結晶が整ったもの）を足しました。種になります')};
+document.getElementById('pour').onclick=()=>{if(S.pourT>=0)return;S.pourT=S.time;S.result=evaluate();sfx('pour');
+ setTimeout(()=>{sfx(S.result.score>=85?'snap':'dull');say(`仕上がり ${S.result.score}点：${S.result.txt}`,S.result.score>=85?'ok':'bad');document.getElementById('res').innerHTML=`<b>${S.result.score}点</b>　${S.result.txt}<br>流したときの温度 ${S.T.toFixed(1)}℃（目安 ${KIND[S.kind].work}℃前後）`},2200);ui()};
+document.getElementById('reset').onclick=()=>{reset(S.kind);say('新しいチョコを用意しました。まず湯せんで溶かします');document.getElementById('res').textContent='まだ型に流していません。';ui()};
+document.getElementById('kind').onchange=e=>{reset(e.target.value);document.getElementById('res').textContent='まだ型に流していません。';ui()};
+function ui(){document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.place));document.querySelectorAll('#fire button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===S.fire));
+ const K=KIND[S.kind];document.getElementById('steps').innerHTML=[['溶かす',K.melt+'℃'],['冷やす',K.cool+'℃'],['戻す',K.work+'℃'],['型へ','']].map((s,i)=>`<span class="${phaseIdx()===i?'on':''}">${s[0]} ${s[1]}</span>`).join('')}
+function phaseIdx(){const K=KIND[S.kind];if(S.pourT>=0)return 3;if(!S.melted)return 0;if(S.U<0.01&&S.V<0.008)return 1;return S.T<K.cool+1?2:(S.V>0.008?2:1)}
+// ---------- audio ----------
+let AC=null,on=false,stirG=null;
+function audioInit(){if(AC||!on)return;try{AC=new AudioContext();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=AC.createBufferSource();n.buffer=b;n.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.8;stirG=AC.createGain();stirG.gain.value=0;n.connect(f).connect(stirG).connect(AC.destination);n.start();
+ const n2=AC.createBufferSource();n2.buffer=b;n2.loop=true;const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=300;window._bub=AC.createGain();window._bub.gain.value=0;n2.connect(f2).connect(window._bub).connect(AC.destination);n2.start()}catch(e){AC=null}}
+function stirSound(d){if(!AC)return;stirG.gain.setTargetAtTime(Math.min(.18,d*.006)/(1+viscosity()*.1),AC.currentTime,.03);stirG.gain.setTargetAtTime(0,AC.currentTime+.08,.12)}
+function tone(f,dur,type='sine',g=.2,slide=0){if(!AC)return;const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,AC.currentTime+dur);gg.gain.setValueAtTime(g,AC.currentTime);gg.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(gg).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function sfx(k){if(!AC)return;if(k==='click')tone(1200,.05,'square',.05);if(k==='clank'){tone(520,.4,'triangle',.15,.98);tone(1310,.3,'sine',.06)}if(k==='drop'){tone(300,.15,'sine',.2,.5)}if(k==='pour'){tone(180,1.2,'sine',.08,.7)}if(k==='snap'){tone(2400,.06,'square',.12,.3);tone(880,.6,'sine',.1);setTimeout(()=>tone(1320,.8,'sine',.08),150)}if(k==='dull'){tone(200,.3,'triangle',.15,.6)}if(k==='bad'){tone(220,.5,'sawtooth',.06,.8)}}
+document.getElementById('snd').onclick=e=>{on=!on;e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'音：オン':'音：オフ';if(on){audioInit();AC&&AC.resume()}else if(AC){AC.close();AC=null}};
+// ---------- drawing ----------
+function chocCol(){const K=KIND[S.kind];let [r,g,b]=K.col;const warm=Math.max(0,Math.min(1,(S.T-26)/24));const k=1+warm*.12;if(S.seized){r*=.8;g*=.78;b*=.75}return[r*k,g*k,b*k]}
+function rgb(c,a=1){return`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`}
+function shade(c,m){return c.map(v=>Math.min(255,v*m))}
+function draw(){const t=S.time;cx.setTransform(1,0,0,1,0,0);
+ // back wall & window night
+ let g=cx.createLinearGradient(0,0,0,300);g.addColorStop(0,'#120a07');g.addColorStop(1,'#2a1a10');cx.fillStyle=g;cx.fillRect(0,0,CW,300);
+ cx.save();cx.fillStyle='#0b1428';cx.fillRect(820,30,300,200);for(let i=0;i<40;i++){const x=820+hash(i)*300,y=30+((hash(i*3)*200+performance.now()*.01*(.3+hash(i*7)))%200);cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.arc(x,y,1+hash(i*5)*2,0,7);cx.fill()}
+ cx.strokeStyle='#3d2616';cx.lineWidth=12;cx.strokeRect(820,30,300,200);cx.beginPath();cx.moveTo(970,30);cx.lineTo(970,230);cx.moveTo(820,130);cx.lineTo(1120,130);cx.stroke();cx.restore();
+ // shelf with jars
+ cx.fillStyle='#3a2414';cx.fillRect(60,170,640,18);for(let i=0;i<6;i++){const x=90+i*100;cx.fillStyle=['#7a4a2a','#a87b4f','#5c341d','#c9a06a','#6e3f22','#8d5a34'][i];cx.globalAlpha=.85;cx.fillRect(x,95,60,75);cx.globalAlpha=1;cx.fillStyle='rgba(255,240,220,.18)';cx.fillRect(x+8,100,8,60);cx.fillStyle='#2b1a0e';cx.fillRect(x-4,88,68,12)}
+ // lamp glow
+ g=cx.createRadialGradient(600,120,20,600,300,700);g.addColorStop(0,'rgba(255,200,130,.35)');g.addColorStop(1,'rgba(255,200,130,0)');cx.fillStyle=g;cx.fillRect(0,0,CW,CH);
+ // table
+ cx.save();cx.fillStyle=cx.createPattern(TX.wood,'repeat');cx.fillRect(0,280,CW,CH-280);g=cx.createLinearGradient(0,280,0,CH);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=g;cx.fillRect(0,280,CW,CH-280);cx.restore();
+ // marble slab
+ cx.save();cx.fillStyle='rgba(0,0,0,.4)';cx.beginPath();cx.ellipse(895,500,240,150,0,0,7);cx.fill();cx.beginPath();cx.moveTo(680,340);cx.lineTo(1110,340);cx.lineTo(1150,640);cx.lineTo(640,640);cx.closePath();cx.save();cx.clip();cx.fillStyle=cx.createPattern(TX.marble,'repeat');cx.fillRect(600,300,600,400);
+ g=cx.createLinearGradient(0,340,0,640);g.addColorStop(0,'rgba(255,255,255,.15)');g.addColorStop(1,'rgba(0,0,0,.25)');cx.fillStyle=g;cx.fillRect(600,300,600,400);
+ // chocolate spread on marble
+ if(S.spread>0.01){const c=chocCol();cx.globalAlpha=Math.min(1,S.spread*1.5);cx.fillStyle=rgb(c);cx.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=(60+170*S.spread)*(1+.12*Math.sin(a*5+t*.2)+.08*Math.sin(a*3));cx.lineTo(890+Math.cos(a)*r*1.3,490+Math.sin(a)*r*.55)}cx.fill();
+  cx.strokeStyle=rgb(shade(c,1.35),.6);cx.lineWidth=3;for(const p of S.trail){cx.beginPath();cx.arc(890+p[0]*.8,490+p[1]*.5,10,0,Math.PI);cx.stroke()}cx.globalAlpha=1}
+ cx.restore();cx.fillStyle='#bdb7ad';cx.beginPath();cx.moveTo(640,640);cx.lineTo(1150,640);cx.lineTo(1150,662);cx.lineTo(640,662);cx.fill();cx.restore();
+ // bath pot
+ drawPot(300,470,t);
+ // mold tray
+ drawMold(t);
+ // bowl
+ const tgt=PL[S.place];bx+=(tgt[0]-bx)*.12;by+=(tgt[1]-by)*.12;if(S.pourT<0)drawBowl(bx,by - (S.place==='bath'?40:0),t);
+ // thermometer
+ drawThermo(1130,330);
+ // temperature curve
+ drawGraph();
+ // grain
+ cx.globalAlpha=.05;cx.globalCompositeOperation='overlay';cx.fillStyle=cx.createPattern(TX.grain,'repeat');cx.fillRect(0,0,CW,CH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ g=cx.createRadialGradient(CW/2,CH/2,300,CW/2,CH/2,800);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
+function drawPot(x,y,t){cx.save();cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.ellipse(x+15,y+130,200,50,0,0,7);cx.fill();
+ // stove ring flame
+ if(S.fire>0){for(let i=0;i<14;i++){const a=i/14*Math.PI*2,fx=x+Math.cos(a)*120,fy=y+150+Math.sin(a)*24;const h=(12+S.fire*9)*(0.7+.3*Math.sin(t*20+i*2));const gg=cx.createLinearGradient(fx,fy,fx,fy-h);gg.addColorStop(0,'rgba(80,140,255,.9)');gg.addColorStop(1,'rgba(160,200,255,0)');cx.fillStyle=gg;cx.beginPath();cx.ellipse(fx,fy-h/2,5,h/2,0,0,7);cx.fill()}}
+ cx.fillStyle='#2a2a2e';cx.fillRect(x-150,y+140,300,24);
+ // pot body
+ let g=cx.createLinearGradient(x-180,0,x+180,0);g.addColorStop(0,'#55585e');g.addColorStop(.35,'#c9ccd2');g.addColorStop(.55,'#8c9097');g.addColorStop(1,'#3d4045');cx.fillStyle=g;cx.beginPath();cx.moveTo(x-175,y-40);cx.lineTo(x-160,y+140);cx.quadraticCurveTo(x,y+170,x+160,y+140);cx.lineTo(x+175,y-40);cx.fill();
+ cx.fillStyle='#2f3236';cx.beginPath();cx.ellipse(x,y-40,175,46,0,0,7);cx.fill();
+ // water
+ const wcol=S.water>85?'#6f8fa8':'#4e6a80';cx.fillStyle=wcol;cx.beginPath();cx.ellipse(x,y-34,160,38,0,0,7);cx.fill();
+ if(S.water>70){for(let i=0;i<10;i++){const bx2=x-140+hash(i)*280,by2=y-34+(hash(i*2)-.5)*50,r=2+((t*3+hash(i)*5)%1)*6*(S.water-70)/28;cx.strokeStyle='rgba(220,240,255,.6)';cx.beginPath();cx.arc(bx2,by2,r,0,7);cx.stroke()}}
+ // handles
+ cx.fillStyle='#222';cx.fillRect(x-215,y-30,45,16);cx.fillRect(x+170,y-30,45,16);
+ // steam
+ const st=Math.max(0,(S.water-45)/55);for(let i=0;i<8;i++){const p=((t*.15+hash(i))%1);const sx=x-120+hash(i*3)*240+Math.sin(t+i)*20,sy=y-60-p*260;cx.fillStyle=`rgba(255,255,255,${st*.12*(1-p)})`;cx.beginPath();cx.arc(sx,sy,20+p*50,0,7);cx.fill()}
+ cx.restore()}
+function drawBowl(x,y,t){cx.save();const c=chocCol();
+ cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.ellipse(x+18,y+105,170,40,0,0,7);cx.fill();
+ // bowl body copper
+ cx.save();cx.beginPath();cx.moveTo(x-190,y-20);cx.quadraticCurveTo(x-170,y+120,x,y+125);cx.quadraticCurveTo(x+170,y+120,x+190,y-20);cx.closePath();cx.clip();cx.fillStyle=cx.createPattern(TX.copper,'repeat');cx.fillRect(x-200,y-30,400,170);
+ let g=cx.createLinearGradient(x-190,0,x+190,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.3,'rgba(255,220,180,.35)');g.addColorStop(.45,'rgba(255,240,220,.1)');g.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=g;cx.fillRect(x-200,y-30,400,170);cx.restore();
+ // rim
+ cx.strokeStyle='#e2a070';cx.lineWidth=8;cx.beginPath();cx.ellipse(x,y-20,190,52,0,0,7);cx.stroke();
+ // chocolate surface
+ cx.save();cx.beginPath();cx.ellipse(x,y-14,176,44,0,0,7);cx.clip();
+ g=cx.createRadialGradient(x-40,y-30,10,x,y-14,190);g.addColorStop(0,rgb(shade(c,1.25)));g.addColorStop(1,rgb(shade(c,.7)));cx.fillStyle=g;cx.fillRect(x-200,y-70,400,120);
+ // unmelted chunks
+ if(!S.melted){const solid=Math.max(0,1-(S.T-28)/(KIND[S.kind].melt-31));for(let i=0;i<14;i++){if(hash(i*9)>solid)continue;const px=x-130+hash(i)*260,py=y-30+hash(i*4)*34;cx.fillStyle=rgb(shade(c,.9));cx.beginPath();cx.moveTo(px-22,py);cx.lineTo(px+4,py-16);cx.lineTo(px+26,py-4);cx.lineTo(px+8,py+14);cx.closePath();cx.fill();cx.fillStyle=rgb(shade(c,1.4),.6);cx.fillRect(px-6,py-10,12,3)}}
+ // swirl trail
+ S.ang+=S.stir*.15;cx.lineCap='round';for(let i=1;i<S.trail.length;i++){const a=S.trail[i-1],b=S.trail[i];const age=S.time-b[2];if(age>8)continue;cx.strokeStyle=rgb(shade(c,1.5),.35*(1-age/8));cx.lineWidth=6;cx.beginPath();cx.moveTo(x+a[0]*.9,y-14+a[1]*.35);cx.lineTo(x+b[0]*.9,y-14+b[1]*.35);cx.stroke()}
+ // gloss highlight depends on temperature fluidity
+ const gl=S.seized?.05:Math.max(.08,.5-(viscosity()-1)*.04);cx.fillStyle=`rgba(255,245,230,${gl})`;cx.beginPath();cx.ellipse(x-60+Math.sin(S.ang)*10,y-34,60,8,-.1,0,7);cx.fill();
+ if(S.seized){for(let i=0;i<60;i++){cx.fillStyle=rgb(shade(c,1.2+hash(i)*.3),.6);cx.fillRect(x-160+hash(i)*320,y-50+hash(i*3)*70,4,4)}}
+ if(S.seedFx>0){for(let i=0;i<10;i++){cx.fillStyle=rgb(shade(KIND[S.kind].col,.9));cx.fillRect(x-80+hash(i)*160,y-60+(1-S.seedFx)*40+hash(i*2)*20,14,10)}S.seedFx-=.02}
+ cx.restore();
+ // spatula
+ const sa=S.ang;cx.save();cx.translate(x+Math.cos(sa)*80,y-20+Math.sin(sa)*20);cx.rotate(-.6+Math.sin(sa)*.2);cx.fillStyle='#c0392b';cx.fillRect(-8,-230,16,170);g=cx.createLinearGradient(-22,0,22,0);g.addColorStop(0,'#e8e3da');g.addColorStop(1,'#9a958c');cx.fillStyle=g;cx.beginPath();cx.roundRect(-24,-70,48,80,14);cx.fill();cx.restore();
+ cx.restore()}
+function drawMold(t){const x=120,y=690,c=chocCol();cx.save();cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(x+10,y+12,420,150);
+ let g=cx.createLinearGradient(0,y,0,y+150);g.addColorStop(0,'#e6e8ea');g.addColorStop(1,'#9ea3a8');cx.fillStyle=g;cx.fillRect(x,y,420,150);
+ const p=S.pourT>=0?Math.min(1,(S.time-S.pourT)/12):0;const r=S.result;
+ for(let i=0;i<4;i++)for(let j=0;j<2;j++){const px=x+55+i*103,py=y+40+j*70;cx.fillStyle='#7d8287';cx.beginPath();cx.ellipse(px,py,40,26,0,0,7);cx.fill();
+  if(p>0){cx.save();cx.beginPath();cx.ellipse(px,py,36*Math.min(1,p*2),23*Math.min(1,p*2),0,0,7);cx.clip();g=cx.createRadialGradient(px-12,py-10,2,px,py,44);g.addColorStop(0,rgb(shade(c,1.3)));g.addColorStop(1,rgb(shade(c,.75)));cx.fillStyle=g;cx.fillRect(px-50,py-30,100,60);
+   if(r&&p>=1){cx.fillStyle=`rgba(255,250,240,${.45*r.gloss})`;cx.beginPath();cx.ellipse(px-10,py-10,18,5,-.3,0,7);cx.fill();
+    if(r.bloom>0){cx.strokeStyle=`rgba(235,225,210,${.55*r.bloom})`;cx.lineWidth=2;for(let k=0;k<7;k++){cx.beginPath();const a=hash(i*10+j*3+k);cx.moveTo(px-30+a*50,py-18);cx.quadraticCurveTo(px-10+a*20,py,px-20+a*45,py+18);cx.stroke()}}}
+   cx.restore()}}
+ cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(x,y,420,6);cx.restore()}
+function drawThermo(x,y){const K=KIND[S.kind];cx.save();cx.fillStyle='rgba(20,12,8,.7)';cx.beginPath();cx.roundRect(x-40,y-10,70,360,16);cx.fill();
+ cx.fillStyle='#e9e5de';cx.fillRect(x-12,y+10,14,290);const lv=Math.max(0,Math.min(1,(S.T-15)/45));cx.fillStyle='#e0402a';cx.fillRect(x-9,y+300-290*lv,8,290*lv);cx.beginPath();cx.arc(x-5,y+312,16,0,7);cx.fill();
+ cx.font='700 18px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#f3e6d6';cx.textAlign='center';cx.fillText(S.T.toFixed(1)+'℃',x-5,y+5-12);
+ [[K.melt,'#ffb06a'],[K.cool,'#8fd0ff'],[K.work,'#9ed39a']].forEach(([v,col])=>{const yy=y+300-290*(v-15)/45;cx.fillStyle=col;cx.fillRect(x+6,yy-2,16,4)});cx.restore()}
+function drawGraph(){const x=520,y=700,w=330,h=150,K=KIND[S.kind];cx.save();cx.fillStyle='rgba(20,12,8,.75)';cx.beginPath();cx.roundRect(x,y,w,h,12);cx.fill();
+ const Y=v=>y+h-10-(v-15)/45*(h-20);[[K.melt,'#ffb06a'],[K.cool,'#8fd0ff'],[K.work,'#9ed39a']].forEach(([v,col])=>{cx.strokeStyle=col;cx.globalAlpha=.5;cx.setLineDash([6,6]);cx.beginPath();cx.moveTo(x+10,Y(v));cx.lineTo(x+w-10,Y(v));cx.stroke()});cx.setLineDash([]);cx.globalAlpha=1;
+ if(S.hist.length>1){const t0=S.hist[0][0],t1=Math.max(t0+60,S.time);cx.strokeStyle='#ffe2b8';cx.lineWidth=3;cx.beginPath();S.hist.concat([[S.time,S.T]]).forEach(([tt,v],i)=>{const px=x+10+(tt-t0)/(t1-t0)*(w-20);i?cx.lineTo(px,Y(v)):cx.moveTo(px,Y(v))});cx.stroke()}
+ cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c9b19a';cx.fillText('温度の記録',x+12,y+20);cx.restore()}
+// ---------- loop ----------
+const SPEED=8;let last=performance.now();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;for(let i=0;i<4;i++)step(dt*SPEED/4);draw();gauges();
+ if(AC&&window._bub)window._bub.gain.setTargetAtTime(S.water>80?.05*(S.water-80)/18:0,AC.currentTime,.3);requestAnimationFrame(frame)}
+let gt=0;function gauges(){if(++gt%6)return;const K=KIND[S.kind];const set=(id,p,txt,col)=>{const b=document.getElementById('b'+id);b.style.width=Math.max(0,Math.min(100,p))+'%';if(col)b.style.background=col;document.getElementById('v'+id).textContent=txt};
+ set('T',(S.T-15)/45*100,S.T.toFixed(1)+'℃',S.T>K.burn?'#ff4a2a':'#e7a54a');set('V',S.V*800,(S.V*100).toFixed(1)+'%');set('U',S.U*800,(S.U*100).toFixed(1)+'%');const v=viscosity();set('K',(v-1)/10*100,v<2?'さらさら':v<4?'とろり':v<7?'重い':'固い');
+ const pi=phaseIdx();document.querySelectorAll('#steps span').forEach((s,i)=>s.className=i===pi?'on':'');
+ if(S.burnt>1&&!S.warnedB){S.warnedB=1;say('温度が上がりすぎて焦げはじめました','bad')}}
+window.sim={S,step,evaluate,viscosity,reset,KIND};
+ui();requestAnimationFrame(frame);say('ボウルを「湯せん」に置いて火をつけ、まず溶かしましょう');
+}
+</script>
+
+</body></html>

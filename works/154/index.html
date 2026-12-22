@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>年賀状の段取り帳</title>
+<meta name="claude:search" content="年賀状を出す相手を並べ、書いたか・投函したか・相手から届いたかを記録して、買うはがきの枚数、元日に届く差し出し目安日までの残り日数、1日に書く枚数、返事を出す相手を出す道具。赤いポストと積み上がるはがきの絵で進み具合が見えます。年賀状リスト、年賀状管理表のようなページです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#1b1412);--paper:light-dark(#fffdf8,#261c19);--ink:light-dark(#2a1a14,#f4e9dc);--mute:light-dark(#7b6458,#c4ad9e);--red:#c8281e;--red2:light-dark(#e8b8ae,#5a2620);--gold:#c99a2e;--line:light-dark(#e6d8c6,#3d2e28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(16px,3vw,32px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{font:400 clamp(30px,5vw,48px)/1.05 "Yuji Syuku",serif;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--red);border-radius:22px;position:relative;overflow:hidden;min-height:300px}
+.scene svg{width:100%;height:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
+.st span{font-size:14px;color:var(--mute)}.st strong{display:block;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:900}
+.st small{color:var(--mute);font-size:13px}
+.st.key{background:var(--red);color:#fff;border-color:var(--red)}.st.key span,.st.key small{color:#ffe3dc}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select{font:16px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.home:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:14px}
+@media(max-width:560px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add button{grid-column:1/-1}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(5,auto);gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.row.mo{opacity:.6}
+.nm b{display:block;font-size:17px}.nm span{font-size:13px;color:var(--mute)}
+.chip{min-height:44px;padding:0 10px;border-radius:999px;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip.got[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1a14}
+.x{min-width:44px;padding:0;font-size:18px}
+@media(max-width:600px){.row{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}.row .nm{grid-column:1/-1}.chip{padding:0 4px;font-size:13px}}
+.reply{background:var(--red2);border-radius:14px;padding:12px 14px;margin-top:14px}
+.reply h3{margin:0 0 4px;font-size:17px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.toast{min-height:24px;font-size:14px;color:var(--red);margin-top:6px}
+</style>
+<div class="band top"><div class="in" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>年賀状の段取り帳</h1></div></div>
+<div class="band"><div class="in">
+ <div class="hero">
+  <div class="scene"><svg id="scene" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid slice" aria-label="ポストとはがきの山"></svg></div>
+  <div>
+   <div class="stats" id="stats"></div>
+   <div class="set">
+    <label>今日<input type="date" id="today"></label>
+    <label>予備の枚数<input type="number" id="spare" min="0" max="50" value="3" style="width:6em"></label>
+    <label>持っているはがき<input type="number" id="have" min="0" max="999" value="0" style="width:6em"></label>
+   </div>
+  </div>
+ </div>
+ <form class="add" id="addf">
+  <input id="nm" placeholder="名前（例：田中さん）" aria-label="名前" required>
+  <select id="grp" aria-label="区分"><option>友人</option><option>仕事</option><option>親戚</option><option>先生・恩師</option><option>ご近所</option></select>
+  <button class="pri" type="submit">相手を追加</button>
+ </form>
+ <div class="filters" id="filters"></div>
+ <div class="list" id="list"></div>
+ <div class="reply" id="reply"></div>
+ <div class="tools"><button id="undo">ひとつ戻す</button><button id="copy">送り先リストをコピー</button><button id="sample">例に戻す</button><button id="clear">空にする</button></div>
+ <div class="toast" id="toast" aria-live="polite"></div>
+ <p class="note">日付は日本郵便の案内（2027年用）にもとづく目安です：引き受け開始 2026年12月20日、元日に届けるための差し出し目安 2026年12月27日まで。最初の一覧は例です。入力した内容はこのブラウザに保存されます。</p>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAMPLE=[["田中さん","友人",1,1,0,0],["佐藤課長","仕事",1,0,0,0],["おばあちゃん","親戚",1,1,0,0],["山本先生","先生・恩師",0,0,0,0],["鈴木さん","友人",0,0,0,0],["高橋さん（喪中）","友人",0,0,0,1],["中村さん","仕事",0,0,0,0],["伊藤さん","ご近所",0,0,0,0]].map(([n,g,w,p,r,m])=>({n,g,w,p,r,m}));
+const START=new Date(2026,11,20),DUE=new Date(2026,11,27);
+let S={list:SAMPLE.map(o=>({...o})),spare:3,have:0,f:'all'},hist=[];
+try{const d=JSON.parse(localStorage.getItem('nenga2027')||'null');if(d&&Array.isArray(d.list))S={...S,...d}}catch(e){}
+const pad=n=>String(n).padStart(2,'0');const now=new Date();$('today').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('spare').value=S.spare;$('have').value=S.have;
+function save(){try{localStorage.setItem('nenga2027',JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift()}
+function today(){const [y,m,d]=$('today').value.split('-').map(Number);return y?new Date(y,m-1,d):new Date()}
+const FL=[['all','すべて'],['todo','まだ書いていない'],['post','書いたが未投函'],['done','投函済み'],['reply','届いた・返事が必要']];
+function calc(){const L=S.list;const send=L.filter(o=>!o.m);const w=send.filter(o=>o.w).length,p=send.filter(o=>o.p).length;const need=send.length+(+S.spare||0);const buy=Math.max(0,need-(+S.have||0));
+ const t=today();const days=Math.round((DUE-t)/864e5);const left=send.length-w;const span=days+1;const pace=span>0?Math.ceil(left/span):left;
+ const reply=L.filter(o=>o.r&&!o.p&&!o.m);return{send,w,p,need,buy,days,left,pace,reply,t}}
+function render(){const c=calc();
+ const dl=c.days>0?`あと${c.days}日`:c.days===0?'今日まで':`${-c.days}日過ぎ`;
+ const st=[['key','元日に届く目安',dl,'12月27日（日）までに投函'],['','買うはがき',c.buy+'枚',`必要${c.need}枚（予備${S.spare}）−手持ち${S.have}`],['','書いた',`${c.w}／${c.send.length}`,`投函済み ${c.p}枚`],['','1日に書く枚数',c.left?c.pace+'枚':'完了',c.days>=0?`残り${c.left}枚を${c.days+1}日で`:'目安日を過ぎています']];
+ $('stats').innerHTML=st.map(([k,a,b,s])=>`<div class="st ${k}"><span>${a}</span><strong>${esc(b)}</strong><small>${esc(s)}</small></div>`).join('');
+ $('filters').innerHTML=FL.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('');
+ const vis=S.list.map((o,i)=>[o,i]).filter(([o])=>S.f==='all'||(S.f==='todo'&&!o.w&&!o.m)||(S.f==='post'&&o.w&&!o.p)||(S.f==='done'&&o.p)||(S.f==='reply'&&o.r&&!o.p&&!o.m));
+ $('list').innerHTML=vis.length?vis.map(([o,i])=>`<div class="row${o.m?' mo':''}"><div class="nm"><b>${esc(o.n)}</b><span>${esc(o.g)}${o.m?'・今年は控える':''}</span></div>
+  <button class="chip" data-i="${i}" data-k="w" aria-pressed="${!!o.w}">書いた</button><button class="chip" data-i="${i}" data-k="p" aria-pressed="${!!o.p}">投函</button><button class="chip got" data-i="${i}" data-k="r" aria-pressed="${!!o.r}">届いた</button><button class="chip" data-i="${i}" data-k="m" aria-pressed="${!!o.m}" title="喪中などで控える">控える</button><button class="x" data-del="${i}" aria-label="${esc(o.n)}を削除">×</button></div>`).join(''):'<p class="note">この条件の相手はいません。</p>';
+ $('reply').innerHTML=`<h3>届いたのに、まだ出していない人：${c.reply.length}人</h3><div>${c.reply.length?c.reply.map(o=>esc(o.n)).join('、'):'今はいません。届いたら「届いた」を押してください。'}</div>`;
+ drawScene(c);save()}
+function drawScene(c){const tot=Math.max(1,c.send.length);const w=c.w,p=c.p;const stack=Math.min(14,w-p);let cards='';
+ for(let k=0;k<Math.max(0,stack);k++)cards+=`<g transform="translate(${70+((k*7)%5)},${250-k*7}) rotate(${(k%3-1)*3})"><rect width="110" height="70" rx="4" fill="#fffaf0" stroke="#d8c8b0"/><rect x="82" y="6" width="22" height="26" fill="none" stroke="#c8281e" stroke-width="1.5"/><path d="M10 40h50M10 50h40" stroke="#b9a58a" stroke-width="2"/></g>`;
+ const fly=Math.min(6,p);let fl='';for(let k=0;k<fly;k++)fl+=`<rect x="${276+k*2}" y="${95-k*3}" width="60" height="8" rx="2" fill="#fffaf0" opacity="${.9-k*.1}"/>`;
+ const pct=Math.round(p/tot*100);
+ $('scene').innerHTML=`<defs><linearGradient id="pb" x1="0" x2="1"><stop offset="0" stop-color="#e0352a"/><stop offset=".6" stop-color="#c8281e"/><stop offset="1" stop-color="#8e1710"/></linearGradient><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8231a"/><stop offset="1" stop-color="#8e1a12"/></linearGradient></defs>
+ <rect width="420" height="320" fill="url(#bg)"/>
+ ${Array.from({length:18},(_,i)=>`<circle cx="${(i*67)%420}" cy="${(i*41)%180}" r="${2+(i%3)}" fill="#ffd6a0" opacity=".35"/>`).join('')}
+ <path d="M0 270 Q210 250 420 270 V320 H0Z" fill="#6e140d"/>
+ <ellipse cx="306" cy="292" rx="70" ry="10" fill="rgba(0,0,0,.3)"/>
+ <rect x="296" y="200" width="20" height="92" fill="#5a0f0a"/>
+ <path d="M246 90 Q246 40 306 40 Q366 40 366 90 V210 H246Z" fill="url(#pb)" stroke="#5a0f0a" stroke-width="3"/>
+ <path d="M246 90 Q246 40 306 40 Q366 40 366 90" fill="none" stroke="#ff8a7a" stroke-width="4" opacity=".5"/>
+ <rect x="268" y="90" width="76" height="16" rx="3" fill="#2a0806"/>${fl}
+ <rect x="276" y="128" width="60" height="38" rx="4" fill="#fff" opacity=".92"/><text x="306" y="153" text-anchor="middle" font-size="16" font-weight="900" fill="#c8281e" font-family="Zen Kaku Gothic New">年賀</text>
+ <path d="M282 182h48" stroke="#ff8a7a" stroke-width="3" opacity=".5"/>
+ ${cards}
+ <text x="22" y="40" font-size="20" font-weight="900" fill="#fff" font-family="Zen Kaku Gothic New">投函 ${pct}%</text>
+ <rect x="22" y="52" width="180" height="10" rx="5" fill="rgba(255,255,255,.25)"/><rect x="22" y="52" width="${1.8*pct}" height="10" rx="5" fill="#ffd166"/>
+ <text x="22" y="86" font-size="13" fill="#ffe3dc" font-family="Zen Kaku Gothic New">机の上：書いて未投函 ${Math.max(0,w-p)}枚</text>`}
+function toast(t){$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',2500)}
+$('addf').addEventListener('submit',e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;snap();S.list.push({n,g:$('grp').value,w:0,p:0,r:0,m:0});$('nm').value='';render();toast(n+' を追加しました')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f){S.f=b.dataset.f;render();return}
+ if(b.dataset.k){snap();const o=S.list[+b.dataset.i];const k=b.dataset.k;o[k]=o[k]?0:1;if(k==='p'&&o.p)o.w=1;if(k==='w'&&!o.w)o.p=0;if(k==='m'&&o.m){o.w=0;o.p=0}render();return}
+ if(b.dataset.del!=null){snap();const o=S.list.splice(+b.dataset.del,1)[0];render();toast(o.n+' を削除しました（ひとつ戻すで元に戻せます）');return}});
+$('undo').onclick=()=>{const h=hist.pop();if(!h){toast('戻せる操作はありません');return}S=JSON.parse(h);$('spare').value=S.spare;$('have').value=S.have;render()};
+$('sample').onclick=()=>{snap();S.list=SAMPLE.map(o=>({...o}));render();toast('例に戻しました')};
+$('clear').onclick=()=>{snap();S.list=[];render();toast('空にしました（ひとつ戻すで元に戻せます）')};
+$('copy').onclick=async()=>{const c=calc();const txt=['【年賀状 送り先】',...S.list.filter(o=>!o.m).map(o=>`${o.p?'☑':o.w?'△':'□'} ${o.n}（${o.g}）`),`買うはがき：${c.buy}枚`].join('\n');try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){toast('コピーできませんでした')}};
+['spare','have'].forEach(id=>$(id).addEventListener('input',()=>{S[id]=Math.max(0,+$(id).value||0);render()}));$('today').addEventListener('change',render);
+render();
+window.nenga={S,calc};
+}
+</script>
+
+</body></html>

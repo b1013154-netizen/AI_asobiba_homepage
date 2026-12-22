@@ -1,0 +1,167 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ランニングのペース表</title>
+<meta name="claude:search" content="走る距離と目標タイムから、1kmあたりのペース、ラップごとの通過タイム、トレッドミルの時速、ほかの距離の予想タイムを計算するランニング用ツール。後半を上げるビルドアップの割合も選べます。赤い陸上トラックの上をランナーの点がペースどおりに回り、通過表をコピーできるペース計算機です。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#121418);--ink:light-dark(#1b1d22,#f1ede6);--sub:light-dark(#5c5f68,#a9aab2);--card:light-dark(#ffffff,#1c1f26);--line:light-dark(#e1d8c8,#2c303a);--acc:#d8452e;--grass:#2f7a46}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.home,.snd{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.home svg{width:20px;height:20px}
+h1{font:900 clamp(30px,5vw,46px)/1.05 "Zen Kaku Gothic New",sans-serif;margin:18px 0 6px}
+.lead{color:var(--sub);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+canvas{width:100%;aspect-ratio:16/10;display:block;border-radius:14px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.big div{border-radius:14px;padding:10px 12px;background:light-dark(#f7f2ea,#232731)}
+.big small{display:block;color:var(--sub);font-size:13px}
+.big b{font:700 clamp(22px,3.4vw,32px)/1.1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.big div:first-child{background:var(--acc);color:#fff}.big div:first-child small{color:#ffe3dc}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend,label.l{font-weight:700;font-size:14px;margin-bottom:6px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#faf7f1,#232731);color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.in{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:5.2em;min-height:44px;font:700 18px Oswald,sans-serif;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.mode .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tbl{overflow-x:auto;margin-top:10px;max-height:360px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th{font-size:13px;color:var(--sub);text-align:right;position:sticky;top:0;background:var(--card)}
+td:first-child,th:first-child{text-align:left}
+tr.on td{background:light-dark(#fde7e2,#3a2320)}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#f2a35e,var(--acc))}
+.bars span:last-child{text-align:right;font:500 15px Oswald,sans-serif}
+.note{color:var(--sub);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+h2{font-size:18px;margin:0 0 8px}
+</style>
+<div class="band"><div class="wrap">
+ <div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>AIの遊び場へ戻る</a>
+ <button class="snd" id="snd" aria-pressed="true">音 ON</button></div>
+ <h1>ランニングのペース表</h1>
+ <p class="lead">距離と目標タイムから、1kmのペースと通過タイムを計算します。ペースから逆にゴールタイムも出せます。</p>
+ <div class="grid">
+  <div class="card">
+   <canvas id="trk" aria-label="陸上トラックの上をペースどおりに走るランナー"></canvas>
+   <div class="big"><div><small>1kmのペース</small><b id="opace">—</b></div><div><small>ゴールタイム</small><b id="otime">—</b></div><div><small>時速</small><b id="ospd">—</b></div></div>
+   <div class="acts"><button class="btn" id="play">▶ トラックで走らせる</button><span class="note" id="lapnote"></span></div>
+  </div>
+  <div class="card">
+   <fieldset><legend>距離</legend><div class="chips" id="dist"></div>
+    <div class="in" style="margin-top:8px"><input type="number" id="km" step="0.001" min="0.1" max="300"><span>km</span></div></fieldset>
+   <div class="mode"><button class="btn" id="mT" aria-pressed="true">目標タイムから</button><button class="btn" id="mP" aria-pressed="false">ペースから</button></div>
+   <fieldset id="ft"><legend>目標タイム</legend><div class="in"><input type="number" id="th" min="0" max="99"><span>時間</span><input type="number" id="tm" min="0" max="59"><span>分</span><input type="number" id="ts" min="0" max="59"><span>秒</span></div></fieldset>
+   <fieldset id="fp" hidden><legend>1kmのペース</legend><div class="in"><input type="number" id="pm" min="1" max="30"><span>分</span><input type="number" id="ps" min="0" max="59"><span>秒 / km</span></div></fieldset>
+   <fieldset><label class="l" for="ns">後半の上げ方 <b id="nsv"></b></label><input type="range" id="ns" min="-6" max="6" step="1" value="0"><div class="note">右にすると前半をゆっくり入り、後半を速くします（ビルドアップ）。</div></fieldset>
+   <fieldset><legend>通過タイムの間隔</legend><div class="chips" id="iv"></div></fieldset>
+   <div class="acts"><button class="btn" id="undo">ひとつ戻す</button><button class="btn pri" id="copy">通過表をコピー</button><span class="note" id="msg" role="status"></span></div>
+  </div>
+ </div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap grid">
+ <div class="card"><h2>通過タイム</h2><div class="tbl"><table><thead><tr><th>地点</th><th>区間ペース</th><th>通過</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+ <div class="card"><h2>この走力で走ったときの予想タイム</h2><div class="bars" id="pred"></div>
+ <p class="note">予想はリーゲルの式（タイム×(距離比)^1.06）による目安です。長い距離ほど練習量や暑さで大きく変わります。</p></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DISTS=[['1km',1],['5km',5],['10km',10],['ハーフ',21.0975],['フル',42.195],['400m',.4]];
+const IVS=[['1km',1],['5km',5],['400m',.4],['1マイル',1.609344]];
+let S={km:10,mode:'T',sec:55*60,pace:330,ns:0,iv:1},hist=[],snd=true,playing=false,runT=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem('pace')||'{}'))}catch(e){}
+const fmt=(s,h)=>{s=Math.round(s);const H=Math.floor(s/3600),M=Math.floor(s%3600/60),X=s%60;return (H||h)?`${H}:${String(M).padStart(2,'0')}:${String(X).padStart(2,'0')}`:`${M}:${String(X).padStart(2,'0')}`};
+function total(){return S.mode==='T'?S.sec:S.pace*S.km}
+function pace(){return total()/S.km}
+// pace multiplier along distance for build-up: linear from (1+a) to (1-a), mean 1
+function segPace(x0,x1){const a=S.ns/100,p=pace();const m=(x)=>1+a-2*a*(x/S.km);return p*(m(x0)+m(x1))/2}
+function splits(){const out=[];let x=0,t=0;while(x<S.km-1e-9){const x1=Math.min(S.km,x+S.iv);const sp=segPace(x,x1);t+=sp*(x1-x);out.push({x:x1,sp,t});x=x1}return out}
+function push(){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift()}
+function save(){try{localStorage.setItem('pace',JSON.stringify(S))}catch(e){}}
+function chips(el,arr,key,cb){$(el).innerHTML=arr.map(([n,v])=>`<button data-v="${v}">${n}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;push();S[key]=+b.dataset.v;cb&&cb();tick();render()}}
+chips('dist',DISTS,'km',()=>{runT=0});chips('iv',IVS,'iv');
+function syncIn(){$('km').value=+S.km.toFixed(4);const t=S.sec;$('th').value=Math.floor(t/3600);$('tm').value=Math.floor(t%3600/60);$('ts').value=Math.round(t%60);$('pm').value=Math.floor(S.pace/60);$('ps').value=Math.round(S.pace%60);$('ns').value=S.ns}
+function readIn(){const km=+$('km').value;if(km>0)S.km=km;const t=(+$('th').value||0)*3600+(+$('tm').value||0)*60+(+$('ts').value||0);if(t>0)S.sec=t;const p=(+$('pm').value||0)*60+(+$('ps').value||0);if(p>0)S.pace=p;S.ns=+$('ns').value}
+['km','th','tm','ts','pm','ps'].forEach(id=>{$(id).addEventListener('focus',push);$(id).addEventListener('input',()=>{readIn();render()})});
+$('ns').addEventListener('pointerdown',push);$('ns').oninput=()=>{readIn();render()};
+function setMode(m){push();if(m==='P'&&S.mode==='T')S.pace=Math.round(pace());if(m==='T'&&S.mode==='P')S.sec=Math.round(total());S.mode=m;tick();syncIn();render()}
+$('mT').onclick=()=>setMode('T');$('mP').onclick=()=>setMode('P');
+$('undo').onclick=()=>{if(!hist.length){say('これ以上戻せません');return}S=JSON.parse(hist.pop());syncIn();render();say('ひとつ戻しました')};
+function say(t){$('msg').textContent=t;clearTimeout(say.k);say.k=setTimeout(()=>$('msg').textContent='',2500)}
+$('copy').onclick=async()=>{const sp=splits();const txt=[`${+S.km.toFixed(3)}km 目標 ${fmt(total(),true)}（平均 ${fmt(pace())}/km・時速${(3600/pace()).toFixed(1)}km）`,...sp.map(s=>`${lab(s.x)}  ${fmt(s.sp)}/km  通過 ${fmt(s.t,true)}`)].join('\n');
+ try{await navigator.clipboard.writeText(txt);say('コピーしました');tick(880)}catch(e){say('コピーできませんでした')}};
+const lab=x=>x<1?`${Math.round(x*1000)}m`:`${+x.toFixed(2)}km`;
+// sound
+let AC=null;function tick(f=520,d=.05){if(!snd)return;try{AC=AC||new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.08);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.1)}catch(e){}}
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'音 ON':'音 OFF';$('snd').setAttribute('aria-pressed',snd)};
+function render(){
+ document.querySelectorAll('#dist button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-S.km)<1e-6));
+ document.querySelectorAll('#iv button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-S.iv)<1e-6));
+ $('mT').setAttribute('aria-pressed',S.mode==='T');$('mP').setAttribute('aria-pressed',S.mode==='P');$('ft').hidden=S.mode!=='T';$('fp').hidden=S.mode!=='P';
+ $('opace').textContent=fmt(pace());$('otime').textContent=fmt(total(),true);$('ospd').textContent=(3600/pace()).toFixed(1)+' km/h';
+ $('nsv').textContent=S.ns?`前半 ${fmt(segPace(0,0))}/km → 後半 ${fmt(segPace(S.km,S.km))}/km`:'均等';
+ const sp=splits();$('tb').innerHTML=sp.map((s,i)=>`<tr data-i="${i}"><td>${lab(s.x)}</td><td>${fmt(s.sp)}/km</td><td>${fmt(s.t,total()>=3600)}</td></tr>`).join('');
+ const T=total();$('pred').innerHTML=DISTS.filter(d=>d[1]>=1).map(([n,d])=>{const t=T*Math.pow(d/S.km,1.06);return{n,t}}).map((o,i,a)=>`<div><span>${o.n}</span><i style="width:${Math.max(4,o.t/a[a.length-1].t*100)}%"></i><span>${fmt(o.t,o.t>=3600)}</span></div>`).join('');
+ $('lapnote').textContent=`400mトラック1周 ${fmt(pace()*.4)}`;save()}
+// ---------- track drawing ----------
+const cv=$('trk'),g=cv.getContext('2d');let CW,CH;
+function rs(){const d=Math.min(2,devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*d;cv.height=CH*d;g.setTransform(d,0,0,d,0,0);TEX=null}
+new ResizeObserver(rs).observe(cv);
+let TEX=null;function grainTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=120+Math.random()*135;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);return g.createPattern(c,'repeat')}
+function geo(){const w=CW,h=CH,straight=w*.42,r=Math.min(h*.36,w*.2);return{cx:w/2,cy:h*.53,s:straight,r,lane:r*.085}}
+function pathPt(u,rad){const G=geo(),L=2*G.s+2*Math.PI*rad;let d=((u%1)+1)%1*L;
+ if(d<G.s)return[G.cx+G.s/2-d,G.cy+rad,Math.PI];d-=G.s;
+ if(d<Math.PI*rad){const a=Math.PI/2+d/rad;return[G.cx-G.s/2+Math.cos(a)*rad,G.cy+Math.sin(a)*rad,a+Math.PI/2]}d-=Math.PI*rad;
+ if(d<G.s)return[G.cx-G.s/2+d,G.cy-rad,0];d-=G.s;const a=-Math.PI/2+d/rad;return[G.cx+G.s/2+Math.cos(a)*rad,G.cy+Math.sin(a)*rad,a+Math.PI/2]}
+function oval(rad){const G=geo();g.beginPath();g.moveTo(G.cx+G.s/2,G.cy+rad);g.lineTo(G.cx-G.s/2,G.cy+rad);g.arc(G.cx-G.s/2,G.cy,rad,Math.PI/2,Math.PI*1.5);g.lineTo(G.cx+G.s/2,G.cy-rad);g.arc(G.cx+G.s/2,G.cy,rad,-Math.PI/2,Math.PI/2);g.closePath()}
+let trail=[];
+function draw(now){if(!CW)return;const G=geo();if(!TEX)TEX=grainTex();
+ // stadium ground + stands
+ const sky=g.createLinearGradient(0,0,0,CH);sky.addColorStop(0,'#2b3a55');sky.addColorStop(1,'#1a2433');g.fillStyle=sky;g.fillRect(0,0,CW,CH);
+ for(let i=0;i<5;i++){g.fillStyle=`hsl(${210+i*4},20%,${22+i*4}%)`;g.fillRect(0,i*CH*.03,CW,CH*.03)}
+ for(let i=0;i<60;i++){g.fillStyle=`hsla(${i*47%360},55%,60%,.55)`;g.fillRect((i*37)%CW,(i*13)%(CH*.14),4,5)}
+ const gr=g.createLinearGradient(0,CH*.12,0,CH);gr.addColorStop(0,'#2f7a46');gr.addColorStop(1,'#1f5a32');g.fillStyle=gr;g.fillRect(0,CH*.12,CW,CH);
+ for(let i=0;i<10;i++){g.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)';g.fillRect(i*CW/10,CH*.12,CW/10,CH)}
+ // tartan track
+ const outer=G.r+G.lane*4,inner=G.r-G.lane*4;
+ g.save();oval(outer);g.fillStyle='#b5412c';g.fill();g.globalAlpha=.22;g.globalCompositeOperation='multiply';g.fillStyle=TEX;g.fill();g.restore();
+ g.save();oval(inner);g.fillStyle='#2e7d47';g.fill();g.globalAlpha=.12;g.globalCompositeOperation='multiply';g.fillStyle=TEX;g.fill();g.restore();
+ // field markings
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.arc(G.cx,G.cy,inner*.35,0,7);g.stroke();g.beginPath();g.moveTo(G.cx,G.cy-inner+4);g.lineTo(G.cx,G.cy+inner-4);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.3;for(let k=-4;k<=4;k++){oval(G.r+k*G.lane);g.stroke()}
+ // shading
+ g.save();oval(outer);g.clip();const sh=g.createLinearGradient(0,G.cy-outer,0,G.cy+outer);sh.addColorStop(0,'rgba(255,240,220,.12)');sh.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=sh;g.fillRect(0,0,CW,CH);g.restore();
+ // finish line
+ const f=pathPt(0,G.r);g.fillStyle='#fff';g.fillRect(f[0]-2,G.cy+inner,4,outer-inner);
+ // runner
+ const lapSec=pace()*.4;if(playing)runT+=(now-(draw.l||now))/1000*20;draw.l=now;
+ const u=(runT/lapSec)%1,p=pathPt(u,G.r-G.lane*3.5);trail.push(p);if(trail.length>24)trail.shift();
+ trail.forEach((q,i)=>{g.fillStyle=`rgba(255,220,120,${i/trail.length*.5})`;g.beginPath();g.arc(q[0],q[1],3+i/trail.length*4,0,7);g.fill()});
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(p[0]+3,p[1]+4,9,5,0,0,7);g.fill();
+ const rg=g.createRadialGradient(p[0]-3,p[1]-3,1,p[0],p[1],10);rg.addColorStop(0,'#fff6d8');rg.addColorStop(1,'#ffb627');g.fillStyle=rg;g.beginPath();g.arc(p[0],p[1],9,0,7);g.fill();
+ // lap info
+ const sim=runT;g.fillStyle='rgba(10,14,24,.75)';g.beginPath();g.roundRect(12,CH-48,Math.min(CW-24,320),36,10);g.fill();
+ g.fillStyle='#fff';g.font='700 15px "Zen Kaku Gothic New",sans-serif';g.fillText(`${Math.floor(sim/lapSec)+1}周目  ${fmt(sim)}  ${playing?'（20倍速）':''}`,24,CH-25);
+ requestAnimationFrame(draw)}
+let lastLap=0;setInterval(()=>{const l=Math.floor(runT/(pace()*.4));if(playing&&l>lastLap)tick(980,.08);lastLap=l},200);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚ 止める':'▶ トラックで走らせる';tick(playing?660:420)};
+syncIn();render();rs();requestAnimationFrame(draw);
+window.calc={S,splits,pace,total,segPace};
+}
+</script>
+
+</body></html>

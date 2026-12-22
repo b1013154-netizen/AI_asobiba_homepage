@@ -1,0 +1,313 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>窓辺のアリの巣観察</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby, quiet summer-holiday science
+   IDEA a wooden ant farm on a windowsill, with a field notebook beside it
+   PICTURE the formicarium itself, live: sand, tunnels, ants, surface mound, food, moisture
+   COLOUR deep olive ground, warm sand, walnut, one sharp leaf green, sugar amber
+   TYPE Shippori Mincho B1 title + Zen Kaku Gothic New
+   LAYOUT laptop: farm left (2/3), tools + gauges right; phone: title, farm, tools, gauges */
+:root{color-scheme:dark;--bg:#1d261c;--panel:#26321f;--ink:#f1ead8;--mute:#b9b39f;--sand:#e2b65b;--leaf:#9fd35a;--warn:#ff7a59;--line:#3d4b34}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(14px,2.4vw,28px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{background:#314029}.home svg{width:22px;height:22px}
+h1{font:800 clamp(28px,4vw,44px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:0;font-size:15px;flex-basis:100%}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#11160f;box-shadow:0 0 0 1px var(--line)}
+canvas#farm{display:block;width:100%;height:auto;aspect-ratio:1000/700;touch-action:manipulation;cursor:crosshair}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,26,17,.88);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{font:700 17px/1.3 "Zen Kaku Gothic New";margin:0 0 10px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tools button,.row button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#1f2a1a;color:var(--ink);font:700 15px "Zen Kaku Gothic New";cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px}
+.tools button:hover,.row button:hover{background:#2d3b25}
+.tools button[aria-pressed=true],.row button[aria-pressed=true]{background:var(--sand);color:#24190a;border-color:var(--sand)}
+.tools small{font-weight:500;font-size:13px;opacity:.8}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row button{flex:1 1 30%}
+.slider{margin-top:14px}.slider label{display:flex;justify-content:space-between;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--sand);height:32px}
+.gauges{margin-top:16px;display:grid;gap:9px}
+.g{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;font-size:14px}
+.g .bar{height:12px;border-radius:6px;background:#1a2216;overflow:hidden}.g .bar i{display:block;height:100%;border-radius:6px;background:var(--leaf);transition:width .3s}
+.g b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.status{margin-top:14px;padding:10px 12px;border-radius:12px;background:#1a2216;font-size:15px;min-height:3.2em}
+.status.bad{box-shadow:inset 3px 0 var(--warn)}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+<div class="band">
+  <div class="top">
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+    <h1>窓辺のアリの巣観察</h1>
+    <p class="sub">ガラスの間の砂に、アリが巣を掘っていきます。湿り気・えさ・室温を整えて、巣を育ててください。</p>
+  </div>
+  <div class="grid">
+    <div class="stage"><canvas id="farm" width="1000" height="700"></canvas><div class="toast" id="toast"></div></div>
+    <div class="panel">
+      <h2>道具（選んでからガラスをタップ）</h2>
+      <div class="tools" id="tools">
+        <button data-tool="sugar" aria-pressed="true">砂糖水 <small>えさ</small></button>
+        <button data-tool="bug" aria-pressed="false">小さな虫 <small>たんぱく</small></button>
+        <button data-tool="mist" aria-pressed="false">霧吹き <small>湿り気</small></button>
+        <button data-tool="tap" aria-pressed="false">指でたたく</button>
+      </div>
+      <div class="row">
+        <button id="cover" aria-pressed="false">黒い覆い</button>
+        <button id="clean">食べ残しを取る</button>
+      </div>
+      <div class="row">
+        <button id="speed" aria-pressed="false">早送り ×6</button>
+        <button id="sound" aria-pressed="false">音 オフ</button>
+        <button id="reset">はじめから</button>
+      </div>
+      <div class="slider"><label for="temp"><span>室温</span><b id="tempv">24℃</b></label><input id="temp" type="range" min="8" max="40" value="24"></div>
+      <div class="gauges" id="gauges"></div>
+      <div class="status" id="status"></div>
+      <p class="note">1日＝約60秒。砂は湿り気が3〜6割だと崩れにくく掘りやすい。乾くとトンネルが崩れ、湿りすぎると食べ残しにカビが生えます。</p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('farm'),cx=cv.getContext('2d');
+const GW=100,GH=60,CS=8,SR=12,JX=100,JY=110,JW=GW*CS,JH=GH*CS;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+// ---------- noise ----------
+function vnoise(w,h,cell,sd){const gw=Math.ceil(w/cell)+2,gh=Math.ceil(h/cell)+2,g=new Float32Array(gw*gh);let s=sd;for(let i=0;i<g.length;i++){s=s*16807%2147483647;g[i]=s/2147483647;}
+  return(x,y)=>{const fx=x/cell,fy=y/cell,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);const a=g[y0*gw+x0],b=g[y0*gw+x0+1],c=g[(y0+1)*gw+x0],d=g[(y0+1)*gw+x0+1];return lerp(lerp(a,b,sx),lerp(c,d,sx),sy);};}
+// ---------- textures ----------
+const sandRGB=new Float32Array(JW*JH*3);
+{const n1=vnoise(JW,JH,40,3),n2=vnoise(JW,JH,9,5),n3=vnoise(JW,JH,3,9);
+ for(let y=0;y<JH;y++)for(let x=0;x<JW;x++){const v=n1(x,y)*.5+n2(x,y)*.3+n3(x,y)*.2;const sp=n3(x*1.7%JW,y*1.3%JH);let r=200+v*45,g=158+v*40,b=96+v*30;
+  if(sp>.82){r*=.62;g*=.58;b*=.55;} else if(sp<.12){r=Math.min(255,r*1.18);g=Math.min(255,g*1.15);b=Math.min(255,b*1.1);}
+  const band=Math.sin(y*.045+n1(x,y)*4)*8;const i=(y*JW+x)*3;sandRGB[i]=r+band;sandRGB[i+1]=g+band;sandRGB[i+2]=b+band*.6;}}
+const wood=document.createElement('canvas');wood.width=1000;wood.height=700;
+{const w=wood.getContext('2d'),id=w.createImageData(1000,700),n=vnoise(1000,700,60,11),f=vnoise(1000,700,6,13);
+ for(let y=0;y<700;y++)for(let x=0;x<1000;x++){const g=Math.sin((y+n(x,y)*90)*.055+f(x,y)*.8)*.5+.5;const fib=Math.sin(y*1.3+f(x,y)*3)*.06;const k=.55+g*.28+f(x,y)*.1+fib;const i=(y*1000+x)*4;id.data[i]=118*k+20;id.data[i+1]=72*k+10;id.data[i+2]=40*k+6;id.data[i+3]=255;}
+ w.putImageData(id,0,0);}
+const soilCv=document.createElement('canvas');soilCv.width=JW;soilCv.height=JH;const sctx=soilCv.getContext('2d');const sImg=sctx.createImageData(JW,JH);
+// ---------- state ----------
+let S;
+function newState(){seed=7;
+  const cell=new Uint8Array(GW*GH),moist=new Float32Array(GW*GH).fill(.45),heap=new Float32Array(GW);
+  for(let r=SR;r<GH;r++)for(let c=0;c<GW;c++)cell[r*GW+c]=1;
+  const dig=(c,r)=>{if(c>=0&&c<GW&&r>=SR&&r<GH)cell[r*GW+c]=2;};
+  for(let r=SR;r<23;r++){dig(44,r);dig(45,r);}
+  for(let r=21;r<27;r++)for(let c=37;c<54;c++)if(((c-45.5)/7.5)**2+((r-24)/2.6)**2<1)dig(c,r);
+  for(let r=24;r<40;r++){dig(Math.round(52+(r-24)*.9),r);dig(Math.round(53+(r-24)*.9),r);}
+  for(let r=38;r<43;r++)for(let c=60;c<75;c++)if(((c-67.5)/7)**2+((r-40.5)/2.3)**2<1)dig(c,r);
+  for(let r=25;r<34;r++){dig(Math.round(37-(r-25)*1.1),r);dig(Math.round(38-(r-25)*1.1),r);}
+  const ants=[];for(let i=0;i<22;i++)ants.push(mkAnt(41+rnd()*9,23.5+rnd()*1.5));
+  return{cell,moist,heap,ants,queen:{x:46,y:24.3},food:[{x:20,kind:'sugar',amt:1,age:0,mold:0}],
+   carb:.6,prot:.3,mAvg:.45,eggs:4,larvae:3,pupae:0,brood:[],mold:0,cover:false,temp:24,alarm:0,day:0,t:0,dirty:true,dug:0,collapsed:0,dead:0,corpses:[],drops:[],tool:'sugar',speed:1,msgT:0};
+}
+function mkAnt(x,y){return{x,y,tx:x,ty:y,h:rnd()*6.28,task:'wander',carry:0,load:null,timer:rnd()*4,leg:rnd()*6,trail:[],hp:1};}
+const idx=(c,r)=>r*GW+c;
+function topRow(c){return SR-Math.round(S.heap[c]);}
+function passable(c,r){if(c<1||c>=GW-1||r<1||r>=GH-1)return false;if(r<topRow(c))return true;return S.cell[idx(c,r)]===2;}
+function isSoil(c,r){if(c<0||c>=GW||r>=GH)return false;if(r<topRow(c))return false;return S.cell[idx(c,r)]===1||(r<SR);}
+function surfaceAir(c,r){return r<topRow(c);}
+// ---------- simulation ----------
+function tempFactor(){const T=S.temp;if(T<10)return .05;if(T<=25)return clamp((T-10)/15,.05,1);if(T<=32)return 1;return clamp(1-(T-32)/8,.1,1);}
+function step(dt){
+  S.t+=dt;S.day=S.t/60;const tf=tempFactor();S.alarm=Math.max(0,S.alarm-dt*.25);
+  const M=S.moist;
+  // evaporation & diffusion (every tick, cheap)
+  const ev=dt*.0008*(S.cover?.6:1)*(1+Math.max(0,S.temp-20)*.08);
+  for(let i=SR*GW;i<GW*GH;i++)M[i]=Math.max(0,M[i]-ev);
+  for(let c=0;c<GW;c++){const tr=Math.max(SR,topRow(c));for(let r=tr;r<Math.min(GH,tr+8);r++)M[idx(c,r)]=Math.max(0,M[idx(c,r)]-ev*(1-(r-tr)/8)*2);}
+  for(let k=0;k<GW*GH*dt*.6;k++){const c=1+((rnd()*(GW-2))|0),r=SR+1+((rnd()*(GH-SR-2))|0);const i=idx(c,r);const nb=[i-1,i+1,i-GW,i+GW];const j=nb[(rnd()*4)|0];const d=(M[j]-M[i])*.5;M[i]+=d;M[j]-=d;
+    if(j===i+GW&&M[i]>.5){const g=(M[i]-.5)*.08;M[i]-=g;M[j]+=g;}}
+  let ms=0;for(let r=SR;r<GH;r++)for(let c=0;c<GW;c++)ms+=M[idx(c,r)];S.mAvg=ms/((GH-SR)*GW);
+  // collapse: dry or soaked sand
+  if(!S._tl||S.t-S._tlT>1){S._tl=[];for(let r=SR;r<GH;r++)for(let c=1;c<GW-1;c++)if(S.cell[idx(c,r)]===2)S._tl.push([c,r]);S._tlT=S.t;}
+  const tun=[];for(let k=0;k<Math.min(40,S._tl.length);k++)tun.push(S._tl[(rnd()*S._tl.length)|0]);
+  for(const [c,r] of tun){const m=M[idx(c,r)];let p=0;if(m<.15)p=(.15-m)*3;if(m>.85)p=(m-.85)*2;p*=1+S.alarm*6;
+    if(S.cell[idx(c,r)]===2&&rnd()<p*dt*.6){// fall from above
+      if(r===SR||isSoil(c,r-1)){S.cell[idx(c,r)]=1;S.collapsed++;S.dirty=true;if(r-1>=SR&&rnd()<.5&&S.cell[idx(c,r-1)]===1&&r-1>SR)S.cell[idx(c,r-1)]=2;}}}
+  // food aging & mold
+  for(const f of S.food){f.age+=dt/60;const fc=clamp(Math.round(f.x),0,GW-1),fr=Math.max(SR,topRow(fc));const m=S.moist[idx(fc,fr)];if(f.age>1.2&&m>.55)f.mold=Math.min(1,f.mold+dt*.02*(m-.5)*4*(S.temp>18?1:.4));}
+  S.mold=S.food.reduce((a,f)=>Math.max(a,f.mold),0);
+  // colony metabolism
+  const pop=S.ants.length;S.carb=Math.max(0,S.carb-dt*pop*.00018*tf-dt*.0004);S.prot=Math.max(0,S.prot-dt*(S.larvae*.0007));
+  // brood
+  if(S.carb>.15&&tf>.3&&S.eggs<30)S.eggs+=dt*.05*tf;
+  const hatch=Math.min(S.eggs,dt*.035*tf);S.eggs-=hatch;S.larvae+=hatch;
+  if(S.prot>.05){const g=Math.min(S.larvae,dt*.03*tf);S.larvae-=g;S.pupae+=g;}else S.larvae=Math.max(0,S.larvae-dt*.01);
+  const em=Math.min(S.pupae,dt*.02*tf);S.pupae-=em;S._emerge=(S._emerge||0)+em;while(S._emerge>=1){S._emerge-=1;if(S.ants.length<90)S.ants.push(mkAnt(S.queen.x+rnd()*4-2,S.queen.y));}
+  // deaths: starvation, heat, cold, mold
+  let dr=0;if(S.carb<=0)dr+=.02;if(S.temp>36)dr+=(S.temp-36)*.02;if(S.temp<9)dr+=.004;if(S.mold>.6)dr+=(S.mold-.6)*.03;if(S.mAvg<.08)dr+=.01;
+  if(S.ants.length&&rnd()<dr*dt*S.ants.length*.3){const a=S.ants.splice((rnd()*S.ants.length)|0,1)[0];S.dead++;S.corpses.push({x:a.x,y:a.y,h:a.h});if(S.corpses.length>40)S.corpses.shift();}
+  // ants
+  const food=S.food.filter(f=>f.amt>0&&f.mold<.7);
+  for(const a of S.ants)antStep(a,dt,tf,food);
+  S.food=S.food.filter(f=>f.amt>0||f.mold>0.05);
+  for(const d of S.drops){d.y+=dt*(4+d.y*.02);d.life-=dt;}S.drops=S.drops.filter(d=>d.life>0);
+  if(S.t-(S._lastDraw||0)>.4){S.dirty=true;S._lastDraw=S.t;}
+}
+function antStep(a,dt,tf,food){
+  const sp=(5+S.alarm*9)*tf*(a.load?.8:1);a.leg+=dt*sp*2.2;a.timer-=dt;
+  const c=Math.round(a.x),r=Math.round(a.y);
+  // choose task
+  if(a.timer<=0&&!a.load){a.timer=3+rnd()*5;const needFood=S.carb<.5||S.prot<.3;const tunnelLen=S.dug;
+    const rr=rnd();if(food.length&&needFood&&rnd()<.4)a.task='forage';else if(rr<.5+(S.cover?.15:0))a.task='dig';else if(rr<.8)a.task='wander';else a.task='rest';}
+  // goal direction
+  let gx=0,gy=0;
+  if(S.alarm>.3){gx=Math.cos(a.h);gy=Math.sin(a.h);}
+  else if(a.load){gy=a.load==='sand'?-1:1;if(a.load==='sand'&&surfaceAir(c,r)){gx=a.x<45?-1:1;gy=-.2;}if(a.load!=='sand'){if(surfaceAir(c,r)){gx=Math.abs(44.5-a.x)>1?Math.sign(44.5-a.x):0;gy=Math.abs(44.5-a.x)<2?1:.2;}else{gx=Math.sign(S.queen.x-a.x)*.6;gy=Math.sign(S.queen.y-a.y);}} }
+  else if(a.task==='forage'&&food.length){const f=food.reduce((b,f)=>Math.abs(f.x-a.x)<Math.abs(b.x-a.x)?f:b);if(r>topRow(c)-1)gy=-1;else{gx=Math.sign(f.x-a.x);gy=.3;}
+    if(Math.abs(f.x-a.x)<2&&surfaceAir(c,r)){const bite=Math.min(f.amt,.04);f.amt-=bite;a.load=f.kind;a.task='home';f.touch=S.t;}}
+  else if(a.task==='dig'){if(surfaceAir(c,r)){gx=Math.sign(44.5-a.x)*(Math.abs(44.5-a.x)>1?1:0);gy=Math.abs(44.5-a.x)<2?1:.2;}else{gy=.7;gx=Math.cos(a.h)*.8;}}
+  else if(a.task==='rest'){if(surfaceAir(c,r)){gx=Math.abs(44.5-a.x)>1?Math.sign(44.5-a.x):0;gy=1;}else{gx=Math.sign(S.queen.x-a.x)*.5;gy=Math.sign(S.queen.y-a.y)*.5;}}
+  else{gx=Math.cos(a.h);gy=Math.sin(a.h)*.6+.1;}
+  a.h+=(rnd()-.5)*dt*4;
+  // dig attempt
+  if(a.task==='dig'&&!a.load&&S.alarm<.3&&r>=SR+2&&!surfaceAir(c,r)){const dirs=[[1,0],[-1,0],[0,1],[1,1],[-1,1],[0,-1]];const d=dirs[(rnd()*dirs.length)|0];const nc=c+d[0],nr=r+d[1];
+    if(nc>1&&nc<GW-2&&nr>2&&nr<GH-2&&S.cell[idx(nc,nr)]!==2&&nr>=topRow(nc)){const m=S.moist[idx(nc,nr)];const ease=m<.15?.25:m>.8?.3:m>.65?.7:1;
+      if(rnd()<dt*20*ease*tf*(S.cover?1.3:1)){S.cell[idx(nc,nr)]=2;S.dug++;a.load='sand';S.dirty=true;if(m<.15&&rnd()<.5){S.cell[idx(nc,nr)]=1;S.collapsed++;}}}}
+  // deliver
+  if(a.load==='sand'&&surfaceAir(c,r)&&r<topRow(c)-.5){let col=c;for(let it=0;it<3;it++){const nb=[col-1,col+1];for(const k of nb)if(k>0&&k<GW&&S.heap[k]<S.heap[col]-.8)col=k;}
+    if(Math.abs(col-45)>4&&rnd()<.5){S.heap[col]=Math.min(7,S.heap[col]+.22);a.load=null;a.task='dig';S.dirty=true;}}
+  if(a.load&&a.load!=='sand'&&Math.hypot(a.x-S.queen.x,a.y-S.queen.y)<5){if(a.load==='sugar')S.carb=Math.min(1,S.carb+.035);else S.prot=Math.min(1,S.prot+.04);a.load=null;a.task='wander';}
+  // move: pick best passable neighbor
+  let best=null,bs=-1e9;for(let k=0;k<8;k++){const an=k/8*Math.PI*2;const nc=Math.round(a.x+Math.cos(an)),nr=Math.round(a.y+Math.sin(an));if(!passable(nc,nr))continue;
+    const s=Math.cos(an)*gx+Math.sin(an)*gy+rnd()*.9-(surfaceAir(nc,nr)&&nr<topRow(nc)-2?.8:0);if(s>bs){bs=s;best=[nc,nr,an];}}
+  if(!best){// stuck (buried): dig out
+    for(const [dc,dr] of [[0,-1],[1,0],[-1,0],[0,1]]){const nc=c+dc,nr=r+dr;if(nc>0&&nc<GW&&nr>2&&nr<GH-1){S.cell[idx(nc,nr)]=2;S.dirty=true;break;}}return;}
+  const tx=best[0],ty=best[1];const dx=tx-a.x,dy=ty-a.y,dd=Math.hypot(dx,dy)||1;const mv=Math.min(dd,sp*dt);
+  const nh=Math.atan2(dy,dx);let dh=nh-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.h+=dh*Math.min(1,dt*10);
+  a.x+=dx/dd*mv;a.y+=dy/dd*mv;a.trail.push([a.x,a.y]);if(a.trail.length>5)a.trail.shift();
+}
+// ---------- actions ----------
+let audio=null,soundOn=false;
+function sfx(kind){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const t=audio.currentTime;const g=audio.createGain();g.connect(audio.destination);
+  if(kind==='tap'){const o=audio.createOscillator();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.12);o.connect(g);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2);}
+  else if(kind==='mist'){const b=audio.createBuffer(1,audio.sampleRate*.35,audio.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=audio.createBufferSource();s.buffer=b;const f=audio.createBiquadFilter();f.type='highpass';f.frequency.value=3000;s.connect(f);f.connect(g);g.gain.value=.25;s.start(t);}
+  else{const o=audio.createOscillator();o.type='sine';o.frequency.setValueAtTime(kind==='bug'?300:900,t);o.frequency.exponentialRampToValueAtTime(kind==='bug'?160:1800,t+.12);o.connect(g);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22);}}catch(e){}}
+function act(kind,x){x=clamp(x??(12+rnd()*76),3,GW-4);
+  if(kind==='sugar'){S.food.push({x,kind:'sugar',amt:1,age:0,mold:0});toast('砂糖水をたらしました');}
+  else if(kind==='bug'){S.food.push({x,kind:'bug',amt:1,age:0,mold:0});toast('小さな虫を入れました');}
+  else if(kind==='mist'){for(let c=Math.max(0,Math.round(x)-9);c<Math.min(GW,Math.round(x)+9);c++){const tr=Math.max(SR,topRow(c));for(let r=tr;r<tr+6;r++)S.moist[idx(c,r)]=Math.min(1,S.moist[idx(c,r)]+.22*(1-(r-tr)/6));}
+    for(let k=0;k<14;k++)S.drops.push({x:x+(rnd()-.5)*18,y:rnd()*30,life:2+rnd()*3});toast('霧吹きで湿らせました');}
+  else if(kind==='tap'){S.alarm=1;toast('アリがあわてて走り回ります');}
+  S.dirty=true;sfx(kind);}
+let toastT=0;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,1600);}
+// ---------- rendering ----------
+function buildSoil(){const D=sImg.data,M=S.moist;
+  for(let y=0;y<JH;y++){const gy=y/CS-.5;const r0=Math.max(0,Math.floor(gy)),r1=Math.min(GH-1,r0+1),ty=clamp(gy-r0);
+    for(let x=0;x<JW;x++){const gx=x/CS-.5;const c0=Math.max(0,Math.floor(gx)),c1=Math.min(GW-1,c0+1),tx=clamp(gx-c0);
+      const tv=(c,r)=>(r<topRow(c))?-1:(S.cell[r*GW+c]===2?1:0);
+      const v00=tv(c0,r0),v10=tv(c1,r0),v01=tv(c0,r1),v11=tv(c1,r1);
+      const air=lerp(lerp(v00<0,v10<0,tx),lerp(v01<0,v11<0,tx),ty);
+      const tn=lerp(lerp(v00>0,v10>0,tx),lerp(v01>0,v11>0,tx),ty);
+      const m=lerp(lerp(M[r0*GW+c0],M[r0*GW+c1],tx),lerp(M[r1*GW+c0],M[r1*GW+c1],tx),ty);
+      const i=(y*JW+x)*3,o=(y*JW+x)*4;const wet=1-m*.42;let R=sandRGB[i]*wet,G=sandRGB[i+1]*wet,B=sandRGB[i+2]*(wet+.03);
+      const t=clamp((tn-.32)/.36),a=clamp((air-.4)/.25);
+      if(t>0){const depth=1-y/JH*.35;const tr=58*depth,tg=36*depth,tb=20*depth;const rim=t<.55?(1-Math.abs(t-.3)/.25)*.5:0;
+        R=lerp(R,tr,t)+rim*40;G=lerp(G,tg,t)+rim*30;B=lerp(B,tb,t)+rim*14;
+        if(t>.6){const sh=clamp((tv(c0,r0-1)===0?1:0)*.35);R*=1-sh;G*=1-sh;B*=1-sh;}}
+      D[o]=R;D[o+1]=G;D[o+2]=B;D[o+3]=255*(1-a);}}
+  sctx.putImageData(sImg,0,0);S.dirty=false;}
+function drawAnt(a,sc=1.45){const px=JX+a.x*CS,py=JY+a.y*CS;cx.save();
+  for(let k=0;k<a.trail.length-1;k++){const p=a.trail[k];cx.fillStyle=`rgba(20,10,5,${.05+k*.03})`;cx.beginPath();cx.arc(JX+p[0]*CS,JY+p[1]*CS,2.4,0,7);cx.fill();}
+  cx.translate(px,py);cx.rotate(a.h);cx.scale(sc,sc);
+  cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(2,3,10,4,0,0,7);cx.fill();
+  cx.strokeStyle='#1a0d06';cx.lineWidth=1.1;cx.lineCap='round';
+  for(let i=0;i<3;i++)for(const s of [-1,1]){const sw=Math.sin(a.leg+i*2.1+(s>0?Math.PI:0))*2.2;cx.beginPath();cx.moveTo(-1+i*2.2,0);cx.lineTo(-2+i*3+sw,s*4.2);cx.lineTo(-4+i*4.4+sw,s*6.6);cx.stroke();}
+  const seg=(x,rx,ry,col)=>{const g=cx.createRadialGradient(x-rx*.3,-ry*.4,0,x,0,rx*1.2);g.addColorStop(0,'#8a4a24');g.addColorStop(.45,col);g.addColorStop(1,'#160904');cx.fillStyle=g;cx.beginPath();cx.ellipse(x,0,rx,ry,0,0,7);cx.fill();};
+  seg(-6,4.6,3.4,'#4a2210');seg(0,3.2,1.9,'#5a2a12');seg(5,2.8,2.6,'#4a2210');
+  cx.fillStyle='rgba(255,230,200,.55)';cx.beginPath();cx.ellipse(-7,-1.4,1.6,.7,0,0,7);cx.fill();
+  cx.beginPath();cx.moveTo(6.5,-1);cx.quadraticCurveTo(9,-4,11,-4.5+Math.sin(a.leg)*.8);cx.moveTo(6.5,1);cx.quadraticCurveTo(9,4,11,4.5-Math.sin(a.leg)*.8);cx.stroke();
+  if(a.load){cx.fillStyle=a.load==='sand'?'#e9c98a':a.load==='sugar'?'#ffcf6a':'#7a5a3a';cx.strokeStyle='#3a2410';cx.lineWidth=.6;cx.beginPath();cx.arc(8.6,0,1.9,0,7);cx.fill();cx.stroke();}
+  cx.restore();}
+function drawFood(f){const px=JX+f.x*CS,c=Math.round(f.x),py=JY+topRow(clamp(c,0,GW-1))*CS;const s=.45+f.amt*.55;cx.save();cx.translate(px,py);
+  if(f.kind==='sugar'){cx.fillStyle='rgba(60,30,0,.25)';cx.beginPath();cx.ellipse(1,2,16*s,4*s,0,0,7);cx.fill();const g=cx.createRadialGradient(-4*s,-6*s,1,0,-3*s,16*s);g.addColorStop(0,'#fff6d6');g.addColorStop(.35,'#f9c25a');g.addColorStop(1,'#b66d10');cx.fillStyle=g;cx.beginPath();cx.ellipse(0,-3*s,15*s,6*s,0,Math.PI,0);cx.lineTo(15*s,-1);cx.quadraticCurveTo(0,3*s,-15*s,-1);cx.fill();cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.ellipse(-5*s,-6*s,4*s,1.4*s,-.2,0,7);cx.fill();}
+  else{cx.fillStyle='rgba(30,15,0,.3)';cx.beginPath();cx.ellipse(1,2,14,3,0,0,7);cx.fill();cx.rotate(-.1);
+    const g=cx.createLinearGradient(0,-10,0,2);g.addColorStop(0,'#a8885a');g.addColorStop(1,'#4b3218');cx.fillStyle=g;cx.beginPath();cx.ellipse(-3,-4,10*s+3,4.5,0,0,7);cx.fill();cx.beginPath();cx.ellipse(8,-5,4,3.4,0,0,7);cx.fill();
+    cx.strokeStyle='#3b2610';cx.lineWidth=1.2;for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(-6+i*5,-2);cx.lineTo(-10+i*5,3);cx.stroke();}cx.beginPath();cx.moveTo(-8,-6);cx.lineTo(-16,-12);cx.stroke();
+    cx.strokeStyle='rgba(255,255,255,.35)';cx.beginPath();cx.moveTo(-9,-7);cx.lineTo(2,-7.5);cx.stroke();}
+  if(f.mold>0){for(let i=0;i<40*f.mold;i++){const an=i*2.39,rr=3+(i%7)*2;cx.fillStyle=i%3?'rgba(235,240,225,.75)':'rgba(150,190,120,.8)';cx.beginPath();cx.arc(Math.cos(an)*rr*1.4,-4+Math.sin(an)*rr*.6,1.5+f.mold*1.6,0,7);cx.fill();}}
+  cx.restore();}
+function render(){
+  if(S.dirty)buildSoil();
+  // room
+  const bg=cx.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#c9d6b8');bg.addColorStop(1,'#8a9a74');cx.fillStyle=bg;cx.fillRect(0,0,1000,700);
+  // window light
+  cx.save();cx.globalAlpha=.25;cx.fillStyle='#fffbe6';cx.beginPath();cx.moveTo(620,0);cx.lineTo(1000,0);cx.lineTo(1000,700);cx.lineTo(420,700);cx.fill();cx.restore();
+  // sill
+  cx.drawImage(wood,0,0,1000,90,0,610,1000,90);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(0,610,1000,6);
+  // shadow of farm
+  cx.fillStyle='rgba(30,25,10,.35)';cx.beginPath();cx.ellipse(500,622,440,16,0,0,7);cx.fill();
+  // frame
+  cx.save();cx.beginPath();cx.rect(70,80,860,540);cx.rect(JX,JY,JW,JH);cx.clip('evenodd');cx.drawImage(wood,0,0);
+  cx.fillStyle='rgba(255,220,170,.18)';cx.fillRect(70,80,860,8);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(70,612,860,8);cx.restore();
+  cx.strokeStyle='#2c170a';cx.lineWidth=3;cx.strokeRect(70,80,860,540);cx.strokeRect(JX,JY,JW,JH);
+  // interior air back
+  const air=cx.createLinearGradient(0,JY,0,JY+SR*CS);air.addColorStop(0,'#dfe9d4');air.addColorStop(1,'#b8c7a6');cx.fillStyle=air;cx.fillRect(JX,JY,JW,SR*CS+20);
+  cx.drawImage(soilCv,JX,JY);
+  // corpses midden
+  for(const k of S.corpses){cx.save();cx.globalAlpha=.75;drawAnt({x:k.x,y:k.y,h:k.h+1.5,leg:0,trail:[]},1.3);cx.restore();}
+  for(const f of S.food)drawFood(f);
+  // queen
+  drawAnt({x:S.queen.x,y:S.queen.y,h:Math.sin(S.t*.4)*.3,leg:S.t,trail:[]},2.4);
+  // brood
+  const nb=Math.min(24,Math.round(S.eggs+S.larvae+S.pupae));for(let i=0;i<nb;i++){const bx=JX+(40+(i%8)*1.1)*CS+(i>7?6:0),by=JY+(25.6-Math.floor(i/8)*.7)*CS;const isL=i>=Math.round(S.eggs);cx.fillStyle=isL?'#f3ead2':'#fffaf0';cx.strokeStyle='rgba(60,40,20,.5)';cx.lineWidth=.8;cx.beginPath();cx.ellipse(bx,by,isL?3.2:2,isL?2.2:1.4,.3,0,7);cx.fill();cx.stroke();}
+  for(const a of S.ants)drawAnt(a);
+  // glass reflections
+  cx.save();cx.beginPath();cx.rect(JX,JY,JW,JH);cx.clip();cx.globalCompositeOperation='screen';
+  const gl=cx.createLinearGradient(JX,JY,JX+JW,JY+JH);gl.addColorStop(0,'rgba(255,255,255,.18)');gl.addColorStop(.3,'rgba(255,255,255,0)');gl.addColorStop(.62,'rgba(255,255,255,0)');gl.addColorStop(.66,'rgba(255,255,255,.12)');gl.addColorStop(.72,'rgba(255,255,255,0)');cx.fillStyle=gl;cx.fillRect(JX,JY,JW,JH);
+  cx.globalCompositeOperation='source-over';
+  for(const d of S.drops){const px=JX+d.x*CS,py=JY+d.y;const g=cx.createRadialGradient(px-1,py-1,0,px,py,4);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(180,210,230,.15)');cx.fillStyle=g;cx.beginPath();cx.ellipse(px,py,3,3.6,0,0,7);cx.fill();}
+  if(S.cover){cx.fillStyle='rgba(12,10,14,.55)';cx.fillRect(JX,JY,JW,JH);for(let i=0;i<12;i++){const x=JX+i*70+Math.sin(S.t*.6+i)*4;const g=cx.createLinearGradient(x,0,x+70,0);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(.5,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.12)');cx.fillStyle=g;cx.fillRect(x,JY,70,JH);}}
+  cx.restore();
+  // labels
+  cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#2c170a';cx.textAlign='left';
+  cx.fillText(`${Math.floor(S.day)+1}日目  ${S.temp}℃`,JX+12,JY+22);
+  if(S.alarm>.3){cx.fillStyle='rgba(255,122,89,.9)';cx.fillText('ドン！',JX+JW-70,JY+24);}
+}
+// ---------- UI ----------
+const gdefs=[['湿り気','mAvg',v=>Math.round(v*100)+'%',v=>v,v=>v<.2||v>.8],['蜜（糖）','carb',v=>Math.round(v*100)+'%',v=>v,v=>v<.12],['たんぱく','prot',v=>Math.round(v*100)+'%',v=>v,v=>v<.05&&S.larvae>1],['働きアリ','pop',v=>v+'匹',v=>v/60,v=>v<8],['卵・幼虫','brood',v=>v+'個',v=>v/30,()=>false],['トンネル','dug',v=>(v*0.15).toFixed(1)+'cm',v=>Math.min(1,v/700),()=>false],['カビ','mold',v=>Math.round(v*100)+'%',v=>v,v=>v>.4]];
+const gEl=document.getElementById('gauges');gEl.innerHTML=gdefs.map((g,i)=>`<div class="g"><span>${g[0]}</span><div class="bar"><i id="gb${i}"></i></div><b id="gv${i}"></b></div>`).join('');
+function ui(){const vals={mAvg:S.mAvg||0,carb:S.carb,prot:S.prot,pop:S.ants.length,brood:Math.round(S.eggs+S.larvae+S.pupae),dug:S.dug,mold:S.mold};
+  gdefs.forEach((g,i)=>{const v=vals[g[1]];const b=document.getElementById('gb'+i);b.style.width=clamp(g[3](v))*100+'%';b.style.background=g[4](v)?'var(--warn)':(g[1]==='mold'?'#c9d6b8':'var(--leaf)');document.getElementById('gv'+i).textContent=g[2](v);});
+  const st=document.getElementById('status');let m='',bad=true;
+  if(!S.ants.length)m='巣にアリがいなくなりました。「はじめから」でやり直せます。';
+  else if(S.temp>=36)m='暑すぎます。弱ったアリが倒れはじめています。';
+  else if(S.temp<=11)m='寒くてアリがほとんど動けません。';
+  else if(S.mAvg<.18)m='砂が乾いてトンネルが崩れています。霧吹きを。';
+  else if(S.mAvg>.8)m='砂が湿りすぎ。泥になって掘りにくく、カビが出やすい状態です。';
+  else if(S.mold>.4)m='食べ残しにカビが生えています。取りのぞきましょう。';
+  else if(S.carb<.12)m='蜜が足りません。砂糖水を。';
+  else if(S.prot<.05&&S.larvae>1)m='幼虫が育つにはたんぱく質（小さな虫）が必要です。';
+  else if(S.alarm>.3)m='驚いて走り回っています。乾いた砂だと崩れやすくなります。';
+  else{bad=false;m=S.cover?'覆いの中は暗く静か。ガラス沿いによく掘っています。':'順調です。トンネルを掘って、砂を地表へ運び出しています。';}
+  st.textContent=m;st.classList.toggle('bad',bad);
+  document.getElementById('tempv').textContent=S.temp+'℃';}
+document.getElementById('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tool=b.dataset.tool;document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1000;act(S.tool,(x-JX)/CS);});
+document.getElementById('cover').onclick=e=>{S.cover=!S.cover;e.currentTarget.setAttribute('aria-pressed',S.cover);toast(S.cover?'黒い布をかけました（透かして見ています）':'覆いを外しました');};
+document.getElementById('clean').onclick=()=>{const n=S.food.length;S.food=S.food.filter(f=>f.age<.3&&f.mold===0);toast(n>S.food.length?'食べ残しを取りのぞきました':'取りのぞくものはありません');};
+document.getElementById('speed').onclick=e=>{S.speed=S.speed===1?6:1;e.currentTarget.setAttribute('aria-pressed',S.speed>1);};
+document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.setAttribute('aria-pressed',soundOn);e.currentTarget.textContent=soundOn?'音 オン':'音 オフ';if(soundOn)sfx('sugar');};
+document.getElementById('reset').onclick=()=>{const sp=S.speed;S=newState();S.speed=sp;S.temp=+document.getElementById('temp').value;};
+document.getElementById('temp').oninput=e=>{S.temp=+e.target.value;};
+S=newState();
+// pre-age so the farm opens mid-use
+for(let i=0;i<900;i++){step(1/10);if(i===300){act('bug',70);act('mist',30);act('mist',70);}}
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__paused){const n=S.speed;for(let i=0;i<n;i++)step(dt);}render();uiT+=dt;if(uiT>.25){ui();uiT=0;}requestAnimationFrame(loop);}
+ui();requestAnimationFrame(loop);
+window.antSim={get S(){return S},step,act,reset:()=>{S=newState();},render,ui,setPaused:p=>window.__paused=p};
+}
+</script>
+
+</body></html>

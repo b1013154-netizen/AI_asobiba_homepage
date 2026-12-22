@@ -1,0 +1,249 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜長のヨーヨー</title>
+<meta name="claude:search" content="夜の板の間で、ひもを引いてヨーヨーを投げ、回転・眠り（スリープ）・引き戻し・犬の散歩を試す物理シミュレーション。ベアリングの油の量、ひものねじれ、木製とベアリングの違いで振る舞いが変わる。吊りランプの灯りに照らされた和室の画面で、回転数や眠り時間のゲージが見られるおもちゃ遊びのページ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100d16;--ink:#f3e9d8;--dim:#b7a98f;--panel:#1b1622;--line:#3a2f3e;--acc:#e2462f;--lamp:#ffc26b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 8px max(4vw,16px,env(safe-area-inset-left,0px))}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#2a2230;color:var(--ink);text-decoration:none;border:1px solid #4a3c4a;font-weight:700;font-size:15px}
+.home:hover{background:#3a2e3e}.home svg{width:20px;height:20px}
+h1{font:800 clamp(24px,4vw,34px)/1.1 "Shippori Mincho",serif;margin:0;flex:1}
+.snd{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #4a3c4a;background:transparent;color:var(--ink);font:700 15px "Zen Maru Gothic";cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;padding:0 max(4vw,16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/5;max-height:78vh;width:100%;touch-action:none;box-shadow:0 20px 50px #0008}
+canvas{width:100%;height:100%;display:block;cursor:grab}
+.state{position:absolute;left:14px;top:12px;padding:6px 12px;border-radius:999px;background:#000a;font-weight:700;font-size:15px}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;color:#f3e9d8cc;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font:700 15px "Zen Maru Gothic";margin:0 0 10px;color:var(--dim)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button.b{min-height:48px;border-radius:12px;border:1px solid #5a4652;background:#2b2230;color:var(--ink);font:700 16px "Zen Maru Gothic";cursor:pointer}
+button.b.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid #5a4652;background:transparent;color:var(--ink);font:700 15px "Zen Maru Gothic";cursor:pointer}
+.seg button[aria-pressed=true]{background:#f3e9d8;color:#1b1622}
+.g{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bar{height:10px;border-radius:6px;background:#30273a;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffb35a,#ff6a3d)}
+.g b{text-align:right;font-variant-numeric:tabular-nums}
+label.r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.log{font-size:14px;color:var(--dim);min-height:3em}
+.rec{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}.rec b{font-size:22px;color:var(--ink);display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="top">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>夜長のヨーヨー</h1>
+ <button class="snd" id="snd" aria-pressed="false">音 オフ</button>
+</div>
+<main>
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="state" id="state">手の中</div><div class="hint" id="hint">ヨーヨーを下へはじいて投げる／画面をタップで引き戻し</div></div>
+ <div class="side">
+  <div class="card"><h2>あそぶ</h2>
+   <div class="btns">
+    <button class="b main" id="throw">投げる</button>
+    <button class="b" id="tug">くいっと引く</button>
+    <button class="b" id="dog">犬の散歩</button>
+    <button class="b" id="untwist">ひもをほどく</button>
+    <button class="b" id="oil">油をさす</button>
+    <button class="b" id="wipe">油をふき取る</button>
+   </div>
+   <label class="r" style="margin-top:10px">投げる強さ<input type="range" id="pow" min="0.4" max="1.6" step="0.05" value="1"><span id="powv">ふつう</span></label>
+  </div>
+  <div class="card"><h2>ヨーヨーの種類</h2>
+   <div class="seg" id="kind"><button data-k="wood" aria-pressed="false">木製（固定軸）</button><button data-k="bear" aria-pressed="true">ベアリング</button></div>
+  </div>
+  <div class="card"><h2>いまの様子</h2>
+   <div class="g">回転数<div class="bar"><i id="gRpm"></i></div><b id="vRpm">0</b></div>
+   <div class="g">眠り時間<div class="bar"><i id="gSl"></i></div><b id="vSl">0.0秒</b></div>
+   <div class="g">ひもねじれ<div class="bar"><i id="gTw"></i></div><b id="vTw">0%</b></div>
+   <div class="g">軸の油<div class="bar"><i id="gOil"></i></div><b id="vOil">0%</b></div>
+   <div class="log" id="log">油はほどほどに。乾くと眠りが短く、さしすぎるとひもが軸に引っかかって勝手に戻ります。</div>
+   <div class="rec"><span>最長の眠り<b id="rSl">0.0秒</b></span><span>引き戻し成功<b id="rOk">0回</b></span><span>犬の散歩<b id="rDog">0m</b></span></div>
+  </div>
+ </div>
+</main>
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+// ---------- physics
+const G=9.8,L=0.95;
+const KIND={wood:{name:'木製',R:.028,r:.0045,Ik:.42,mu0:.9,grab:.55,e:.8},bear:{name:'ベアリング',R:.03,r:.006,Ik:.62,mu0:.035,grab:0,e:.6}};
+const S={kind:'bear',mode:'hand',s:0,v:0,w:0,oil:.45,twist:0,sleep:0,x:0,dogx:0,best:0,ok:0,dogd:0,msg:'',spinA:0,tangleT:0,ht:0};
+const say=m=>{S.msg=m;$('log').textContent=m};
+function K(){return KIND[S.kind]}
+function aEff(){const k=K();const r=k.r+ (L-S.s)*0.0009; return {a:G/(1+k.Ik*k.R*k.R/(r*r)),r}}
+function mu(){const k=K();if(S.kind==='wood')return k.mu0; const d=1-S.oil; return k.mu0+0.55*d*d*d+0.9*Math.max(0,S.oil-.8)}
+function grabP(){ // probability-ish strength that string catches by itself
+ if(S.kind==='wood')return 1; return Math.max(0,(S.oil-.78)*4)}
+function throwY(p){if(S.mode==='tangle'){say('ひもがからまっています。「ひもをほどく」を押してください。');snd('zip');return}
+ if(S.mode!=='hand')return; S.mode='down';S.s=0.01;S.v=0.8+1.4*p;const {r}=aEff();S.w=S.v/r;S.sleep=0;S.twist=Math.min(1.2,S.twist+0.085+0.04*p);
+ snd('throw');say('投げました。ひもがほどけながら回転が上がっていきます。');
+ if(S.twist>1){S.mode='tangle';S.tangleT=0;S.s=L*0.55;S.v=0;S.w*=.2;say('ひもがねじれすぎて、からまりました！ 投げるたびに同じ向きにねじれがたまります。');snd('zip')}}
+function tug(){if(S.mode==='sleep'||S.mode==='dog'){const need=S.kind==='wood'?18:60;
+  if(S.w<need){say(`回転が足りません（${Math.round(rpm())}rpm）。ひもが軸をつかめず、ぶら下がったままです。`);S.mode='dangle';snd('thud');return}
+  const {a,r}=aEff();S.v=-Math.min(r*S.w*0.95,7);S.mode='up';if(S.mode==='dog')S.dogx=S.dogx;snd('snap');say('くいっ！ ひもが軸をつかんで巻き上がります。');}
+ else if(S.mode==='down'){S.v+=0.6;snd('snap');say('落ちていく途中で引くと、勢いを足せます。')}
+ else if(S.mode==='dangle'||S.mode==='hand'){} }
+function walkDog(){if(S.mode!=='sleep'){say('犬の散歩は、ヨーヨーが下で眠っているときにできます。');return}
+ if(S.w<40){say('回転が弱すぎて、床に置くとすぐ止まってしまいます。');S.mode='dangle';return}
+ S.mode='dog';S.dogx=0;snd('thud');say('床に下ろすと、回転の勢いで前へ転がります。床との摩擦で回転がどんどん減ります。')}
+function untwist(){if(S.mode!=='hand'&&S.mode!=='tangle'&&S.mode!=='dangle'){say('ヨーヨーが手元か、ぶら下がっているときにほどけます。');return}
+ S.mode='untwist';S.ht=0;say('ヨーヨーを垂らして、ねじれをほどいています…');}
+function oil(d){S.oil=Math.max(0,Math.min(1,S.oil+d));snd('drip');
+ say(S.oil>.8?'油が多すぎ：粘りでひもが軸に引っかかり、眠らずに勝手に戻りやすくなります。':S.oil<.15?'軸がからから：摩擦が大きく、眠りがすぐ終わります。':'ちょうどいい油の量です。長く眠るはず。')}
+function rpm(){return S.w*60/(2*Math.PI)}
+function step(dt){const k=K();S.spinA+=S.w*dt;
+ if(S.mode==='down'){const {a,r}=aEff();S.v+=a*dt;S.s+=S.v*dt;S.w=Math.max(S.w,S.v/r);
+  if(S.s>=L){S.s=L;const g=grabP();
+   if(S.kind==='wood'||g>0.5){S.v=-Math.abs(S.v)*(S.kind==='wood'?k.e:0.5+g*.2);S.mode='up';snd('snap');
+     say(S.kind==='wood'?'木製の固定軸はひもが軸をつかむので、下で跳ね返って戻ってきます。':'油が多すぎて、眠らずにひもが軸をつかんでしまいました。')}
+   else{S.mode='sleep';S.sleep=0;S.v=0;snd('click');say('下で眠っています（スリープ）。回転しているうちに「くいっと引く」で戻せます。')}}}
+ else if(S.mode==='up'){const {a,r}=aEff();S.v+=a*dt;S.s+=S.v*dt;S.w=Math.abs(S.v)/r;
+  if(S.mode==='up'&&S.dogx>0.01){S.dogx=Math.max(0,S.dogx-1.5*dt)}
+  if(S.s<=0.04){S.s=0;S.mode='hand';S.v=0;S.w*=.2;S.ok++;snd('catch');say('パシッ！ 手に戻りました。');}
+  else if(S.v>0){S.mode='down';say('勢いが足りず、途中で止まって落ちていきます。')}}
+ else if(S.mode==='sleep'){const m=mu();S.w-= ((0.04+0.6*m)*S.w+4+60*m)*dt*(S.kind==='wood'?3:1);S.sleep+=dt;S.oil=Math.max(0,S.oil-0.0015*dt);
+  if(S.sleep>S.best)S.best=S.sleep;
+  if(grabP()>0&&Math.random()<grabP()*dt*3){S.v=-Math.min(aEff().r*S.w*.8,5);S.mode='up';say('油の粘りでひもが勝手に引っかかり、戻り始めました。');snd('snap')}
+  if(S.w<=8){S.w=0;S.mode='dangle';snd('thud');say(`回転が止まりました。眠り ${S.sleep.toFixed(1)} 秒。`)}}
+ else if(S.mode==='dog'){S.w-=(S.w*0.55+30)*dt;const vx=k.R*S.w*.1;S.dogx+=vx*dt;S.dogd=Math.max(S.dogd,S.dogx);S.sleep+=dt;
+  if(S.w<=12){S.w=0;S.mode='dangle';snd('thud');say(`犬が止まりました。${S.dogx.toFixed(2)}m 進みました。`)}}
+ else if(S.mode==='dangle'){S.s=L;S.w*=Math.exp(-3*dt)}
+ else if(S.mode==='untwist'){S.ht+=dt;S.s=Math.min(L*.8,S.s+1.2*dt);S.twist=Math.max(0,S.twist-0.45*dt);S.w=-25;
+  if(S.twist<=0){S.mode='hand';S.s=0;S.w=0;say('ねじれがほどけました。');snd('catch')}}
+ else if(S.mode==='tangle'){S.tangleT+=dt;S.w*=Math.exp(-4*dt)}
+ if(S.mode!=='dog'&&S.mode!=='up')S.dogx=Math.max(0,S.dogx-2*dt);
+}
+window.sim={S,step,throwY,tug,walkDog,untwist,oil,rpm,setKind:k=>{S.kind=k},run:(sec)=>{for(let i=0;i<sec*240;i++)step(1/240)}};
+
+// ---------- textures
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function noiseTex(w,h,seed,fn){const c=mk(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);let a=seed;const r=()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296};
+ const n=16,grid=[...Array(n*n)].map(r);const vn=(x,y)=>{const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const q=(i,j)=>grid[((j%n+n)%n)*n+((i%n+n)%n)];return (q(x0,y0)*(1-sx)+q(x0+1,y0)*sx)*(1-sy)+(q(x0,y0+1)*(1-sx)+q(x0+1,y0+1)*sx)*sy};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [R,Gc,B]=fn(x,y,vn,r);const i=(y*w+x)*4;im.data[i]=R;im.data[i+1]=Gc;im.data[i+2]=B;im.data[i+3]=255}g.putImageData(im,0,0);return c}
+const floorT=noiseTex(512,256,3,(x,y,vn,r)=>{const g=vn(x/64*2,y/256*16)*.5+vn(x/4,y/48)*.3+r()*.2;const ring=Math.sin((y/256*24+g*2.5)*Math.PI)*.5+.5;const v=55+ring*18+g*30;return [v*1.25,v*.82,v*.55]});
+const washi=noiseTex(256,256,9,(x,y,vn,r)=>{const f=vn(x/16,y/16)*.5+vn(x/4,y/4)*.3+r()*.2;const v=200+f*45;return [v,v*.96,v*.86]});
+const plaster=noiseTex(256,256,21,(x,y,vn,r)=>{const f=vn(x/32,y/32)*.6+r()*.4;const v=70+f*30;return [v*.9,v*.78,v*.72]});
+const pF=cx.createPattern(floorT,'repeat'),pW=cx.createPattern(washi,'repeat'),pP=cx.createPattern(plaster,'repeat');
+
+// ---------- render
+let W=0,H=0,dpr=1;function resize(){dpr=Math.min(2,devicePixelRatio||1);const b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const trail=[];
+function draw(t){if(!W)return;const floorY=H*.86,handX=W*.5,handY=H*.13;const px=(H*.86-handY-30)/L; // pixels per meter
+ // wall
+ cx.fillStyle=pP;cx.fillRect(0,0,W,floorY);
+ // shoji
+ const sx=W*.08,sw=W*.84,sy=H*.08,sh=floorY-sy-H*.05;cx.fillStyle=pW;cx.fillRect(sx,sy,sw,sh);
+ const moon=cx.createRadialGradient(sx+sw*.78,sy+sh*.25,10,sx+sw*.78,sy+sh*.25,sw*.6);moon.addColorStop(0,'rgba(170,190,255,.25)');moon.addColorStop(1,'rgba(20,20,60,.55)');cx.fillStyle=moon;cx.fillRect(sx,sy,sw,sh);
+ // bamboo shadow on shoji
+ cx.save();cx.beginPath();cx.rect(sx,sy,sw,sh);cx.clip();cx.fillStyle='rgba(20,25,40,.28)';for(let i=0;i<5;i++){const bx=sx+sw*(.55+i*.09)+Math.sin(t*.5+i)*3;cx.fillRect(bx,sy,6,sh);for(let j=0;j<6;j++){cx.save();cx.translate(bx+3,sy+sh*(.1+j*.15));cx.rotate(-.6+Math.sin(t*.8+i+j)*.08+(j%2)*1.1);cx.beginPath();cx.ellipse(18,0,22,5,0,0,7);cx.fill();cx.restore()}}cx.restore();
+ cx.strokeStyle='#3b2618';cx.lineWidth=5;cx.strokeRect(sx,sy,sw,sh);cx.lineWidth=2.5;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(sx+sw*i/4,sy);cx.lineTo(sx+sw*i/4,sy+sh);cx.stroke()}for(let j=1;j<5;j++){cx.beginPath();cx.moveTo(sx,sy+sh*j/5);cx.lineTo(sx+sw,sy+sh*j/5);cx.stroke()}
+ // floor
+ cx.save();cx.translate(-(S.dogx>0.3?(S.dogx-0.3)*px:0)%512,floorY);cx.fillStyle=pF;cx.fillRect(0,0,W+512,H-floorY);cx.restore();
+ const fg=cx.createLinearGradient(0,floorY,0,H);fg.addColorStop(0,'rgba(0,0,0,.35)');fg.addColorStop(1,'rgba(0,0,0,.05)');cx.fillStyle=fg;cx.fillRect(0,floorY,W,H-floorY);
+ cx.fillStyle='#2a1a10';cx.fillRect(0,floorY-6,W,8);
+ // yo-yo pos
+ const k=K();const Rp=Math.max(24,k.R*px*2);let yx=handX,yy=handY+30+S.s*px;
+ const sway=(S.mode==='sleep'?Math.sin(t*2.2)*4:0);yx+=sway;
+ if(S.mode==='dog'||(S.mode==='dangle'&&S.dogx>0)||(S.mode==='up'&&S.dogx>0)){yx=handX+Math.min(S.dogx,0.3)*px;yy=Math.min(yy,floorY-Rp)}
+ if(S.mode==='dog')yy=floorY-Rp;
+ if(S.mode==='tangle')yy=handY+30+L*.45*px+Math.sin(S.tangleT*6)*4*Math.exp(-S.tangleT);
+ // lamp light (cone)
+ const lx=W*.5,ly=H*.02;cx.save();cx.globalCompositeOperation='lighter';const lg=cx.createRadialGradient(lx,ly+40,10,lx,ly+40,H*.95);lg.addColorStop(0,'rgba(255,190,110,.42)');lg.addColorStop(.4,'rgba(255,160,80,.12)');lg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=lg;cx.fillRect(0,0,W,H);cx.restore();
+ // contact shadow
+ const hgt=Math.max(0,floorY-(yy+Rp));const sa=Math.max(.08,.55-hgt/H*1.2);cx.fillStyle=`rgba(0,0,0,${sa})`;cx.beginPath();cx.ellipse(yx+hgt*.12,floorY+2,Rp*(1+hgt/H*1.5),Rp*.25,0,0,7);cx.fill();
+ // lamp body
+ cx.strokeStyle='#222';cx.lineWidth=2;cx.beginPath();cx.moveTo(lx,0);cx.lineTo(lx,ly+10);cx.stroke();
+ const sg=cx.createLinearGradient(lx-50,0,lx+50,0);sg.addColorStop(0,'#c77b35');sg.addColorStop(.5,'#ffd79a');sg.addColorStop(1,'#a15a22');cx.fillStyle=sg;cx.beginPath();cx.moveTo(lx-20,ly+10);cx.quadraticCurveTo(lx-60,ly+30,lx-62,ly+52);cx.lineTo(lx+62,ly+52);cx.quadraticCurveTo(lx+60,ly+30,lx+20,ly+10);cx.fill();
+ cx.save();cx.globalCompositeOperation='lighter';const bl=cx.createRadialGradient(lx,ly+54,2,lx,ly+54,70);bl.addColorStop(0,'rgba(255,240,200,.9)');bl.addColorStop(1,'rgba(255,200,120,0)');cx.fillStyle=bl;cx.fillRect(lx-80,ly,160,140);cx.restore();
+ // string
+ const twist=S.twist;cx.lineWidth=2.2;const sx0=handX+6,sy0=handY+16;
+ const midx=(sx0+yx)/2+(S.mode==='down'||S.mode==='up'?0:sway*.5),midy=(sy0+yy)/2;
+ cx.strokeStyle='#efe6d2';cx.beginPath();cx.moveTo(sx0,sy0);
+ if(S.mode==='tangle'){for(let i=0;i<=40;i++){const q=i/40;cx.lineTo(lerp(sx0,yx,q)+Math.sin(q*30)*10*Math.sin(q*Math.PI),lerp(sy0,yy,q))}}
+ else cx.quadraticCurveTo(midx,midy,yx,yy-Rp*.1);cx.stroke();
+ if(twist>.05&&S.mode!=='hand'){cx.strokeStyle=`rgba(120,60,40,${Math.min(.9,twist)})`;cx.setLineDash([3,6-Math.min(4,twist*4)]);cx.lineDashOffset=-S.spinA*.2;cx.beginPath();cx.moveTo(sx0,sy0);cx.quadraticCurveTo(midx,midy,yx,yy);cx.stroke();cx.setLineDash([])}
+ if(S.mode==='tangle'){cx.fillStyle='#efe6d2';cx.beginPath();cx.arc(lerp(sx0,yx,.5),lerp(sy0,yy,.5),9,0,7);cx.fill()}
+ // trail (motion blur)
+ trail.push([yx,yy]);if(trail.length>6)trail.shift();
+ if(S.mode==='down'||S.mode==='up'||S.mode==='dog'){trail.forEach(([x,y],i)=>{cx.globalAlpha=i/trail.length*.25;yoyo(x,y,Rp,t,true)});cx.globalAlpha=1}
+ yoyo(yx,yy,Rp,t,false);
+ // hand
+ hand(handX,handY);
+ function lerp(a,b,q){return a+(b-a)*q}
+}
+function yoyo(x,y,R,t,ghost){const k=K();const wood=S.kind==='wood';
+ cx.save();cx.translate(x,y);
+ // body
+ const g=cx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R*1.05);
+ if(wood){g.addColorStop(0,'#ffd9a8');g.addColorStop(.5,'#c9874a');g.addColorStop(1,'#5a3214')}else{g.addColorStop(0,'#ffb4a0');g.addColorStop(.45,'#e2462f');g.addColorStop(1,'#5a0f0a')}
+ cx.fillStyle=g;cx.beginPath();cx.arc(0,0,R,0,7);cx.fill();
+ if(!ghost){
+  // rotating pattern / blur
+  const a=S.spinA,blur=Math.min(1,Math.abs(S.w)/150);
+  cx.save();cx.rotate(a);for(let i=0;i<3;i++){cx.rotate(Math.PI*2/3);cx.fillStyle=wood?`rgba(80,40,10,${.55*(1-blur)})`:`rgba(255,240,220,${.7*(1-blur)})`;cx.beginPath();cx.ellipse(R*.55,0,R*.18,R*.09,0,0,7);cx.fill()}cx.restore();
+  if(blur>.05){cx.strokeStyle=wood?`rgba(90,50,20,${blur*.5})`:`rgba(255,230,210,${blur*.55})`;cx.lineWidth=R*.18;cx.beginPath();cx.arc(0,0,R*.55,0,7);cx.stroke()}
+  // rim + hub
+  cx.strokeStyle=wood?'rgba(255,230,190,.5)':'rgba(255,255,255,.45)';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,R-2,Math.PI*1.05,Math.PI*1.7);cx.stroke();
+  const hg=cx.createRadialGradient(-R*.08,-R*.08,1,0,0,R*.28);hg.addColorStop(0,'#fff');hg.addColorStop(.5,wood?'#e0b080':'#c8ccd2');hg.addColorStop(1,wood?'#6a3a14':'#4a4e55');cx.fillStyle=hg;cx.beginPath();cx.arc(0,0,R*.26,0,7);cx.fill();
+  // specular
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(-R*.42,-R*.48,R*.22,R*.1,-.7,0,7);cx.fill();
+  // shadow side
+  cx.save();cx.beginPath();cx.arc(0,0,R,0,7);cx.clip();cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.arc(R*.35,R*.35,R,0,7);cx.fill();cx.restore();
+ }
+ cx.restore()}
+function hand(x,y){cx.save();cx.translate(x,y);
+ const g=cx.createLinearGradient(-30,-40,30,30);g.addColorStop(0,'#f2c9a0');g.addColorStop(1,'#a8704a');cx.fillStyle=g;
+ cx.beginPath();cx.moveTo(-34,-60);cx.quadraticCurveTo(-40,-10,-22,8);cx.quadraticCurveTo(-4,22,14,14);cx.quadraticCurveTo(34,4,30,-20);cx.quadraticCurveTo(28,-50,20,-60);cx.closePath();cx.fill();
+ // fingers
+ cx.fillStyle='#d89c74';for(let i=0;i<3;i++){cx.beginPath();cx.ellipse(-16+i*14,12,6,12,0,0,7);cx.fill()}
+ cx.strokeStyle='rgba(80,40,20,.4)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-10,-10);cx.quadraticCurveTo(0,0,12,-8);cx.stroke();
+ // sleeve
+ cx.fillStyle='#2d3a5a';cx.fillRect(-40,-110,78,56);cx.fillStyle='rgba(255,255,255,.08)';cx.fillRect(-40,-110,20,56);
+ // ring loop
+ cx.strokeStyle='#efe6d2';cx.lineWidth=2.4;cx.beginPath();cx.arc(6,14,6,0,7);cx.stroke();
+ cx.restore()}
+
+// ---------- UI
+const stateName={hand:'手の中',down:'落ちていく',up:'巻き上がる',sleep:'眠っている（スリープ）',dog:'犬の散歩中',dangle:'止まってぶら下がり',tangle:'からまった！',untwist:'ねじれをほどき中'};
+function ui(){$('state').textContent=stateName[S.mode];const r=Math.abs(rpm());$('vRpm').textContent=Math.round(r);$('gRpm').style.width=Math.min(100,r/40)+'%';
+ $('vSl').textContent=S.sleep.toFixed(1)+'秒';$('gSl').style.width=Math.min(100,S.sleep*6)+'%';$('vTw').textContent=Math.round(S.twist*100)+'%';$('gTw').style.width=Math.min(100,S.twist*100)+'%';$('gTw').style.background=S.twist>.75?'#e2462f':'';
+ $('vOil').textContent=Math.round(S.oil*100)+'%';$('gOil').style.width=S.oil*100+'%';
+ $('rSl').textContent=S.best.toFixed(1)+'秒';$('rOk').textContent=S.ok+'回';$('rDog').textContent=S.dogd.toFixed(2)+'m';
+ $('throw').disabled=S.mode!=='hand';$('dog').disabled=S.mode!=='sleep';$('tug').disabled=!['sleep','dog','down'].includes(S.mode);
+ document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.kind))}
+const pw=$('pow');const powName=v=>v<.7?'弱め':v>1.25?'強め':'ふつう';pw.oninput=()=>$('powv').textContent=powName(+pw.value);
+$('throw').onclick=()=>throwY(+pw.value);$('tug').onclick=tug;$('dog').onclick=walkDog;$('untwist').onclick=untwist;$('oil').onclick=()=>oil(.15);$('wipe').onclick=()=>oil(-.2);
+document.querySelectorAll('#kind button').forEach(b=>b.onclick=()=>{if(S.mode!=='hand'){say('種類を替えるのは、ヨーヨーが手の中にあるときだけです。');return}S.kind=b.dataset.k;say(S.kind==='wood'?'木製の固定軸：ひもが軸に直接巻きつくので、眠らずにすぐ戻ってきます。':'ベアリング：軸受けが回るので、下で長く眠らせられます。')});
+// pointer: drag down to throw, tap to tug
+let pd=null;cv.addEventListener('pointerdown',e=>{pd={y:e.clientY,t:performance.now()};cv.setPointerCapture(e.pointerId);ensureAudio()});
+cv.addEventListener('pointerup',e=>{if(!pd)return;const dy=e.clientY-pd.y,dt=(performance.now()-pd.t)/1000;
+ if(dy>25&&S.mode==='hand'){const sp=Math.min(1.6,Math.max(.4,dy/Math.max(dt,.05)/900));throwY(sp)}else if(Math.abs(dy)<20){if(['sleep','dog','down'].includes(S.mode))tug();else if(S.mode==='hand')say('ヨーヨーを下へはじくように動かすと投げられます。')}pd=null});
+// ---------- audio
+let AC=null,on=false,whir=null;
+function ensureAudio(){}
+$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'音 オン':'音 オフ';$('snd').setAttribute('aria-pressed',on);
+ if(on&&!AC){try{AC=new AudioContext();const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=4;const g=AC.createGain();g.gain.value=0;n.connect(bp).connect(g).connect(AC.destination);n.start();whir={bp,g}}catch(e){}}};
+function snd(k){if(!on||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g).connect(AC.destination);
+ const P={throw:[300,120,.12,'triangle'],snap:[900,400,.08,'square'],catch:[1500,600,.06,'square'],click:[2000,1200,.03,'square'],thud:[120,50,.18,'sine'],zip:[200,900,.3,'sawtooth'],drip:[1200,500,.12,'sine']}[k]||[500,500,.05,'sine'];
+ o.type=P[3];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+P[2]+.05);o.start(t);o.stop(t+P[2]+.08)}catch(e){}}
+// ---------- loop
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const n=4;for(let i=0;i<n;i++)step(dt/n);draw(now/1000);ui();
+ if(whir){const r=Math.abs(S.w);whir.bp.frequency.value=200+r*6;whir.g.gain.value=on?Math.min(.09,r/1500):0}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.drawFrame=t=>{draw(t);ui()};
+}
+</script>
+
+</body></html>

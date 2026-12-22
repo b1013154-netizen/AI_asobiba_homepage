@@ -1,0 +1,477 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>雨夜の窓</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: 全画面の夜の窓。左上に戻る・題、右上に計器、下に道具の帯。夜の一枚絵として単一テーマ */
+:root{
+  --ink:#0b0f18;--glass:#141b29;--panel:rgba(14,18,28,.62);--line:rgba(196,206,226,.16);
+  --fg:#e9e4d8;--mute:#9aa3b5;--amber:#f0b46a;--rain:#8fb7e6;--warn:#e8846a;
+  --f-disp:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-ui:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-ui);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none}
+#stage{position:fixed;inset:0}
+#gl,#frame{position:absolute;inset:0;width:100%;height:100%;display:block}
+#frame{pointer-events:none}
+.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:3}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:13px;font-weight:500;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:44px;box-sizing:border-box}
+.home:hover{border-color:rgba(240,180,106,.6)}
+.home:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.home svg{width:18px;height:18px;stroke:var(--amber)}
+.ttl{margin-top:10px;font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,5vw,40px);letter-spacing:.12em;text-shadow:0 2px 18px rgba(0,0,0,.7);line-height:1.1}
+.ttl small{display:block;font-family:var(--f-ui);font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--mute);margin-top:6px}
+.meters{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);min-width:0;width:min(240px,46vw);box-sizing:border-box}
+.meters h2{margin:0 0 8px;font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--mute)}
+.row{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px;font-size:12px}
+.row dt{color:var(--mute)}.row dd{margin:0;text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;color:var(--fg)}
+.bar{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#9fc4ee,#e9f2ff);width:0}
+.bar.dew i{background:linear-gradient(90deg,#f0b46a,#e8846a)}
+.status{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--fg);min-height:3em}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));z-index:3;background:linear-gradient(to top,rgba(8,10,16,.88),rgba(8,10,16,.55) 70%,rgba(8,10,16,0));}
+.dock-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.sl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
+.sl output{font-family:var(--f-num);color:var(--fg);font-size:12px;min-width:5.5em;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--rain) var(--p,40%),rgba(255,255,255,.14) var(--p,40%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-8.5px;background:radial-gradient(circle at 35% 30%,#fff,#bcd3ee 45%,#5d7fa8);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-track{height:3px;background:rgba(255,255,255,.14)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:0;background:#cfe0f5}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.tb{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font-family:var(--f-ui);font-size:13px;font-weight:500;border-radius:12px;padding:9px 13px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:background .2s,border-color .2s}
+.tb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tb[aria-pressed=true]{background:rgba(240,180,106,.16);border-color:rgba(240,180,106,.7);color:#ffe2bb}
+.tb.tool[aria-pressed=true]{background:rgba(143,183,230,.16);border-color:rgba(143,183,230,.75);color:#e3efff}
+.sep{flex:1 1 0}
+.hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--f-disp);font-size:clamp(15px,3.6vw,20px);letter-spacing:.14em;color:rgba(240,234,220,.86);text-shadow:0 2px 16px rgba(0,0,0,.9);pointer-events:none;transition:opacity 1.2s;z-index:2;text-align:center;white-space:nowrap}
+@media (max-width:640px){.dock-in{grid-template-columns:1fr}.meters{padding:10px 11px}.row{font-size:11px}.status{font-size:11.5px}.tb{padding:8px 10px;font-size:12px}.sep{display:none}}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+
+<div id="stage"><canvas id="gl"></canvas><canvas id="frame"></canvas></div>
+<div class="top">
+  <div>
+    <a class="home" href="/" target="_blank" rel="noopener" aria-label="AIの遊び場へ戻る">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+    <div class="ttl">雨夜の窓<small>雨粒と、ガラスの曇り</small></div>
+  </div>
+  <section class="meters" aria-label="窓の状態">
+    <h2>窓の状態</h2>
+    <dl class="row">
+      <dt>雨量</dt><dd id="mRain">—</dd>
+      <dt>ガラス温度</dt><dd id="mGlass">—</dd>
+      <dt>室内の湿度</dt><dd id="mRh">—</dd>
+      <dt>室内の露点</dt><dd id="mDew">—</dd>
+      <div class="bar dew"><i id="bDew"></i></div>
+      <dt>曇り</dt><dd id="mFog">—</dd>
+      <div class="bar"><i id="bFog"></i></div>
+      <dt>外側の滴</dt><dd id="mDrops">—</dd>
+      <dt>流れ落ちた滴</dt><dd id="mSlid">—</dd>
+    </dl>
+    <div class="status" id="status" aria-live="polite">雨が窓をたたいている。</div>
+  </section>
+</div>
+<div class="hint" id="hint">曇ったら、指でなぞって</div>
+<div class="dock">
+  <div class="dock-in">
+    <label class="sl" for="rain">雨<input id="rain" type="range" min="0" max="100" value="45"><output id="oRain">本降り</output></label>
+    <label class="sl" for="wind">風<input id="wind" type="range" min="-100" max="100" value="15"><output id="oWind">弱い西風</output></label>
+    <div class="tools" role="group" aria-label="道具">
+      <button class="tb tool" id="tWipe" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7s-5-1.5-6.5-4L3.8 12.6a1.4 1.4 0 0 1 2.3-1.6L9 14"/></svg>指でなぞる</button>
+      <button class="tb tool" id="tBreath" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 17h7"/></svg>息をかける</button>
+      <span class="sep"></span>
+      <button class="tb" id="kettle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 10h12l-1 9H7z"/><path d="M9 10a3 3 0 0 1 6 0"/><path d="M18 12l3-2"/><path d="M10 6c0-1 1-1 1-2M13 6c0-1 1-1 1-2"/></svg>やかん</button>
+      <button class="tb" id="heater" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 6v12M12 6v12M16 6v12"/></svg>暖房</button>
+      <button class="tb" id="coat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/></svg>撥水コート</button>
+      <button class="tb" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="sndl">音：オフ</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+// ================= 物理パラメータ =================
+const OUT_T=8;            // 外気温 ℃
+const ROOM_T=22;          // 室温 ℃
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+// マグヌス式：露点
+function dewPoint(T,RH){const a=17.62,b=243.12;const g=Math.log(Math.max(RH,1)/100)+a*T/(b+T);return b*g/(a-g)}
+
+const S={ // シミュレーション状態（外から読める）
+  rain:0.45,wind:0.15,coat:false,heater:false,kettle:false,
+  rh:52,glassT:12,dew:11.7,fog:0,drops:[],inner:[],slid:0,innerSlid:0,t:0,
+  lightning:0,flashT:-9,thunderQ:[]
+};
+let W=0,H=0,SC=1,PX=1; // CSS幅高・描画スケール
+// ---------- 曇りの格子（ガラス内側）
+const CELL=8;let FC=0,FR=0,fog=null,film=null;
+function initFog(){FC=Math.ceil(W/CELL)+1;FR=Math.ceil(H/CELL)+1;const of=fog,oc=fcOld,orr=frOld;fog=new Float32Array(FC*FR);film=new Float32Array(FC*FR);FV=new Float32Array(FC*FR);for(let i=0;i<FV.length;i++)FV[i]=0.3+Math.pow(Math.random(),2)*1.4;fcOld=FC;frOld=FR}
+let fcOld=0,frOld=0,FV=null;
+const fi=(x,y)=>{const c=clamp(Math.floor(x/CELL),0,FC-1),r=clamp(Math.floor(y/CELL),0,FR-1);return r*FC+c};
+
+// ---------- 外側の滴
+// 半径 r(px)。すべり出す半径は撥水で小さくなる（接触角が大きく、ピン止めが弱い）
+const slideR=()=>S.coat?3.2:5.4;
+function spawnDrop(x,y,r){S.drops.push({x,y,r,vx:0,vy:0,slide:false,trail:0,wob:Math.random()*6.28,born:S.t})}
+// 空間ハッシュで合体
+function mergeDrops(){
+  const g=new Map(),cs=16;const D=S.drops;
+  for(let i=0;i<D.length;i++){const d=D[i];if(d.dead)continue;const k=((d.x/cs)|0)+','+((d.y/cs)|0);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(i)}
+  for(let i=0;i<D.length;i++){const d=D[i];if(d.dead)continue;const cx=(d.x/cs)|0,cy=(d.y/cs)|0;
+    for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const a=g.get((cx+ox)+','+(cy+oy));if(!a)continue;
+      for(const j of a){if(j===i)continue;const e=D[j];if(e.dead||d.dead)continue;const dx=e.x-d.x,dy=e.y-d.y;const rr=(d.r+e.r)*0.82;
+        if(dx*dx+dy*dy<rr*rr){const big=d.r>=e.r||d.slide?d:e,sm=big===d?e:d;
+          const m1=big.r*big.r,m2=sm.r*sm.r;big.x=(big.x*m1+sm.x*m2)/(m1+m2)*0.4+big.x*0.6;big.y=(big.y*m1+sm.y*m2)/(m1+m2)*0.4+big.y*0.6;
+          big.r=Math.sqrt(m1+m2);sm.dead=true;}}}}
+  S.drops=D.filter(d=>!d.dead);
+}
+function stepOuter(dt){
+  const rate=S.rain*S.rain*260+S.rain*40; // 1秒あたりの着滴数（画面あたり）
+  const area=W*H/(1000*700);let n=rate*area*dt;while(n>0){if(Math.random()<n){const big=Math.random()<0.12+S.rain*0.2;
+      const r=(big?2.4+Math.random()*2.8:0.7+Math.random()*1.5)*(S.coat?0.85:1);spawnDrop(Math.random()*W,Math.random()*H*1.02-10,r)}n-=1}
+  const sr=slideR();const wind=S.wind;
+  for(const d of S.drops){
+    if(!d.slide&&d.r>sr+Math.random()*0.6){d.slide=true;d.vy=10;}
+    if(d.slide){
+      // 重力から付着力を引いた加速。大きいほど速く、小さくなると止まる
+      const exc=d.r-sr*0.82;if(exc<=0){d.slide=false;d.vy=0;d.vx=0;continue}
+      const acc=exc*(S.coat?90:55);d.vy+=acc*dt;d.vy*=Math.pow(S.coat?0.6:0.25,dt);d.vy=Math.min(d.vy,S.coat?620:420);
+      d.wob+=dt*(2+Math.random()*3);d.vx=wind*d.vy*0.8+Math.sin(d.wob)*d.vy*0.08;
+      const oy=d.y;d.x+=d.vx*dt;d.y+=d.vy*dt;
+      // 通り道に小さな滴を残す（撥水なら残りにくい）
+      d.trail+=d.y-oy;const step=S.coat?26:9;
+      while(d.trail>step){d.trail-=step;if(Math.random()<(S.coat?0.25:0.85)){const rr=Math.min(d.r*0.28,0.6+Math.random()*1.0);d.r=Math.sqrt(Math.max(0.1,d.r*d.r-rr*rr));
+          S.drops.push({x:d.x+(Math.random()-.5)*d.r*0.6,y:d.y-d.r*0.9,r:rr,vx:0,vy:0,slide:false,trail:0,wob:0,born:S.t})}}
+      if(d.y-d.r>H+4){d.dead=true;S.slid++}
+    }else{
+      // 雨がやむと小さな滴から蒸発する
+      if(S.rain<0.05)d.r-=dt*0.02*(S.heater?2:1);
+      if(d.r<0.35)d.dead=true;
+    }
+  }
+  mergeDrops();
+}
+// ---------- 内側（曇り）
+function stepFog(dt){
+  // 室内湿度：やかんで上がり、止めると換気で戻る
+  const target=S.kettle?88:50;S.rh+=(target-S.rh)*dt*(S.kettle?0.05:0.03);
+  // ガラス温度：外気と室温の間。暖房で温まり、雨と風で冷える
+  const k=0.34+(S.heater?0.44:0)-S.rain*0.05-Math.abs(S.wind)*0.06;
+  const gT=lerp(OUT_T,ROOM_T,clamp(k,0.05,0.95));S.glassT+=(gT-S.glassT)*dt*0.12;
+  S.dew=dewPoint(ROOM_T,S.rh);
+  const diff=S.dew-S.glassT; // ＋で結露
+  const grow=diff>0?diff*0.035:diff*0.05; // 1秒あたり
+  let sum=0;
+  for(let i=0;i<fog.length;i++){
+    let v=fog[i];
+    v+=grow*dt*(diff>0?(0.6+0.4*(1-v)):1);
+    if(v>1){film[i]+=(diff>0?diff*0.0026*dt*FV[i]:0);v=1}
+    if(diff<0)film[i]=Math.max(0,film[i]+diff*0.01*dt);
+    fog[i]=v<0?0:v;sum+=fog[i];
+  }
+  S.fog=sum/fog.length;
+  // 水分がたまったところから、内側の滴が垂れる
+  for(let tries=0;tries<6;tries++){const i=(Math.random()*fog.length)|0;if(film[i]>1){film[i]=0;const x=(i%FC)*CELL+CELL/2,y=((i/FC)|0)*CELL;S.inner.push({x,y,r:2.2+Math.random()*1.6,vy:0,wob:Math.random()*6})}}
+  for(const d of S.inner){d.vy=Math.min(d.vy+60*dt,70+d.r*18);d.wob+=dt*2;const ox=d.x;d.x+=Math.sin(d.wob)*4*dt;d.y+=d.vy*dt;
+    // 通った跡の曇りを流す
+    const r=Math.ceil(d.r*1.6/CELL);const c0=Math.floor(d.x/CELL),r0=Math.floor(d.y/CELL);
+    for(let a=-r;a<=r;a++){const c=c0+a;if(c<0||c>=FC||r0<0||r0>=FR)continue;const j=r0*FC+c;fog[j]*=a===0?0.05:0.4;d.r=Math.min(4.5,d.r+film[j]*0.4);film[j]=0}
+    if(d.y>H+8){d.dead=true;S.innerSlid++}}
+  S.inner=S.inner.filter(d=>!d.dead);
+}
+// 指でぬぐう：曇りを取り、押しのけた水を縁にためる
+function wipe(x0,y0,x1,y1,rad){
+  const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/3));let moved=0;
+  for(let s=0;s<=n;s++){const x=lerp(x0,x1,s/n),y=lerp(y0,y1,s/n);const rc=Math.ceil((rad+CELL)/CELL);const c0=Math.floor(x/CELL),r0=Math.floor(y/CELL);
+    for(let a=-rc;a<=rc;a++)for(let b=-rc;b<=rc;b++){const c=c0+a,r=r0+b;if(c<0||r<0||c>=FC||r>=FR)continue;const dd=Math.hypot(c*CELL+CELL/2-x,r*CELL+CELL/2-y);const j=r*FC+c;
+      if(dd<rad){moved+=fog[j];fog[j]=0;film[j]=0}else if(dd<rad+CELL*1.2){film[j]+=0.03*fog[j]}}}
+  return moved;
+}
+function breathe(x,y,dt){
+  // 吐く息（37℃・湿度ほぼ100%）がガラスで冷えて一気に曇る
+  const rad=46+Math.min(60,breathHold*50);const rc=Math.ceil(rad/CELL);const c0=Math.floor(x/CELL),r0=Math.floor(y/CELL);
+  const strength=S.glassT<30?1:0;
+  for(let a=-rc;a<=rc;a++)for(let b=-rc;b<=rc;b++){const c=c0+a,r=r0+b;if(c<0||r<0||c>=FC||r>=FR)continue;const dd=Math.hypot(a*CELL,b*CELL)/rad;if(dd>1)continue;
+    const j=r*FC+c;fog[j]=Math.min(1,fog[j]+dt*2.4*(1-dd*dd)*strength+0.0)}
+  S.rh=Math.min(95,S.rh+dt*0.4);
+}
+let breathHold=0;
+// ---------- 雷（土砂降りのときだけ）
+function stepSky(dt){
+  if(S.rain>0.78&&Math.random()<dt*0.05*(S.rain-0.7)*10){S.flashT=S.t;const dist=0.6+Math.random()*3.4;S.thunderQ.push({at:S.t+dist,amp:1.2-dist*0.22});lastFlashX=Math.random()}
+  S.lightning=Math.max(0,1-(S.t-S.flashT)/0.35)*(0.6+0.4*Math.sin((S.t-S.flashT)*60));
+  for(const q of S.thunderQ)if(!q.done&&S.t>=q.at){q.done=true;audio.thunder(q.amp)}
+  S.thunderQ=S.thunderQ.filter(q=>!q.done);
+}
+let lastFlashX=0.5;
+function step(dt){S.t+=dt;stepOuter(dt);stepFog(dt);stepSky(dt)}
+
+// ================= 描画 =================
+const gl=document.getElementById('gl'),fr=document.getElementById('frame');
+const g=gl.getContext('webgl',{premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
+const city=document.createElement('canvas'),cc=city.getContext('2d');
+const blur=document.createElement('canvas'),bc=blur.getContext('2d');
+const dropC=document.createElement('canvas'),dc=dropC.getContext('2d');
+const fogC=document.createElement('canvas'),fcx=fogC.getContext('2d');
+let cityStatic=null;
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+// 周期ノイズ
+function noiseTex(size,oct,seed){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const im=x.createImageData(size,size);const acc=new Float32Array(size*size);let amp=1,tot=0;
+  for(let o=0;o<oct;o++){const n=4<<o;const gr=[];for(let i=0;i<n*n;i++)gr.push(rnd(i*3.7+seed*17+o*101));
+    for(let y=0;y<size;y++)for(let xx=0;xx<size;xx++){const fx=xx/size*n,fy=y/size*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      const a=gr[(y0%n)*n+x0%n],b=gr[(y0%n)*n+(x0+1)%n],c2=gr[((y0+1)%n)*n+x0%n],d=gr[((y0+1)%n)*n+(x0+1)%n];acc[y*size+xx]+=amp*lerp(lerp(a,b,sx),lerp(c2,d,sx),sy)}
+    tot+=amp;amp*=0.55}
+  for(let i=0;i<size*size;i++){const v=acc[i]/tot*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}x.putImageData(im,0,0);return c}
+const NZ=noiseTex(256,6,3);
+// 木目
+function woodTex(){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');const im=x.createImageData(512,128);const nd=NZ.getContext('2d').getImageData(0,0,256,256).data;
+  for(let y=0;y<128;y++)for(let xx=0;xx<512;xx++){const n=nd[((y*2)%256*256+(xx%256))*4]/255;const ring=Math.sin(y*0.22+n*7+Math.sin(xx*0.01)*2)*0.5+0.5;const k=0.45+0.35*ring+0.25*n;
+    const i=(y*512+xx)*4;im.data[i]=86*k+18;im.data[i+1]=52*k+10;im.data[i+2]=30*k+6;im.data[i+3]=255}x.putImageData(im,0,0);return c}
+const WOOD=woodTex();
+
+// 夜の街（窓の向こう）を描く。静的な建物は一度だけ
+function buildCity(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const horizon=h*0.62;
+  // 遠景のビル
+  for(let layer=0;layer<3;layer++){const n=10+layer*5;const base=horizon+layer*h*0.05;const shade=[34,24,14][layer];
+    for(let i=0;i<n;i++){const bw=w*(0.05+rnd(i+layer*50)*0.1),bx=rnd(i*3+layer*9)*w*1.1-w*0.05,bh=h*(0.18+rnd(i*7+layer)*0.42)*(1-layer*0.18);
+      const gr=x.createLinearGradient(0,base-bh,0,base);gr.addColorStop(0,`rgb(${shade+8},${shade+12},${shade+24})`);gr.addColorStop(1,`rgb(${shade},${shade+3},${shade+10})`);x.fillStyle=gr;x.fillRect(bx,base-bh,bw,bh+h);
+      // 窓明かり
+      const cols=Math.max(2,Math.floor(bw/(9-layer*2))),rows=Math.floor(bh/(12-layer*2));
+      for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const s=rnd(i*131+r*17+k*7+layer*999);if(s<0.55)continue;const warm=rnd(s*91)>0.35;
+        x.fillStyle=warm?`rgba(255,${190+rnd(s*3)*40|0},${110+rnd(s*5)*50|0},${0.35+rnd(s*7)*0.55})`:`rgba(170,210,255,${0.25+rnd(s*7)*0.4})`;
+        x.fillRect(bx+3+k*(bw-6)/cols,base-bh+6+r*(bh-8)/rows,(bw-6)/cols*0.55,(bh-8)/rows*0.45)}}}
+  // 道路
+  const rg=x.createLinearGradient(0,horizon+h*0.12,0,h);rg.addColorStop(0,'#141821');rg.addColorStop(1,'#07080c');x.fillStyle=rg;x.fillRect(0,horizon+h*0.12,w,h);
+  return c;
+}
+function drawCity(t){
+  const w=city.width,h=city.height;const horizon=h*0.62;
+  const sky=cc.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#0a0e1a');sky.addColorStop(0.7,'#1c2338');sky.addColorStop(1,'#3a3040');
+  cc.fillStyle=sky;cc.fillRect(0,0,w,h);
+  // 街あかりで低い雲が照らされる
+  const glow=cc.createRadialGradient(w*0.5,horizon,10,w*0.5,horizon,w*0.9);glow.addColorStop(0,'rgba(255,150,90,.28)');glow.addColorStop(1,'rgba(255,150,90,0)');cc.fillStyle=glow;cc.fillRect(0,0,w,h);
+  cc.drawImage(cityStatic,0,0);
+  // ネオン
+  const neon=[[0.18,0.48,'255,60,120'],[0.72,0.44,'80,220,255'],[0.55,0.58,'255,180,60']];
+  neon.forEach((n,i)=>{const fl=(i===0&&Math.sin(t*13)>0.85)?0.2:1;const x=n[0]*w,y=n[1]*h;const gg=cc.createRadialGradient(x,y,1,x,y,w*0.07);gg.addColorStop(0,`rgba(${n[2]},${0.95*fl})`);gg.addColorStop(0.25,`rgba(${n[2]},${0.4*fl})`);gg.addColorStop(1,`rgba(${n[2]},0)`);cc.fillStyle=gg;cc.fillRect(x-w*0.08,y-w*0.08,w*0.16,w*0.16);
+    cc.fillStyle=`rgba(${n[2]},${fl})`;cc.fillRect(x-w*0.03,y-2,w*0.06,4)});
+  // 信号（青→黄→赤）
+  const ph=(t%14);const sig=ph<7?'60,255,170':ph<9?'255,200,60':'255,60,50';const sx=w*0.86,sy=horizon+h*0.06;
+  const sg=cc.createRadialGradient(sx,sy,0,sx,sy,w*0.05);sg.addColorStop(0,`rgba(${sig},1)`);sg.addColorStop(1,`rgba(${sig},0)`);cc.fillStyle=sg;cc.fillRect(sx-w*0.05,sy-w*0.05,w*0.1,w*0.1);
+  // 車のライト（停まる信号に合わせて流れる）
+  const go=ph<8.5;for(let i=0;i<7;i++){const dir=i%2?1:-1;const sp=(0.06+rnd(i)*0.05)*(go?1:0.15);let px=((rnd(i*9)+t*sp*dir)%1+1)%1;const y=horizon+h*(0.15+(i%2)*0.07);const x=px*w*1.3-w*0.15;
+    const col=dir>0?'255,70,50':'255,245,220';for(const off of [-1,1]){const gg=cc.createRadialGradient(x+off*w*0.012,y,0,x+off*w*0.012,y,w*0.035);gg.addColorStop(0,`rgba(${col},.95)`);gg.addColorStop(1,`rgba(${col},0)`);cc.fillStyle=gg;cc.fillRect(x-w*0.06,y-w*0.04,w*0.12,w*0.08)}
+    // 濡れた路面の映り込み
+    const rf=cc.createLinearGradient(0,y,0,y+h*0.18);rf.addColorStop(0,`rgba(${col},.25)`);rf.addColorStop(1,`rgba(${col},0)`);cc.fillStyle=rf;cc.fillRect(x-w*0.02,y,w*0.04,h*0.18)}
+  // 航空障害灯
+  if((t%1.6)<0.25){const ax=w*0.33,ay=horizon-h*0.36;const ag=cc.createRadialGradient(ax,ay,0,ax,ay,w*0.02);ag.addColorStop(0,'rgba(255,60,40,1)');ag.addColorStop(1,'rgba(255,60,40,0)');cc.fillStyle=ag;cc.fillRect(ax-w*0.02,ay-w*0.02,w*0.04,w*0.04)}
+  // 雨すじ（外の雨）
+  cc.strokeStyle=`rgba(200,215,240,${0.05+S.rain*0.12})`;cc.lineWidth=1;cc.beginPath();const nr=(S.rain*140)|0;for(let i=0;i<nr;i++){const x=((rnd(i)*w+t*S.wind*300+rnd(i*3)*999)%w+w)%w,y=((rnd(i*5)*h+t*(700+rnd(i)*300))%h);cc.moveTo(x,y);cc.lineTo(x+S.wind*14,y+18)}cc.stroke();
+  // 稲光
+  if(S.lightning>0){cc.fillStyle=`rgba(200,215,255,${S.lightning*0.55})`;cc.fillRect(0,0,w,h)}
+  // ぼかした版
+  bc.filter='blur('+Math.max(2,blur.width/90)+'px)';bc.drawImage(city,0,0,blur.width,blur.height);bc.filter='none';
+}
+// 滴のスプライト：法線をRG、厚みをB、被覆をAに
+function dropSprite(stretch){const s=64;const c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d');const im=x.createImageData(s,s);
+  for(let y=0;y<s;y++)for(let xx=0;xx<s;xx++){let nx=(xx+.5)/s*2-1,ny=(y+.5)/s*2-1;ny=ny<0?ny*stretch:ny; // 上が細長い（流れるとき）
+    const d2=nx*nx+ny*ny;const i=(y*s+xx)*4;if(d2>=1){im.data[i+3]=0;continue}const z=Math.sqrt(1-d2);
+    im.data[i]=(nx*0.5+0.5)*255;im.data[i+1]=(ny*0.5+0.5)*255;im.data[i+2]=z*255;im.data[i+3]=clamp((1-Math.sqrt(d2))*14)*255}
+  x.putImageData(im,0,0);return c}
+const SPR=[dropSprite(1),dropSprite(0.62)];
+function drawDrops(){
+  dc.clearRect(0,0,dropC.width,dropC.height);
+  const VIS=1.75*clamp(Math.min(W,H)/650,0.85,1.5);for(const d of S.drops){const r=d.r*PX*VIS;const sp=d.slide?SPR[1]:SPR[0];const hR=d.slide?r*1.35:r*(S.coat?1:1.06);
+    dc.drawImage(sp,(d.x*PX-r),(d.y*PX-hR*(d.slide?1.2:1)),r*2,hR*2)}
+}
+function drawFogTex(){
+  const im=fogImg;for(let i=0;i<fog.length;i++){const v=fog[i];im.data[i*4]=v*255;im.data[i*4+1]=Math.min(255,film[i]*255);im.data[i*4+2]=0;im.data[i*4+3]=255}
+  // 内側の滴も曇り面に描く（Bに入れる）
+  for(const d of S.inner){const c=Math.floor(d.x/CELL),r=Math.floor(d.y/CELL);if(c>=0&&c<FC&&r>=0&&r<FR){im.data[(r*FC+c)*4+2]=255}}
+  fcx.putImageData(im,0,0);
+}
+let fogImg=null;
+// 窓枠（木）と窓台
+function drawFrame(){
+  const x=fr.getContext('2d');fr.width=W*PX;fr.height=H*PX;x.scale(PX,PX);
+  const t=Math.max(14,Math.min(W,H)*0.035);const mid=W>700?W*0.5:-999;
+  const wood=x.createPattern(WOOD,'repeat');
+  const bar=(px,py,pw,ph,vert)=>{x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();x.translate(px,py);if(vert){x.rotate(Math.PI/2);x.translate(0,-pw)}x.fillStyle=wood;x.fillRect(0,0,vert?ph:pw,vert?pw:ph);x.restore();
+    const g2=vert?x.createLinearGradient(px,0,px+pw,0):x.createLinearGradient(0,py,0,py+ph);g2.addColorStop(0,'rgba(255,220,170,.22)');g2.addColorStop(0.4,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g2;x.fillRect(px,py,pw,ph)};
+  // 内側への影
+  const sh=(px,py,pw,ph)=>{x.fillStyle='rgba(0,0,0,.35)';x.fillRect(px,py,pw,ph)};
+  bar(0,0,W,t*0.9,false);bar(0,0,t,H,true);bar(W-t,0,t,H,true);
+  if(mid>0){bar(mid-t*0.5,0,t,H,true);sh(mid+t*0.5,0,6,H)}
+  sh(t,t*0.9,W-2*t,8);sh(t,0,6,H);
+  // 窓台
+  const sillH=Math.max(18,H*0.035);bar(0,H-sillH,W,sillH,false);
+  const lip=x.createLinearGradient(0,H-sillH,0,H-sillH+4);lip.addColorStop(0,'rgba(255,230,190,.5)');lip.addColorStop(1,'rgba(255,230,190,0)');x.fillStyle=lip;x.fillRect(0,H-sillH,W,4);
+}
+// ---------- WebGL
+const VS=`attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;uv.y=1.0-uv.y;gl_Position=vec4(p,0,1);}`;
+const FS=`precision mediump float;varying vec2 uv;
+uniform sampler2D uCity,uBlur,uDrop,uFog,uNz;uniform vec2 uRes,uFogRes;uniform float uT,uLight,uWarm,uCoat;
+void main(){
+  vec4 d=texture2D(uDrop,uv);
+  vec3 back=texture2D(uBlur,uv).rgb;
+  // 滴：レンズとして向こうの景色を上下さかさまに、くっきり映す
+  vec3 col=back;
+  if(d.a>0.01){
+    vec2 n=d.rg*2.0-1.0;float z=d.b;
+    vec2 ruv=uv-n*vec2(0.055,0.055*uRes.x/uRes.y)*(1.0+uCoat*0.4);
+    vec3 refr=texture2D(uCity,ruv).rgb*1.45+vec3(0.03,0.035,0.05);
+    float edge=smoothstep(0.7,0.99,length(n));
+    refr*=mix(1.0,0.5,edge);
+    vec3 L=normalize(vec3(-0.35,-0.55,0.75));vec3 N=normalize(vec3(n.x,n.y,z+0.15));
+    float spec=pow(max(dot(reflect(-L,N),vec3(0,0,1)),0.0),28.0)*1.4;
+    float rim=smoothstep(0.75,1.0,length(n))*0.25;
+    refr+=spec*vec3(1.0,0.97,0.9)*1.3+rim*vec3(0.7,0.8,1.0)*0.4;
+    col=mix(back,refr,d.a);
+    // 滴の下の影（接地影）
+  }
+  // ガラス内側の曇り：細かい結露の白
+  vec2 px=1.0/uFogRes;vec4 f=texture2D(uFog,uv)*0.4+(texture2D(uFog,uv+vec2(px.x,0))+texture2D(uFog,uv-vec2(px.x,0))+texture2D(uFog,uv+vec2(0,px.y))+texture2D(uFog,uv-vec2(0,px.y)))*0.15;
+  float fog=f.r;float nz=texture2D(uNz,uv*uRes/420.0).r;
+  float fd=smoothstep(0.0,1.0,fog*(0.85+nz*0.3));
+  vec3 frost=texture2D(uBlur,uv+vec2(nz-0.5)*0.01).rgb*0.55+vec3(0.20,0.22,0.27)+vec3(0.10,0.07,0.04)*uWarm;
+  frost+=(nz-0.5)*0.05;
+  col=mix(col,frost,fd*0.92);
+  // 内側の滴の流れ跡（濃い水膜）
+  col+=f.b*vec3(0.05,0.06,0.08);
+  // 室内の照り返し（右下の電灯）
+  vec2 lp=vec2(0.86,0.92);float lr=length((uv-lp)*vec2(uRes.x/uRes.y,1.0));
+  col+=vec3(1.0,0.62,0.30)*0.16*exp(-lr*3.2)*(1.0+uWarm*0.5);
+  col+=vec3(0.75,0.82,1.0)*uLight*0.25;
+  // 周辺減光
+  float v=smoothstep(1.25,0.35,length((uv-0.5)*vec2(1.0,1.15)));col*=mix(0.62,1.0,v);
+  gl_FragColor=vec4(col,1.0);
+}`;
+function sh(type,src){const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(s));return s}
+const prog=g.createProgram();g.attachShader(prog,sh(g.VERTEX_SHADER,VS));g.attachShader(prog,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(prog);g.useProgram(prog);
+const buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+const loc=g.getAttribLocation(prog,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+function mkTex(unit,name){const t=g.createTexture();g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,name==='uNz'?g.REPEAT:g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,name==='uNz'?g.REPEAT:g.CLAMP_TO_EDGE);g.uniform1i(g.getUniformLocation(prog,name),unit);return{t,unit}}
+const T={city:mkTex(0,'uCity'),blur:mkTex(1,'uBlur'),drop:mkTex(2,'uDrop'),fog:mkTex(3,'uFog'),nz:mkTex(4,'uNz')};
+function up(tx,src){g.activeTexture(g.TEXTURE0+tx.unit);g.bindTexture(g.TEXTURE_2D,tx.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src)}
+const U={res:g.getUniformLocation(prog,'uRes'),fres:g.getUniformLocation(prog,'uFogRes'),t:g.getUniformLocation(prog,'uT'),light:g.getUniformLocation(prog,'uLight'),warm:g.getUniformLocation(prog,'uWarm'),coat:g.getUniformLocation(prog,'uCoat')};
+// NZ は 2の累乗なので REPEAT 可
+up(T.nz,NZ);
+
+function resize(){
+  W=innerWidth;H=innerHeight;PX=Math.min(devicePixelRatio||1,1.5);
+  gl.width=Math.round(W*PX);gl.height=Math.round(H*PX);g.viewport(0,0,gl.width,gl.height);
+  city.width=Math.round(W*PX*0.5);city.height=Math.round(H*PX*0.5);blur.width=Math.max(64,city.width>>2);blur.height=Math.max(64,city.height>>2);
+  cityStatic=buildCity(city.width,city.height);
+  dropC.width=gl.width;dropC.height=gl.height;
+  const oldF=fog,oldFC=FC,oldFR=FR,oldFilm=film;initFog();
+  if(oldF){for(let r=0;r<Math.min(FR,oldFR);r++)for(let c=0;c<Math.min(FC,oldFC);c++){fog[r*FC+c]=oldF[r*oldFC+c];film[r*FC+c]=oldFilm[r*oldFC+c]}}
+  fogC.width=FC;fogC.height=FR;fogImg=fcx.createImageData(FC,FR);
+  drawFrame();
+  S.drops=S.drops.filter(d=>d.x<W&&d.y<H);
+}
+function render(){
+  drawCity(S.t);drawDrops();drawFogTex();
+  up(T.city,city);up(T.blur,blur);up(T.drop,dropC);up(T.fog,fogC);
+  g.uniform2f(U.res,gl.width,gl.height);g.uniform2f(U.fres,FC*0.9,FR*0.9);g.uniform1f(U.t,S.t);g.uniform1f(U.light,S.lightning);g.uniform1f(U.warm,S.heater?1:0);g.uniform1f(U.coat,S.coat?1:0);
+  g.drawArrays(g.TRIANGLE_STRIP,0,4);
+}
+
+// ================= 音 =================
+const audio=(()=>{let ac=null,on=false,master,rainG,rainF,tickG,windG,windF,squeakG,squeakF,breathG,boilG;
+  function noiseBuf(sec){const b=ac.createBuffer(1,ac.sampleRate*sec,ac.sampleRate);const d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+0.02*w)/1.02;d[i]=w*0.6+l*3}return b}
+  function loop(buf){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s}
+  function init(){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.8;master.connect(ac.destination);
+    const nb=noiseBuf(4);
+    rainF=ac.createBiquadFilter();rainF.type='bandpass';rainF.frequency.value=2200;rainF.Q.value=0.4;rainG=ac.createGain();rainG.gain.value=0;loop(nb).connect(rainF);rainF.connect(rainG);rainG.connect(master);
+    windF=ac.createBiquadFilter();windF.type='lowpass';windF.frequency.value=400;windG=ac.createGain();windG.gain.value=0;loop(nb).connect(windF);windF.connect(windG);windG.connect(master);
+    squeakF=ac.createBiquadFilter();squeakF.type='bandpass';squeakF.frequency.value=1800;squeakF.Q.value=8;squeakG=ac.createGain();squeakG.gain.value=0;loop(nb).connect(squeakF);squeakF.connect(squeakG);squeakG.connect(master);
+    const bf=ac.createBiquadFilter();bf.type='lowpass';bf.frequency.value=900;breathG=ac.createGain();breathG.gain.value=0;loop(nb).connect(bf);bf.connect(breathG);breathG.connect(master);
+    const kf=ac.createBiquadFilter();kf.type='bandpass';kf.frequency.value=3400;kf.Q.value=3;boilG=ac.createGain();boilG.gain.value=0;loop(nb).connect(kf);kf.connect(boilG);boilG.connect(master);
+    tickG=ac.createGain();tickG.gain.value=0.5;tickG.connect(master);}
+  function tick(){if(!on)return;const t=ac.currentTime;const o=ac.createOscillator();const gg=ac.createGain();o.type='sine';o.frequency.setValueAtTime(2400+Math.random()*2600,t);o.frequency.exponentialRampToValueAtTime(900,t+0.03);
+    gg.gain.setValueAtTime(0.0001,t);gg.gain.exponentialRampToValueAtTime(0.03+Math.random()*0.05,t+0.002);gg.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(gg);gg.connect(tickG);o.start(t);o.stop(t+0.06)}
+  function thunder(amp){if(!on)return;const t=ac.currentTime;const s=ac.createBufferSource();s.buffer=noiseBuf(5);const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(70,t+4);
+    const gg=ac.createGain();gg.gain.setValueAtTime(0.0001,t);gg.gain.exponentialRampToValueAtTime(Math.max(0.05,amp)*0.9,t+0.08);gg.gain.exponentialRampToValueAtTime(0.0001,t+4.5);s.connect(f);f.connect(gg);gg.connect(master);s.start(t)}
+  function update(dt){if(!on)return;const t=ac.currentTime;rainG.gain.setTargetAtTime(S.rain*0.22,t,0.2);rainF.frequency.setTargetAtTime(1500+S.rain*2000,t,0.3);
+    windG.gain.setTargetAtTime(Math.abs(S.wind)*0.25,t,0.4);windF.frequency.setTargetAtTime(250+Math.abs(S.wind)*500+Math.sin(S.t*0.7)*120,t,0.5);
+    boilG.gain.setTargetAtTime(S.kettle?0.025:0,t,0.8);
+    const n=S.rain*S.rain*40*dt;if(Math.random()<n)tick()}
+  return{toggle(){if(!ac)init();on=!on;if(on)ac.resume();master.gain.setTargetAtTime(on?0.8:0,ac.currentTime,0.1);return on},
+    squeak(v){if(!on)return;squeakG.gain.setTargetAtTime(Math.min(0.12,v*0.004),ac.currentTime,0.03);squeakF.frequency.setTargetAtTime(1400+v*20,ac.currentTime,0.05)},
+    breath(v){if(!on)return;breathG.gain.setTargetAtTime(v?0.18:0,ac.currentTime,0.08)},thunder,update,get on(){return on}};
+})();
+
+// ================= 操作 =================
+const $=id=>document.getElementById(id);
+let tool='wipe';
+function setTool(t){tool=t;$('tWipe').setAttribute('aria-pressed',t==='wipe');$('tBreath').setAttribute('aria-pressed',t==='breath')}
+$('tWipe').onclick=()=>setTool('wipe');$('tBreath').onclick=()=>setTool('breath');
+const tog=(id,key,cb)=>{$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key]);cb&&cb()}};
+tog('kettle','kettle');tog('heater','heater');tog('coat','coat');
+$('snd').onclick=()=>{const on=audio.toggle();$('snd').setAttribute('aria-pressed',on);$('sndl').textContent=on?'音：オン':'音：オフ'};
+const rainNames=[[0.02,'やんでいる'],[0.2,'霧雨'],[0.4,'小雨'],[0.65,'本降り'],[0.85,'強い雨'],[1.01,'土砂降り']];
+function setRain(v){S.rain=v;$('rain').value=Math.round(v*100);$('rain').style.setProperty('--p',v*100+'%');$('oRain').textContent=rainNames.find(r=>v<r[0])[1]}
+function setWind(v){S.wind=v;$('wind').value=Math.round(v*100);$('wind').style.setProperty('--p',(v*50+50)+'%');const a=Math.abs(v);$('oWind').textContent=a<0.08?'無風':(a<0.4?'弱い':a<0.75?'強い':'暴風')+(a<0.08?'':v>0?'西風':'東風')}
+$('rain').oninput=e=>setRain(e.target.value/100);$('wind').oninput=e=>setWind(e.target.value/100);
+let pdown=false,lx=0,ly=0,lt=0,px=0,py=0;
+gl.addEventListener('pointerdown',e=>{pdown=true;lx=px=e.clientX;ly=py=e.clientY;lt=performance.now();gl.setPointerCapture(e.pointerId);breathHold=0;if(tool==='breath')audio.breath(1);$('hint').style.opacity=0});
+gl.addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!pdown||tool!=='wipe')return;const now=performance.now();const sp=Math.hypot(px-lx,py-ly)/Math.max(1,now-lt)*1000;
+  const moved=wipe(lx,ly,px,py,14);audio.squeak(moved>0.5?sp*0.06:0);lx=px;ly=py;lt=now});
+const up_=()=>{pdown=false;audio.squeak(0);audio.breath(0)};gl.addEventListener('pointerup',up_);gl.addEventListener('pointercancel',up_);
+gl.style.cursor='crosshair';
+
+// ================= 状態表示 =================
+let msgT=0,lastMsg='';
+function status(){
+  const d=S.dew-S.glassT;let m;
+  if(S.lightning>0.2||S.thunderQ.length)m='稲光。光ってから音が届くまでの秒数で、雷までの距離がわかる。';
+  else if(S.inner.length>0&&S.fog>0.4)m='曇りにたまった水が、すじになって流れ落ちていく。';
+  else if(S.fog>0.75)m='ガラスが真っ白に曇った。指でなぞって外をのぞこう。';
+  else if(d>0.5)m=`ガラス（${S.glassT.toFixed(1)}℃）が露点より冷たい。内側が曇っていく。`;
+  else if(S.fog>0.05&&d<0)m=S.heater?'暖房でガラスが温まり、曇りが引いていく。':'露点より温かいので、曇りは少しずつ消えていく。';
+  else if(S.rain<0.03)m=S.drops.length?'雨がやんだ。残った滴が小さいものから乾いていく。':'窓はすっかり乾いた。';
+  else if(S.drops.some(x=>x.slide))m=S.coat?'撥水コートで、小さな滴のうちにころころ転がり落ちる。':'重くなった滴が、小さな滴を集めながら流れ落ちる。';
+  else m='小さな滴がくっつき合い、少しずつ大きくなる。';
+  if(m!==lastMsg&&S.t-msgT>1.6){$('status').textContent=m;lastMsg=m;msgT=S.t}
+}
+function meters(){
+  $('mRain').textContent=(S.rain*S.rain*50+S.rain*2).toFixed(1)+' mm/h';$('mGlass').textContent=S.glassT.toFixed(1)+' ℃';
+  $('mDew').textContent=S.dew.toFixed(1)+' ℃';$('mRh').textContent=Math.round(S.rh)+' %';$('bDew').style.width=clamp((S.dew-S.glassT+6)/12)*100+'%';
+  $('mFog').textContent=Math.round(S.fog*100)+' %';$('bFog').style.width=S.fog*100+'%';
+  $('mDrops').textContent=S.drops.length+' 粒';$('mSlid').textContent=(S.slid+S.innerSlid)+' 粒';
+}
+
+// ================= ループ =================
+let last=performance.now(),acc=0,frameN=0;
+function loopFn(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(pdown&&tool==='breath'){breathHold+=dt;breathe(px,py,dt)}
+  step(dt);audio.update(dt);render();
+  if((frameN++&7)===0){meters();status()}
+  requestAnimationFrame(loopFn)}
+addEventListener('resize',resize);
+resize();setRain(0.45);setWind(0.15);
+// 最初から景色が出来上がった状態にする（数十秒ぶん先に進めておく）
+S.glassT=12.4;S.rh=58;for(let i=0;i<300;i++)step(1/15);
+for(let i=0;i<fog.length;i++){const y=Math.floor(i/FC)*CELL;fog[i]=clamp((y/H-0.55)*1.4)*0.9}
+requestAnimationFrame(loopFn);
+
+// テスト用に公開
+window.sim={S,step,setRain,setWind,wipe,breathe:(x,y,dt)=>{breathHold=0.5;breathe(x,y,dt)},render,
+  fogAt:(x,y)=>fog[fi(x,y)],set:(k,v)=>{S[k]=v;const id={kettle:'kettle',heater:'heater',coat:'coat'}[k];if(id)$(id).setAttribute('aria-pressed',v)},
+  resetFog:()=>{fog.fill(0);film.fill(0)},clearDrops:()=>{S.drops=[]}};
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜の焚火</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 夜の野営地。画面全体が焚火の舞台、操作はガラス調の下部ツールバーに集約 */
+  --night: #06080c;
+  --glass: rgba(18, 20, 26, .62);
+  --line: rgba(255, 255, 255, .1);
+  --ink: #f1e9dc;
+  --muted: #9a9284;
+  --ember: #ff8a3d;
+  --air: #7cc7ff;
+  --warn: #ff5d5d;
+  --display: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--night); color: var(--ink); font-family: var(--body); overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#gl { mix-blend-mode: screen; pointer-events: none; }
+#fx { cursor: pointer; touch-action: none; }
+
+.top { position: fixed; top: 0; left: 0; right: 0; padding: 22px clamp(16px, 4vw, 32px); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(24px, 4.4vw, 36px); letter-spacing: .14em; margin: 0; }
+.home { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; padding: 7px 14px 7px 11px; font-size: 13px; color: var(--ink); text-decoration: none; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: auto; transition: border-color .2s, background .2s; }
+.home:hover { border-color: rgba(255,138,61,.6); background: rgba(255,138,61,.14); }
+.home:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.home svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.status { margin: 6px 0 0; font-size: 14px; color: var(--muted); letter-spacing: .04em; min-height: 1.6em; transition: color .3s; }
+.status.warn { color: var(--warn); font-weight: 700; }
+.status.good { color: #ffc98a; }
+.gauges { display: grid; gap: 8px; min-width: 170px; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: auto; }
+.g { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width .2s linear; }
+#b-heat { background: linear-gradient(90deg, #ff5a1f, #ffd27a); }
+#b-air { background: linear-gradient(90deg, #3b82f6, var(--air)); }
+#b-ember { background: linear-gradient(90deg, #8b1e0f, #ff6a2b); }
+.counts { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; font-variant-numeric: tabular-nums; }
+.counts b { color: var(--ink); font-weight: 700; }
+
+.tools { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: var(--glass); border: 1px solid var(--line); border-radius: 22px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.tools button { appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink); font: 500 12px/1.2 var(--body); display: grid; justify-items: center; gap: 5px; padding: 10px 12px; min-width: 84px; white-space: nowrap; border-radius: 16px; cursor: pointer; transition: background .2s, border-color .2s, transform .1s; touch-action: none; }
+.tools button:hover { background: rgba(255,255,255,.06); }
+.tools button:active, .tools button.on { background: rgba(255,138,61,.16); border-color: rgba(255,138,61,.5); transform: scale(.97); }
+.tools button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.tools svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tools .sep { width: 1px; background: var(--line); margin: 6px 2px; }
+.hint { position: fixed; left: 0; right: 0; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px); text-align: center; font-size: 13px; color: var(--muted); letter-spacing: .08em; pointer-events: none; }
+.toast { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: .12em; color: var(--ink); text-shadow: 0 2px 30px rgba(0,0,0,.8); opacity: 0; transition: opacity .5s; pointer-events: none; text-align: center; }
+.toast.show { opacity: 1; }
+@media (max-width: 560px) {
+  .top { flex-direction: column; }
+  .gauges { min-width: 0; width: 100%; grid-template-columns: 1fr 1fr 1fr; }
+  .g { grid-template-columns: 1fr; gap: 4px; }
+  .counts { grid-column: 1 / -1; }
+  .tools button { min-width: 0; padding: 9px 8px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .toast, .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="gl"></canvas>
+<canvas id="fx" aria-label="焚火の場所。クリックかタップで薪をくべます" role="img"></canvas>
+
+<div class="top">
+  <div>
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7l8 7M6 10v9h12v-9"/></svg>AIの遊び場へ戻る</a>
+    <h1>夜の焚火</h1>
+    <p class="status" id="status">薪は置いてある。マッチで火をつけよう</p>
+  </div>
+  <div class="gauges" aria-label="火の状態">
+    <div class="g"><span>火力</span><div class="bar"><i id="b-heat"></i></div></div>
+    <div class="g"><span>空気</span><div class="bar"><i id="b-air"></i></div></div>
+    <div class="g"><span>熾火</span><div class="bar"><i id="b-ember"></i></div></div>
+    <div class="counts"><span>くべた薪 <b id="n-total">0</b></span><span>燃えている <b id="n-burn">0</b></span></div>
+  </div>
+</div>
+
+<p class="hint" id="hint">マッチで火をつけたら、薪をくべたり、あおいで空気を送ったりしてみよう</p>
+<div class="toast" id="toast"></div>
+
+<div class="tools" role="toolbar" aria-label="焚火の道具">
+  <button id="t-log" type="button" title="薪をくべる（L）">
+    <svg viewBox="0 0 24 24"><rect x="3" y="9" width="16" height="6" rx="3"/><ellipse cx="19" cy="12" rx="2" ry="3"/><path d="M7 11h6M9 13h5"/></svg>薪をくべる
+  </button>
+  <button id="t-fan" type="button" title="押している間あおぐ（F）">
+    <svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 1 0 12a8 8 0 0 1 0-12z"/><path d="M12 15v6M9 21h6"/><path d="M12 5v8M9 7l3 3l3-3"/></svg>あおぐ（長押し）
+  </button>
+  <button id="t-match" type="button" title="マッチで火をつける（M）">
+    <svg viewBox="0 0 24 24"><path d="M6 20L16 8"/><circle cx="17" cy="7" r="2.2"/><path d="M18 3c1 1.2 1.6 2 .8 3.3"/></svg>火をつける
+  </button>
+  <button id="t-water" type="button" title="水をかけて消す（W）">
+    <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z"/></svg>水をかける
+  </button>
+  <span class="sep" aria-hidden="true"></span>
+  <button id="t-sound" type="button" title="音のオン・オフ" aria-pressed="false">
+    <svg viewBox="0 0 24 24" id="snd-ico"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span id="snd-lbl">音を出す</span>
+  </button>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const bgc = $('bg'), glc = $('gl'), fxc = $('fx');
+const bx = bgc.getContext('2d'), fx = fxc.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ================= 状態 =================
+const S = {
+  logs: [],           // {mass, temp, burning, char, wet, x, y, a, tx, ty, ta, seed}
+  falling: [],
+  heat: 0,            // 火力（0〜約1.6）
+  air: 1,             // 空気（0〜1）
+  ember: 0,           // 熾火（0〜1）
+  fan: 0,             // あおいでいる強さ
+  fanning: false,
+  match: null,        // {t, log}
+  total: 0,
+  smoke: [], sparks: [], steam: [], coals: [],
+  t: 0, wasLit: false, msgLock: 0
+};
+// 最初は薪が3本置いてある（火はついていない）
+for (let i = 0; i < 3; i++) addLogToPile(true);
+
+function layout(i) {
+  // 井桁に積む：層ごとに向きが交互、1層3本
+  const layer = Math.floor(i / 3), k = i % 3;
+  const dir = layer % 2 ? 1 : -1;
+  const spread = 44 + Math.min(layer, 6) * 2;
+  return {x: (k - 1) * spread * (layer % 2 ? .9 : 1), y: -layer * 20 - (k === 1 ? 4 : 0), a: dir * (.18 + (k - 1) * .06)};
+}
+function addLogToPile(instant, fromX) {
+  const L = {mass: 1, temp: 0, burning: false, char: 0, wet: 0, seed: Math.random() * 1000, x: 0, y: 0, a: 0};
+  const p = layout(S.logs.length);
+  if (instant) { Object.assign(L, p); S.logs.push(L); return; }
+  S.total++;
+  S.falling.push({L, x: fromX ?? 0, y: -H * .6, vy: 0, rot: (Math.random() - .5) * 2, vr: (Math.random() - .5) * 6});
+}
+function relayout(dt) {
+  S.logs.forEach((L, i) => { const p = layout(i); L.x += (p.x - L.x) * Math.min(1, dt * 4); L.y += (p.y - L.y) * Math.min(1, dt * 4); L.a += (p.a - L.a) * Math.min(1, dt * 4); });
+}
+
+// ================= シミュレーション =================
+function step(dt) {
+  S.t += dt;
+  // あおぎ
+  S.fan += ((S.fanning ? 1 : 0) - S.fan) * Math.min(1, dt * (S.fanning ? 6 : 2.5));
+  // 空気：生木（燃えていない・重い薪）が多いほど風通しが悪くなる
+  const pack = S.logs.reduce((s, L) => s + L.mass * (L.burning ? .55 : 1), 0);
+  const airTarget = Math.max(0, Math.min(1, 1.15 - pack * .07)) + S.fan * .75;
+  S.air += (Math.min(1.3, airTarget) - S.air) * Math.min(1, dt * 1.8);
+  const O = Math.min(1, S.air);
+
+  let q = 0, nBurn = 0, coldLoad = 0;
+  S.logs.forEach((L, i) => {
+    L.wet = Math.max(0, L.wet - dt * .04);
+    // 周囲の熱で温まる（下の層ほど熾火に近い）
+    const layer = Math.floor(i / 3);
+    const near = 1 / (1 + layer * .25);
+    let gain = S.heat * .55 * near + S.ember * (.5 + S.fan * 1.2) * near;
+    if (S.match && S.match.log === L) gain += 1.6;
+    if (L.burning) gain += .2 * Math.min(1, S.air);
+    gain *= (1 - L.wet * .85);
+    L.temp += (gain - L.temp * .22) * dt * .9;
+    // 空気不足で冷える（くすぶる）
+    if (L.burning && O < .38) L.temp -= (.38 - O) * 1.4 * dt;
+    L.temp = Math.max(0, Math.min(1.4, L.temp));
+    if (!L.burning && L.temp > .55 && O > .22) { L.burning = true; }
+    if (L.burning && (L.temp < .42 || O < .08)) L.burning = false;
+    if (L.burning) {
+      const rate = Math.pow(O, 1.3) * Math.min(1.2, L.temp);
+      L.mass -= rate * .0062 * dt * (1 + S.fan * .8);
+      L.char = Math.min(1, L.char + rate * dt * .06);
+      q += rate * (.35 + .65 * Math.sqrt(Math.max(0, L.mass)));
+      nBurn++;
+    } else {
+      coldLoad += L.mass * Math.max(0, .6 - L.temp);
+    }
+  });
+  // 燃え尽きた薪は熾火（炭）になる。薪の数で消えることはない
+  for (let i = S.logs.length - 1; i >= 0; i--) {
+    const L = S.logs[i];
+    if (L.mass <= .06) {
+      S.logs.splice(i, 1);
+      S.ember = Math.min(1, S.ember + .18);
+      for (let k = 0; k < 5; k++) S.coals.push({x: L.x + (Math.random() - .5) * 90, r: 7 + Math.random() * 9, s: Math.random() * 100});
+      if (S.coals.length > 60) S.coals.splice(0, S.coals.length - 60);
+    }
+  }
+  // 火力：燃焼量＋熾火＋あおぎ − 冷たい薪による吸熱
+  const raw = q * .12 + S.ember * .1 * (1 + S.fan * 2) + (S.match ? .1 : 0) - coldLoad * .012;
+  const target = 1.8 * (1 - Math.exp(-Math.max(0, raw) * 1.15));
+  S.heat += (Math.max(0, target) - S.heat) * Math.min(1, dt * (target > S.heat ? 1.1 : .7));
+  // 熾火：火が強いと育ち、ゆっくり冷める
+  S.ember += (Math.min(1, S.heat * .7) - S.ember) * dt * (S.heat > S.ember ? .05 : .012);
+  S.ember = Math.max(0, S.ember - dt * .004 * (1 - S.fan));
+
+  if (S.match) { S.match.t += dt; if (S.match.t > 3.2) S.match = null; }
+  S.nBurn = nBurn; S.pack = pack;
+  if (S.heat > .25) S.wasLit = true;
+}
+
+// ================= 表示：背景と薪 =================
+const R2 = s => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function vn(px, py) { const ix = Math.floor(px), iy = Math.floor(py), fx_ = px - ix, fy = py - iy, h = (a, b) => R2(a * 57 + b * 131.7), sx = fx_ * fx_ * (3 - 2 * fx_), sy = fy * fy * (3 - 2 * fy); const a = h(ix, iy), b = h(ix + 1, iy), c = h(ix, iy + 1), d = h(ix + 1, iy + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }
+function fbm(px, py) { let v = 0, a = .5; for (let i = 0; i < 4; i++) { v += a * vn(px, py); px *= 2.03; py *= 2.03; a *= .5; } return v; }
+function worley(i, j, cell) { let f1 = 1e9, f2 = 1e9; const gx = Math.floor(i / cell), gy = Math.floor(j / cell); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const cx = gx + dx, cy = gy + dy, px = (cx + R2(cx * 13.1 + cy * 7.7)) * cell, py = (cy + R2(cx * 5.3 + cy * 17.9 + 3)) * cell, d = Math.hypot(i - px, j - py); if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d; } return f2 - f1; }
+function tex(w, h, fn) { const o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'), im = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = fn(i, j), k = (j * w + i) * 4; im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = c[3] === undefined ? 255 : c[3]; } g.putImageData(im, 0, 0); return o; }
+const T = {
+  bark: tex(256, 96, (i, j) => { const n = fbm(i / 50, j / 4.5), r = Math.abs(fbm(i / 70 + 9, j / 6) - .5) * 2, v = (.5 + .8 * n) * (r < .13 ? .4 : 1); return [104 * v, 72 * v, 48 * v]; }),
+  wood: tex(256, 64, (i, j) => { const n = fbm(i / 90, j / 2.2), g = Math.abs(Math.sin(j * .9 + fbm(i / 60, j / 9) * 6)) < .12 ? .82 : 1, v = (.8 + .32 * n) * g; return [226 * v, 186 * v, 128 * v]; }),
+  char: tex(256, 96, (i, j) => { const e = worley(i, j * 1.5, 15), n = fbm(i / 12, j / 12), v = (.45 + .95 * n) * (e < 2.4 ? .25 : 1); return [34 * v, 29 * v, 27 * v]; }),
+  crack: tex(256, 96, (i, j) => { const e = worley(i, j * 1.5, 15), a = clamp(1 - e / 2.2); return [255, 110 + 120 * a, 24 + 90 * a, a * a * a * 255]; }),
+  stone: tex(128, 128, (i, j) => { const n = fbm(i / 20, j / 20), sp = R2(i * 3.1 + j * 91.7), v = .5 + .75 * n + (sp > .93 ? .16 : sp < .06 ? -.14 : 0); return [136 * v, 131 * v, 124 * v]; }),
+  ground: tex(256, 256, (i, j) => { const n = fbm(i / 30, j / 30), sp = R2(i * 7.3 + j * 53.9), v = .45 + .85 * n + (sp > .95 ? .25 : sp < .05 ? -.18 : 0); return [92 * v, 72 * v, 52 * v]; }),
+  smoke: tex(128, 128, (i, j) => { const d = Math.hypot(i - 64, j - 64) / 64, a = clamp(1 - d) * clamp(1 - d) * (.3 + 1.1 * fbm(i / 16, j / 16)); return [255, 255, 255, clamp(a) * 255]; }),
+  washi: tex(128, 128, (i, j) => { const n = fbm(i / 3, j / 40) * .5 + fbm(i / 30, j / 30) * .5, v = .9 + .14 * n; return [244 * v, 236 * v, 214 * v]; }),
+};
+const pats = new Map();
+function pat(c, name, m) { let mp = pats.get(c); if (!mp) pats.set(c, mp = {}); const p = mp[name] || (mp[name] = c.createPattern(T[name], 'repeat')); p.setTransform(m || new DOMMatrix()); return p; }
+// 火からの距離に応じた光の色（乗算用）
+function lightL() { return clamp(S.heat * .85 + S.ember * .3 + (S.match ? .2 : 0), 0, 1.5) * (1 + .06 * Math.sin(S.t * 13) + .04 * Math.sin(S.t * 7.3)); }
+function lightRGB(d) { const k = lightL() / (1 + (d / 250) * (d / 250)); return [Math.min(255, 30 + 300 * k), Math.min(255, 38 + 215 * k), Math.min(255, 62 + 140 * k)]; }
+const css = a => `rgb(${a[0] | 0},${a[1] | 0},${a[2] | 0})`;
+
+let stars = [], treeC = null;
+const baseX = () => W / 2, baseY = () => H * .72;
+function pine(g, px, base, h, w, seed) {
+  g.fillRect(px - w * .05, base - h * .2, w * .1, h * .2);
+  for (let k = 0; k < 9; k++) { const y = base - h * .1 - h * .86 * (k / 9), tw = w * (1 - k / 10) * (.85 + R2(seed + k) * .3), th = h * .2; g.beginPath(); g.moveTo(px, y - th); const n = 5; for (let i = 0; i <= n; i++) { const u = i / n; g.lineTo(px - tw + tw * u * .9, y - th * u * .15 + (i % 2 ? -th * .2 : th * .1)); } for (let i = n; i >= 0; i--) { const u = i / n; g.lineTo(px + tw - tw * u * .9, y - th * u * .15 + (i % 2 ? -th * .2 : th * .1)); } g.closePath(); g.fill(); }
+}
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  [bgc, fxc].forEach(c => { c.width = W * dpr; c.height = H * dpr; });
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.setTransform(dpr, 0, 0, dpr, 0, 0); pats.clear();
+  glc.width = Math.round(W * Math.min(dpr, 1.5)); glc.height = Math.round(H * Math.min(dpr, 1.5));
+  stars = Array.from({length: Math.round(W * H / 4500)}, () => ({x: Math.random() * W, y: Math.random() * H * .62, r: Math.random() * 1.2 + .15, p: Math.random() * 6, b: Math.random()}));
+  // 森（2層）を先に描いておく
+  treeC = document.createElement('canvas'); treeC.width = W * dpr; treeC.height = H * dpr; const g = treeC.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const hy = baseY() - 26;
+  g.fillStyle = '#0c1422'; for (let i = 0; i < 46; i++) pine(g, (i / 45) * W * 1.1 - W * .05 + (R2(i) - .5) * 30, hy + H * .035, H * (.1 + R2(i + 9) * .1), 26 + R2(i + 3) * 22, i);
+  const mist = g.createLinearGradient(0, hy - H * .2, 0, hy); mist.addColorStop(0, 'rgba(40,56,84,0)'); mist.addColorStop(1, 'rgba(40,56,84,.42)'); g.fillStyle = mist; g.fillRect(0, hy - H * .2, W, H * .2);
+  g.fillStyle = '#04070c'; for (let i = 0; i < 15; i++) { const px = (i / 14) * W * 1.16 - W * .08 + (R2(i * 7) - .5) * 60; if (Math.abs(px - W / 2) < 170) continue; pine(g, px, hy + H * .09, H * (.26 + R2(i * 5) * .2), 70 + R2(i * 11) * 50, i * 13); }
+}
+function blob(c, sx, sy, rx, ry, seed) { c.beginPath(); const n = 9, p = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, r = .84 + R2(seed * 9.1 + k * 3.7) * .3; p.push([sx + Math.cos(a) * rx * r, sy + Math.sin(a) * ry * r]); } c.moveTo((p[0][0] + p[n - 1][0]) / 2, (p[0][1] + p[n - 1][1]) / 2); for (let k = 0; k < n; k++) { const q = p[(k + 1) % n]; c.quadraticCurveTo(p[k][0], p[k][1], (p[k][0] + q[0]) / 2, (p[k][1] + q[1]) / 2); } c.closePath(); }
+function stone(c, sx, sy, i) {
+  const rx = 28 + (i % 3) * 6, ry = 18 + (i % 2) * 4, cx = baseX(), cy = baseY();
+  c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(sx, sy + ry * .8, rx * 1.05, ry * .4, 0, 0, 7); c.fill();
+  c.save(); blob(c, sx, sy, rx, ry, i + 1); c.clip();
+  c.fillStyle = pat(c, 'stone', new DOMMatrix().translate(i * 37, i * 53)); c.fillRect(sx - rx * 1.3, sy - ry * 1.3, rx * 2.6, ry * 2.6);
+  const sh = c.createLinearGradient(0, sy - ry, 0, sy + ry); sh.addColorStop(0, 'rgba(255,255,255,.2)'); sh.addColorStop(.4, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = sh; c.fillRect(sx - rx * 1.3, sy - ry * 1.3, rx * 2.6, ry * 2.6);
+  const dir = sx < cx ? 1 : -1, d = Math.hypot(sx - cx, (sy - cy) * 2.5), lg = c.createLinearGradient(sx + dir * rx, 0, sx - dir * rx, 0); lg.addColorStop(0, css(lightRGB(d * .55))); lg.addColorStop(1, css(lightRGB(d * 2.6)));
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = lg; c.fillRect(sx - rx * 1.3, sy - ry * 1.3, rx * 2.6, ry * 2.6); c.restore();
+}
+function drawLog(c, px, py, ang, L, dim) {
+  const m = Math.max(0, L.mass), len = 182 * (.55 + .45 * m), th = 14 + 7 * Math.max(.2, m), s = L.seed;
+  c.save(); c.translate(px, py); c.rotate(ang);
+  const body = () => { c.beginPath(); c.moveTo(-len / 2 + 6, -th); for (let k = 1; k < 8; k++) c.lineTo(-len / 2 + len * k / 8, -th + (R2(s + k) - .5) * 4); c.lineTo(len / 2 - 5, -th * .95); c.lineTo(len / 2 - 5, th * .95); for (let k = 7; k > 0; k--) c.lineTo(-len / 2 + len * k / 8, th + (R2(s + k + 20) - .5) * 4); c.lineTo(-len / 2 + 6, th); c.quadraticCurveTo(-len / 2 - 4, 0, -len / 2 + 6, -th); c.closePath(); };
+  const box = () => c.fillRect(-len / 2 - 8, -th - 6, len + 16, th * 2 + 12);
+  const lightCol = css(lightRGB(Math.hypot(L.x || 0, (L.y || 0)) * .5 + 40));
+  body(); c.save(); c.clip();
+  c.fillStyle = pat(c, 'bark', new DOMMatrix().translate(s % 256, (s * 7) % 96).scale(1, th * 2.6 / 96)); box();
+  if (R2(s * 3.3) < .72) {  // 割った面（白木）
+    c.beginPath(); c.moveTo(-len / 2 - 8, -th - 6); c.lineTo(len / 2 + 8, -th - 6); c.lineTo(len / 2 + 8, -th * .1 + (R2(s + 5) - .5) * 5); c.lineTo(0, th * .05 + (R2(s + 7) - .5) * 5); c.lineTo(-len / 2 - 8, th * .1 + (R2(s + 6) - .5) * 5); c.closePath();
+    c.fillStyle = pat(c, 'wood', new DOMMatrix().translate(s % 200, s % 64)); c.fill(); c.strokeStyle = 'rgba(40,24,12,.55)'; c.lineWidth = 1.6; c.stroke();
+  }
+  const sh = c.createLinearGradient(0, -th, 0, th); sh.addColorStop(0, 'rgba(255,255,255,.16)'); sh.addColorStop(.3, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.66)'); c.fillStyle = sh; box();
+  if (L.char > .01) { c.globalAlpha = Math.min(1, L.char * 1.2); c.fillStyle = pat(c, 'char', new DOMMatrix().translate(s % 256, s % 96)); box(); c.globalAlpha = 1; }
+  if (L.wet > .1) { c.fillStyle = `rgba(10,24,44,${L.wet * .4})`; box(); c.fillStyle = `rgba(190,220,255,${L.wet * .16})`; c.fillRect(-len / 2, -th * .8, len, th * .3); }
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = lightCol; box(); c.globalCompositeOperation = 'source-over';
+  if (dim) { c.fillStyle = `rgba(0,0,0,${dim})`; box(); }
+  const hot = clamp(L.temp) * (L.burning ? 1 : .5) * L.char * (.78 + .22 * Math.sin(S.t * 5 + s));
+  if (hot > .03) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, hot * 1.0); c.fillStyle = pat(c, 'crack', new DOMMatrix().translate(s % 256, s % 96)); box(); const ug = c.createLinearGradient(0, 0, 0, th); ug.addColorStop(0, 'rgba(255,90,20,0)'); ug.addColorStop(1, `rgba(255,90,20,${.45})`); c.fillStyle = ug; box(); c.globalAlpha = 1; }
+  c.restore();
+  // 木口（年輪）
+  const ex = len / 2 - 5, erx = th * .42, ery = th * .95;
+  c.save(); c.beginPath(); c.ellipse(ex, 0, erx, ery, 0, 0, 7); c.clip();
+  const eg = c.createRadialGradient(ex - erx * .2, -ery * .2, 1, ex, 0, ery); eg.addColorStop(0, '#e0bd84'); eg.addColorStop(.8, '#b88c52'); eg.addColorStop(1, '#5a3d22'); c.fillStyle = eg; c.fillRect(ex - erx, -ery, erx * 2, ery * 2);
+  c.strokeStyle = 'rgba(110,74,36,.6)'; c.lineWidth = 1; for (let k = 1; k < 5; k++) { c.beginPath(); c.ellipse(ex + erx * .1, ery * .1, erx * k / 5, ery * k / 5, 0, 0, 7); c.stroke(); }
+  c.strokeStyle = 'rgba(60,36,16,.7)'; c.beginPath(); c.moveTo(ex, 0); c.lineTo(ex + erx * .7, -ery * .6); c.moveTo(ex, 0); c.lineTo(ex - erx * .5, ery * .7); c.stroke();
+  if (L.char > .01) { c.fillStyle = `rgba(22,18,16,${Math.min(.95, L.char * 1.1)})`; c.fillRect(ex - erx, -ery, erx * 2, ery * 2); }
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = lightCol; c.fillRect(ex - erx, -ery, erx * 2, ery * 2); c.globalCompositeOperation = 'source-over';
+  if (dim) { c.fillStyle = `rgba(0,0,0,${dim})`; c.fillRect(ex - erx, -ery, erx * 2, ery * 2); }
+  if (hot > .1) { c.globalCompositeOperation = 'lighter'; const hg = c.createRadialGradient(ex, 0, 0, ex, 0, ery); hg.addColorStop(0, `rgba(255,150,50,${hot * .8})`); hg.addColorStop(1, 'rgba(255,60,10,0)'); c.fillStyle = hg; c.fillRect(ex - erx, -ery, erx * 2, ery * 2); }
+  c.restore(); c.restore();
+}
+function drawBg() {
+  const cx = baseX(), cy = baseY(), Ll = lightL(), hy = cy - 26;
+  const sky = bx.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, '#04060c'); sky.addColorStop(.7, '#0b1322'); sky.addColorStop(1, '#17223a');
+  bx.fillStyle = sky; bx.fillRect(0, 0, W, hy + 2);
+  const dimS = 1 - Math.min(.65, Ll * .45);
+  stars.forEach(s => { bx.fillStyle = `rgba(236,240,255,${(.2 + .5 * s.b + .2 * Math.sin(S.t * 1.4 + s.p)) * dimS})`; bx.beginPath(); bx.arc(s.x, s.y, s.r, 0, 7); bx.fill(); });
+  const mx = W * .8, my = H * .13; let mg = bx.createRadialGradient(mx, my, 0, mx, my, 100); mg.addColorStop(0, 'rgba(200,215,255,.3)'); mg.addColorStop(1, 'rgba(200,215,255,0)'); bx.fillStyle = mg; bx.fillRect(mx - 150, my - 150, 300, 300);
+  bx.fillStyle = '#e9edf7'; bx.beginPath(); bx.arc(mx, my, 22, 0, 7); bx.fill(); bx.fillStyle = 'rgba(160,172,200,.5)'; bx.beginPath(); bx.arc(mx - 6, my - 4, 5, 0, 7); bx.arc(mx + 7, my + 6, 3.5, 0, 7); bx.fill();
+  if (treeC) bx.drawImage(treeC, 0, 0, W, H);
+  // 火に照らされた森のもや
+  if (Ll > .02) { const r = 300 + Ll * 520; bx.save(); bx.globalCompositeOperation = 'lighter'; const hz = bx.createRadialGradient(cx, cy - 60, 10, cx, cy - 60, r); hz.addColorStop(0, `rgba(255,130,50,${Math.min(.4, Ll * .3)})`); hz.addColorStop(1, 'rgba(255,90,20,0)'); bx.fillStyle = hz; bx.fillRect(cx - r, cy - 60 - r, r * 2, r + 40); bx.restore(); }
+  // 地面
+  bx.save(); bx.beginPath(); bx.rect(0, hy, W, H - hy); bx.clip();
+  bx.fillStyle = pat(bx, 'ground', new DOMMatrix().scale(1.4, .5)); bx.fillRect(0, hy, W, H - hy);
+  const far = bx.createLinearGradient(0, hy, 0, hy + 90); far.addColorStop(0, 'rgba(6,8,12,.85)'); far.addColorStop(1, 'rgba(6,8,12,0)'); bx.fillStyle = far; bx.fillRect(0, hy, W, 90);
+  // 灰の床
+  const ash = bx.createRadialGradient(cx, cy + 10, 10, cx, cy + 10, 150); ash.addColorStop(0, 'rgba(38,36,36,.95)'); ash.addColorStop(.8, 'rgba(70,66,62,.8)'); ash.addColorStop(1, 'rgba(70,66,62,0)');
+  bx.save(); bx.translate(cx, cy + 10); bx.scale(1, .3); bx.translate(-cx, -cy - 10); bx.fillStyle = ash; bx.fillRect(cx - 160, cy - 150, 320, 320); bx.restore();
+  // 光の乗算
+  const R = Math.max(W, H), lg = bx.createRadialGradient(cx, cy, 0, cx, cy, R); [0, .06, .14, .25, .4, .65, 1].forEach(u => lg.addColorStop(u, css(lightRGB(u * R * 1.25))));
+  bx.save(); bx.translate(cx, cy); bx.scale(1, .42); bx.translate(-cx, -cy); bx.globalCompositeOperation = 'multiply'; bx.fillStyle = lg; bx.fillRect(cx - R, cy - R * 2.4, R * 2, R * 4.8); bx.restore();
+  bx.restore();
+  // 奥の石 → 熾火 → 薪 → 手前の石
+  const N = 13, ring = i => { const a = Math.PI * 2 * i / N + .2; return [cx + Math.cos(a) * 168, cy + 10 + Math.sin(a) * 40, Math.sin(a)]; };
+  for (let i = 0; i < N; i++) { const p = ring(i); if (p[2] < -.15) stone(bx, p[0], p[1], i); }
+  S.coals.forEach((c, i) => { const gl = clamp(S.ember * 1.25 + S.heat * .3) * (.65 + .35 * Math.sin(S.t * 2.6 + c.s)), px = cx + c.x * .8, py = cy + 8 + (i % 4) * 4;
+    bx.fillStyle = '#16110e'; blob(bx, px, py, c.r, c.r * .6, c.s); bx.fill();
+    if (gl > .03) { bx.save(); bx.globalCompositeOperation = 'lighter'; const g = bx.createRadialGradient(px, py, 0, px, py, c.r * 1.9); g.addColorStop(0, `rgba(255,${150 + 80 * gl | 0},60,${gl})`); g.addColorStop(.45, `rgba(255,70,15,${gl * .55})`); g.addColorStop(1, 'rgba(200,30,0,0)'); bx.fillStyle = g; bx.fillRect(px - c.r * 2, py - c.r * 2, c.r * 4, c.r * 4); bx.restore(); } });
+  // 薪の接地影
+  S.logs.forEach(L => { if (L.y > -12) { bx.fillStyle = 'rgba(0,0,0,.4)'; bx.beginPath(); bx.ellipse(cx + L.x, cy + L.y + 12, 92, 9, L.a * .4, 0, 7); bx.fill(); } });
+  S.logs.forEach(L => drawLog(bx, cx + L.x, cy + L.y - 8, L.a, L));
+  for (let i = 0; i < N; i++) { const p = ring(i); if (p[2] >= -.15) stone(bx, p[0], p[1], i); }
+}
+
+// ================= 炎（WebGLシェーダー） =================
+const gl = glc.getContext('webgl', {premultipliedAlpha: false, alpha: true});
+let prog, uni = {};
+if (gl) {
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;
+uniform vec2 res;uniform float t;uniform vec2 base;uniform float hgt;uniform float wid;uniform float lean;uniform float smother;uniform float intensity;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
+void main(){
+ vec2 fc=gl_FragCoord.xy; fc.y=res.y-fc.y;
+ float y=(base.y-fc.y)/max(hgt,1.);
+ float x=(fc.x-base.x)/max(wid,1.);
+ if(y<-.2||y>1.7||abs(x)>3.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+ x-=lean*y*y;
+ float wob=fbm(vec2(x*1.4,y*1.1-t*1.2));
+ x+=(wob-.5)*.7*smoothstep(0.,1.,y);
+ float n1=fbm(vec2(x*3.0,y*2.0-t*2.5));
+ float n2=fbm(vec2(x*7.0+4.,y*4.6-t*4.2));
+ float n3=fbm(vec2(x*14.+9.,y*9.-t*6.5));
+ float core=1.-abs(x)/(1.*(1.-.8*smoothstep(0.,1.05,y))+.03);
+ float d=core*.8+(n1-.5)*1.3+(n2-.5)*.6+(n3-.5)*.22-y*.7+.1;
+ d-=smoothstep(.5,1.2,y)*n2*1.0;
+ d*=smoothstep(-.18,.05,y);
+ float f=smoothstep(0.,.95,d)*intensity;
+ vec3 c=vec3(.5,.04,0.)*smoothstep(0.,.16,f);
+ c=mix(c,vec3(1.,.34,.02),smoothstep(.1,.4,f));
+ c=mix(c,vec3(1.,.7,.18),smoothstep(.38,.7,f));
+ c=mix(c,vec3(1.,.93,.7),smoothstep(.8,1.08,f));
+ c*=mix(vec3(1.),vec3(.6,.38,.3),smother);
+ float blue=smoothstep(.2,0.,y)*smoothstep(-.16,0.,y)*smoothstep(.95,.2,abs(x))*.45*(1.-smother);
+ c+=vec3(.06,.18,.7)*blue*smoothstep(0.,.3,f);
+ gl_FragColor=vec4(c,1.);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['res', 't', 'base', 'hgt', 'wid', 'lean', 'smother', 'intensity'].forEach(k => uni[k] = gl.getUniformLocation(prog, k));
+}
+let flameH = 0, flameW = 0;
+function flameBaseY() { const pileTop = S.logs.length ? Math.min(...S.logs.map(L => L.y)) : 0; return baseY() - 6 + Math.max(pileTop * .45, -70); }
+function drawFlame() {
+  const k = Math.min(dpr, 1.5), Hh = S.heat;
+  const tH = Hh < .03 ? 0 : H * (.06 + Hh * .3) + S.fan * Hh * H * .05;
+  const nb = S.logs.filter(L => L.burning).length;
+  const tW = Hh < .03 ? 0 : Math.min(70 + nb * 16, 46 + Hh * 110) + S.fan * 18;
+  flameH += (tH - flameH) * .08; flameW += (tW - flameW) * .08;
+  if (!gl) return;
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.uniform2f(uni.res, glc.width, glc.height); gl.uniform1f(uni.t, S.t);
+  gl.uniform2f(uni.base, baseX() * k, flameBaseY() * k);
+  gl.uniform1f(uni.hgt, Math.max(1, flameH) * k); gl.uniform1f(uni.wid, Math.max(1, flameW) * k);
+  gl.uniform1f(uni.lean, S.fan * .22 + Math.sin(S.t * .7) * .05);
+  gl.uniform1f(uni.smother, clamp((.45 - S.air) * 2.5));
+  gl.uniform1f(uni.intensity, flameH < 2 ? 0 : Math.min(1.12, .62 + Hh * .36 + S.fan * .12));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ================= 前面エフェクト =================
+function drawUchiwa(c, px, py, rot, alpha) {
+  c.save(); c.translate(px, py); c.rotate(rot); c.scale(.66, .66); c.globalAlpha = alpha; const Ll = Math.min(1, lightL());
+  // 竹の柄
+  const hg = c.createLinearGradient(-8, 0, 8, 0); hg.addColorStop(0, '#5d4520'); hg.addColorStop(.35, '#d9bd7c'); hg.addColorStop(.6, '#b8975a'); hg.addColorStop(1, '#4a3618');
+  c.fillStyle = hg; c.beginPath(); c.roundRect(-7.5, -150, 15, 150, 5); c.fill();
+  c.strokeStyle = 'rgba(60,40,14,.7)'; c.lineWidth = 2; [-48, -104].forEach(y => { c.beginPath(); c.moveTo(-7.5, y); c.lineTo(7.5, y); c.stroke(); });
+  c.translate(0, -140);
+  const head = () => { c.beginPath(); c.moveTo(-12, 0); c.bezierCurveTo(-66, -6, -116, -44, -116, -104); c.bezierCurveTo(-116, -172, -64, -212, 0, -212); c.bezierCurveTo(64, -212, 116, -172, 116, -104); c.bezierCurveTo(116, -44, 66, -6, 12, 0); c.closePath(); };
+  c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 18; c.shadowOffsetY = 8; head(); c.fillStyle = '#efe6cf'; c.fill(); c.restore();
+  c.save(); head(); c.clip();
+  c.fillStyle = pat(c, 'washi'); c.fillRect(-120, -216, 240, 220);
+  // 藍の波模様
+  const ig = c.createLinearGradient(0, -110, 0, 0); ig.addColorStop(0, '#2c4a7e'); ig.addColorStop(1, '#15264a'); c.fillStyle = ig; c.beginPath(); c.moveTo(-120, -92); for (let i = 0; i <= 12; i++) c.quadraticCurveTo(-120 + i * 20 - 10, -92 - 16 + (i % 2) * 6, -120 + i * 20, -92 + (i % 2 ? 4 : -4)); c.lineTo(120, 4); c.lineTo(-120, 4); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(240,236,220,.55)'; c.lineWidth = 1.6; for (let k = 0; k < 3; k++) { c.beginPath(); for (let i = 0; i <= 24; i++) { const xx = -120 + i * 10, yy = -70 + k * 22 + Math.sin(i * .9 + k) * 5; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+  c.fillStyle = '#b8322a'; c.beginPath(); c.arc(52, -158, 17, 0, 7); c.fill();
+  // 骨の凹凸
+  for (let i = 0; i < 25; i++) { const a = -Math.PI + (i + .5) / 25 * Math.PI, x2 = Math.cos(a) * 130, y2 = -20 + Math.sin(a) * 210; c.strokeStyle = 'rgba(70,50,24,.3)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -16); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.beginPath(); c.moveTo(1.6, -16); c.lineTo(x2 + 1.6, y2); c.stroke(); }
+  // 窓（骨が見える部分）
+  c.fillStyle = 'rgba(20,14,8,.78)'; c.beginPath(); c.moveTo(-30, 0); c.quadraticCurveTo(0, -52, 30, 0); c.closePath(); c.fill();
+  c.strokeStyle = '#d2b272'; c.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const a = -Math.PI + (i + .5) / 9 * Math.PI; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 34, Math.sin(a) * 34); c.stroke(); }
+  // 陰影と火の照り返し
+  const sg = c.createLinearGradient(-116, 0, 116, 0); sg.addColorStop(0, `rgba(0,6,16,${.62 - Ll * .2})`); sg.addColorStop(1, `rgba(0,6,16,${.5 - Ll * .42})`); c.fillStyle = sg; c.fillRect(-120, -216, 240, 222);
+  const wg = c.createLinearGradient(-116, 0, 116, 0); wg.addColorStop(0, 'rgba(255,130,50,0)'); wg.addColorStop(1, `rgba(255,130,50,${Ll * .22})`); c.fillStyle = wg; c.fillRect(-120, -216, 240, 222);
+  c.restore();
+  head(); c.strokeStyle = '#2a1e12'; c.lineWidth = 2.5; c.stroke();
+  c.fillStyle = '#3a2a16'; c.beginPath(); c.roundRect(-13, -4, 26, 9, 3); c.fill();
+  c.restore();
+}
+function drawFx(dt) {
+  fx.clearRect(0, 0, W, H);
+  const cx = baseX(), cy = baseY(), fby = flameBaseY();
+  // 炎のにじみ
+  if (S.heat > .03) { fx.save(); fx.globalCompositeOperation = 'lighter'; const r = flameH * 1.1 + 90, gy = fby - flameH * .3, g = fx.createRadialGradient(cx, gy, 0, cx, gy, r); const a = Math.min(.42, S.heat * .3) * (1 + .08 * Math.sin(S.t * 11)); g.addColorStop(0, `rgba(255,170,80,${a})`); g.addColorStop(.4, `rgba(255,100,30,${a * .4})`); g.addColorStop(1, 'rgba(255,60,10,0)'); fx.fillStyle = g; fx.fillRect(cx - r, gy - r, r * 2, r * 2); fx.restore(); }
+  // 煙
+  const smoky = S.logs.filter(L => L.temp > .3).length;
+  const smokeRate = (Math.max(0, .6 - S.air) * 2.4 * smoky + (S.heat > .05 ? .5 : 0) + (S.heat < .1 && S.ember > .05 ? .5 : 0)) * (reduce ? .3 : 1);
+  if (Math.random() < smokeRate * dt * 12) S.smoke.push({x: cx + (Math.random() - .5) * 90, y: fby - 20 - flameH * .75, vx: (Math.random() - .5) * 16, vy: -34 - Math.random() * 34, r: 26 + Math.random() * 24, life: 1, rot: Math.random() * 6, vr: (Math.random() - .5) * .6, dark: clamp(.95 - S.air, .2, .9)});
+  for (let i = S.smoke.length - 1; i >= 0; i--) {
+    const s = S.smoke[i]; s.life -= dt * .14; if (s.life <= 0) { S.smoke.splice(i, 1); continue; }
+    s.x += (s.vx + S.fan * 46 + Math.sin(S.t * .8 + s.r) * 10) * dt; s.y += s.vy * dt; s.r += dt * 30; s.rot += s.vr * dt;
+    fx.save(); fx.translate(s.x, s.y); fx.rotate(s.rot); fx.globalAlpha = Math.min(1, s.life * 1.6) * Math.min(1, (1 - s.life) * 6 + .1) * (.2 + s.dark * .55) * (.35 + Math.min(.65, lightL() * .5 + .25));
+    fx.drawImage(T.smoke, -s.r, -s.r, s.r * 2, s.r * 2); fx.restore();
+  }
+  // 火の粉（軌跡つき）
+  if (!reduce && Math.random() < (S.heat * .9 + S.fan * S.heat * 1.8) * dt * 22) S.sparks.push({x: cx + (Math.random() - .5) * flameW * 1.2, y: fby - 16 - Math.random() * flameH * .5, vx: (Math.random() - .5) * 70, vy: -140 - Math.random() * 280 * (S.heat + .3), life: 1});
+  fx.save(); fx.globalCompositeOperation = 'lighter'; fx.lineCap = 'round';
+  for (let i = S.sparks.length - 1; i >= 0; i--) {
+    const p = S.sparks[i]; p.life -= dt * .55; if (p.life <= 0) { S.sparks.splice(i, 1); continue; }
+    p.vx += ((Math.random() - .5) * 260 + S.fan * 140) * dt; p.vy += 46 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    fx.strokeStyle = `rgba(255,${150 + 95 * p.life | 0},${60 + 80 * p.life | 0},${Math.min(1, p.life * 1.4)})`; fx.lineWidth = 1 + p.life * 1.3;
+    fx.beginPath(); fx.moveTo(p.x, p.y); fx.lineTo(p.x - p.vx * .03, p.y - p.vy * .03); fx.stroke();
+  }
+  fx.restore();
+  // 湯気
+  for (let i = S.steam.length - 1; i >= 0; i--) {
+    const s = S.steam[i]; s.life -= dt * .35; if (s.life <= 0) { S.steam.splice(i, 1); continue; }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 46;
+    fx.globalAlpha = .5 * s.life; fx.drawImage(T.smoke, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); fx.globalAlpha = 1;
+  }
+  // 落下中の薪
+  for (let i = S.falling.length - 1; i >= 0; i--) {
+    const f = S.falling[i], p = layout(S.logs.length);
+    f.vy += 1500 * dt; f.y += f.vy * dt; f.x += (p.x - f.x) * Math.min(1, dt * 4); f.rot += f.vr * dt;
+    f.L.x = f.x; f.L.y = Math.min(0, f.y * .3);
+    drawLog(fx, cx + f.x, cy + f.y - 8, f.rot, f.L);
+    if (f.y >= p.y) {
+      S.falling.splice(i, 1); Object.assign(f.L, {x: p.x, y: p.y, a: p.a}); S.logs.push(f.L); sfx.thud();
+      const burst = S.heat > .1 ? 26 + S.heat * 24 : 0;
+      for (let k = 0; k < burst; k++) S.sparks.push({x: cx + p.x + (Math.random() - .5) * 80, y: cy + p.y - 20, vx: (Math.random() - .5) * 320, vy: -80 - Math.random() * 400, life: 1});
+      for (let k = 0; k < 5; k++) S.smoke.push({x: cx + p.x + (Math.random() - .5) * 80, y: cy + p.y, vx: (Math.random() - .5) * 50, vy: -18, r: 18, life: .5, rot: Math.random() * 6, vr: 0, dark: .25});
+    }
+  }
+  // マッチ
+  if (S.match) {
+    const L = S.match.log, mt = S.match.t, k = Math.min(1, mt * 2.2), e = 1 - Math.pow(1 - k, 3);
+    const tx = cx + (L ? L.x : 0) - 46, ty = cy + (L ? L.y : 0) + 4, hx = tx - 90 + e * 90, hy = ty + 50 - e * 50, ang = -.62;
+    fx.save(); fx.translate(hx, hy); fx.rotate(ang);
+    const wg = fx.createLinearGradient(0, -3.5, 0, 3.5); wg.addColorStop(0, '#f1dfb4'); wg.addColorStop(1, '#a5874f'); fx.fillStyle = wg; fx.fillRect(-82, -3.2, 82, 6.4);
+    const burn = Math.min(1, mt / 3) * 26; fx.fillStyle = '#1c1512'; fx.fillRect(-burn, -3.2, burn, 6.4);
+    fx.fillStyle = '#4a1712'; fx.beginPath(); fx.ellipse(2, 0, 7, 5.2, 0, 0, 7); fx.fill(); fx.restore();
+    const fl = (mt < 2.9 ? 1 : Math.max(0, (3.2 - mt) / .3)) * (.9 + .1 * Math.sin(S.t * 31)), fh = 34 + Math.sin(S.t * 23) * 4;
+    fx.save(); fx.globalCompositeOperation = 'lighter'; let g = fx.createRadialGradient(hx, hy - 12, 0, hx, hy - 12, 90); g.addColorStop(0, `rgba(255,170,80,${.4 * fl})`); g.addColorStop(1, 'rgba(255,120,40,0)'); fx.fillStyle = g; fx.fillRect(hx - 90, hy - 102, 180, 180);
+    fx.translate(hx + 2, hy - 2); const tear = (w, h2, col) => { fx.fillStyle = col; fx.beginPath(); fx.moveTo(0, -h2); fx.bezierCurveTo(w * .9, -h2 * .45, w, 0, 0, 4); fx.bezierCurveTo(-w, 0, -w * .9, -h2 * .45, Math.sin(S.t * 19) * 2, -h2); fx.fill(); };
+    tear(10, fh, `rgba(255,120,30,${.75 * fl})`); tear(6.5, fh * .72, `rgba(255,215,120,${.9 * fl})`); tear(3.4, fh * .42, `rgba(255,250,225,${fl})`); fx.fillStyle = `rgba(70,120,255,${.5 * fl})`; fx.beginPath(); fx.ellipse(0, 1, 6, 4, 0, 0, 7); fx.fill(); fx.restore();
+  }
+  // うちわ（残像つき）
+  if (S.fan > .04) {
+    const sw = Math.sin(S.t * 17), px = cx - 300, py = cy + 30, base = .62, amp = .3;
+    for (let k = 3; k >= 0; k--) drawUchiwa(fx, px, py, base + Math.sin(S.t * 17 - k * .22) * amp, Math.min(1, S.fan * 1.6) * (k ? .16 : 1));
+    fx.save(); fx.lineCap = 'round';
+    for (let k = 0; k < 9; k++) { const off = ((S.t * 560 + k * 61) % 300), a = Math.sin(off / 300 * Math.PI) * .22 * S.fan * (.5 + .5 * Math.abs(sw)), y0 = cy - 150 + k * 22 + Math.sin(S.t * 3 + k) * 6; fx.strokeStyle = `rgba(215,232,255,${a})`; fx.lineWidth = 1.6; fx.beginPath(); fx.moveTo(cx - 250 + off, y0); fx.quadraticCurveTo(cx - 215 + off, y0 - 7, cx - 170 + off, y0 + 2); fx.stroke(); }
+    fx.restore();
+  }
+}
+
+// ================= 音（Web Audio） =================
+const sfx = (() => {
+  let ac = null, on = false, master, crackleBus, roarGain, fanGain, noiseBuf;
+  function init() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = last * 3.5; }
+    const loop = (filterType, freq) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(master); s.start(); return g; };
+    roarGain = loop('lowpass', 420);
+    fanGain = loop('bandpass', 900);
+    crackleBus = ac.createGain(); crackleBus.gain.value = .5; crackleBus.connect(master);
+  }
+  function pop(vol, freq) {
+    if (!on) return;
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3;
+    const g = ac.createGain(); const t = ac.currentTime;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04 + Math.random() * .05);
+    s.connect(f); f.connect(g); g.connect(crackleBus); s.start(t, Math.random()); s.stop(t + .12);
+  }
+  function burst(vol, freq, dur, type = 'bandpass') {
+    if (!on) return;
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const g = ac.createGain(); const t = ac.currentTime;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  return {
+    toggle() { if (!ac) init(); on = !on; if (on) ac.resume(); else { roarGain.gain.value = 0; fanGain.gain.value = 0; } return on; },
+    update(dt) {
+      if (!on) return;
+      roarGain.gain.setTargetAtTime(Math.min(.5, S.heat * .3 + S.fan * S.heat * .15), ac.currentTime, .2);
+      fanGain.gain.setTargetAtTime(S.fan * .22 * (.6 + .4 * Math.abs(Math.sin(S.t * 18))), ac.currentTime, .03);
+      const rate = S.heat * 14 + S.ember * 2;
+      if (Math.random() < rate * dt) pop(.25 + Math.random() * .6, 1200 + Math.random() * 3500);
+      if (Math.random() < S.heat * .6 * dt) pop(.9, 500 + Math.random() * 600);
+    },
+    thud() { burst(.9, 160, .25, 'lowpass'); setTimeout(() => burst(.3, 2500, .05), 40); },
+    strike() { burst(.6, 3000, .12); setTimeout(() => burst(.35, 1400, .6), 100); },
+    hiss() { burst(.8, 4500, 2.2, 'highpass'); },
+    get on() { return on; }
+  };
+})();
+
+// ================= 状態の文言 =================
+function updateUI() {
+  const st = $('status');
+  const unlit = S.logs.length && S.heat < .05 && S.ember < .05 && !S.match;
+  let msg, cls = '';
+  const smothered = S.air < .42 && S.logs.some(L => L.temp > .35);
+  if (!S.logs.length && S.heat < .05 && S.ember < .05) msg = '薪がない。まず薪をくべよう';
+  else if (S.match && S.heat < .2) msg = 'マッチの火が薪に移りかけている…';
+  else if (smothered && S.heat > .02) { msg = '薪が多すぎて空気が足りない！あおいで空気を送ろう'; cls = 'warn'; }
+  else if (unlit && S.wasLit) { msg = '火が消えてしまった。もう一度マッチで火をつけよう'; cls = 'warn'; }
+  else if (unlit) msg = '薪は置いてある。マッチで火をつけよう';
+  else if (S.heat < .08 && S.ember > .08) msg = '熾火が残っている。あおぐと火が戻るかもしれない';
+  else if (S.heat < .3) msg = '小さな火。薪を足すか、あおいで空気を送ろう';
+  else if (S.heat < .7) { msg = 'いい火加減'; cls = 'good'; }
+  else if (S.heat < 1.2) { msg = '大きく燃えている'; cls = 'good'; }
+  else { msg = 'ごうごうと燃えさかっている'; cls = 'good'; }
+  if (S.logs.length && !S.nBurn && S.heat > .15 && S.logs.every(L => L.burning === false) && S.ember < .1) msg = '燃える薪がなくなりそう。薪を足そう';
+  if (st.textContent !== msg) st.textContent = msg;
+  st.className = 'status ' + cls;
+  $('b-heat').style.width = Math.min(100, S.heat / 1.5 * 100) + '%';
+  $('b-air').style.width = Math.min(100, S.air * 100) + '%';
+  $('b-ember').style.width = Math.min(100, S.ember * 100) + '%';
+  $('n-total').textContent = S.total;
+  $('n-burn').textContent = S.nBurn || 0;
+}
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600); }
+
+// ================= 操作 =================
+function addLog(px) { addLogToPile(false, px === undefined ? (Math.random() - .5) * 80 : px - baseX()); $('hint').style.opacity = .4; }
+function strike() {
+  if (!S.logs.length) { toast('燃やす薪がない'); return; }
+  if (S.match) return;
+  const cand = S.logs.filter(L => !L.burning).sort((a, b) => b.y - a.y)[0] || S.logs[0];
+  S.match = {t: 0, log: cand}; sfx.strike();
+}
+function water() {
+  if (!S.logs.length && S.heat < .02 && S.ember < .02) { toast('もう消えている'); return; }
+  S.heat *= .05; S.ember = 0; S.coals.forEach(c => c.s += 0); S.match = null;
+  S.logs.forEach(L => { L.temp = 0; L.burning = false; L.wet = 1; });
+  for (let k = 0; k < 40; k++) S.steam.push({x: baseX() + (Math.random() - .5) * 220, y: baseY() - 20, vx: (Math.random() - .5) * 50, vy: -40 - Math.random() * 90, r: 16 + Math.random() * 20, life: 1});
+  sfx.hiss(); toast('ジュウッ……');
+}
+fxc.addEventListener('pointerdown', e => addLog(e.clientX));
+$('t-log').addEventListener('click', () => addLog());
+$('t-match').addEventListener('click', strike);
+$('t-water').addEventListener('click', water);
+const fanBtn = $('t-fan');
+const fanOn = e => { e.preventDefault(); S.fanning = true; fanBtn.classList.add('on'); };
+const fanOff = () => { S.fanning = false; fanBtn.classList.remove('on'); };
+fanBtn.addEventListener('pointerdown', fanOn);
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => fanBtn.addEventListener(ev, fanOff));
+fanBtn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') fanOn(e); });
+fanBtn.addEventListener('keyup', fanOff);
+addEventListener('keydown', e => {
+  if (e.repeat && e.key.toLowerCase() !== 'f') return;
+  const k = e.key.toLowerCase();
+  if (k === 'l') addLog(); else if (k === 'm') strike(); else if (k === 'w') water(); else if (k === 'f') { S.fanning = true; fanBtn.classList.add('on'); }
+});
+addEventListener('keyup', e => { if (e.key.toLowerCase() === 'f') fanOff(); });
+$('t-sound').addEventListener('click', () => {
+  let on = false; try { on = sfx.toggle(); } catch (e) { toast('この環境では音を出せません'); return; }
+  $('t-sound').setAttribute('aria-pressed', on);
+  $('snd-lbl').textContent = on ? '音を消す' : '音を出す';
+  $('snd-ico').innerHTML = on ? '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l4 6M21 9l-4 6"/>';
+});
+
+// ================= ループ =================
+addEventListener('resize', resize); resize();
+let last = performance.now(), uiT = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  step(dt); relayout(dt);
+  drawBg(); drawFlame(); drawFx(dt);
+  try { sfx.update(dt); } catch (e) {}
+  uiT += dt; if (uiT > .15) { uiT = 0; updateUI(); }
+  requestAnimationFrame(frame);
+}
+updateUI();
+requestAnimationFrame(frame);
+// テスト用
+window.__fire = {S, step, addLog, strike, water, setFan: v => { S.fanning = v; }, addInstant: () => { S.total++; addLogToPile(true); }};
+})();
+</script>
+</body>
+</html>

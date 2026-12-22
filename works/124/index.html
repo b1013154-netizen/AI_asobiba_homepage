@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>曲がり角の搬入判定</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="ソファや冷蔵庫などの家具が、廊下の曲がり角・入口・エレベーターを通れるかを寸法から判定する引っ越し用の計算ツール。上から見た廊下の図の上で、家具が角を曲がる動きと、いちばんきつい所のすき間を確かめられます。家具の搬入シミュレーター、L字廊下の通過チェック。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4c84a,#3c2d0c);--ink:light-dark(#2a1c10,#fbeecb);--pan:light-dark(#fffaf0,#241a0e);--ln:light-dark(#2a1c1038,#fbeecb38);--ac:light-dark(#b8322a,#ff8a70);--ok:light-dark(#1f6b4a,#7fd8a8);--fi:light-dark(#fff,#33261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic",sans-serif;margin:0;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding-block:14px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+a.home,button{font:700 15px/1.2 "BIZ UDPGothic",sans-serif;color:var(--ink);background:var(--pan);border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:6px 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}a.home svg{width:19px;height:19px}
+h1{font:400 clamp(31px,5vw,50px)/1.08 "Zen Antique",serif;margin:16px 0 4px}.lead{margin:0 0 16px;max-width:42em}
+.g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--pan);border-radius:8px;padding:16px}canvas{display:block;width:100%;border-radius:8px;touch-action:pan-y;cursor:ew-resize}
+#ans{font:400 clamp(25px,3.6vw,38px)/1.2 "Zen Antique",serif;margin:0}#ans.no{color:var(--ac)}#ans.ok{color:var(--ok)}#why{margin:6px 0 0}
+h2{font-size:18px;margin:0 0 8px}.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.f label{font-size:13.5px;font-weight:700}.f input{width:100%;font:700 18px "BIZ UDPGothic",sans-serif;padding:8px;min-height:44px;border:2px solid var(--ln);border-radius:6px;background:var(--fi);color:var(--ink);margin-top:3px}
+.f input:focus{border-color:var(--ink)}.p{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.p button{font-size:14px;padding:4px 11px;border-width:1.5px}
+.card+.card{margin-top:14px}ul{list-style:none;margin:10px 0 0;padding:0}li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--ln);font-size:15px}li b.n{color:var(--ac)}li b.y{color:var(--ok)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--ac)}small{display:block;font-size:13.5px;margin-top:10px}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="w"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+<h1>曲がり角の搬入判定</h1><p class="lead">買う前に、運ぶ前に。家具と廊下の寸法を入れると、角を曲がれるかと、いちばんきつい所のすき間が分かります。</p>
+<div class="g"><div><canvas id="c" aria-label="上から見た廊下と家具の図"></canvas><div class="ctl"><button id="play">動かす</button><input id="pos" type="range" min="0" max="1000" value="430" aria-label="家具の位置"><button id="tight">きつい所へ</button></div>
+<div class="card" style="margin-top:14px"><p id="ans" role="status"></p><p id="why"></p><ul id="ls"></ul><div class="ctl"><button id="copy">結果をコピー</button><button id="undo">ひとつ戻す</button></div></div></div>
+<div><div class="card"><h2>運ぶ物（cm）</h2><div class="p" id="pf"></div><div class="f" id="f1"></div></div>
+<div class="card"><h2>通り道（cm）</h2><div class="p" id="ph"></div><div class="f" id="f2"></div><small>エレベーターを使わないときは、幅を0にします。角の判定は床に水平に運ぶ場合の計算で、階段・手すりの出っぱり・傾けて通す運び方は入っていません。</small></div></div></div></div>
+<script>
+{const $=i=>document.getElementById(i),{sin,cos,min,max,PI,abs,sqrt,round}=Math;
+const D={L:195,W:97,H:20,m:3,a:90,b:85,c:230,dw:80,dh:200,ew:0,ed:0,eh:0};
+const F1=[['L','いちばん長い辺'],['W','奥行き'],['H','高さ'],['m','片側の余裕']],F2=[['a','手前の廊下の幅'],['b','曲がった先の幅'],['c','天井の高さ'],['dw','入口の幅'],['dh','入口の高さ'],['ew','エレベーターの幅'],['ed','エレベーターの奥行き'],['eh','エレベーターの扉の高さ']];
+const PF=[['2人がけソファ',150,80,80],['3人がけソファ',190,85,80],['冷蔵庫（400L級）',180,69,60],['シングルベッドのマットレス',195,97,20],['本棚',180,80,30],['食卓の天板',150,80,5],['洗濯機（ドラム式）',105,72,64]],PH=[['マンションの例',{a:90,b:85,c:230,dw:80,dh:200,ew:0,ed:0,eh:0}],['せまい廊下の例',{a:78,b:78,c:230,dw:75,dh:195,ew:0,ed:0,eh:0}],['広めの例',{a:110,b:100,c:240,dw:85,dh:205,ew:105,ed:115,eh:210}]];
+let hist=[];const snap=()=>{hist.push(JSON.stringify(D));if(hist.length>60)hist.shift()};
+const saveS=()=>{try{localStorage.setItem('hannyu',JSON.stringify(D))}catch(e){}};try{const o=JSON.parse(localStorage.getItem('hannyu')||'null');if(o)for(const k in D)if(Number.isFinite(o[k]))D[k]=o[k]}catch(e){}
+// --- geometry. a box l x w slides with its long outer side touching both outer walls.
+// t = angle from the first corridor. clearance of the inner corner from the box's inner side:
+const gap=(l,w,a,b,t)=>a*cos(t)+b*sin(t)-l*sin(t)*cos(t)-w;
+function corner(l,w,a,b){let g=1e9,t=0;for(let i=0;i<=1800;i++){const q=i/1800*PI/2,v=gap(l,w,a,b,q);if(v<g){g=v;t=q}}return{g,t}}
+function maxLen(w,a,b){if(w>min(a,b))return 0;let lo=0,hi=2000;for(let i=0;i<44;i++){const m=(lo+hi)/2;corner(m,w,a,b).g>=0?lo=m:hi=m}return lo}
+// poses: which edge stands vertical
+function poses(d=D){const s=[d.L,d.W,d.H],nm=['立てて','長いまま横倒しで','ふつうの向きで'];return[2,1,0].map(k=>{const v=s[k],r=s.filter((_,i)=>i!=k).sort((x,y)=>y-x);return{k,name:nm[k],v,l:r[0],w:r[1]}})}
+function judge(d=D){const M=2*d.m;return poses(d).map(p=>{const co=corner(p.l+M,p.w+M,d.a,d.b),raw=corner(p.l,p.w,d.a,d.b),ce=d.c-p.v-d.m;const door=[[p.w,p.v],[p.l,p.v]].some(([w,h])=>w+M<=d.dw&&h+d.m<=d.dh),open=min(d.dw-p.w,d.dh-p.v);
+ const el=!d.ew||((min(p.l,p.w)+M<=min(d.ew,d.ed)&&max(p.l,p.w)+M<=max(d.ew,d.ed)||diag(p.l+M,p.w+M,d.ew,d.ed))&&(!d.eh||p.v+d.m<=d.eh));return{...p,co,raw,ce,door,open,el,okc:co.g>=0&&ce>=0,ok:co.g>=0&&ce>=0&&door&&el}})}
+function diag(l,w,A,B){const a=max(A,B),b=min(A,B);if(l<=a&&w<=b)return true;for(let i=1;i<360;i++){const t=i/720*PI;if(l*cos(t)+w*sin(t)<=a&&l*sin(t)+w*cos(t)<=b)return true}return false}
+let best,sel,playing=false,dir=1;
+const cm=v=>(round(v*10)/10).toString();
+function pick(R){return R.find(r=>r.ok)||R.filter(r=>r.ce>=0).sort((x,y)=>(y.ok-x.ok)||((y.door+y.el+y.okc)-(x.door+x.el+x.okc))||y.co.g-x.co.g)[0]||R[0]}
+function upd(){const R=judge();best=R;sel=pick(R);const r=sel,A=$('ans');A.className=r.ok?'ok':'no';A.textContent=r.ok?`${r.name}運べば通れます`:'このままでは通れません';
+ const bad=[];if(!r.okc)bad.push(r.ce<0?'天井':'曲がり角');if(!r.door)bad.push('入口');if(!r.el)bad.push('エレベーター');
+ $('why').textContent=r.ok?`角のいちばんきつい所で、余裕${cm(D.m)}cmずつを除いても、あと${cm(max(0,r.co.g))}cm空きます。`:`つかえるのは${bad.join('と')}です。`+(r.co.g<0&&r.ce>=0?`角では${cm(-r.co.g)}cm足りません。`:'');
+ const ml=max(0,maxLen(r.w+2*D.m,D.a,D.b)-2*D.m),rows=[['曲がり角',r.okc,r.co.g>=0?`すき間 ${cm(r.raw.g)}cm（いちばんきつい角度は${round(r.co.t*180/PI)}°）`:ml<=0?'奥行きが廊下の幅をこえていて、短くしても通れません':`奥行き${cm(r.w)}cmの物なら、長さ${cm(Math.floor(ml))}cmまで曲がれます`],['天井',r.ce>=0,`運ぶ姿の高さ ${cm(r.v)}cm、残り ${cm(D.c-r.v)}cm`],['入口',r.door,r.door?`幅${cm(D.dw)}×高さ${cm(D.dh)}cmを通れます`:`幅か高さが${cm(max(0,r.w+2*D.m-D.dw,r.v+D.m-D.dh))}cm足りません`]];if(D.ew)rows.push(['エレベーター',r.el,r.el?'中に収まります':'中に収まらないか、扉の高さが足りません']);
+ const o=R.filter(x=>x!==r).map(x=>`${x.name}：${x.ok?'通れる':x.ce<0?'天井につかえる':!x.okc?'角につかえる':!x.door?'入口につかえる':'エレベーターにつかえる'}`).join('、');rows.push(['ほかの向き',null,o]);if(!R.some(x=>x.ok)&&r.co.g<0&&r.ce>=0&&r.w<=min(D.a,D.b)){let e=D.b;while(e<500&&corner(r.l+2*D.m,r.w+2*D.m,D.a,e).g<0)e++;if(e<500)rows.push(['通すには',null,`曲がった先の幅が${e}cm以上必要です。脚や扉を外して奥行きを減らす、窓から入れるなどの方法を業者に相談してください。`])}
+ $('ls').replaceChildren(...rows.map(([n,k,t])=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=n+(k==null?'':k?'：よし':'：不可');b.className=k==null?'':k?'y':'n';s.textContent=t;li.append(b,s);return li}));$('undo').disabled=!hist.length;saveS();draw()}
+function pose(k){ // position along the route 0..1 -> box centre, angle
+ const r=sel,l=r.l,w=r.w,{a,b}=D,run=max(l,120),s=k*3;if(s<1)return{t:0,x:b-l/2-(1-s)*run,y:w/2};if(s>2)return{t:PI/2,x:b-w/2,y:l/2+(s-2)*run};const t=(s-1)*PI/2;const px=b-l*cos(t),py=0,qx=b,qy=l*sin(t);return{t,x:(px+qx)/2-sin(t)*w/2,y:(py+qy)/2+cos(t)*w/2}}
+// outer walls : y=0 (top) and x=b (right); corridor 1 : 0<y<a ; corridor 2 : 0<x<b, y>0 ; inner corner (0,a)
+const cv=$('c'),g=cv.getContext('2d');let tx={};const nz=(i,j)=>{let n=Math.imul(i,374761393)+Math.imul(j,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+function floorTex(dark){const c=document.createElement('canvas');c.width=c.height=360;const q=c.getContext('2d');for(let i=0;i<6;i++)for(let j=-1;j<3;j++){const y=i*60,x=j*180+(i%2)*90,v=nz(i,j+5);q.fillStyle=dark?`hsl(28 34% ${21+v*6}%)`:`hsl(31 ${42+v*8}% ${63+v*9}%)`;q.fillRect(x,y,180,60);for(let k=0;k<26;k++){q.strokeStyle=`rgba(60,30,10,${.05+.12*nz(k,i*9+j)})`;q.lineWidth=.6+nz(k,3);q.beginPath();const yy=y+4+nz(k,i+j*3)*52;q.moveTo(x,yy);q.bezierCurveTo(x+50,yy+nz(k,8)*7-3,x+120,yy-nz(k,9)*7+3,x+180,yy);q.stroke()}q.strokeStyle='rgba(30,14,4,.55)';q.lineWidth=1.6;q.strokeRect(x,y,180,60)}return c}
+const isD=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function box(w,h,r){g.beginPath();g.roundRect(-w/2,-h/2,w,h,r)}
+function draw(){const W=cv.clientWidth,dp=min(devicePixelRatio||1,2),H=round(min(W*.82,640));cv.style.height=H+'px';cv.width=W*dp;cv.height=H*dp;const r=sel,{a,b}=D,ext=max(r.l,120),vw=b+ext+80,vh=a+ext+90,sc=min(W/vw,H/vh),ox=W-(b+42)*sc-(W-vw*sc)*.35,oy=48*sc+(H-vh*sc)*.3;const dk=isD(),X=x=>ox+x*sc,Y=y=>oy+y*sc;g.setTransform(dp,0,0,dp,0,0);
+ // plaster block
+ g.fillStyle=dk?'#15100a':'#4a3524';g.fillRect(0,0,W,H);tx[dk]??=floorTex(dk);const pt=g.createPattern(tx[dk],'repeat');pt.setTransform(new DOMMatrix().translate(X(b),Y(0)).scale(sc*.5));const path=()=>{g.beginPath();g.moveTo(-9,Y(0));g.lineTo(X(b),Y(0));g.lineTo(X(b),H+9);g.lineTo(X(0),H+9);g.lineTo(X(0),Y(a));g.lineTo(-9,Y(a));g.closePath()};
+ const wl=11*sc;g.save();g.lineJoin='miter';path();g.strokeStyle=dk?'#6a5946':'#f0e2c8';g.lineWidth=wl*2;g.stroke();path();g.fillStyle=pt;g.fill();g.clip();path();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=22*sc*dp;g.shadowOffsetX=5*sc*dp;g.shadowOffsetY=8*sc*dp;g.strokeStyle='#2c1b0e';g.lineWidth=4;g.stroke();g.restore();
+ // swept trail
+ for(let i=0;i<=46;i++){const p=pose(i/46);g.save();g.translate(X(p.x),Y(p.y));g.rotate(p.t);box(r.l*sc,r.w*sc,5*sc);g.strokeStyle=dk?'rgba(255,170,130,.13)':'rgba(150,30,20,.12)';g.lineWidth=1.2;g.stroke();g.restore()}
+ const k=+$('pos').value/1000,p=pose(k),hitg=k>1/3&&k<2/3?gap(r.l,r.w,a,b,p.t):p.t<.1?a-r.w:b-r.w,bad=hitg<0;
+ g.save();g.translate(X(p.x),Y(p.y));g.rotate(p.t);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14*sc*dp;g.shadowOffsetX=6*sc*dp;g.shadowOffsetY=9*sc*dp;const l=r.l*sc,w=r.w*sc,gr=g.createLinearGradient(-l/2,-w/2,l/4,w/2);const C=bad?['#e0705c','#9c2a20']:['#3f8f8a','#1d5658'];gr.addColorStop(0,C[0]);gr.addColorStop(1,C[1]);box(l,w,min(9*sc,w/4));g.fillStyle=gr;g.fill();g.shadowColor='transparent';g.save();box(l,w,min(9*sc,w/4));g.clip();for(let i=0;i<l/7;i++){g.strokeStyle=`rgba(255,255,255,${.03+.05*nz(i,2)})`;g.beginPath();g.moveTo(-l/2+i*7,-w/2);g.lineTo(-l/2+i*7+3,w/2);g.stroke()}for(let i=0;i<w/6;i++){g.strokeStyle=`rgba(0,0,0,${.03+.06*nz(i,7)})`;g.beginPath();g.moveTo(-l/2,-w/2+i*6);g.lineTo(l/2,-w/2+i*6);g.stroke()}g.fillStyle='rgba(0,0,0,.16)';g.fillRect(-l/2,-w/2,l,w*.2);g.fillStyle='rgba(255,255,255,.13)';g.fillRect(-l/2,w*.36,l,w*.05);for(const q of[-.166,.166]){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(l*q,-w*.3,2,w*.8)}g.restore();box(l,w,min(9*sc,w/4));g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;g.stroke();g.restore();
+ // clearance mark from inner corner
+ const n=[-sin(p.t),cos(p.t)],cx=X(0),cy=Y(a);if(k>.22&&k<.78){const e=[cx-n[0]*hitg*sc,cy-n[1]*hitg*sc];g.strokeStyle=bad?'#ffdf6a':'#fff';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(cx,cy);g.lineTo(...e);g.stroke();g.fillStyle=bad?'#ffdf6a':'#fff';g.beginPath();g.arc(cx,cy,6,0,7);g.fill()}
+ const tag=(s,x,y,c='#fff6dc',bg='rgba(30,18,10,.86)',f=15)=>{g.font=`700 ${f}px "BIZ UDPGothic",sans-serif`;const m=g.measureText(s).width+18;x=max(m/2+4,min(W-m/2-4,x));g.fillStyle=bg;g.beginPath();g.roundRect(x-m/2,y-f*.95,m,f*1.9,5);g.fill();g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+1)};
+ tag(`手前 ${cm(a)}cm`,60,Y(a)+26);tag(`先 ${cm(b)}cm`,X(b/2),H-18);tag(bad?`${cm(-hitg)}cm ぶつかる`:`すき間 ${cm(hitg)}cm`,cx-66,cy+58,bad?'#ffe27a':'#fff',bad?'#9c2a20':'rgba(30,80,70,.95)',17)}
+const inputs={};function field(h,[k,n]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=n;i.type='number';i.inputMode='decimal';i.min=0;i.max=600;i.step=.5;i.id='in-'+k;i.value=D[k];i.onfocus=()=>i._s=JSON.stringify(D);i.oninput=()=>{const v=parseFloat(i.value);if(!Number.isFinite(v)||v<0||v>600)return;if(i._s){hist.push(i._s);i._s=null}D[k]=v;upd()};i.onblur=()=>i.value=D[k];l.append(i);h.append(l);inputs[k]=i}
+F1.forEach(f=>field($('f1'),f));F2.forEach(f=>field($('f2'),f));const sync=()=>{for(const k in inputs)inputs[k].value=D[k];upd()};
+const btn=(h,n,f)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{snap();f();sync()};$(h).append(b)};PF.forEach(([n,L,W,H])=>btn('pf',n,()=>Object.assign(D,{L,W,H})));PH.forEach(([n,o])=>btn('ph',n,()=>Object.assign(D,o)));
+$('undo').onclick=()=>{const o=hist.pop();if(o){Object.assign(D,JSON.parse(o));sync()}};$('pos').oninput=()=>{stop();draw()};const stop=()=>{playing=false;$('play').textContent='動かす';$('play').setAttribute('aria-pressed',false)};
+$('tight').onclick=()=>{stop();$('pos').value=round((1+sel.raw.t/(PI/2))/3*1000);draw()};$('play').onclick=()=>{if(playing)return stop();playing=true;$('play').textContent='止める';$('play').setAttribute('aria-pressed',true);if(+$('pos').value>=1000)$('pos').value=0;let l=performance.now();const f=n=>{if(!playing)return;const v=+$('pos').value+(n-l)*.17;l=n;$('pos').value=v;draw();v>=1000?stop():requestAnimationFrame(f)};requestAnimationFrame(f)};
+let dr=0;cv.onpointerdown=e=>{stop();dr=1;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dr){$('pos').value=+$('pos').value+e.movementX*2.2;draw()}};cv.onpointerup=cv.onpointercancel=()=>dr=0;
+$('copy').onclick=async()=>{const s=`【搬入判定】${cm(D.L)}×${cm(D.W)}×${cm(D.H)}cm\n${$('ans').textContent}\n${$('why').textContent}\n廊下 ${cm(D.a)}cm→${cm(D.b)}cm／天井 ${cm(D.c)}cm／入口 ${cm(D.dw)}×${cm(D.dh)}cm`;try{await navigator.clipboard.writeText(s);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='結果をコピー',1800)};
+const ro=new ResizeObserver(()=>draw());upd();$('pos').value=round((1+sel.raw.t/(PI/2))/3*1000);ro.observe(cv.parentElement);const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true});document.fonts?.ready.then(draw);window.HN={corner,maxLen,judge,diag,D}}
+</script>
+
+</body></html>

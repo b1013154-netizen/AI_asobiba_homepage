@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ごはんの水加減帳</title>
+<meta name="claude:search" content="お米の合数・種類・炊き方・好みのかたさから、水の量（ml・カップ・グラム）と浸水時間、土鍋や鍋の火加減の段取りを出すツール。炊き上がりの時刻から逆算して、浸水を始める時刻も分かります。鍋の断面図に米と水の高さが出ます。炊飯の水加減計算、ごはんの炊き方メモ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--card:light-dark(#fffdf8,#221e17);--ink:light-dark(#2a241c,#f1e9da);--mut:light-dark(#6f6556,#b5aa97);--line:light-dark(#e2d8c4,#3a3326);--acc:#c8442c;--water:light-dark(#7fb7d9,#4b8db5);--rice:light-dark(#fbf8ef,#e9e2d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home svg{width:18px;height:18px}
+h1{font:900 clamp(30px,5vw,46px)/1.05 "Zen Maru Gothic",sans-serif;margin:4px 0 6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.f{margin-bottom:14px}.f>label,.f>.lb{display:block;font-weight:700;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.num{display:flex;align-items:center;gap:8px}
+.num button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:900 22px sans-serif;cursor:pointer}
+.num input{width:110px;height:48px;text-align:center;font:900 24px "Zen Maru Gothic",sans-serif;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=time]{height:48px;font:700 18px "Zen Maru Gothic",sans-serif;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.big div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.big b{display:block;font:900 clamp(20px,3.4vw,30px)/1.15 "Zen Maru Gothic",sans-serif;color:var(--acc)}
+.big span{font-size:13px;color:var(--mut)}
+svg.pot{width:100%;height:auto;display:block}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.steps time{font-weight:900;color:var(--acc)}
+.steps .bar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.steps .bar i{display:block;height:100%;background:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.ok{color:var(--acc);font-weight:700;font-size:14px;min-height:1.4em;margin:6px 0 0}
+</style>
+<section class="band"><div class="wrap">
+<div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a></div>
+<h1>ごはんの水加減帳</h1>
+<p class="lead">合数とお米の種類、炊き方を選ぶと、水の量と浸水時間、火加減の段取りが出ます。食べたい時刻を入れると、何時に浸水を始めればいいかも逆算します。</p>
+<div class="grid">
+ <div class="card">
+  <div class="f"><label for="go">お米の量（合）</label><div class="num"><button id="minus" aria-label="0.5合へらす">−</button><input id="go" type="number" inputmode="decimal" min="0.5" max="10" step="0.5" value="2"><button id="plus" aria-label="0.5合ふやす">＋</button><span style="color:var(--mut)" id="gram">約300g</span></div></div>
+  <div class="f"><span class="lb">お米の種類</span><div class="seg" id="kind"></div></div>
+  <div class="f"><span class="lb">炊き方</span><div class="seg" id="how"></div></div>
+  <div class="f"><span class="lb">好みのかたさ</span><div class="seg" id="tex"></div></div>
+  <div class="f"><span class="lb">季節（水の温度）</span><div class="seg" id="season"></div></div>
+  <div class="f"><label for="eat">食べたい時刻</label><input id="eat" type="time" value="19:00"></div>
+  <div class="tools"><button id="undo">ひとつ戻す</button><button id="reset">最初の設定にもどす</button></div>
+ </div>
+ <div class="card">
+  <div class="big"><div><b id="ml">432ml</b><span>水の量</span></div><div><b id="cup">2と1/6</b><span id="cupl">計量カップ（200ml）</span></div><div><b id="soak">45分</b><span>浸水</span></div></div>
+  <svg class="pot" id="pot" viewBox="0 0 400 230" role="img" aria-label="鍋の断面図。米と水の高さ"></svg>
+  <ol class="steps" id="steps"></ol>
+  <div class="tools"><button id="copy">段取りをコピー</button></div>
+  <p class="ok" id="ok"></p>
+  <p class="note" id="note"></p>
+ </div>
+</div>
+<p class="note">水の量は、1合（180ml・約150g）あたりの目安から計算しています。お米の銘柄や鍋、炊飯器によって合う量は少し変わるので、一度炊いてみて好みで加減してください。</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KIND=[{k:'white',n:'白米',r:1.2,add:0,soak:[30,45,60],note:''},{k:'new',n:'新米',r:1.1,add:0,soak:[20,30,45],note:'新米は水分が多いので少なめにしています。'},{k:'musen',n:'無洗米',r:1.2,add:15,soak:[40,55,75],note:'無洗米はとがずに、1合あたり大さじ1杯ほど水を多めにしています。'},{k:'brown',n:'玄米',r:1.5,add:0,soak:[360,480,600],note:'玄米は皮がかたいので、長く水につけます。'},{k:'mochi',n:'もち米',r:0.9,add:0,soak:[120,120,180],note:'もち米は水を吸いやすいので水は少なめです（おこわ向き）。'}];
+const HOW=[{k:'cooker',n:'炊飯器',add:0},{k:'donabe',n:'土鍋',add:0.05},{k:'pot',n:'鍋',add:0.07}];
+const TEX=[{k:'hard',n:'かため',m:-0.05},{k:'mid',n:'ふつう',m:0},{k:'soft',n:'やわらかめ',m:0.07}];
+const SEASON=[{k:'summer',n:'夏'},{k:'mid',n:'春・秋'},{k:'winter',n:'冬'}];
+const DEF={go:2,kind:'white',how:'donabe',tex:'mid',season:'winter',eat:'19:00'};
+let st={...DEF};try{Object.assign(st,JSON.parse(localStorage.getItem('rice-v1')||'{}'))}catch(e){}
+const hist=[];
+function seg(id,arr,key){$(id).innerHTML=arr.map(o=>`<button data-k="${o.k}" aria-pressed="${st[key]===o.k}">${o.n}</button>`).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;push();st[key]=b.dataset.k;draw()}}
+function push(){hist.push(JSON.stringify(st));if(hist.length>40)hist.shift()}
+function frac(c){const w=Math.floor(c),r=c-w;const fr=[[0,''],[1/6,'1/6'],[1/4,'1/4'],[1/3,'1/3'],[1/2,'1/2'],[2/3,'2/3'],[3/4,'3/4'],[5/6,'5/6'],[1,'']];let best=fr[0];fr.forEach(f=>{if(Math.abs(f[0]-r)<Math.abs(best[0]-r))best=f});let W=w+(best[0]===1?1:0);const s=best[1];return W&&s?`${W}と${s}`:W?`${W}`:s||'0'}
+function hm(mins){const d=((mins%1440)+1440)%1440;return `${String(Math.floor(d/60)).padStart(2,'0')}:${String(d%60).padStart(2,'0')}`}
+function calc(){const K=KIND.find(k=>k.k===st.kind),Hh=HOW.find(h=>h.k===st.how),T=TEX.find(t=>t.k===st.tex);const si=SEASON.findIndex(s=>s.k===st.season);
+ const go=Math.max(0.5,Math.min(10,+st.go||0.5));const riceMl=go*180;
+ let water=riceMl*K.r*(1+Hh.add+T.m)+K.add*go;water=Math.round(water/5)*5;
+ const soak=K.soak[si];
+ // cooking steps (minutes)
+ let steps;const brown=st.kind==='brown';
+ if(st.how==='cooker'){steps=[['浸水',soak,'内釜に米と水を入れて置く'],['炊飯',brown?90:45+Math.round(go*1.5),brown?'玄米コースで炊く':'ふつうコース（浸水ずみなら早炊きも可）'],['蒸らし',brown?15:10,'ふたを開けずに置き、さっくり混ぜる']]}
+ else{const boil=Math.round((st.how==='donabe'?9:6)+go*1.2),low=brown?35:(st.how==='donabe'?13:12);steps=[['浸水',soak,st.how==='donabe'?'土鍋に米と水を入れて置く':'鍋に米と水を入れて置く'],['中火',boil,'ふたをして沸とうまで（ふちから湯気が出るのが合図）'],['弱火',low,'ごく弱火にしてそのまま'],['蒸らし',brown?20:12,'火を止め、ふたを開けずに置く']]}
+ const total=steps.reduce((a,s)=>a+s[1],0);const [eh,em]=(st.eat||'19:00').split(':').map(Number);const end=eh*60+em;let t=end-total;
+ const rows=steps.map(s=>{const r={label:s[0],min:s[1],desc:s[2],at:t};t+=s[1];return r});
+ return {go,water,soak,K,rows,total,end,riceMl}}
+function potSvg(r){const H=170,base=200,x0=105,x1=295;const maxMl=10*180*1.6;const scale=(H-20)/Math.max(r.riceMl+r.water*0.55,600);
+ const riceH=Math.max(8,r.riceMl*scale*0.85),waterTop=base-Math.max(riceH+6,(r.riceMl*0.5+r.water)*scale*0.85);
+ const steam=[0,1,2].map(i=>`<path d="M${170+i*30} ${waterTop-40} q-10 -15 0 -30 q10 -15 0 -30" fill="none" stroke="var(--mut)" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"><animate attributeName="stroke-opacity" values=".05;.35;.05" dur="${2+i*0.4}s" repeatCount="indefinite"/></path>`).join('');
+ const grains=Array.from({length:60},(_,i)=>{const gx=x0+18+((i*37)%(x1-x0-36)),gy=base-4-((i*53)%Math.max(4,riceH-8));return `<ellipse cx="${gx}" cy="${gy}" rx="5" ry="2.6" transform="rotate(${(i*47)%180} ${gx} ${gy})" fill="#fffef8" stroke="#d8ccb0" stroke-width=".8"/>`}).join('');
+ const potCol=st.how==='donabe'?'#5a4636':st.how==='pot'?'#8e98a3':'#d9d6d0';
+ return `<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ec" stop-opacity=".85"/><stop offset="1" stop-color="#3f86b5" stop-opacity=".85"/></linearGradient><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="${potCol}"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="${potCol}"/></linearGradient><clipPath id="in"><path d="M${x0} 40 L${x1} 40 L${x1-6} ${base} Q200 ${base+14} ${x0+6} ${base} Z"/></clipPath></defs>
+ <ellipse cx="200" cy="${base+20}" rx="120" ry="10" fill="#000" fill-opacity=".12"/>
+ ${steam}
+ <g clip-path="url(#in)"><rect x="0" y="${waterTop}" width="400" height="300" fill="url(#wg)"/><rect x="0" y="${base-riceH}" width="400" height="300" fill="#efe6cf"/>${grains}</g>
+ <path d="M${x0-14} 36 L${x0} 36 L${x0+6} ${base} Q200 ${base+14} ${x1-6} ${base} L${x1} 36 L${x1+14} 36 L${x1+4} ${base+6} Q200 ${base+26} ${x0-4} ${base+6} Z" fill="url(#pg)" stroke="#2a241c" stroke-opacity=".5"/>
+ <line x1="${x1+16}" y1="${waterTop}" x2="${x1+30}" y2="${waterTop}" stroke="#c8442c" stroke-width="2"/><text x="${x1+34}" y="${waterTop+5}" font-size="13" fill="var(--ink)">水 ${r.water}ml</text>
+ <line x1="${x0-16}" y1="${base-riceH}" x2="${x0-30}" y2="${base-riceH}" stroke="#c8442c" stroke-width="2"/><text x="${x0-34}" y="${base-riceH+5}" font-size="13" text-anchor="end" fill="var(--ink)">米 ${r.go}合</text>`}
+function draw(){
+ seg('kind',KIND,'kind');seg('how',HOW,'how');seg('tex',TEX,'tex');seg('season',SEASON,'season');
+ $('go').value=st.go;$('eat').value=st.eat;
+ const r=calc();$('gram').textContent=`約${Math.round(r.go*150)}g`;
+ $('ml').textContent=r.water+'ml';$('cup').textContent=frac(r.water/200);$('cupl').textContent=`計量カップ（200ml）・約${r.water}g`;
+ $('soak').textContent=r.soak>=120?`${Math.round(r.soak/60*10)/10}時間`:`${r.soak}分`;
+ $('pot').innerHTML=potSvg(r);$('pot').style.color=getComputedStyle(document.body).color;
+ $('steps').innerHTML=r.rows.map(x=>`<li><time>${hm(x.at)}</time><div><b>${x.label}</b>（${x.min>=120?Math.round(x.min/6)/10+'時間':x.min+'分'}）　${x.desc}<div class="bar"><i style="width:${Math.max(3,x.min/r.total*100)}%"></i></div></div></li>`).join('')+`<li><time>${hm(r.end)}</time><div><b>いただきます</b></div></li>`;
+ $('note').textContent=(r.K.note?r.K.note+' ':'')+(st.how==='cooker'?'炊飯器に浸水込みのコースがある場合は、浸水を省いてそのまま炊いてもかまいません。':'火加減と時間は目安です。ふちから吹きこぼれそうなら少し火を弱めてください。');
+ try{localStorage.setItem('rice-v1',JSON.stringify(st))}catch(e){}
+ window.riceCalc=r}
+$('go').onchange=e=>{push();st.go=Math.max(0.5,Math.min(10,Math.round((+e.target.value||0.5)*2)/2));draw()};
+$('minus').onclick=()=>{push();st.go=Math.max(0.5,st.go-0.5);draw()};$('plus').onclick=()=>{push();st.go=Math.min(10,st.go+0.5);draw()};
+$('eat').onchange=e=>{push();st.eat=e.target.value||'19:00';draw()};
+$('undo').onclick=()=>{if(!hist.length){$('ok').textContent='これ以上戻せません';return}st=JSON.parse(hist.pop());draw();$('ok').textContent='ひとつ前に戻しました'};
+$('reset').onclick=()=>{push();st={...DEF};draw();$('ok').textContent='最初の設定にもどしました'};
+$('copy').onclick=async()=>{const r=calc();const txt=`${r.go}合（${r.K.n}・${HOW.find(h=>h.k===st.how).n}）\n水 ${r.water}ml\n`+r.rows.map(x=>`${hm(x.at)} ${x.label}（${x.min}分）${x.desc}`).join('\n')+`\n${hm(r.end)} いただきます`;
+ try{await navigator.clipboard.writeText(txt);$('ok').textContent='段取りをコピーしました'}catch(e){$('ok').textContent='コピーできませんでした。画面の段取りを書き写してください'}};
+window.riceTest=(s)=>{Object.assign(st,s);draw();return window.riceCalc};
+draw();
+}
+</script>
+
+</body></html>

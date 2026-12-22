@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>水面の墨流し</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: a craft bench seen from above. The water tray sits in the middle, tools on a rail below it, finished prints hang in a strip at the bottom. */
+:root{
+ --stone:#dfe2dd; --stone-2:#cdd2cc; --ink:#17161b; --soft:#5d625f; --shu:#c8452c; --ai:#27406e; --paper:#f4f1e8; --rule:rgba(23,22,27,.16);
+ --display:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif; --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+ color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stone);color:var(--ink);font-family:var(--body);line-height:1.6;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;
+ background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.55),transparent 55%)}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home svg{width:20px;height:20px;stroke:var(--shu)}
+.home:hover{background:#fff}
+.home:focus-visible,button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,6vw,40px);letter-spacing:.14em;margin:0;line-height:1.2}
+h1 small{display:block;font:500 12px var(--body);letter-spacing:.12em;color:var(--soft);margin-top:2px}
+.snd{margin-left:auto;min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);font:500 13px var(--body);cursor:pointer}
+.snd[aria-pressed="true"]{border-color:var(--ink);background:var(--paper)}
+.bench{position:relative}
+#tray{display:block;width:100%;aspect-ratio:1/1;max-height:74vh;border-radius:10px;touch-action:none;cursor:crosshair;box-shadow:0 18px 40px -18px rgba(20,25,30,.55)}
+#hint{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(23,22,27,.78);color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;pointer-events:none;white-space:nowrap;transition:opacity .5s}
+.tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tool{min-height:58px;border-radius:8px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);font:500 12px var(--body);cursor:pointer;display:grid;justify-items:center;align-content:center;gap:4px;padding:6px 2px}
+.tool i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.25)}
+.tool[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--shu);background:#fff}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.meter label{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--stone-2);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:3px}
+#calmBar i{background:var(--ai)}
+#msg{font-size:14px;min-height:44px;margin:0;border-left:3px solid var(--shu);padding-left:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.act{min-height:46px;padding:0 18px;border-radius:6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:700 14px var(--body);cursor:pointer}
+.act.primary{background:var(--ink);color:var(--paper)}
+.act:disabled{opacity:.4;cursor:default}
+.gal h2{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.1em;margin:6px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.gal h2 span{font:500 12px var(--body);color:var(--soft)}
+#prints{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;min-height:150px}
+#prints canvas{flex:0 0 auto;width:132px;height:132px;background:var(--paper);box-shadow:0 8px 16px -8px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}
+#prints p{color:var(--soft);font-size:13px;margin:auto 0}
+@media (max-width:620px){h1{order:3;flex-basis:100%}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.status{gap:8px}}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+
+<div class="wrap">
+ <header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <h1>水面の墨流し<small>墨を落とし、ひいて、紙に写す</small></h1>
+  <button class="snd" id="snd" aria-pressed="false">音 オフ</button>
+ </header>
+ <div class="bench"><canvas id="tray" aria-label="水を張った桶。タップで墨を落とし、ドラッグで模様を動かす"></canvas><div id="hint">水面をタップして墨を落とす（長押しで大きく）</div></div>
+ <div class="tools" id="tools" role="group" aria-label="道具">
+  <button class="tool" data-tool="sumi" aria-pressed="true"><i style="background:#17161b"></i>墨</button>
+  <button class="tool" data-tool="ai" aria-pressed="false"><i style="background:#27406e"></i>藍</button>
+  <button class="tool" data-tool="beni" aria-pressed="false"><i style="background:#a83a3a"></i>紅</button>
+  <button class="tool" data-tool="clear" aria-pressed="false"><i style="background:linear-gradient(135deg,#fff,#b9cfd6)"></i>はじき液</button>
+  <button class="tool" data-tool="kushi" aria-pressed="false"><i style="background:linear-gradient(135deg,#d8b36a 45%,#7a5a2a 55%);border-radius:3px;width:8px"></i>竹串でひく</button>
+  <button class="tool" data-tool="iki" aria-pressed="false"><i style="background:radial-gradient(circle,#fff,#9fb4bb);opacity:.8"></i>息を吹く</button>
+ </div>
+ <p id="msg">筆先に墨を含ませてあります。水面にそっと触れると、墨が輪になって広がります。</p>
+ <div class="status">
+  <div class="meter"><label><span>筆の含み</span><span id="loadV">100%</span></label><div class="bar" id="loadBar"><i style="width:100%"></i></div></div>
+  <div class="meter"><label><span>水面のゆらぎ</span><span id="calmV">静か</span></label><div class="bar" id="calmBar"><i></i></div></div>
+  <div class="meter"><label><span>落とした滴</span><span id="cntV">0</span></label><div class="bar"><i id="cntBar"></i></div></div>
+ </div>
+ <div class="acts">
+  <button class="act primary" id="printBtn">和紙に写す</button>
+  <button class="act" id="dipBtn">筆に含ませる</button>
+  <button class="act" id="waterBtn">水を替える</button>
+ </div>
+ <section class="gal"><h2>写しとった紙<span id="galN">0 枚</span></h2><div id="prints"><p>まだありません。模様ができたら「和紙に写す」。</p></div></section>
+</div>
+
+<script>
+(()=>{
+const cv=document.getElementById('tray'),ctx=cv.getContext('2d');
+const S=1000;            // simulation units across the water
+const M=70;              // tray rim width in sim units
+let px=1;                // device px per sim unit
+// ---------- noise / textures ----------
+function hash(x,y,s){let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function vn(x,y,px_,py,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const g=(a,b)=>hash(((a%px_)+px_)%px_,((b%py)+py)%py,s);return(g(xi,yi)*(1-u)+g(xi+1,yi)*u)*(1-v)+(g(xi,yi+1)*(1-u)+g(xi+1,yi+1)*u)*v}
+function fbm(x,y,p,q,o,s){let a=0,m=.5,f=1,n=0;for(let i=0;i<o;i++){a+=m*vn(x*f,y*f,p*f,q*f,s+i*13);n+=m;m*=.5;f*=2}return a/n}
+function tex(w,h,cell,o,seed,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),id=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=fbm(i/cell,j/cell,w/cell,h/cell,o,seed),r=fn(n,i,j),k=(j*w+i)*4;id.data[k]=r[0];id.data[k+1]=r[1];id.data[k+2]=r[2];id.data[k+3]=r[3]??255}x.putImageData(id,0,0);return c}
+const TX={
+ wood:tex(256,256,36,4,5,(n,i,j)=>{const g=Math.sin(j*.11+n*9)*.5+.5;return[86+g*46+n*26,56+g*30+n*18,34+g*16+n*10]}),
+ gran:tex(256,256,6,3,9,n=>[0,0,0,Math.max(0,n-.45)*210]),
+ cloud:tex(256,256,64,4,15,n=>[255,255,255,Math.max(0,n-.42)*300]),
+ washi:(()=>{const c=tex(256,256,26,4,21,n=>[244-n*14,241-n*14,232-n*18]);const x=c.getContext('2d');for(let i=0;i<260;i++){const a=hash(i,1,3)*256,b=hash(i,2,3)*256,l=10+hash(i,3,3)*40,an=hash(i,4,3)*6.28;x.strokeStyle=hash(i,5,3)<.5?'rgba(255,255,255,.55)':'rgba(150,140,115,.25)';x.lineWidth=.8;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+Math.cos(an)*l*.5+4,b+Math.sin(an)*l*.5,a+Math.cos(an)*l,b+Math.sin(an)*l);x.stroke()}return c})()};
+// ---------- model ----------
+const INK={sumi:[22,21,27],ai:[39,64,110],beni:[168,58,58]};
+const sim={shapes:[],tool:'sumi',load:1,energy:0,drops:0,t:0,press:null,last:null,sound:false,printing:null,prints:0,ripples:[]};
+function circle(cx,cy,r,n=140){const p=new Array(n*2);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p[i*2]=cx+Math.cos(a)*r;p[i*2+1]=cy+Math.sin(a)*r}return p}
+// A drop of area πr² pushes everything already floating outward (area-preserving)
+function drop(cx,cy,r,kind,alpha=1){const r2=r*r;for(const s of sim.shapes){const p=s.pts;for(let i=0;i<p.length;i+=2){const dx=p[i]-cx,dy=p[i+1]-cy,d2=dx*dx+dy*dy||1e-6,k=Math.sqrt(1+r2/d2);p[i]=cx+dx*k;p[i+1]=cy+dy*k}}
+ sim.shapes.push({pts:circle(cx,cy,r),kind,alpha,born:sim.t});sim.drops++;sim.energy=Math.min(1,sim.energy+.12+r/600);sim.ripples.push({x:cx,y:cy,t:0,r});resampleAll()}
+// dragging a bamboo skewer or blowing: nearby film follows the motion, falling off with distance
+function smear(x,y,mx,my,lam,str){const l2=lam*lam;for(const s of sim.shapes){const p=s.pts;for(let i=0;i<p.length;i+=2){const dx=p[i]-x,dy=p[i+1]-y,w=Math.exp(-(dx*dx+dy*dy)/l2)*str;p[i]+=mx*w;p[i+1]+=my*w}}sim.energy=Math.min(1,sim.energy+Math.hypot(mx,my)*str*.0012)}
+function flow(x,y,t){ // slow divergence-free swirl of the water (curl of a noise potential)
+ const e=3,f=.0032,n=(a,b)=>fbm(a*f+t*.05,b*f,64,64,2,77);return[(n(x,y+e)-n(x,y-e))/(2*e)*900,-(n(x+e,y)-n(x-e,y))/(2*e)*900]}
+function resampleAll(){for(const s of sim.shapes){const p=s.pts;if(p.length>9000)continue;const out=[];const n=p.length/2;for(let i=0;i<n;i++){const x=p[i*2],y=p[i*2+1],j=(i+1)%n,x2=p[j*2],y2=p[j*2+1];out.push(x,y);const d=Math.hypot(x2-x,y2-y);if(d>14){const k=Math.min(6,Math.floor(d/9));for(let q=1;q<=k;q++)out.push(x+(x2-x)*q/(k+1),y+(y2-y)*q/(k+1))}}s.pts=out}}
+function area(p){let a=0;const n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;a+=p[i*2]*p[j*2+1]-p[j*2]*p[i*2+1]}return Math.abs(a)/2}
+let rsT=0;
+function step(dt){sim.t+=dt;
+ if(sim.energy>.002){const e=sim.energy;for(const s of sim.shapes){const p=s.pts;for(let i=0;i<p.length;i+=2){const v=flow(p[i],p[i+1],sim.t);p[i]+=v[0]*e*dt;p[i+1]+=v[1]*e*dt}}rsT+=dt;if(rsT>.5){rsT=0;resampleAll()}}
+ sim.energy*=Math.exp(-dt*.45);
+ if(sim.press&&sim.press.kind){sim.press.hold+=dt}
+ for(let i=sim.ripples.length-1;i>=0;i--){sim.ripples[i].t+=dt;if(sim.ripples[i].t>1.6)sim.ripples.splice(i,1)}
+ if(sim.printing){const P=sim.printing;P.t+=dt;if(P.phase==='down'&&P.t>.9){P.phase='soak';P.t=0;P.img=capture();sfx('paper')}else if(P.phase==='soak'&&P.t>.8){P.phase='up';P.t=0;sim.shapes.length=0;sim.drops=0;sim.energy=.5}else if(P.phase==='up'&&P.t>1){addPrint(P.img);sim.printing=null;setMsg('写しとりました。水面の墨は紙に移ったので、また一滴目から始められます。')}}
+}
+// ---------- rendering ----------
+const inkC=document.createElement('canvas');let ix=inkC.getContext('2d');
+function resize(){const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);px=cv.width/(S+M*2);inkC.width=cv.width;inkC.height=cv.height}
+function paintInk(x,scale,ox,oy,forPrint){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,x.canvas.width,x.canvas.height);x.setTransform(scale,0,0,scale,ox,oy);
+ for(const s of sim.shapes){const p=s.pts;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.closePath();
+  if(s.kind==='clear'){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.96)';x.fill();x.globalCompositeOperation='source-over'}
+  else{const c=INK[s.kind];x.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${(forPrint?.9:.86)*s.alpha})`;x.fill();x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${.5*s.alpha})`;x.lineWidth=1.6;x.stroke()}}
+ // pigment granulation: ink is never a flat fill
+ x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';const g=x.createPattern(TX.gran,'repeat');g.setTransform(new DOMMatrix([scale*1.6,0,0,scale*1.6,0,0]));x.globalAlpha=forPrint?.5:.28;x.fillStyle=g;x.fillRect(0,0,x.canvas.width,x.canvas.height);
+ const c2=x.createPattern(TX.cloud,'repeat');c2.setTransform(new DOMMatrix([scale*5,0,0,scale*5,0,0]));x.globalAlpha=forPrint?.3:.2;x.fillStyle=c2;x.fillRect(0,0,x.canvas.width,x.canvas.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+function draw(){const w=cv.width,h=cv.height,t=sim.t;ctx.setTransform(1,0,0,1,0,0);
+ // wooden tray
+ const wp=ctx.createPattern(TX.wood,'repeat');wp.setTransform(new DOMMatrix([px*1.4,0,0,px*1.4,0,0]));ctx.fillStyle=wp;ctx.fillRect(0,0,w,h);
+ const m=M*px;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,225,180,.28)');g.addColorStop(1,'rgba(20,8,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='rgba(30,14,4,.55)';ctx.lineWidth=2*px;for(const [a,b,c,d] of [[0,0,m,m],[w,0,w-m,m],[0,h,m,h-m],[w,h,w-m,h-m]]){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+ // water
+ ctx.save();ctx.beginPath();ctx.rect(m,m,w-2*m,h-2*m);ctx.clip();
+ g=ctx.createRadialGradient(w*.4,h*.35,10,w*.5,h*.5,w*.75);g.addColorStop(0,'#e3ebe8');g.addColorStop(.6,'#c3d0cf');g.addColorStop(1,'#8fa3a6');ctx.fillStyle=g;ctx.fillRect(m,m,w,h);
+ // tray floor seen through the water (refracted wood, wobbling with energy)
+ ctx.globalAlpha=.16;const fw=ctx.createPattern(TX.wood,'repeat');fw.setTransform(new DOMMatrix([px*2.2,0,0,px*2.2,Math.sin(t*1.3)*6*sim.energy*px,Math.cos(t*1.1)*6*sim.energy*px]));ctx.fillStyle=fw;ctx.fillRect(m,m,w,h);ctx.globalAlpha=1;
+ // ink film
+ paintInk(ix,px,m,m,false);ctx.drawImage(inkC,0,0);
+ // soft contact shadow of the film on the tray floor
+ ctx.globalAlpha=.12;ctx.drawImage(inkC,5*px,7*px);ctx.globalAlpha=1;
+ // ripples
+ for(const r of sim.ripples){const u=r.t/1.6;for(let k=0;k<3;k++){const rr=(r.r+u*(260+k*90))*px;ctx.strokeStyle=`rgba(255,255,255,${.5*(1-u)*(1-k*.3)})`;ctx.lineWidth=(3-k)*px;ctx.beginPath();ctx.arc(m+r.x*px,m+r.y*px,rr,0,7);ctx.stroke();ctx.strokeStyle=`rgba(40,60,70,${.18*(1-u)})`;ctx.beginPath();ctx.arc(m+r.x*px,m+r.y*px+2*px,rr,0,7);ctx.stroke()}}
+ // sheen: light from a window, shimmering more when the surface is disturbed
+ ctx.globalCompositeOperation='soft-light';const sh=ctx.createPattern(TX.cloud,'repeat');sh.setTransform(new DOMMatrix([px*7,0,0,px*4,t*14*px,Math.sin(t*.7)*30*px*(.3+sim.energy)]));ctx.globalAlpha=.55+.35*sim.energy;ctx.fillStyle=sh;ctx.fillRect(m,m,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ g=ctx.createLinearGradient(m,m,m+w*.5,m+h*.5);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(m,m,w,h);
+ // inner rim shadow (depth)
+ g=ctx.createLinearGradient(0,m,0,m+60*px);g.addColorStop(0,'rgba(10,20,25,.5)');g.addColorStop(1,'rgba(10,20,25,0)');ctx.fillStyle=g;ctx.fillRect(m,m,w,60*px);g=ctx.createLinearGradient(m,0,m+50*px,0);g.addColorStop(0,'rgba(10,20,25,.4)');g.addColorStop(1,'rgba(10,20,25,0)');ctx.fillStyle=g;ctx.fillRect(m,m,50*px,h);
+ // tool at the pointer
+ if(sim.last&&!sim.printing)drawTool(m+sim.last.x*px,m+sim.last.y*px);
+ ctx.restore();
+ // rim highlight
+ ctx.strokeStyle='rgba(255,235,200,.5)';ctx.lineWidth=2*px;ctx.strokeRect(m-1*px,m-1*px,w-2*m+2*px,h-2*m+2*px);ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=3*px;ctx.strokeRect(1.5*px,1.5*px,w-3*px,h-3*px);
+ // washi sheet during printing
+ if(sim.printing){const P=sim.printing;let y=0,a=1,sc=1;if(P.phase==='down'){const u=Math.min(1,P.t/.9);y=-(1-u*u)*h*1.05}else if(P.phase==='up'){const u=Math.min(1,P.t/1);y=-u*u*h*1.1;sc=1-u*.05}
+  ctx.save();ctx.translate(w/2,h/2+y);ctx.scale(sc,sc);ctx.translate(-w/2,-h/2);ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=30*px*(P.phase==='soak'?.3:1);ctx.shadowOffsetY=16*px*(P.phase==='soak'?.2:1);
+  const wp2=ctx.createPattern(TX.washi,'repeat');wp2.setTransform(new DOMMatrix([px*1.6,0,0,px*1.6,0,0]));ctx.fillStyle=wp2;ctx.fillRect(m*.7,m*.7,w-m*1.4,h-m*1.4);ctx.shadowColor='transparent';
+  if(P.phase==='soak'){ctx.globalAlpha=Math.min(.35,P.t*.5);ctx.drawImage(inkC,0,0);ctx.globalAlpha=1} // ink showing through the wet paper
+  if(P.phase==='up'&&P.img){ctx.drawImage(P.img,m*.7,m*.7,w-m*1.4,h-m*1.4)}
+  ctx.restore()}
+}
+function drawTool(x,y){const k=sim.tool;ctx.save();ctx.translate(x,y);const s=px;
+ if(k==='kushi'){ctx.rotate(-.6);ctx.fillStyle='rgba(10,20,25,.25)';ctx.fillRect(6*s,6*s,300*s,7*s);const g=ctx.createLinearGradient(0,-4*s,0,4*s);g.addColorStop(0,'#f1d79a');g.addColorStop(1,'#8a6a30');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(26*s,-4*s);ctx.lineTo(330*s,-4*s);ctx.lineTo(330*s,4*s);ctx.lineTo(26*s,4*s);ctx.closePath();ctx.fill()}
+ else if(k==='iki'){ctx.globalAlpha=.35;for(let i=0;i<3;i++){ctx.strokeStyle='#fff';ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(0,0,(40+i*40+(sim.t*80%40))*s,0,7);ctx.stroke()}}
+ else{ // brush: bamboo handle, hair tip loaded with ink
+  const hold=sim.press?Math.min(1,sim.press.hold/1.5):0;ctx.rotate(-.75);ctx.fillStyle='rgba(10,20,25,.22)';ctx.fillRect(10*s,10*s,330*s,14*s);
+  const col=k==='clear'?'rgba(205,225,230,.9)':`rgb(${INK[k].join(',')})`;ctx.fillStyle='#e9e2d0';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(36*s,-(15+hold*5)*s,70*s,-11*s);ctx.lineTo(70*s,11*s);ctx.quadraticCurveTo(36*s,(15+hold*5)*s,0,0);ctx.fill();
+  ctx.fillStyle=col;ctx.globalAlpha=.3+.7*sim.load;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(26*s,-(12+hold*5)*s,48*s,-11*s);ctx.lineTo(48*s,11*s);ctx.quadraticCurveTo(26*s,(12+hold*5)*s,0,0);ctx.fill();ctx.globalAlpha=1;
+  const g=ctx.createLinearGradient(0,-10*s,0,10*s);g.addColorStop(0,'#e8cf8e');g.addColorStop(.5,'#b98f45');g.addColorStop(1,'#6e5220');ctx.fillStyle=g;ctx.fillRect(70*s,-10*s,290*s,20*s);ctx.fillStyle='#3a2a14';ctx.fillRect(70*s,-11*s,10*s,22*s);ctx.fillRect(150*s,-10*s,3*s,20*s)}
+ ctx.restore()}
+function capture(){const c=document.createElement('canvas');c.width=c.height=520;const x=c.getContext('2d');const wp=x.createPattern(TX.washi,'repeat');x.fillStyle=wp;x.fillRect(0,0,520,520);
+ const k=document.createElement('canvas');k.width=k.height=520;paintInk(k.getContext('2d'),520/S,0,0,true);
+ x.save();x.translate(520,0);x.scale(-1,1);x.globalCompositeOperation='multiply';x.filter='blur(2.2px)';x.globalAlpha=.5;x.drawImage(k,0,0);x.filter='blur(.5px)';x.globalAlpha=.9;x.drawImage(k,0,0);x.restore(); // a print is the mirror image, with a little bleed into the fibres
+ x.globalCompositeOperation='soft-light';x.globalAlpha=.5;x.fillStyle=wp;x.fillRect(0,0,520,520);return c}
+function addPrint(img){const box=document.getElementById('prints');if(!sim.prints)box.innerHTML='';sim.prints++;const c=document.createElement('canvas');c.width=c.height=520;c.getContext('2d').drawImage(img,0,0);c.style.setProperty('--r',((sim.prints*37)%7-3)*.6+'deg');c.setAttribute('aria-label',sim.prints+'枚目の写し');box.prepend(c);document.getElementById('galN').textContent=sim.prints+' 枚'}
+// ---------- audio ----------
+let AC=null,swish=null;
+function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AC.nb=b;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.6;swish=AC.createGain();swish.gain.value=0;s.connect(f).connect(swish).connect(AC.destination);s.start()}
+function sfx(k,v=1){if(!sim.sound||!AC)return;const n=AC.currentTime;
+ if(k==='drop'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(900+400/v,n);o.frequency.exponentialRampToValueAtTime(260,n+.16);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.35);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.4)}
+ if(k==='paper'||k==='water'){const s=AC.createBufferSource();s.buffer=AC.nb;const f=AC.createBiquadFilter();f.type=k==='paper'?'highpass':'lowpass';f.frequency.value=k==='paper'?2600:700;const g=AC.createGain();g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(k==='paper'?.12:.25,n+.15);g.gain.exponentialRampToValueAtTime(.001,n+(k==='paper'?.8:1.4));s.connect(f).connect(g).connect(AC.destination);s.start(n);s.stop(n+1.5)}
+ if(k==='dip'){for(let i=0;i<2;i++){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(500+i*200,n+i*.09);o.frequency.exponentialRampToValueAtTime(1100,n+i*.09+.07);g.gain.setValueAtTime(.1,n+i*.09);g.gain.exponentialRampToValueAtTime(.001,n+i*.09+.12);o.connect(g).connect(AC.destination);o.start(n+i*.09);o.stop(n+i*.09+.15)}}}
+// ---------- UI ----------
+const $=id=>document.getElementById(id);let msgT='';function setMsg(s){if(s!==msgT){msgT=s;$('msg').textContent=s}}
+function ui(){$('loadBar').firstElementChild.style.width=sim.load*100+'%';$('loadV').textContent=Math.round(sim.load*100)+'%';
+ const e=sim.energy;$('calmBar').firstElementChild.style.width=Math.min(1,e)*100+'%';$('calmV').textContent=e>.45?'大ゆれ':e>.12?'ゆれ':'静か';
+ $('cntV').textContent=sim.drops;$('cntBar').style.width=Math.min(100,sim.drops*4)+'%';$('printBtn').disabled=!!sim.printing||!sim.shapes.length;
+ if(swish&&AC)swish.gain.setTargetAtTime(sim.sound?Math.min(.12,(sim.dragV||0)*.00012):0,AC.currentTime,.08);sim.dragV=(sim.dragV||0)*.85}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*(S+2*M)-M,y:(e.clientY-r.top)/r.height*(S+2*M)-M}}
+const isInk=k=>k==='sumi'||k==='ai'||k==='beni'||k==='clear';
+cv.addEventListener('pointerdown',e=>{if(sim.printing)return;cv.setPointerCapture(e.pointerId);const p=pos(e);sim.last=p;$('hint').style.opacity=0;if(sim.sound)initAudio();
+ sim.press={x:p.x,y:p.y,hold:0,kind:isInk(sim.tool)?sim.tool:null}});
+cv.addEventListener('pointermove',e=>{const p=pos(e);if(sim.press&&!sim.press.kind&&sim.last){const mx=p.x-sim.last.x,my=p.y-sim.last.y;if(sim.tool==='kushi')smear(p.x,p.y,mx,my,46,1);else smear(p.x,p.y,mx*1.2,my*1.2,210,.55);sim.dragV=Math.hypot(mx,my)*60;if(Math.random()<.15)resampleAll()}
+ if(sim.press&&sim.press.kind){sim.press.x=p.x;sim.press.y=p.y}sim.last=p});
+function release(){const pr=sim.press;sim.press=null;if(!pr)return;if(pr.kind){release_drop(pr.x,pr.y,pr.hold,pr.kind)}else{resampleAll();setMsg(sim.tool==='kushi'?'竹串でひいた筋に沿って、墨の膜が引きずられます。細かくひくほど櫛目になります。':'息で水面を押すと、広い範囲がゆっくり流れます。ゆらぎが収まるまで模様は動き続けます。')}}
+function release_drop(x,y,hold,kind){if(x<0||y<0||x>S||y>S)return;
+ if(kind!=='clear'&&sim.load<=.02){setMsg('筆がかすれています。「筆に含ませる」で墨をつけ直してください。');return}
+ const r=(26+Math.min(1.6,hold)*70)*(kind==='clear'?1:(.55+.45*sim.load));const alpha=kind==='clear'?1:.45+.55*sim.load;drop(x,y,r,kind,alpha);sfx('drop',r/40);
+ if(kind!=='clear')sim.load=Math.max(0,sim.load-(.05+r/900));
+ setMsg(kind==='clear'?'はじき液は墨をはじいて、透明な輪をつくります。墨と交互に落とすと年輪のようになります。':sim.load<.3?'筆の墨が少なくなり、輪が薄く小さくなってきました。':'墨の輪が広がり、先にあった輪を外へ押し広げました。同じ場所に重ねると同心円になります。')}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{sim.press=null});cv.addEventListener('pointerleave',()=>{if(!sim.press)sim.last=null});
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{sim.tool=b.dataset.tool;document.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x===b));$('hint').textContent=isInk(sim.tool)?'タップで落とす（長押しで大きく）':sim.tool==='kushi'?'ドラッグして模様をひく':'ドラッグして水面を吹く';$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,2200)});
+$('printBtn').onclick=()=>{if(sim.printing||!sim.shapes.length)return;if(sim.energy>.3)setMsg('水面がまだゆれています。写すあいだも模様が流れるので、少しにじんだ写しになります。');else setMsg('和紙をそっとのせます…');sim.printing={phase:'down',t:0,img:null}};
+$('dipBtn').onclick=()=>{sim.load=1;sfx('dip');setMsg('筆に墨をたっぷり含ませました。')};
+$('waterBtn').onclick=()=>{sim.shapes.length=0;sim.drops=0;sim.energy=1;sfx('water');setMsg('水を替えました。ゆれが収まるのを待つと、きれいな輪になります。')};
+$('snd').onclick=()=>{sim.sound=!sim.sound;if(sim.sound){initAudio();AC.resume()}$('snd').setAttribute('aria-pressed',sim.sound);$('snd').textContent=sim.sound?'音 オン':'音 オフ'};
+// starting state: a few rings already floating so the tray is not empty
+function seed(){drop(430,470,70,'sumi',1);drop(430,470,50,'clear');drop(430,470,44,'ai',1);drop(430,470,30,'clear');drop(440,470,26,'sumi',1);drop(700,300,40,'beni',.9);sim.drops=0;sim.energy=.25;sim.ripples.length=0}
+let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();ui();requestAnimationFrame(frame)}
+addEventListener('resize',resize);resize();seed();requestAnimationFrame(frame);
+window.sumi={sim,drop,smear,step,area,resampleAll,release_drop,run(sec){const n=Math.round(sec/.016);for(let i=0;i<n;i++)step(.016)}};
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>おやすみ逆算時計</title>
+<meta name="claude:search" content="起きたい時刻から、睡眠の周期（約90分）に合わせた寝る時刻を逆算する道具。今から寝た場合の起きる時刻や、20分の仮眠のアラーム時刻も出せます。夜空の文字盤に眠りの周期が弧で描かれ、結果は文字でコピーできます。睡眠サイクル計算機、ベッドタイム計算。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (bedside tool)
+   IDEA a bedside clock dial printed on deep night paper, cycles drawn as arcs of moonlight
+   PICTURE the 12-hour dial with the sleep window and each 90-min cycle as a lit arc, moon at wake time
+   COLOUR midnight #0f1733 ground, moonlight #ffe7a8 lead, lavender #a9a4ff support, coral #ff7a6b accent
+   TYPE Kaisei Decol for numerals and title + Zen Kaku Gothic New for UI
+   LAYOUT laptop: dial left, controls and result list right; phone: title, dial, controls, list */
+:root{color-scheme:dark;--bg:#0f1733;--bg2:#17214a;--ink:#f4f0e6;--mut:#b9bdd6;--moon:#ffe7a8;--lav:#a9a4ff;--cor:#ff7a6b;--line:rgba(244,240,230,.14)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 80% at 20% 0%,#1d2a5e 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--moon);color:#1a1630;font-weight:900;text-decoration:none;font-size:15px}
+.home:hover{filter:brightness(1.06)}.home svg{width:20px;height:20px}
+h1{font:700 clamp(28px,4vw,44px)/1.05 "Kaisei Decol",serif;margin:0;flex:1;letter-spacing:-.01em}
+.snd{min-height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Zen Kaku Gothic New";padding:0 14px;cursor:pointer}
+.snd[aria-pressed=true]{background:#2c3a7a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;margin:0 auto}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:rgba(23,33,74,.82);border:1px solid var(--line);border-radius:20px;padding:18px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(0,0,0,.25);padding:5px;border-radius:16px;margin-bottom:16px}
+.tabs button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut);font:700 15px "Zen Kaku Gothic New";cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--moon);color:#1a1630}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin-bottom:12px}
+.row label{font-weight:700;font-size:15px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--moon);font-weight:700}
+input[type=time]{font:700 22px "Kaisei Decol",serif;background:#0b1128;color:var(--ink);border:1px solid #4a548f;border-radius:12px;padding:6px 10px;min-height:48px;width:100%;color-scheme:dark}
+input[type=range]{width:100%;accent-color:var(--lav);height:32px}
+.list{display:grid;gap:8px;margin-top:6px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer}
+.item.best{background:linear-gradient(90deg,rgba(255,231,168,.18),rgba(169,164,255,.12));border-color:rgba(255,231,168,.6)}
+.item.sel{outline:2px solid var(--cor)}
+.item .t{font:700 30px/1 "Kaisei Decol",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .d{font-size:14px;color:var(--mut)}
+.item .tag{font-size:13px;font-weight:900;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.08);white-space:nowrap}
+.item.best .tag{background:var(--moon);color:#1a1630}
+.sum{margin:14px 0 6px;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#24306a;color:var(--ink);font:700 15px "Zen Kaku Gothic New";padding:0 16px;cursor:pointer}
+.acts button:hover{background:#2e3c84}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.fig{max-width:440px}}
+@media(max-width:600px){h1{order:3;flex:1 1 100%}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) 4.2em}.row label{grid-column:1/-1}.item .t{font-size:26px}}
+</style>
+<div class="wrap">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <h1>おやすみ逆算時計</h1>
+  <button class="snd" id="snd" aria-pressed="false">♪ 音 オフ</button>
+ </div>
+ <div class="grid">
+  <div class="fig"><canvas id="cv"></canvas></div>
+  <div class="panel">
+   <div class="tabs" role="tablist">
+    <button role="tab" id="m-wake" aria-selected="true">起きる時刻から</button>
+    <button role="tab" id="m-now" aria-selected="false">今から寝る</button>
+    <button role="tab" id="m-nap" aria-selected="false">仮眠する</button>
+   </div>
+   <div class="row" id="rowTime"><label for="tm" id="tmLabel">起きたい時刻</label><input type="time" id="tm" value="06:30"><span></span></div>
+   <div class="row"><label for="lat">寝つくまで</label><input type="range" id="lat" min="0" max="45" step="1" value="15"><output id="latV">15分</output></div>
+   <div class="row" id="rowCyc"><label for="cyc">1周期の長さ</label><input type="range" id="cyc" min="70" max="120" step="5" value="90"><output id="cycV">90分</output></div>
+   <div class="row" id="rowNap" hidden><label for="nap">仮眠の長さ</label><input type="range" id="nap" min="10" max="30" step="5" value="20"><output id="napV">20分</output></div>
+   <div class="sum" id="sum"></div>
+   <div class="list" id="list"></div>
+   <div class="acts"><button id="copy">文字でコピー</button><button id="reset">初期値に戻す</button></div>
+   <p class="note">眠りの周期は平均で約90分ですが、人や夜によって70〜120分ほど変わります。周期の切れ目に起きると目覚めが楽になりやすいとされます。大人は7時間以上の睡眠がすすめられています。目安としてお使いください。</p>
+  </div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={mode:'wake',tm:'06:30',lat:15,cyc:90,nap:20,sel:1};
+try{Object.assign(st,JSON.parse(localStorage.getItem('oyasumi')||'{}'))}catch(e){}
+const pad=n=>String(n).padStart(2,'0');
+const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const dur=m=>Math.floor(m/60)+'時間'+(m%60?(m%60)+'分':'');
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function plan(){
+ const out=[];
+ if(st.mode==='wake'){const [h,m]=st.tm.split(':').map(Number);const w=h*60+m;
+  for(const n of [6,5,4,3]){const sleep=n*st.cyc;out.push({main:w-sleep-st.lat,bed:w-sleep-st.lat,wake:w,n,sleep,label:'ふとんに入る'})}}
+ else if(st.mode==='now'){const b=nowMin();for(const n of [6,5,4,3]){const sleep=n*st.cyc;out.push({main:b+st.lat+sleep,bed:b,wake:b+st.lat+sleep,n,sleep,label:'起きる'})}}
+ else {const b=nowMin();out.push({main:b+st.lat+st.nap,bed:b,wake:b+st.lat+st.nap,n:0,sleep:st.nap,label:'アラーム'})}
+ return out}
+function tagFor(p){if(st.mode==='nap')return st.nap<=25?'深く眠る前に':'少し長め';if(p.sleep>=420&&p.sleep<=560)return 'おすすめ';if(p.sleep<420)return '短め';return '長め'}
+function render(){
+ for(const k of ['wake','now','nap'])$('m-'+k).setAttribute('aria-selected',st.mode===k);
+ $('rowTime').hidden=st.mode!=='wake';$('rowCyc').hidden=st.mode==='nap';$('rowNap').hidden=st.mode!=='nap';
+ $('tm').value=st.tm;$('lat').value=st.lat;$('cyc').value=st.cyc;$('nap').value=st.nap;
+ $('latV').textContent=st.lat+'分';$('cycV').textContent=st.cyc+'分';$('napV').textContent=st.nap+'分';
+ const ps=plan();if(st.sel>=ps.length)st.sel=0;
+ $('list').innerHTML='';
+ ps.forEach((p,i)=>{const d=document.createElement('div');d.className='item'+(tagFor(p)==='おすすめ'?' best':'')+(i===st.sel?' sel':'');
+  const t=document.createElement('div');t.className='t';t.textContent=fmt(p.main);
+  const de=document.createElement('div');de.className='d';de.textContent=st.mode==='nap'?`${p.label}・眠る時間 ${p.sleep}分`:`${p.label}・${p.n}周期（${dur(p.sleep)}眠る）`;
+  const tg=document.createElement('span');tg.className='tag';tg.textContent=tagFor(p);
+  d.append(t,de,tg);d.onclick=()=>{st.sel=i;chime(p);save();render()};$('list').append(d)});
+ const s=ps[st.sel];
+ $('sum').textContent=st.mode==='wake'?`${st.tm}に起きるなら、${fmt(s.bed)}にふとんへ。寝つきに${st.lat}分みています。`:st.mode==='now'?`今（${fmt(nowMin())}）ふとんに入ると、${s.n}周期で${fmt(s.wake)}に目が覚めやすい時刻です。`:`今から${st.nap}分の仮眠なら、アラームは${fmt(s.wake)}に。`;
+ window.PLAN=ps;
+}
+function save(){try{localStorage.setItem('oyasumi',JSON.stringify(st))}catch(e){}}
+for(const k of ['wake','now','nap'])$('m-'+k).onclick=()=>{st.mode=k;st.sel=k==='nap'?0:1;save();render();chime()};
+$('tm').oninput=e=>{if(e.target.value){st.tm=e.target.value;save();render()}};
+$('lat').oninput=e=>{st.lat=+e.target.value;save();render()};
+$('cyc').oninput=e=>{st.cyc=+e.target.value;save();render()};
+$('nap').oninput=e=>{st.nap=+e.target.value;save();render()};
+$('reset').onclick=()=>{Object.assign(st,{mode:'wake',tm:'06:30',lat:15,cyc:90,nap:20,sel:1});save();render();chime()};
+$('copy').onclick=async()=>{const ps=plan();const head=st.mode==='wake'?`起きる時刻 ${st.tm}（寝つき${st.lat}分・周期${st.cyc}分）`:st.mode==='now'?`今 ${fmt(nowMin())} に寝る場合`:`仮眠 ${st.nap}分`;
+ const txt=[head,...ps.map(p=>`${fmt(p.main)} ${p.label}（${st.mode==='nap'?p.sleep+'分':p.n+'周期・'+dur(p.sleep)}）`)].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='文字でコピー',1800)};
+// sound
+let AC=null,on=false;$('snd').onclick=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'♪ 音 オン':'♪ 音 オフ';chime()};
+function chime(){if(!AC||!on)return;try{const t=AC.currentTime;[659,880,1319].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.08,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+1.2);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+1.3)})}catch(e){}}
+// ---------- dial ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let S=400,DPR=1;
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function noise(size,cells,oct,seed){const c=mk(size,size),g=c.getContext('2d'),id=g.createImageData(size,size);let s=seed;const r=()=>{s=s*16807%2147483647;return s/2147483647};const L=[];for(let o=0;o<oct;o++){const n=cells<<o,a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=r();L.push({n,a})}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,amp=1,tot=0;for(const l of L){const fx=x/size*l.n,fy=y/size*l.n,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),q=(a,b)=>l.a[((b%l.n+l.n)%l.n)*l.n+((a%l.n+l.n)%l.n)];v+=((q(x0,y0)*(1-sx)+q(x0+1,y0)*sx)*(1-sy)+(q(x0,y0+1)*(1-sx)+q(x0+1,y0+1)*sx)*sy)*amp;tot+=amp;amp*=.5}v/=tot;const i=(y*size+x)*4;id.data[i]=v*255;id.data[i+1]=v*255;id.data[i+2]=v*255;id.data[i+3]=255}
+ g.putImageData(id,0,0);return c}
+const NZ=noise(256,4,5,7),GR=noise(256,48,2,19);
+const NEB=(()=>{const c=mk(256,256),g=c.getContext('2d');g.drawImage(NZ,0,0);g.globalCompositeOperation='multiply';const gr=g.createLinearGradient(0,0,256,256);gr.addColorStop(0,'#4c3fa8');gr.addColorStop(1,'#1e4f8f');g.fillStyle=gr;g.fillRect(0,0,256,256);return c})();
+const STARS=Array.from({length:140},(_,i)=>({a:Math.random()*6.283,r:Math.random(),s:Math.random()*1.6+.3,p:Math.random()*6}));
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();S=Math.max(240,r.width);cv.width=S*DPR;cv.height=S*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+new ResizeObserver(resize).observe(cv);
+const ang=m=>((m%720)/720)*Math.PI*2-Math.PI/2; // 12-hour dial
+let shown={bed:0,wake:0,init:false};
+function draw(t){
+ const g=ctx,c=S/2,R=S*.46;g.clearRect(0,0,S,S);
+ const ps=window.PLAN||[];const p=ps[st.sel]||ps[0];if(!p){requestAnimationFrame(draw);return}
+ // ease displayed values
+ const tb=p.bed+(st.mode==='wake'?0:0),tw=p.wake;if(!shown.init){shown={bed:tb,wake:tw,init:true}}
+ shown.bed+= (tb-shown.bed)*.12;shown.wake+=(tw-shown.wake)*.12;
+ // face: nebula paper
+ g.save();g.beginPath();g.arc(c,c,R,0,7);g.clip();
+ const bg=g.createRadialGradient(c*.8,c*.7,R*.1,c,c,R);bg.addColorStop(0,'#26306a');bg.addColorStop(1,'#0b1026');g.fillStyle=bg;g.fillRect(0,0,S,S);
+ g.globalAlpha=.55;g.globalCompositeOperation='screen';g.save();g.translate(c,c);g.rotate(t*.01);g.drawImage(NEB,-R,-R,R*2,R*2);g.restore();g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ for(const s of STARS){const rr=Math.sqrt(s.r)*R*.95;const x=c+Math.cos(s.a)*rr,y=c+Math.sin(s.a)*rr;g.fillStyle=`rgba(255,248,220,${.35+.35*Math.sin(t*1.5+s.p)})`;g.beginPath();g.arc(x,y,s.s*S/500,0,7);g.fill()}
+ g.globalAlpha=.16;g.drawImage(GR,0,0,S,S);g.globalAlpha=1;g.restore();
+ // rim
+ g.strokeStyle='rgba(255,231,168,.6)';g.lineWidth=S*.012;g.beginPath();g.arc(c,c,R,0,7);g.stroke();
+ // ticks + numerals
+ g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<60;i++){const a=i/60*6.283-Math.PI/2;const L=i%5?R*.03:R*.07;g.strokeStyle=i%5?'rgba(244,240,230,.35)':'rgba(255,231,168,.85)';g.lineWidth=i%5?1:S*.006;g.beginPath();g.moveTo(c+Math.cos(a)*(R*.96),c+Math.sin(a)*(R*.96));g.lineTo(c+Math.cos(a)*(R*.96-L),c+Math.sin(a)*(R*.96-L));g.stroke()}
+ g.font=`700 ${S*.06}px "Kaisei Decol",serif`;g.fillStyle='#f4f0e6';
+ for(let h=1;h<=12;h++){const a=h/12*6.283-Math.PI/2;g.fillText(h,c+Math.cos(a)*R*.8,c+Math.sin(a)*R*.8)}
+ // sleep window arcs: latency (dim), then cycles
+ const ring=R*.6,wid=R*.13;
+ let start=st.mode==='wake'?shown.bed:shown.bed;
+ const lat=st.lat;const segs=[];
+ segs.push({a:start,b:start+lat,col:'rgba(169,164,255,.35)'});
+ const n=st.mode==='nap'?1:p.n,len=st.mode==='nap'?st.nap:st.cyc;
+ for(let i=0;i<n;i++)segs.push({a:start+lat+i*len,b:start+lat+(i+1)*len,col:i%2?'#ffd98a':'#ffe7a8',cyc:true});
+ const total=(n*len+lat);const wraps=total>720;
+ segs.forEach((sg,i)=>{const layer=(sg.a-start)>=720?1:0;const rr=ring-layer*wid*1.15;
+  g.strokeStyle=sg.col;g.lineWidth=wid*(layer?.7:1);g.lineCap='butt';
+  const a0=ang(sg.a)+.012,a1=ang(sg.a)+Math.min(6.27,(sg.b-sg.a)/720*6.283)-.012;
+  g.save();if(sg.cyc){g.shadowColor='rgba(255,220,140,.7)';g.shadowBlur=S*.03}
+  g.beginPath();g.arc(c,c,rr,a0,a1);g.stroke();g.restore();
+  if(sg.cyc){// sleep depth wave inside arc
+   g.strokeStyle='rgba(60,50,120,.55)';g.lineWidth=S*.004;g.beginPath();for(let k=0;k<=30;k++){const u=k/30;const am=a0+(a1-a0)*u;const depth=Math.sin(u*Math.PI)**1.5;const r2=rr+wid*.35-depth*wid*.7;const x=c+Math.cos(am)*r2,y=c+Math.sin(am)*r2;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ });
+ // hands: bed (lavender) and wake (coral) markers
+ const mark=(m,col,lab,icon)=>{const a=ang(m);const x=c+Math.cos(a)*(R*.98),y=c+Math.sin(a)*(R*.98);g.strokeStyle=col;g.lineWidth=S*.008;g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*R*.86,c+Math.sin(a)*R*.86);g.stroke();
+  g.fillStyle=col;g.beginPath();g.arc(x,y,S*.035,0,7);g.fill();g.fillStyle='#14102a';g.font=`900 ${S*.03}px "Zen Kaku Gothic New"`;g.fillText(icon,x,y+1)};
+ mark(shown.bed,'#a9a4ff','寝','寝');mark(shown.wake,'#ff7a6b','起','起');
+ // center: big result time with moon
+ g.fillStyle='rgba(11,16,38,.85)';g.beginPath();g.arc(c,c,R*.34,0,7);g.fill();
+ // crescent moon
+ g.save();g.translate(c,c-R*.17);g.fillStyle='#ffe7a8';g.shadowColor='rgba(255,231,168,.8)';g.shadowBlur=S*.03;g.beginPath();g.arc(0,0,S*.03,0,7);g.fill();g.globalCompositeOperation='destination-out';g.shadowBlur=0;g.beginPath();g.arc(S*.014,-S*.008,S*.027,0,7);g.fill();g.restore();
+ g.fillStyle='#f4f0e6';g.font=`700 ${S*.1}px "Kaisei Decol",serif`;g.fillText(fmt(p.main),c,c+R*.03);
+ g.fillStyle='#b9bdd6';g.font=`700 ${S*.032}px "Zen Kaku Gothic New"`;g.fillText(p.label+(st.mode==='nap'?'':`・${dur(p.sleep)}`),c,c+R*.2);
+ requestAnimationFrame(draw)}
+render();resize();requestAnimationFrame(draw);
+setInterval(()=>{if(st.mode!=='wake')render()},30000);
+window.TOOL={st,plan,render,fmt};
+}
+</script>
+
+</body></html>

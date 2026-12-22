@@ -1,0 +1,274 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>真夜中のラバランプ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a dim 70s living room; the lamp stands on the left, a smoked-glass control console sits beside it (stacks under it on phones). Single dark look by choice. */
+:root{
+  --night:#120c14; --wall:#24161f; --ink:#f3e6d8; --muted:#b59d92;
+  --amber:#ffb347; --magenta:#ff4f7e; --panel:rgba(30,18,26,.78); --line:rgba(255,200,160,.16);
+  --good:#8fe3a2; --warn:#ffcf5a; --bad:#ff7b6b;
+  --display:'Righteous','Trebuchet MS',sans-serif; --body:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif; --mono:'DM Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:var(--body);margin:0;overflow-x:hidden}
+.wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:24px;align-items:center;max-width:1100px;margin:0 auto;padding-block:16px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.home{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:20;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;box-sizing:border-box;border-radius:999px;background:rgba(20,12,18,.72);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;backdrop-filter:blur(8px)}
+.home:hover,.home:focus-visible{border-color:var(--amber);outline:none;color:#fff}
+.home svg{width:18px;height:18px}
+.stage{position:relative;width:100%;aspect-ratio:600/1000;max-height:calc(100vh - 40px);max-width:100%;margin:0 auto;touch-action:none;user-select:none}
+@media (min-width:761px){.stage{height:calc(100vh - 40px);width:auto}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .sway{position:absolute;inset:0;transform-origin:50% 92%}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;gap:18px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,38px);letter-spacing:.02em;margin:0;line-height:1.05;background:linear-gradient(90deg,var(--amber),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+.state{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--muted);box-shadow:0 0 12px currentColor}
+.state b{font-size:15px}
+.state small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g{background:rgba(0,0,0,.22);border-radius:12px;padding:10px;border:1px solid var(--line)}
+.g span{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.g output{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ab0ff,var(--amber),var(--bad))}
+.row{display:flex;flex-direction:column;gap:8px}
+.row label{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button,.btn{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-height:44px;cursor:pointer;transition:background .15s,border-color .15s}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,179,71,.35),rgba(255,79,126,.25));border-color:var(--amber)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.power[aria-pressed="true"]{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.clock{font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.stage .sway{transition:none}}
+</style>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="sway" id="sway">
+      <canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="fx"></canvas>
+    </div>
+  </div>
+  <section class="console" aria-label="ラバランプの操作">
+    <div>
+      <h1>Midnight Lava</h1>
+      <p class="sub">真夜中のラバランプ。電球の熱でとけたワックスは軽くなって浮かび、上で冷えると重くなって沈みます。ガラスをタップするとつつけます。</p>
+    </div>
+    <div class="state"><span class="dot" id="dot"></span><div><b id="stateT">固まっている</b><small id="stateS">スイッチを入れると、底のワックスがあたたまり始めます。</small></div></div>
+    <div class="gauges">
+      <div class="g"><span>底の液温</span><output id="tB">20℃</output><div class="bar"><i id="bB"></i></div></div>
+      <div class="g"><span>上の液温</span><output id="tT">20℃</output><div class="bar"><i id="bT"></i></div></div>
+      <div class="g"><span>ワックス</span><output id="tW">20℃</output><div class="bar"><i id="bW"></i></div></div>
+    </div>
+    <div class="row"><label id="lw">電球</label><div class="seg" role="group" aria-labelledby="lw">
+      <button id="w25" data-w="25" aria-pressed="false">25W</button><button id="w40" data-w="40" aria-pressed="true">40W</button><button id="w60" data-w="60" aria-pressed="false">60W</button></div></div>
+    <div class="row"><label id="lr">部屋の温度</label><div class="seg" role="group" aria-labelledby="lr">
+      <button id="r10" data-r="10" aria-pressed="false">冬 10℃</button><button id="r20" data-r="20" aria-pressed="true">春 20℃</button><button id="r30" data-r="30" aria-pressed="false">夏 30℃</button></div></div>
+    <div class="row"><label id="ls">時間の進み</label><div class="seg" role="group" aria-labelledby="ls">
+      <button id="s1" data-s="1" aria-pressed="false">×1</button><button id="s4" data-s="4" aria-pressed="true">×4</button><button id="s16" data-s="16" aria-pressed="false">×16</button></div></div>
+    <div class="btns">
+      <button class="btn power" id="power" aria-pressed="false">スイッチ ON</button>
+      <button class="btn" id="shake">揺らす</button>
+      <button class="btn" id="reset">新しいランプ</button>
+      <button class="btn" id="snd" aria-pressed="false">音 OFF</button>
+    </div>
+    <p class="clock" id="clock">スイッチを入れてから 0分</p>
+    <p class="hint">本物のラバランプは温まるまで1〜2時間かかります。熱いうちに揺らすと、ワックスが細かく散って液がにごります。</p>
+  </section>
+</div>
+<script>
+(()=>{
+const SW=600,SH=1000,CX=300,GT=250,GB=760,GH=GB-GT;
+const halfW=h=>105-50*h+16*Math.sin(Math.PI*h);
+const stage=document.getElementById('stage'),sway=document.getElementById('sway');
+const bg=document.getElementById('bg'),gl=document.getElementById('gl'),fx=document.getElementById('fx');
+let DPR=Math.min(2,window.devicePixelRatio||1),GDPR=Math.min(1.5,DPR);
+// ---------------- simulation
+const N=64;
+const S={on:false,watt:40,room:20,speed:4,turb:0,simMin:0,layers:[],P:[],sway:0,swayV:0,lastBloop:0,events:[]};
+const NL=24;
+function reset(){S.layers=new Array(NL).fill(S.room);S.P=[];S.turb=0;S.simMin=0;
+  let k=0;for(let row=0;k<N&&row<80;row++){const y=GB-14-row*13;const w=halfW((GB-y)/GH)-24-row*4;if(w<8){break}const n=Math.max(1,Math.floor(w*2/14));for(let i=0;i<n&&k<N;i++,k++){S.P.push({x:CX-w+(i+.5)*(2*w/n)+(Math.random()-.5)*3,y:y+(Math.random()-.5)*3,vx:0,vy:0,T:S.room})}}}
+const TM=44;// wax softening point
+const rhoW=T=>1.022*(1-0.0011*(T-20)), rhoL=T=>1.0*(1-0.00032*(T-20));
+function layerAt(y){return Math.max(0,Math.min(NL-1,Math.floor((GB-y)/GH*NL)))}
+function step(dt){ // dt real seconds (already multiplied by speed)
+  const L=S.layers,TS=30; const sdt=dt*TS; S.simMin+=sdt/60;
+  // liquid layers (sim seconds)
+  const P=S.on?S.watt:0;const sub=Math.max(1,Math.ceil(sdt/2));const h=sdt/sub;
+  for(let s=0;s<sub;s++){const d=new Array(NL).fill(0);
+    d[0]+=P*0.0021*h;d[1]+=P*0.0009*h;
+    for(let i=0;i<NL-1;i++){const up=L[i]>L[i+1]?0.06:0.004;const f=(L[i]-L[i+1])*up*h;d[i]-=f;d[i+1]+=f}
+    for(let i=0;i<NL;i++){const loss=(0.00012+(i>NL-4?0.0004:0))*(L[i]-S.room)*h;d[i]-=loss}
+    for(let i=0;i<NL;i++)L[i]+=d[i]}
+  // wax particles (real-time motion, faster heat)
+  const ps=S.P;const R=36,R0=21;
+  for(const p of ps){const hh=(GB-p.y)/GH;const Tl=L[layerAt(p.y)];
+    let q=(Tl-p.T)*0.03;if(S.on&&hh<0.1)q+=S.watt*0.03*(0.1-hh)/0.1;p.T+=q*dt;
+    const melt=Math.max(0,Math.min(1,(p.T-TM+3)/6));
+    const by=(rhoW(p.T)-rhoL(Tl))/rhoL(Tl)*6000*melt + (1-melt)*400; // +down
+    p.ay=by;p.ax=0;p.melt=melt}
+  for(let i=0;i<ps.length;i++){const a=ps[i];for(let j=i+1;j<ps.length;j++){const b=ps[j];const dx=b.x-a.x,dy=b.y-a.y;const d2=dx*dx+dy*dy;if(d2>R*R)continue;const d=Math.sqrt(d2)+1e-3;
+      let f=0;if(d<R0)f=-(R0-d)*28;else{const coh=(a.melt+b.melt)*.5;f=(d-R0)*(1-d/R)*14*coh+(1-coh)*(d-R0)*6*(1-d/R)}
+      const fx=f*dx/d,fy=f*dy/d;a.ax+=fx;a.ay+=fy;b.ax-=fx;b.ay-=fy}}
+  for(const p of ps){const damp=p.melt>0.5?1.6+S.turb*0.5:12;p.vx+=p.ax*dt;p.vy+=p.ay*dt;const e=Math.exp(-damp*dt);p.vx*=e;p.vy*=e;
+    const sp=Math.hypot(p.vx,p.vy);if(sp>260){p.vx*=260/sp;p.vy*=260/sp}
+    const oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    // walls
+    const top=GT+16,bot=GB-11;if(p.y<top){p.y=top;p.vy*=-.2}if(p.y>bot){p.y=bot;p.vy*=-.2}
+    const w=halfW((GB-p.y)/GH)-12;if(p.x<CX-w){p.x=CX-w;p.vx*=-.3}if(p.x>CX+w){p.x=CX+w;p.vx*=-.3}
+    const lim=GB-GH*0.22;if(oy>lim&&p.y<=lim&&p.vy<-8)S.events.push('bloop')}
+  // turbidity slowly clears (sim time)
+  S.turb=Math.max(0,S.turb-sdt*0.00006);
+}
+function shake(){const ps=S.P;let melted=0;for(const p of ps){p.vx+=(Math.random()-.5)*(p.melt>.5?520:120);p.vy+=(Math.random()-.5)*(p.melt>.5?420:90);melted+=p.melt}
+  melted/=ps.length;if(melted>0.4)S.turb=Math.min(1,S.turb+0.28*melted*Math.min(1.6,(avgT()-30)/25));S.swayV+=(Math.random()<.5?-1:1)*3.2;S.events.push('shake')}
+function poke(x,y){for(const p of S.P){const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy);if(d<90){const k=(90-d)/90*240*(p.melt>.5?1:.15);p.vx+=dx/(d+1)*k;p.vy+=dy/(d+1)*k}}S.events.push('tap')}
+function avgT(){let s=0;for(const p of S.P)s+=p.T;return s/S.P.length}
+function status(){const L=S.layers;const at=avgT();let upper=0,rising=0,melt=0;for(const p of S.P){if((GB-p.y)/GH>.55)upper++;if(p.vy<-12)rising++;melt+=p.melt}upper/=N;melt/=N;
+  if(S.turb>0.3)return['にごっている','熱いうちに揺らしたので、ワックスが細かく散りました。時間がたつと少しずつ澄みます。','var(--warn)','cloudy'];
+  if(!S.on&&melt>0.15)return['電源OFF・冷ます途中','電球が消えました。液が冷めるにつれ、ワックスは重くなって底へ沈んでいきます。','#6ab0ff','cooling'];
+  if(upper>0.6&&rising<4&&melt>0.5)return['熱すぎ','上の液まで熱くなり、ワックスが冷えずに上にたまっています。電球を弱めるか部屋を涼しく。','var(--bad)','hot'];
+  if(melt<0.15)return S.on?['あたため中','底のワックスはまだ固いまま。電球の熱がたまるのを待ちます。','var(--muted)','solid']:['固まっている','スイッチを入れると、底のワックスがあたたまり始めます。','var(--muted)','solid'];
+  if(!S.on&&rising<3)return['冷えて沈んだ','電源が切れて、ワックスが底へ戻っていきます。','#6ab0ff','cooling'];
+  if(rising>=4||(upper>0.08&&upper<0.6))return['ゆらゆら流れる','とけて軽くなった玉が浮かび、上で冷えて沈んでいます。','var(--good)','flow'];
+  return['とけ始め','底のワックスがやわらかくなってきました。もうすぐ動き出します。','var(--amber)','melting']}
+window.sim={S,step,shake,poke,reset,status,avgT,set:(k,v)=>{S[k]=v}};
+// ---------------- textures
+function noise(n,seed){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');let s=seed;const r=()=>{s=s*16807%2147483647;return s/2147483647};
+  g.fillStyle='#808080';g.fillRect(0,0,n,n);[4,8,16,32,64].forEach((m,k)=>{const t=document.createElement('canvas');t.width=t.height=m*3;const tg=t.getContext('2d');const id=tg.createImageData(m,m);for(let i=0;i<m*m;i++){const v=r()*255;id.data.set([v,v,v,255],i*4)}const one=document.createElement('canvas');one.width=one.height=m;one.getContext('2d').putImageData(id,0,0);for(let a=0;a<3;a++)for(let b=0;b<3;b++)tg.drawImage(one,a*m,b*m);
+    g.globalAlpha=[.45,.3,.2,.14,.1][k];g.imageSmoothingQuality='high';g.drawImage(t,m,m,m,m,0,0,n,n)});return c}
+let BGC=null;
+function buildBG(){const W=SW*DPR,H=SH*DPR;BGC=document.createElement('canvas');BGC.width=W;BGC.height=H;const g=BGC.getContext('2d');g.scale(DPR,DPR);
+  const nz=noise(256,7),nz2=noise(256,19);const pat=g.createPattern(nz,'repeat'),pat2=g.createPattern(nz2,'repeat');
+  // wall plaster
+  let gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'#160d13');gr.addColorStop(1,'#2a1822');g.fillStyle=gr;g.fillRect(0,0,SW,SH);
+  g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.55;g.fillStyle=pat;g.fillRect(0,0,SW,SH);g.restore();
+  // wallpaper faint 70s arcs
+  // sideboard top (wood)
+  const wy=900;gr=g.createLinearGradient(0,wy,0,wy+44);gr.addColorStop(0,'#7a4a2c');gr.addColorStop(1,'#4b2a18');g.fillStyle=gr;g.fillRect(0,wy,SW,44);
+  for(let i=0;i<40;i++){g.strokeStyle=`rgba(${30+i%3*10},14,6,${.18+Math.random()*.2})`;g.lineWidth=.6+Math.random()*1.4;g.beginPath();const y=wy+2+Math.random()*40;g.moveTo(0,y);for(let x=0;x<=SW;x+=30)g.lineTo(x,y+Math.sin(x*.02+i)*1.6+Math.sin(x*.005+i*3)*3);g.stroke()}
+  g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.5;g.fillStyle=pat2;g.fillRect(0,wy,SW,44);g.restore();
+  gr=g.createLinearGradient(0,wy+44,0,SH);gr.addColorStop(0,'#2e180d');gr.addColorStop(1,'#120804');g.fillStyle=gr;g.fillRect(0,wy+44,SW,SH-wy-44);
+  g.fillStyle='rgba(255,220,180,.18)';g.fillRect(0,wy,SW,1.5);
+  // contact shadow
+  gr=g.createRadialGradient(CX,wy+6,10,CX,wy+6,150);gr.addColorStop(0,'rgba(0,0,0,.65)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(CX,wy+8,150,18,0,0,7);g.fill();
+  // base (metal cone)
+  const metal=(x0,x1,y0,y1)=>{const m=g.createLinearGradient(x0,0,x1,0);m.addColorStop(0,'#2b2630');m.addColorStop(.18,'#a9a3ad');m.addColorStop(.3,'#f2eef0');m.addColorStop(.42,'#7d7682');m.addColorStop(.7,'#3d3742');m.addColorStop(.86,'#bdb6c0');m.addColorStop(1,'#29242c');return m};
+  g.beginPath();g.moveTo(CX-108,GB);g.lineTo(CX+108,GB);g.quadraticCurveTo(CX+128,830,CX+150,wy);g.lineTo(CX-150,wy);g.quadraticCurveTo(CX-128,830,CX-108,GB);g.closePath();g.fillStyle=metal(CX-150,CX+150);g.fill();
+  g.save();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=.35;g.fillStyle=pat2;g.fillRect(0,GB,SW,200);g.restore();
+  // vent slots
+  for(let i=-3;i<=3;i++){const x=CX+i*30;g.fillStyle='rgba(10,6,10,.85)';g.beginPath();g.ellipse(x*1,872,7,16,0,0,7);g.fill();g.fillStyle='rgba(255,170,90,.25)';g.beginPath();g.ellipse(x,876,4,8,0,0,7);g.fill()}
+  g.fillStyle='rgba(255,255,255,.5)';g.fillRect(CX-150,wy-3,300,1.5);
+  // collar
+  g.fillStyle=metal(CX-112,CX+112);g.fillRect(CX-112,GB-6,224,14);
+  // cap
+  g.beginPath();g.moveTo(CX-30,170);g.lineTo(CX+30,170);g.lineTo(CX+60,GT+4);g.lineTo(CX-60,GT+4);g.closePath();g.fillStyle=metal(CX-60,CX+60);g.fill();
+  g.beginPath();g.ellipse(CX,170,30,6,0,0,7);g.fillStyle='#d9d3dc';g.fill();
+  g.fillStyle=metal(CX-62,CX+62);g.fillRect(CX-62,GT-2,124,10);
+}
+let FXC=null;
+function buildFX(){FXC=document.createElement('canvas');FXC.width=SW*DPR;FXC.height=SH*DPR;const g=FXC.getContext('2d');g.scale(DPR,DPR);
+  // glass highlights along profile
+  const path=(off,side)=>{g.beginPath();for(let k=0;k<=40;k++){const h=k/40;const y=GB-h*GH;const x=CX+side*(halfW(h)-off);k?g.lineTo(x,y):g.moveTo(x,y)}};
+  g.lineCap='round';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=7;path(18,-1);g.stroke();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;path(20,-1);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=14;path(30,1);g.stroke();
+  g.strokeStyle='rgba(255,230,210,.25)';g.lineWidth=1.5;path(1,-1);g.stroke();path(1,1);g.stroke();}
+// ---------------- WebGL
+const gx=gl.getContext('webgl',{premultipliedAlpha:false,alpha:true});
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;uniform vec2 res;uniform vec4 P[${N}];uniform float pw,turb,time,on;uniform vec3 waxC,liqC;
+float halfW(float h){return 105.-50.*h+16.*sin(3.14159*h);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 q=vec2(gl_FragCoord.x/res.x*600.,(1.-gl_FragCoord.y/res.y)*1000.);
+ float h=(760.-q.y)/510.;if(h<0.||h>1.){gl_FragColor=vec4(0.);return;}
+ float w=halfW(h);float ex=w-abs(q.x-300.);if(ex<0.){gl_FragColor=vec4(0.);return;}
+ float edge=clamp(ex/1.5,0.,1.);
+ float f=0.;vec2 gr=vec2(0.);float tw=0.,ws=0.;
+ for(int i=0;i<${N};i++){vec4 a=P[i];vec2 d=q-a.xy;float d2=dot(d,d);float k=exp(-d2/(a.z*a.z));f+=k;gr+=-2.*k/(a.z*a.z)*d;tw+=a.w*k;ws+=k;}
+ float T=tw/max(ws,1e-4);
+ float bulb=on*pw*(0.45*exp(-(760.-q.y)/170.)+0.18);
+ // liquid
+ vec3 liq=liqC*(0.22+bulb*1.1);
+ liq+=vec3(1.,.75,.5)*0.10*on*pw*exp(-pow((q.x-300.)/50.,2.))*exp(-(760.-q.y)/60.);
+ float sp=step(.996,hash(floor(q*.5)+floor(time*.0)))*0.25;liq+=sp*bulb;
+ // cloudiness
+ vec3 milk=mix(liqC,vec3(1.,.95,.9),.55)*(0.35+bulb*1.2);liq=mix(liq,milk,turb*0.8);
+ // wax
+ float th=smoothstep(.42,.52,f);
+ vec2 n2=normalize(gr+1e-4);float rim=1.-smoothstep(.47,1.4,f);
+ float heat=clamp((T-30.)/40.,0.,1.);
+ vec3 wax=waxC*(0.28+bulb*1.15+0.35*heat*on);
+ float under=clamp(-n2.y,0.,1.);wax+=waxC*under*bulb*0.6;
+ wax=mix(wax,wax*0.55,rim*0.6);
+ float spec=pow(clamp(dot(n2,normalize(vec2(-.5,.8))),0.,1.),18.)*rim*0.45;wax+=vec3(spec);
+ wax+=waxC*0.25*heat*on*(1.-rim);
+ vec3 col=mix(liq,wax,th*(1.-turb*0.35));col=mix(col,milk,clamp(turb*0.75,0.,.7));
+ // glass edge darkening & fresnel
+ float fr=1.-smoothstep(0.,26.,ex);col*=1.-fr*0.45;col+=vec3(.9,.8,1.)*pow(fr,6.)*.25;
+ gl_FragColor=vec4(col,edge);}`;
+function sh(t,s){const o=gx.createShader(t);gx.shaderSource(o,s);gx.compileShader(o);if(!gx.getShaderParameter(o,gx.COMPILE_STATUS))console.error(gx.getShaderInfoLog(o));return o}
+let prog,U={};
+if(gx){prog=gx.createProgram();gx.attachShader(prog,sh(gx.VERTEX_SHADER,VS));gx.attachShader(prog,sh(gx.FRAGMENT_SHADER,FS));gx.linkProgram(prog);gx.useProgram(prog);
+  const b=gx.createBuffer();gx.bindBuffer(gx.ARRAY_BUFFER,b);gx.bufferData(gx.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gx.STATIC_DRAW);const loc=gx.getAttribLocation(prog,'p');gx.enableVertexAttribArray(loc);gx.vertexAttribPointer(loc,2,gx.FLOAT,false,0,0);
+  ['res','P','pw','turb','time','on','waxC','liqC'].forEach(k=>U[k]=gx.getUniformLocation(prog,k));gx.enable(gx.BLEND);gx.blendFunc(gx.SRC_ALPHA,gx.ONE_MINUS_SRC_ALPHA)}
+const WAX=[1.0,0.32,0.38],LIQ=[0.95,0.55,0.2];
+// ---------------- render
+const bctx=bg.getContext('2d'),fctx=fx.getContext('2d');
+function size(){const r=stage.getBoundingClientRect();const s=r.width/SW;[bg,fx].forEach(c=>{c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)});gl.width=Math.round(r.width*GDPR);gl.height=Math.round(r.height*GDPR)}
+let glowLevel=0;
+function draw(t){const P=S.on?S.watt/60:0;glowLevel+= (P*(0.6+0.4*Math.min(1,(S.layers[0]-S.room)/25))-glowLevel)*0.05;
+  bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,bg.width,bg.height);bctx.drawImage(BGC,0,0,bg.width,bg.height);
+  const k=bg.width/SW;bctx.setTransform(k,0,0,k,0,0);
+  // lamp light on wall (screen)
+  bctx.save();bctx.globalCompositeOperation='screen';let g=bctx.createRadialGradient(CX,520,40,CX,520,420);g.addColorStop(0,`rgba(255,110,90,${.55*glowLevel})`);g.addColorStop(.5,`rgba(200,60,90,${.25*glowLevel})`);g.addColorStop(1,'rgba(0,0,0,0)');bctx.fillStyle=g;bctx.fillRect(0,0,SW,SH);
+  // reflection on wood
+  g=bctx.createRadialGradient(CX,905,10,CX,905,260);g.addColorStop(0,`rgba(255,140,100,${.5*glowLevel})`);g.addColorStop(1,'rgba(0,0,0,0)');bctx.fillStyle=g;bctx.fillRect(0,890,SW,60);
+  // bulb glow through vents
+  for(let i=-3;i<=3;i++){g=bctx.createRadialGradient(CX+i*30,876,1,CX+i*30,876,22);g.addColorStop(0,`rgba(255,200,120,${.9*glowLevel})`);g.addColorStop(1,'rgba(0,0,0,0)');bctx.fillStyle=g;bctx.fillRect(CX+i*30-24,850,48,52)}
+  bctx.restore();
+  if(gx){gx.viewport(0,0,gl.width,gl.height);gx.clearColor(0,0,0,0);gx.clear(gx.COLOR_BUFFER_BIT);const arr=new Float32Array(N*4);S.P.forEach((p,i)=>{arr.set([p.x,p.y,19.0,p.T],i*4)});
+    gx.uniform2f(U.res,gl.width,gl.height);gx.uniform4fv(U.P,arr);gx.uniform1f(U.pw,glowLevel*1.25);gx.uniform1f(U.turb,S.turb);gx.uniform1f(U.time,t);gx.uniform1f(U.on,S.on?1:0.25);gx.uniform3fv(U.waxC,WAX);gx.uniform3fv(U.liqC,LIQ);gx.drawArrays(gx.TRIANGLE_STRIP,0,4)}
+  fctx.setTransform(1,0,0,1,0,0);fctx.clearRect(0,0,fx.width,fx.height);fctx.drawImage(FXC,0,0,fx.width,fx.height);
+  // sway
+  S.swayV+=-S.sway*30*0.016;S.swayV*=0.9;S.sway+=S.swayV*0.016;sway.style.transform=`rotate(${S.sway}deg)`;}
+// ---------------- UI
+const $=id=>document.getElementById(id);
+function ui(){const L=S.layers,st=status();$('stateT').textContent=st[0];$('stateS').textContent=st[1];$('dot').style.background=st[2];$('dot').style.color=st[2];
+  const at=avgT();$('tB').textContent=L[0].toFixed(0)+'℃';$('tT').textContent=L[NL-1].toFixed(0)+'℃';$('tW').textContent=at.toFixed(0)+'℃';
+  [['bB',L[0]],['bT',L[NL-1]],['bW',at]].forEach(([id,v])=>$(id).style.width=Math.max(0,Math.min(100,(v-5)/70*100))+'%');
+  const m=Math.floor(S.simMin);$('clock').textContent=S.on||m>0?`スイッチを入れてから ${m>=60?Math.floor(m/60)+'時間'+(m%60)+'分':m+'分'}`:'電源 OFF';}
+function seg(attr,key,ids){ids.forEach(id=>$(id).addEventListener('click',e=>{ids.forEach(j=>$(j).setAttribute('aria-pressed',j===id));S[key]=+$(id).dataset[attr];click()}))}
+seg('w','watt',['w25','w40','w60']);seg('r','room',['r10','r20','r30']);seg('s','speed',['s1','s4','s16']);
+$('power').addEventListener('click',()=>{S.on=!S.on;$('power').setAttribute('aria-pressed',S.on);$('power').textContent=S.on?'スイッチ OFF':'スイッチ ON';click();hum()});
+$('shake').addEventListener('click',()=>shake());
+$('reset').addEventListener('click',()=>{S.on=false;$('power').setAttribute('aria-pressed',false);$('power').textContent='スイッチ ON';reset();click();hum()});
+stage.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*SW,y=(e.clientY-r.top)/r.height*SH;if(y>GT&&y<GB&&Math.abs(x-CX)<halfW((GB-y)/GH))poke(x,y)});
+// ---------------- audio
+let AC=null,humNode=null,humGain=null,sndOn=false;
+$('snd').addEventListener('click',()=>{sndOn=!sndOn;$('snd').setAttribute('aria-pressed',sndOn);$('snd').textContent=sndOn?'音 ON':'音 OFF';
+  if(sndOn&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();humGain=AC.createGain();humGain.gain.value=0;const o1=AC.createOscillator(),o2=AC.createOscillator();o1.frequency.value=100;o2.frequency.value=120;o2.type='triangle';const lp=AC.createBiquadFilter();lp.frequency.value=400;o1.connect(lp);o2.connect(lp);lp.connect(humGain);humGain.connect(AC.destination);o1.start();o2.start()}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume();hum()});
+function hum(){if(!AC||!humGain)return;humGain.gain.setTargetAtTime(sndOn&&S.on?0.012*S.watt/40:0,AC.currentTime,.3)}
+function click(){if(!AC||!sndOn)return;const t=AC.currentTime;const b=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/120);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.3;s.connect(g).connect(AC.destination);s.start(t)}
+function bloop(){if(!AC||!sndOn)return;const t=AC.currentTime;const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(70,t+.35);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.5);const lp=AC.createBiquadFilter();lp.frequency.value=600;o.connect(lp).connect(g).connect(AC.destination);o.start(t);o.stop(t+.6)}
+function slosh(){if(!AC||!sndOn)return;const t=AC.currentTime;const len=AC.sampleRate*.7;const b=AC.createBuffer(1,len,AC.sampleRate);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(300,t);bp.frequency.linearRampToValueAtTime(900,t+.35);bp.frequency.linearRampToValueAtTime(250,t+.7);bp.Q.value=2;const g=AC.createGain();g.gain.value=.5;s.connect(bp).connect(g).connect(AC.destination);s.start(t)}
+function tapS(){if(!AC||!sndOn)return;const t=AC.currentTime;const o=AC.createOscillator();o.frequency.value=1900;const g=AC.createGain();g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)}
+// ---------------- loop
+reset();buildBG();buildFX();size();window.addEventListener('resize',()=>{size()});
+let last=performance.now(),acc=0,uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;let rem=dt*S.speed;while(rem>0){const h=Math.min(1/60,rem);step(h);rem-=h}
+  while(S.events.length){const e=S.events.shift();const tn=now/1000;if(e==='bloop'&&tn-S.lastBloop>.4){S.lastBloop=tn;bloop()}else if(e==='shake')slosh();else if(e==='tap')tapS()}
+  draw(now/1000);uiT+=dt;if(uiT>.2){uiT=0;ui()}requestAnimationFrame(loop)}
+ui();requestAnimationFrame(loop);
+window.sim.fast=(sec,h=1/30)=>{let t=0;while(t<sec){step(h);t+=h}S.events.length=0;draw(0);ui()};
+})();
+</script>
+
+</body></html>

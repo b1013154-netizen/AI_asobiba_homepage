@@ -1,0 +1,228 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夕暮れの弓道場</title>
+<meta name="claude:search" content="夕暮れの弓道場で和弓を引き、28メートル先の霞的をねらう物理シミュレーション。押したまま引き分け、離すと矢が飛び、弓の強さ・矢の重さ・風・会の長さ・弦の傷みで矢所が変わります。弓道、アーチェリー、射的のようなゲーム。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#13151f;--panel:#1d2030;--ink:#f3ece0;--mut:#b9b0a3;--gold:#e8b25a;--red:#d9483b;--line:#33384d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.stage{position:relative;width:100%;height:min(68vh,760px);min-height:420px;background:#0d0f18}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.home{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(15,16,26,.72);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border:1px solid rgba(232,178,90,.55);backdrop-filter:blur(4px)}
+.home svg{width:18px;height:18px}
+.snd{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:rgba(15,16,26,.72);color:var(--ink);border:1px solid rgba(232,178,90,.55);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:12px;background:rgba(15,16,26,.78);font-weight:700;font-size:15px;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.band{padding-block:20px 36px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "Shippori Mincho",serif;margin:0 0 6px;color:var(--ink)}
+.lead{color:var(--mut);margin:0 0 14px;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.g b{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:400}
+.g b span{color:var(--ink);font-weight:700}
+.bar{height:10px;border-radius:5px;background:#2a2e42;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .1s}
+.bar.warn i{background:var(--red)}
+.score{display:flex;gap:18px;align-items:baseline;margin:6px 0 12px}
+.score strong{font:800 42px/1 "Shippori Mincho",serif;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.row label{font-size:14px;color:var(--mut);width:100%}
+button.opt,button.act{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#262a3c;color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer}
+button.opt[aria-pressed=true]{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+button.act{background:#2f2436;border-color:#5a3a4a}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+.log{font-size:14px;color:var(--mut);margin:8px 0 0;padding-left:1.1em}
+.log li{margin:2px 0}
+.how{font-size:14px;color:var(--mut);margin:0}
+</style>
+<div class="stage">
+  <canvas id="cv" aria-label="弓道場の射場から的を見た景色"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+  <button class="snd" id="snd" aria-pressed="true">音 オン</button>
+  <div class="msg" id="msg">的を押したまま引き分け、指を離して射ます</div>
+</div>
+<section class="band"><div class="wrap">
+  <div>
+    <h1>夕暮れの弓道場</h1>
+    <p class="lead">28m先の霞的（直径36cm）を、和弓でねらいます。押すと引き分け、押したまま上下左右に動かして狙いを決め、離すと矢が放たれます。会（引ききって止まる時間）が長すぎると腕がふるえ、弦は射るたびに傷みます。</p>
+    <div class="card">
+      <div class="score"><strong id="hits">0</strong><span id="shots">中 / 0射</span><span id="yaleft" style="margin-left:auto;color:var(--mut)">矢 4本</span></div>
+      <div class="gauges">
+        <div class="g"><b>引き<span id="vDraw">0%</span></b><div class="bar"><i id="bDraw"></i></div></div>
+        <div class="g"><b>会の時間<span id="vKai">0.0秒</span></b><div class="bar"><i id="bKai"></i></div></div>
+        <div class="g"><b>腕の疲れ<span id="vFat">0%</span></b><div class="bar" id="fatBar"><i id="bFat"></i></div></div>
+        <div class="g"><b>弦の傷み<span id="vStr">0%</span></b><div class="bar" id="strBar"><i id="bStr"></i></div></div>
+      </div>
+      <ol class="log" id="log" reversed></ol>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><label>弓の強さ（弓力）</label><button class="opt" data-bow="11">11kg やわらかい</button><button class="opt" data-bow="15" aria-pressed="true">15kg ふつう</button><button class="opt" data-bow="19">19kg 強い</button></div>
+    <div class="row"><label>矢の重さ</label><button class="opt" data-arrow="24">24g 軽い</button><button class="opt" data-arrow="28" aria-pressed="true">28g ふつう</button><button class="opt" data-arrow="33">33g 重い</button></div>
+    <div class="row"><label for="wind">風（右から左が＋）　<span id="vWind">0.0 m/s</span></label><input type="range" id="wind" min="-6" max="6" step="0.5" value="1.5"></div>
+    <div class="row"><button class="act" id="yatori">矢取り（矢を回収）</button><button class="act" id="tsuru">弦を張り替える</button><button class="act" id="rest">ひと休み</button></div>
+    <p class="how">強い弓ほど矢は速くまっすぐ飛びますが、引くだけで疲れます。軽い矢は速いぶん風に流されやすく、弦の傷みが100%をこえると引いた拍子に切れます。4本射たら矢取りをしてください。</p>
+  </div>
+</div></section>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const S={bow:15,arrow:28,wind:1.5,draw:0,drawing:false,kai:0,fatigue:0,wear:0,aimX:0,aimY:0,shake:0,arrows:4,hits:0,shots:0,stuck:[],flying:null,broken:false,time:0,sound:true,msgT:0};
+const DIST=28,TR=0.18,TY=0.27,EYE=1.45;
+// ---- audio ----
+let AC=null;function ac(){if(!S.sound)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function noiseBuf(a,d){const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b}
+function tone(f,d,type='sine',v=0.3,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function noise(d,f,q,v){const a=ac();if(!a)return;const s=a.createBufferSource();s.buffer=noiseBuf(a,d);const bf=a.createBiquadFilter();bf.type='bandpass';bf.frequency.value=f;bf.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);s.connect(bf).connect(g).connect(a.destination);s.start()}
+const sfx={tsurune(){tone(196,0.9,'triangle',0.35,180);tone(392,0.5,'sine',0.15);noise(0.12,2500,1,0.3)},whoosh(){noise(0.35,900,0.8,0.25)},hit(){noise(0.08,3200,2,0.8);tone(900,0.08,'square',0.15,400)},sand(){noise(0.25,250,0.7,0.6)},snap(){noise(0.2,4000,3,0.9);tone(1200,0.3,'sawtooth',0.2,200)},creak(){noise(0.15,500,6,0.12)}};
+// ---- textures ----
+function noiseTex(sz,cell,cols){const t=document.createElement('canvas');t.width=t.height=sz;const g=t.getContext('2d'),im=g.createImageData(sz,sz);const n=sz/cell,gr=[];for(let i=0;i<n*n;i++)gr.push(Math.random());const v=(x,y)=>gr[((y+n)%n)*n+((x+n)%n)];
+for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){let f=0,a=.6;for(let o=0;o<3;o++){const s=1<<o,fx=x*s/cell,fy=y*s/cell,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),m=n*s,V=(a2,b2)=>v((a2%m)%n,(b2%m)%n);f+=a*((V(ix,iy)*(1-sx)+V(ix+1,iy)*sx)*(1-sy)+(V(ix,iy+1)*(1-sx)+V(ix+1,iy+1)*sx)*sy);a*=.5}
+const p=(y*sz+x)*4;f=Math.min(1,f);for(let k=0;k<3;k++)im.data[p+k]=cols[0][k]*(1-f)+cols[1][k]*f;im.data[p+3]=255}g.putImageData(im,0,0);return t}
+const TX={};
+function makeTex(){TX.sand=c.createPattern(noiseTex(128,16,[[150,112,72],[205,170,120]]),'repeat');TX.grass=c.createPattern(noiseTex(128,8,[[46,74,38],[96,128,58]]),'repeat');
+ const w=document.createElement('canvas');w.width=256;w.height=64;const g=w.getContext('2d');g.fillStyle='#b4874f';g.fillRect(0,0,256,64);for(let i=0;i<40;i++){g.strokeStyle=`rgba(${90+Math.random()*40|0},55,25,${.15+Math.random()*.25})`;g.lineWidth=1+Math.random()*2;g.beginPath();let y=Math.random()*64;g.moveTo(0,y);for(let x=0;x<=256;x+=16){y+=Math.sin(x*.05+i)*1.2;g.lineTo(x,y)}g.stroke()}TX.wood=c.createPattern(w,'repeat');
+ TX.bamboo=c.createPattern(noiseTex(64,8,[[120,70,30],[170,110,50]]),'repeat')}
+// ---- projection ----
+let Wd=0,Ht=0,DPR=1;function resize(){DPR=Math.min(2,window.devicePixelRatio||1);Wd=cv.clientWidth;Ht=cv.clientHeight;cv.width=Wd*DPR;cv.height=Ht*DPR;c.setTransform(DPR,0,0,DPR,0,0)}
+function P(x,y,z){const f=Ht*6,z0=8;const zz=z+z0;return {x:Wd/2+f*x/zz,y:Ht*0.42-f*(y-EYE)/zz*0.9,s:f/zz}}
+// ---- physics ----
+function launch(){
+ const F=S.bow*9.8*(S.broken?0:1),L=0.85,d=S.draw,eff=0.72-Math.max(0,S.wear-60)/400;
+ const E=0.5*F*L*d*d*eff,m=S.arrow/1000;const v=Math.sqrt(2*E/m);
+ const jit=0.004+S.fatigue*0.012+Math.max(0,1-d)*0.01;
+ const yaw=S.aimX+(Math.random()-.5)*jit+S.shake*0.6,pitch=S.aimY+(Math.random()-.5)*jit*0.8;
+ S.flying={x:0,y:EYE-0.05,z:0,vx:v*Math.sin(yaw),vy:v*Math.sin(pitch),vz:v*Math.cos(yaw)*Math.cos(pitch),trail:[],v0:v,t:0};
+ S.shots++;S.arrows--;S.wear+=7+S.bow*0.35;S.draw=0;S.kai=0;return v}
+function stepFlight(dt){const a=S.flying;if(!a)return;const sub=8;for(let i=0;i<sub;i++){const h=dt/sub;const sp=Math.hypot(a.vx,a.vy,a.vz);const k=0.0011*28/S.arrow;
+ const wx=-S.wind;const kw=0.55*(28/S.arrow)**2;const drag=k*sp;a.vx+=(kw*(wx-a.vx)-drag*a.vx)*h;a.vy-=(9.8+drag*a.vy)*h;a.vz-=drag*a.vz*h;
+ a.x+=a.vx*h;a.y+=a.vy*h;a.z+=a.vz*h;a.t+=h;
+ if(a.z>=DIST){const dx=a.x,dy=a.y-TY;const r=Math.hypot(dx,dy);let res;
+  if(r<=TR){res='hit';S.hits++;sfx.hit()}else if(a.y<1.6&&Math.abs(a.x)<2.2&&a.y>0){res='azuchi';sfx.sand()}else{res='over';sfx.sand()}
+  S.stuck.push({x:a.x,y:a.y,z:DIST,res});report(res,dx,dy,a.v0);S.flying=null;return}
+ if(a.y<=0){S.stuck.push({x:a.x,y:0,z:a.z,res:'ground'});report('ground',a.x,0,a.v0,a.z);sfx.sand();S.flying=null;return}}
+ a.trail.push({x:a.x,y:a.y,z:a.z});if(a.trail.length>14)a.trail.shift()}
+function report(res,dx,dy,v,z){let t;const cm=n=>Math.round(Math.abs(n)*100);
+ if(res==='hit')t=`的中！（中心から${cm(Math.hypot(dx,dy))}cm）`;
+ else if(res==='ground')t=`矢道に落ちました（${z.toFixed(1)}m先）。引きが足りないか、狙いが低めです`;
+ else t=`外れ：的の${dx>0?'右':'左'}${cm(dx)}cm・${dy>0?'上':'下'}${cm(dy)}cm`;
+ t+=`　初速 ${v.toFixed(0)}m/s`;say(t);const li=document.createElement('li');li.textContent=t;$('log').prepend(li);while($('log').children.length>5)$('log').lastChild.remove()}
+function say(t){$('msg').textContent=t}
+function update(dt){S.time+=dt;
+ if(S.drawing&&!S.broken){
+  const rate=(1.1-S.fatigue*0.6)*(15/S.bow)**0.6;S.draw=Math.min(1,S.draw+dt*rate*0.8);
+  S.fatigue=Math.min(1,S.fatigue+dt*(S.bow/15)*(S.draw>=1?0.09:0.04));
+  if(S.draw>=1){S.kai+=dt;S.fatigue=Math.min(1,S.fatigue+dt*0.03*S.kai)}
+  if(S.wear>=100&&S.draw>0.7){S.broken=true;S.drawing=false;S.draw=0;sfx.snap();say('弦が切れました！「弦を張り替える」を押してください')}
+ }else if(!S.drawing){S.fatigue=Math.max(0,S.fatigue-dt*0.05);S.draw=Math.max(0,S.draw-dt*2)}
+ const amp=(S.drawing?S.fatigue*S.fatigue*0.03+(S.kai>4?(S.kai-4)*0.004:0):0);S.shake=amp*Math.sin(S.time*23)*Math.sin(S.time*7.1);
+ stepFlight(dt)}
+// ---- drawing ----
+function drawScene(){
+ const g=c;g.clearRect(0,0,Wd,Ht);
+ // sky
+ const sk=g.createLinearGradient(0,0,0,Ht*0.45);sk.addColorStop(0,'#2a2b52');sk.addColorStop(.55,'#b0607a');sk.addColorStop(1,'#f2a86a');g.fillStyle=sk;g.fillRect(0,0,Wd,Ht*0.5);
+ const sun=P(-6,3,60);const sg=g.createRadialGradient(sun.x,sun.y,0,sun.x,sun.y,Ht*0.4);sg.addColorStop(0,'rgba(255,230,170,.9)');sg.addColorStop(.1,'rgba(255,200,130,.5)');sg.addColorStop(1,'rgba(255,170,110,0)');g.fillStyle=sg;g.fillRect(0,0,Wd,Ht*0.6);
+ // trees far
+ const hz=P(0,0,80).y;
+ for(let l=0;l<3;l++){g.fillStyle=['#5b4a6a','#3d3550','#262238'][l];g.beginPath();g.moveTo(0,hz);for(let x=0;x<=Wd;x+=8){const h=(18+l*14)*(1+.6*Math.sin(x*.03+l*2)+.3*Math.sin(x*.11+l))*(Ht/700);g.lineTo(x,hz-h)}g.lineTo(Wd,hz+4);g.lineTo(0,hz+4);g.fill()}
+ // grass yamichi
+ const a=P(-4,0,1.5),b=P(4,0,1.5),cc=P(4,0,DIST+3),d=P(-4,0,DIST+3);
+ g.save();g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(cc.x,cc.y);g.lineTo(d.x,d.y);g.closePath();g.fillStyle=TX.grass;g.fill();
+ const gg=g.createLinearGradient(0,cc.y,0,a.y);gg.addColorStop(0,'rgba(255,170,110,.35)');gg.addColorStop(1,'rgba(10,20,10,.35)');g.fillStyle=gg;g.fill();
+ g.strokeStyle='rgba(255,255,255,.07)';for(let i=-3;i<=3;i++){const p1=P(i,0,1.5),p2=P(i,0,DIST);g.beginPath();g.moveTo(p1.x,p1.y);g.lineTo(p2.x,p2.y);g.stroke()}g.restore();
+ // matoba roof & azuchi
+ const r1=P(-3.2,3.1,DIST+1.5),r2=P(3.2,3.1,DIST+1.5),r3=P(3.6,2.7,DIST-0.6),r4=P(-3.6,2.7,DIST-0.6);
+ const az1=P(-3,0,DIST+0.6),az2=P(3,0,DIST+0.6),az3=P(3,2.4,DIST+1.4),az4=P(-3,2.4,DIST+1.4);
+ // back wall
+ g.fillStyle='#3a2c2a';g.fillRect(az4.x,r1.y,az3.x-az4.x,az1.y-r1.y);
+ // curtain maku
+ for(let i=0;i<10;i++){const x0=az4.x+(az3.x-az4.x)*i/10;g.fillStyle=i%2?'#efe6dc':'#5a2f6e';g.fillRect(x0,r1.y,(az3.x-az4.x)/10+1,(az4.y-r1.y)*0.5)}
+ // azuchi sand
+ g.beginPath();g.moveTo(az1.x,az1.y);g.lineTo(az2.x,az2.y);g.lineTo(az3.x,az3.y+(az1.y-az3.y)*0.25);g.lineTo(az4.x,az4.y+(az1.y-az4.y)*0.25);g.closePath();g.fillStyle=TX.sand;g.fill();
+ const sh=g.createLinearGradient(0,az4.y,0,az1.y);sh.addColorStop(0,'rgba(40,20,10,.45)');sh.addColorStop(1,'rgba(255,190,120,.18)');g.fillStyle=sh;g.fill();
+ // roof
+ g.beginPath();g.moveTo(r4.x,r4.y);g.lineTo(r3.x,r3.y);g.lineTo(r2.x,r2.y);g.lineTo(r1.x,r1.y);g.closePath();g.fillStyle='#2a2430';g.fill();g.strokeStyle='#6a5560';g.lineWidth=2;g.stroke();
+ // target
+ const T=P(0,TY,DIST);const R=TR*T.s;
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(T.x+R*0.15,T.y+R*0.1,R*1.05,R*1.05,0,0,7);g.fill();
+ const rings=[1,.83,.69,.5,.38,.2];rings.forEach((k,i)=>{g.fillStyle=i%2?'#f2efe8':'#141414';g.beginPath();g.arc(T.x,T.y,R*k,0,7);g.fill()});
+ g.strokeStyle='#8a6a40';g.lineWidth=Math.max(1,R*0.06);g.beginPath();g.arc(T.x,T.y,R,0,7);g.stroke();
+ // stuck arrows
+ S.stuck.forEach(s=>{const p=P(s.x,s.y,s.z),q=P(s.x+0.02,s.y+0.04,s.z-0.7);g.strokeStyle='#d8c39a';g.lineWidth=Math.max(1,p.s*0.012);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();g.fillStyle='#f4f0e8';g.fillRect(q.x-2,q.y-3,4,6)});
+ // flying arrow with afterimages
+ if(S.flying){const f=S.flying;f.trail.forEach((p,i)=>{const pp=P(p.x,p.y,p.z);g.fillStyle=`rgba(255,240,210,${i/f.trail.length*0.35})`;g.beginPath();g.arc(pp.x,pp.y,Math.max(1,pp.s*0.012),0,7);g.fill()});
+  const sp=Math.hypot(f.vx,f.vy,f.vz),p=P(f.x,f.y,f.z),q=P(f.x-f.vx/sp*0.9,f.y-f.vy/sp*0.9,f.z-f.vz/sp*0.9);g.strokeStyle='#e8d4a8';g.lineWidth=Math.max(1.5,p.s*0.012);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,Math.max(2,p.s*0.02),0,7);g.fill()}
+ // wind streamer (fukinagashi)
+ const pole=P(3.4,0,DIST-4),top=P(3.4,3.2,DIST-4);g.strokeStyle='#ddd';g.lineWidth=2;g.beginPath();g.moveTo(pole.x,pole.y);g.lineTo(top.x,top.y);g.stroke();
+ const wl=Math.min(1,Math.abs(S.wind)/5),dir=S.wind>0?-1:1;g.fillStyle='#e23b2e';g.beginPath();g.moveTo(top.x,top.y);for(let i=0;i<=10;i++){const u=i/10;g.lineTo(top.x+dir*u*60*(.3+wl),top.y+u*60*(1-wl)*0.9+Math.sin(S.time*8+u*6)*4*u*(.3+wl))}for(let i=10;i>=0;i--){const u=i/10;g.lineTo(top.x+dir*u*60*(.3+wl),top.y+8+u*60*(1-wl)*0.9+Math.sin(S.time*8+u*6)*4*u*(.3+wl))}g.fill();
+ // dojo frame: floor + pillars + eaves
+ const fl=g.createLinearGradient(0,Ht*0.82,0,Ht);fl.addColorStop(0,'#7a5530');fl.addColorStop(1,'#3a2412');g.fillStyle=TX.wood;g.fillRect(0,Ht*0.84,Wd,Ht*0.16);g.fillStyle=fl;g.globalAlpha=.55;g.fillRect(0,Ht*0.84,Wd,Ht*0.16);g.globalAlpha=1;
+ g.fillStyle='rgba(255,200,140,.25)';g.fillRect(0,Ht*0.84,Wd,2);
+ g.fillStyle='#24160c';g.fillRect(0,0,Wd,Ht*0.06);g.fillStyle='#3a2616';g.fillRect(0,Ht*0.06,Wd,6);
+ [[0,Wd*0.05],[Wd*0.95,Wd*0.05]].forEach(([x,w])=>{const pg=g.createLinearGradient(x,0,x+w,0);pg.addColorStop(0,'#2a180c');pg.addColorStop(.5,'#6a4424');pg.addColorStop(1,'#20120a');g.fillStyle=pg;g.fillRect(x,0,w,Ht*0.86)});
+ // aim marker (where you're pointing, ignoring gravity)
+ const aimP=P(Math.tan(S.aimX+S.shake)*DIST,EYE+Math.tan(S.aimY)*DIST,DIST);
+ if(S.drawing){g.strokeStyle='rgba(255,230,180,.55)';g.lineWidth=1.5;g.beginPath();g.arc(aimP.x,aimP.y,8,0,7);g.moveTo(aimP.x-14,aimP.y);g.lineTo(aimP.x+14,aimP.y);g.stroke()}
+ drawBow(aimP)}
+function drawBow(aimP){const g=c;const d=S.draw,sh=S.shake*400;
+ const cx=Wd*0.36+sh+(aimP.x-Wd/2)*0.15,top=Ht*0.02,bot=Ht*1.05,grip=lerp(top,bot,0.64);
+ const bend=12+d*Ht*0.05;
+ g.save();
+ // bow limb (yumi) - asymmetric
+ g.lineCap='round';
+ const path=()=>{g.beginPath();g.moveTo(cx+bend*0.2,top);g.bezierCurveTo(cx-bend*1.4,lerp(top,grip,.35),cx-bend*0.6,grip-20,cx,grip);g.bezierCurveTo(cx-bend*0.5,grip+30,cx-bend*1.0,lerp(grip,bot,.6),cx+bend*0.2,bot)};
+ g.lineWidth=Ht*0.03;g.strokeStyle='#2b1608';path();g.stroke();
+ g.lineWidth=Ht*0.022;g.strokeStyle=TX.bamboo;path();g.stroke();
+ g.lineWidth=Ht*0.006;g.strokeStyle='rgba(255,220,170,.45)';g.save();g.translate(-Ht*0.006,0);path();g.stroke();g.restore();
+ // grip leather
+ g.fillStyle='#5a1e1e';g.fillRect(cx-Ht*0.016,grip-Ht*0.05,Ht*0.03,Ht*0.07);
+ // string
+ const nx=cx+bend*0.2+d*Wd*0.32,ny=grip-Ht*0.04;
+ g.strokeStyle=S.broken?'rgba(240,230,200,.0)':'#efe4c8';g.lineWidth=1.6;g.beginPath();g.moveTo(cx+bend*0.2,top);g.lineTo(S.broken?cx:nx,S.broken?top+60:ny);g.lineTo(cx+bend*0.2,bot);g.stroke();
+ if(S.broken){g.beginPath();g.moveTo(cx+bend*.2,bot);g.quadraticCurveTo(cx+30,bot-80,cx+10,bot-140);g.stroke()}
+ // arrow on string
+ if(!S.flying&&S.arrows>0&&!S.broken){const tx=aimP.x,ty=aimP.y;const ax=nx,ay=ny;const len=Math.hypot(tx-ax,ty-ay);const ux=(tx-ax)/len,uy=(ty-ay)/len;const L=Math.min(len*0.9,Wd*0.5+d*Wd*0.3);
+  g.strokeStyle='#d9c08e';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax+ux*L,ay+uy*L);g.stroke();
+  g.fillStyle='#f3eee4';for(const s of[-1,1]){g.beginPath();g.moveTo(ax+ux*8,ay+uy*8);g.lineTo(ax+ux*50-uy*12*s,ay+uy*50+ux*12*s);g.lineTo(ax+ux*56,ay+uy*56);g.fill()}}
+ // hand (yugake) at nock
+ if(d>0.05&&!S.broken){g.fillStyle='#6a4426';g.beginPath();g.ellipse(nx+16,ny+12,26,20,-.4,0,7);g.fill();g.fillStyle='#e8d6b0';g.fillRect(nx+4,ny+2,16,8)}
+ g.restore()}
+const lerp=(a,b,t)=>a+(b-a)*t;
+// ---- UI ----
+function ui(){const pct=v=>Math.round(v*100)+'%';$('vDraw').textContent=pct(S.draw);$('bDraw').style.width=pct(S.draw);$('vKai').textContent=S.kai.toFixed(1)+'秒';$('bKai').style.width=Math.min(100,S.kai/6*100)+'%';
+ $('vFat').textContent=pct(S.fatigue);$('bFat').style.width=pct(S.fatigue);$('fatBar').classList.toggle('warn',S.fatigue>.6);
+ $('vStr').textContent=Math.round(S.wear)+'%';$('bStr').style.width=Math.min(100,S.wear)+'%';$('strBar').classList.toggle('warn',S.wear>80);
+ $('hits').textContent=S.hits;$('shots').textContent=`中 / ${S.shots}射`;$('yaleft').textContent=`矢 ${S.arrows}本`}
+let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);drawScene();ui();requestAnimationFrame(loop)}
+// input
+let px=0,py=0;
+cv.addEventListener('pointerdown',e=>{if(S.flying)return;if(S.broken){say('弦が切れています。「弦を張り替える」を押してください');return}if(S.arrows<=0){say('矢がありません。「矢取り」で回収してください');return}
+ cv.setPointerCapture(e.pointerId);S.drawing=true;px=e.clientX;py=e.clientY;sfx.creak();say('引き分け中… 狙いを決めて離します')});
+cv.addEventListener('pointermove',e=>{if(!S.drawing)return;S.aimX+=(e.clientX-px)*0.00025;S.aimY-=(e.clientY-py)*0.00025;S.aimX=Math.max(-.08,Math.min(.08,S.aimX));S.aimY=Math.max(-.08,Math.min(.1,S.aimY));px=e.clientX;py=e.clientY});
+function release(){if(!S.drawing)return;S.drawing=false;if(S.draw<0.15){S.draw=0;say('引きが浅すぎて射ませんでした');return}launch();sfx.tsurune();sfx.whoosh()}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+document.querySelectorAll('[data-bow]').forEach(b=>b.onclick=()=>{S.bow=+b.dataset.bow;document.querySelectorAll('[data-bow]').forEach(x=>x.setAttribute('aria-pressed',x===b));say(`弓力 ${S.bow}kg に替えました`)});
+document.querySelectorAll('[data-arrow]').forEach(b=>b.onclick=()=>{S.arrow=+b.dataset.arrow;document.querySelectorAll('[data-arrow]').forEach(x=>x.setAttribute('aria-pressed',x===b));say(`矢を ${S.arrow}g に替えました`)});
+$('wind').oninput=e=>{S.wind=+e.target.value;$('vWind').textContent=S.wind.toFixed(1)+' m/s'};$('vWind').textContent=S.wind.toFixed(1)+' m/s';
+$('yatori').onclick=()=>{S.stuck=[];S.arrows=4;S.fatigue=Math.max(0,S.fatigue-0.25);say('矢を回収しました（歩いたので少し疲れがとれました）')};
+$('tsuru').onclick=()=>{S.wear=0;S.broken=false;say('新しい弦に張り替えました')};
+$('rest').onclick=()=>{S.fatigue=Math.max(0,S.fatigue-0.5);say('深呼吸してひと休み')};
+$('snd').onclick=()=>{S.sound=!S.sound;$('snd').textContent=S.sound?'音 オン':'音 オフ';$('snd').setAttribute('aria-pressed',S.sound)};
+window.addEventListener('resize',resize);
+// test hooks
+window.kyudo={S,update,launch,stepFlight,setAim:(x,y)=>{S.aimX=x;S.aimY=y},fullDraw:()=>{S.drawing=true;for(let i=0;i<200&&S.draw<1;i++)update(0.02)},fly:()=>{for(let i=0;i<400&&S.flying;i++)update(0.01)}};
+resize();makeTex();
+// opening state: two arrows already in, mid-session
+S.stuck.push({x:0.05,y:TY+0.06,z:DIST,res:'hit'},{x:-0.4,y:0.6,z:DIST,res:'azuchi'});S.shots=2;S.hits=1;S.arrows=2;S.wear=22;S.fatigue=0.15;
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

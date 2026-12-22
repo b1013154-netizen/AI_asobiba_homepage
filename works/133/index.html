@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>霧谷の吊り橋</title>
+<meta name="claude:search" content="谷にかかる吊り橋の綱の張り、積み荷、風、綱の素材を変えて、たるみと張力の関係を確かめる物理シミュレーション。朝霧の峡谷を描いた絵の中で、橋板を引っぱって揺らしたり木箱を置いたりできる。張りすぎや積みすぎで綱が切れる。かずら橋や吊り橋の模型遊びのようなページ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1714;--ink:#eef0e6;--mut:#a9b5a6;--acc:#e8a04a;--red:#ff6a4d;--pan:rgba(14,22,19,.82);--line:rgba(220,230,210,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.home{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;display:flex;gap:8px;align-items:center;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--pan);color:var(--ink);text-decoration:none;border:1px solid var(--line);font-weight:700;backdrop-filter:blur(6px)}
+.home svg{width:20px;height:20px}
+h1{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));margin:0;font:800 clamp(24px,4vw,40px)/1.05 "Shippori Mincho",serif;letter-spacing:.04em;text-shadow:0 2px 18px rgba(0,0,0,.6);z-index:4;pointer-events:none}
+#hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:4;width:min(300px,calc(100vw - 24px));background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
+.g{margin:6px 0}.g b{font-weight:700}.g .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.g .row span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8cc28a,#e8c24a 60%,#ff5a3d);transition:width .15s}
+#msg{margin-top:8px;font:600 15px/1.45 "Shippori Mincho",serif;min-height:3em}
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(8,12,10,.92) 30%);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;justify-content:center}
+.c{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.c output{color:var(--ink);font-weight:700}
+input[type=range]{width:150px;accent-color:var(--acc);height:44px}
+button,select{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(30,42,36,.92);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:#5b3b1a;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible,.home:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fix{background:#6b2a1c;border-color:#ff8a6a}
+.hint{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:4;max-width:260px;font-size:13px;color:var(--mut);text-align:right;text-shadow:0 1px 8px #000}
+@media(max-width:640px){#hud{width:calc(100vw - 24px);padding:8px 12px}#msg{min-height:0;font-size:14px}.hint{display:none}input[type=range]{width:120px}h1{font-size:22px;top:calc(20px + env(safe-area-inset-top,0px))}#ctl{gap:6px 10px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>AIの遊び場へ戻る</a>
+<h1>霧谷の吊り橋</h1>
+<p class="hint">橋板をドラッグで引っぱって揺らす／橋の上をタップで木箱（60kg）を置く</p>
+<div id="stage"><canvas id="bgc"></canvas><canvas id="fg"></canvas></div>
+<div id="hud">
+ <div class="g"><div class="row"><span>綱の張力（切れる強さ比）</span><span id="tv">0%</span></div><div class="bar"><i id="tb"></i></div></div>
+ <div class="g"><div class="row"><span>中央のたるみ</span><span id="sv">0 m</span></div></div>
+ <div class="g"><div class="row"><span>横揺れ</span><span id="wv">0 cm</span></div><div class="bar"><i id="wb"></i></div></div>
+ <div class="g"><div class="row"><span>積み荷</span><span id="lv">0 kg</span></div></div>
+ <div id="msg">朝霧の谷に、長さ40mの吊り橋がかかっています。</div>
+</div>
+<div id="ctl">
+ <label class="c">綱の巻き上げ（張り）<input id="slack" type="range" min="0" max="100" value="45"><output id="so">ふつう</output></label>
+ <label class="c">風<input id="wind" type="range" min="0" max="30" value="4"><output id="wo">4 m/s</output></label>
+ <label class="c">綱の素材<select id="mat"><option value="vine">しらくちかずら</option><option value="hemp" selected>麻縄</option><option value="steel">鋼索（ワイヤー）</option></select></label>
+ <button id="guy" aria-pressed="false">振れ止め綱</button>
+ <button id="rain" aria-pressed="false">雨</button>
+ <button id="clear">木箱を下ろす</button>
+ <button id="snd" aria-pressed="false">音 オフ</button>
+ <button id="fix" class="fix" hidden>橋を架け直す</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const bgc=$('bgc'),fg=$('fg'),bx=bgc.getContext('2d'),cx=fg.getContext('2d');
+let Wd=0,Ht=0,DPR=1;
+// ---- physics (SI units) ----
+const SPAN=40,N=41,G=9.81;
+const MATS={vine:{EA:1.5e6,str:24e3,kgm:2.0,name:'しらくちかずら'},hemp:{EA:3e6,str:42e3,kgm:2.5,name:'麻縄'},steel:{EA:2e7,str:260e3,kgm:6.0,name:'鋼索'}};
+const DECK=16; // kg per meter of planks
+let MIST=null,P,mat='hemp',slackF=1.01,slackT=1.01,wind=4,guy=false,rain=false,broken=-1,crates=[],t=0,sway=0,swayV=0,drag=null,peakT=0,creakAcc=0;
+function reset(){slackF=slackT;P=[];const sg=Math.sqrt(3*SPAN*SPAN*(slackF-1)/8)+0.3;for(let i=0;i<N;i++){const x=i*SPAN/(N-1),u=x/SPAN;P.push({x,y:-4*sg*u*(1-u),vx:0,vy:0})}broken=-1;crates=[];$('fix').hidden=true;settle()}
+function settle(){for(let k=0;k<300;k++)step(1/60,true,true)}
+function restLen(){return SPAN/(N-1)*slackF}
+function massAt(i){const seg=SPAN/(N-1);let m=(DECK*(rain?1.25:1)+MATS[mat].kgm*2)*seg;for(const c of crates)if(c.i===i)m+=60;return m}
+function step(dt,quiet,noBreak){
+  slackF+=(slackT-slackF)*Math.min(1,dt*0.8);const sub=Math.ceil(dt/(mat==='steel'?0.0004:0.0007)),h=dt/sub,M=MATS[mat],l0=restLen();
+  for(let s=0;s<sub;s++){t+=h;
+    const F=P.map(()=>({x:0,y:0}));let maxT=0;
+    for(let i=0;i<N-1;i++){if(i===broken)continue;const a=P[i],b=P[i+1];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const str=(d-l0)/l0;const T=str>0?M.EA*str:0;const fx=T*dx/d,fy=T*dy/d;F[i].x+=fx;F[i].y+=fy;F[i+1].x-=fx;F[i+1].y-=fy;if(T>maxT)maxT=T}
+    // wind buffeting (vertical aerodynamic flutter) grows with v^2
+    const gust=wind*wind*(0.6+0.4*Math.sin(t*0.7)+0.3*Math.sin(t*2.3));
+    for(let i=1;i<N-1;i++){const p=P[i],m=massAt(i);F[i].y-=m*G;F[i].y+=gust*0.9*Math.sin(t*3.1+i*0.35)*(guy?0.35:1);
+      if(drag&&drag.i===i){F[i].x+=(drag.x-p.x)*4000;F[i].y+=(drag.y-p.y)*4000}
+      const c=guy?2.2:1.2;p.vx+=(F[i].x/m-c*p.vx)*h;p.vy+=(F[i].y/m-c*p.vy)*h}
+    if(broken>=0){for(let i=1;i<N-1;i++){}}
+    for(let i=1;i<N-1;i++){P[i].x+=P[i].vx*h;P[i].y+=P[i].vy*h;if(P[i].y<-60){P[i].y=-60;P[i].vy=0;P[i].vx*=0.5}}
+    peakT=maxT;
+    if(!noBreak&&broken<0&&maxT>M.str){let wi=0,w=0;for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1];const d=Math.hypot(b.x-a.x,b.y-a.y);if(d>w){w=d;wi=i}}broken=wi;if(!quiet)onSnap()}
+  }
+  // lateral sway oscillator: wind pushes, guy ropes stiffen & damp; heavier = slower
+  const load=crates.length*60;const k=guy?9:2.2,cd=guy?1.6:0.25;const push=wind*wind*0.0025*(1+0.6*Math.sin(t*0.9)+0.4*Math.sin(t*2.7+1));
+  swayV+=(push-k*sway-cd*swayV)*dt*(600/(600+load));sway+=swayV*dt;
+}
+function sagNow(){const m=P[(N-1)/2];return Math.max(0,-m.y)}
+// ---- view transform ----
+let S=1,ox=0,oy=0;
+function layout(){DPR=Math.min(2,devicePixelRatio||1);Wd=innerWidth;Ht=innerHeight;for(const c of [bgc,fg]){c.width=Wd*DPR;c.height=Ht*DPR}
+  const portrait=Ht>Wd;const usableW=Wd*(portrait?0.7:0.62);S=usableW/SPAN;ox=(Wd-usableW)/2;oy=Ht*(portrait?0.5:0.44);drawBG()}
+const X=x=>ox+x*S,Y=y=>oy-y*S;
+// ---- noise for textures ----
+function noise(sz,oct,seed){let s=seed;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');const im=g.createImageData(sz,sz);const acc=new Float32Array(sz*sz);let amp=1,tot=0;for(let o=0;o<oct;o++){const n=4<<o,gr=[];for(let i=0;i<n*n;i++)gr.push(r());for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){const fx=x/sz*n,fy=y/sz*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);const a=gr[(y0%n)*n+x0%n],b=gr[(y0%n)*n+(x0+1)%n],c2=gr[((y0+1)%n)*n+x0%n],d=gr[((y0+1)%n)*n+(x0+1)%n];acc[y*sz+x]+=amp*((a+(b-a)*sx)*(1-sy)+(c2+(d-c2)*sx)*sy)}tot+=amp;amp*=.55}for(let i=0;i<sz*sz;i++){const v=Math.max(0,Math.min(255,(acc[i]/tot-.5)*1.8*255+128));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);return c}
+const NZ=noise(256,6,7),NS=noise(256,4,19);let patR,patS;
+function cliff(g,side){const L=side<0;const ex=L?X(0):X(SPAN);const top=Y(0)+6;g.beginPath();if(L){g.moveTo(-10,top-30);g.lineTo(ex+14,top);g.bezierCurveTo(ex+40,top+80,ex-10,top+160,ex+30,top+260);g.bezierCurveTo(ex+60,top+380,ex+10,top+520,ex+50,Ht+10);g.lineTo(-10,Ht+10)}else{g.moveTo(Wd+10,top-40);g.lineTo(ex-14,top);g.bezierCurveTo(ex-46,top+90,ex+4,top+180,ex-36,top+300);g.bezierCurveTo(ex-70,top+420,ex-14,top+560,ex-56,Ht+10);g.lineTo(Wd+10,Ht+10)}g.closePath()}
+function drawBG(){const g=bx;g.setTransform(DPR,0,0,DPR,0,0);patR=g.createPattern(NZ,'repeat');patS=g.createPattern(NS,'repeat');
+  const sky=g.createLinearGradient(0,0,0,Ht);sky.addColorStop(0,'#2b3a45');sky.addColorStop(.45,'#9aa79a');sky.addColorStop(.62,'#c9c3a4');sky.addColorStop(1,'#33433a');g.fillStyle=sky;g.fillRect(0,0,Wd,Ht);
+  // sun haze
+  const sh=g.createRadialGradient(Wd*.7,Ht*.3,0,Wd*.7,Ht*.3,Ht*.6);sh.addColorStop(0,'rgba(255,236,200,.55)');sh.addColorStop(1,'rgba(255,236,200,0)');g.fillStyle=sh;g.fillRect(0,0,Wd,Ht);
+  // distant ridges
+  const cols=['#7d8f86','#5f7469','#43584d'];for(let L=0;L<3;L++){g.beginPath();g.moveTo(0,Ht);for(let x=0;x<=Wd+20;x+=16){const y=Ht*(.32+L*.09)-Math.sin(x*.004+L*2)*Ht*.05-Math.sin(x*.013+L)*Ht*.02-(L===0?Math.max(0,60-Math.abs(x-Wd*.35)*.4):0);g.lineTo(x,y)}g.lineTo(Wd,Ht);g.closePath();g.fillStyle=cols[L];g.fill();g.save();g.clip();g.globalAlpha=.18;g.globalCompositeOperation='multiply';g.fillStyle=patS;g.fillRect(0,0,Wd,Ht);g.restore();
+    // tree fringe
+    g.fillStyle=cols[L];for(let x=0;x<Wd;x+=7+L*3){const y=Ht*(.32+L*.09)-Math.sin(x*.004+L*2)*Ht*.05-Math.sin(x*.013+L)*Ht*.02;const h=6+L*5+((x*13)%7);g.beginPath();g.moveTo(x-3-L,y+2);g.lineTo(x,y-h);g.lineTo(x+3+L,y+2);g.fill()}
+    const fog=g.createLinearGradient(0,Ht*(.3+L*.09),0,Ht*(.5+L*.09));fog.addColorStop(0,'rgba(215,220,205,0)');fog.addColorStop(1,'rgba(215,220,205,.55)');g.fillStyle=fog;g.fillRect(0,Ht*(.3+L*.09),Wd,Ht*.25)}
+  // river
+  const ry=Y(-58);const rv=g.createLinearGradient(0,ry-20,0,Ht);rv.addColorStop(0,'#5f8a86');rv.addColorStop(1,'#1d3533');g.fillStyle=rv;g.fillRect(0,ry,Wd,Ht-ry);
+  // cliffs
+  for(const sd of [-1,1]){cliff(g,sd);const cg=g.createLinearGradient(sd<0?0:Wd,0,sd<0?X(0)+40:X(SPAN)-40,0);cg.addColorStop(0,'#2c2a24');cg.addColorStop(1,sd<0?'#6d6553':'#4a463b');g.fillStyle=cg;g.fill();g.save();cliff(g,sd);g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=.7;g.setTransform(DPR*2,0,0,DPR*1.2,0,0);g.fillStyle=patR;g.fillRect(0,0,Wd,Ht);g.setTransform(DPR,0,0,DPR,0,0);g.globalCompositeOperation='source-over';
+    // strata lines
+    g.globalAlpha=.25;g.strokeStyle='#1b1914';for(let k=0;k<14;k++){const yy=Y(0)+20+k*38;g.lineWidth=1+(k%3);g.beginPath();g.moveTo(sd<0?0:Wd,yy+8);g.quadraticCurveTo(sd<0?X(0)*.5:(Wd+X(SPAN))/2,yy-6,sd<0?X(0)+60:X(SPAN)-60,yy+4);g.stroke()}
+    // moss top
+    g.globalAlpha=1;const mg=g.createLinearGradient(0,Y(0)-30,0,Y(0)+40);mg.addColorStop(0,'#5f7a3c');mg.addColorStop(1,'rgba(60,80,40,0)');g.fillStyle=mg;g.fillRect(0,Y(0)-40,Wd,80);g.restore();
+    // pines on cliff tops
+    for(let k=0;k<5;k++){const tx=sd<0?X(0)-30-k*45-(k*17%23):X(SPAN)+30+k*45+(k*11%19);const ty=Y(0)-20-k*8;if(tx<-20||tx>Wd+20)continue;const th=60+((k*37)%40);g.fillStyle='#4a3a2a';g.fillRect(tx-3,ty-th*.3,6,th*.4);for(let j=0;j<4;j++){g.fillStyle=j%2?'#24382a':'#2d4532';g.beginPath();g.moveTo(tx-th*.32+j*th*.05,ty-th*.25-j*th*.18);g.lineTo(tx,ty-th*.7-j*th*.15);g.lineTo(tx+th*.32-j*th*.05,ty-th*.25-j*th*.18);g.fill()}}
+    // anchor posts
+    const axp=sd<0?X(0):X(SPAN);const pg=g.createLinearGradient(axp-8,0,axp+8,0);pg.addColorStop(0,'#3a2816');pg.addColorStop(.5,'#8a6440');pg.addColorStop(1,'#2a1a0c');g.fillStyle=pg;g.fillRect(axp-8,Y(0)-70,16,90);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(axp+sd*10,Y(0)+18,26,6,0,0,7);g.fill()}
+}
+// ---- draw dynamic ----
+function draw(){const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,Wd,Ht);
+  const swOff=sway*S*0.6;const M=MATS[mat];
+  // shadow of bridge on mist below
+  g.save();g.globalAlpha=.18;g.strokeStyle='#000';g.lineWidth=10;g.beginPath();P.forEach((p,i)=>{const x=X(p.x)+swOff*0.3,y=Y(p.y)+60;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore();
+  // handrail ropes & suspenders
+  const rail=P.map((p,i)=>{const e=Math.sin(Math.PI*i/(N-1));return{x:X(p.x)+swOff*e,y:Y(p.y)-(1.1*S)+(-0.6*e*S)}});
+  const ropeCol=mat==='steel'?'#9aa3a6':mat==='vine'?'#6b5332':'#b49a6a';
+  function rope(pts,w,cut){g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=w+2;path(pts,cut);g.stroke();g.strokeStyle=ropeCol;g.lineWidth=w;path(pts,cut);g.stroke();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=Math.max(1,w*.3);path(pts,cut,-w*.25);g.stroke()}
+  function path(pts,cut,dy=0){g.beginPath();pts.forEach((p,i)=>{if(i===0||(cut>=0&&i===cut+1))g.moveTo(p.x,p.y+dy);else g.lineTo(p.x,p.y+dy)})}
+  // suspenders
+  g.strokeStyle=ropeCol;g.globalAlpha=.75;g.lineWidth=1.2;for(let i=1;i<N-1;i++){if(broken>=0&&(i===broken||i===broken+1))continue;const p=P[i];g.beginPath();g.moveTo(rail[i].x,rail[i].y);g.lineTo(X(p.x)+swOff*Math.sin(Math.PI*i/(N-1)),Y(p.y));g.stroke()}g.globalAlpha=1;
+  // planks
+  const tilt=Math.max(-1,Math.min(1,sway*0.08));
+  for(let i=0;i<N-1;i++){if(i===broken)continue;const a=P[i],b=P[i+1];const e=Math.sin(Math.PI*(i+.5)/(N-1));const x1=X(a.x)+swOff*e,y1=Y(a.y),x2=X(b.x)+swOff*e,y2=Y(b.y);const ang=Math.atan2(y2-y1,x2-x1);const len=Math.hypot(x2-x1,y2-y1);
+    g.save();g.translate((x1+x2)/2,(y1+y2)/2);g.rotate(ang);const th=Math.max(4,S*0.16);const top=th*(0.9+tilt*0.6*e);
+    const wg=g.createLinearGradient(0,-top,0,th);wg.addColorStop(0,rain?'#6e5a44':'#a8825a');wg.addColorStop(.35,rain?'#4e3e2c':'#7a5a38');wg.addColorStop(1,'#2a1c10');g.fillStyle=wg;g.fillRect(-len/2-.6,-top,len+1.2,top+th);
+    g.globalAlpha=.35;g.globalCompositeOperation='multiply';g.fillStyle=patR;g.fillRect(-len/2,-top,len,top+th);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(len/2-1,-top,1.4,top+th);
+    if(rain){g.fillStyle='rgba(220,235,255,.35)';g.fillRect(-len/2,-top,len,1.5)}
+    g.restore()}
+  // main deck ropes
+  rope(P.map((p,i)=>({x:X(p.x)+swOff*Math.sin(Math.PI*i/(N-1)),y:Y(p.y)+2})),Math.max(2.5,S*.07),broken);
+  rope(rail,Math.max(2,S*.055),broken);
+  // crates
+  for(const c of crates){const p=P[c.i];const e=Math.sin(Math.PI*c.i/(N-1));const x=X(p.x)+swOff*e+c.off*S,y=Y(p.y)-Math.max(4,S*.16);const sz=S*0.9;g.save();g.translate(x,y);g.rotate(c.rot);
+    g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-sz/2+3,-sz+3,sz,sz);const cg=g.createLinearGradient(-sz/2,-sz,sz/2,0);cg.addColorStop(0,'#c29a62');cg.addColorStop(1,'#6a4a28');g.fillStyle=cg;g.fillRect(-sz/2,-sz,sz,sz);g.globalAlpha=.35;g.globalCompositeOperation='multiply';g.fillStyle=patR;g.fillRect(-sz/2,-sz,sz,sz);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.strokeStyle='#3a2410';g.lineWidth=Math.max(1.5,sz*.08);g.strokeRect(-sz/2,-sz,sz,sz);g.beginPath();g.moveTo(-sz/2,-sz);g.lineTo(sz/2,0);g.stroke();g.fillStyle='rgba(255,230,190,.35)';g.fillRect(-sz/2,-sz,sz,2);g.restore()}
+  // tension glow on rope when near limit
+  const r=peakT/M.str;if(broken<0&&r>.7){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,90,40,${(r-.7)*1.6*(.6+.4*Math.sin(t*20))})`;g.lineWidth=6;g.beginPath();P.forEach((p,i)=>{const x=X(p.x)+swOff*Math.sin(Math.PI*i/(N-1)),y=Y(p.y)+2;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()}
+  // drifting mist + rain
+  if(!MIST||MIST.width!==768){MIST=document.createElement('canvas');MIST.width=768;MIST.height=200;const m=MIST.getContext('2d');m.fillStyle=m.createPattern(NS,'repeat');m.save();m.scale(3,0.8);m.fillRect(0,0,768,260);m.restore();m.globalCompositeOperation='destination-in';const vg=m.createLinearGradient(0,0,0,200);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.5,'rgba(0,0,0,1)');vg.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=vg;m.fillRect(0,0,768,200);m.globalCompositeOperation='source-in';m.fillStyle='rgba(225,230,218,1)';m.globalAlpha=1;m.fillRect(0,0,768,200)}
+  for(let k=0;k<3;k++){const off=((t*(8+k*6)*(1+wind*.12))%768);const yy=Ht*(.5+k*.13);g.globalAlpha=.28-k*.04;for(let x=-off;x<Wd;x+=768)g.drawImage(MIST,x,yy-90,768,180+k*30)}g.globalAlpha=1;
+  if(rain){g.strokeStyle='rgba(200,215,230,.35)';g.lineWidth=1;g.beginPath();for(let k=0;k<160;k++){const x=((k*97.3+t*60*(wind*.6))%(Wd+100))-50,y=((k*53.1+t*900)%(Ht+60))-30;g.moveTo(x,y);g.lineTo(x-wind*.8,y+16)}g.stroke()}
+  // leaves in wind
+  g.fillStyle='rgba(190,150,70,.8)';for(let k=0;k<12;k++){const x=((k*211+t*(20+wind*14))%(Wd+80))-40,y=Ht*.2+((k*97)%Math.round(Ht*.5))+Math.sin(t*2+k)*20;g.save();g.translate(x,y);g.rotate(t*3+k);g.fillRect(-4,-1.5,8,3);g.restore()}
+}
+// ---- UI ----
+function slackLabel(v){return v>85?'ぎりぎりまで張る':v>60?'強め':v>30?'ふつう':v>12?'ゆるめ':'だらり'}
+function updSlack(){const v=+$('slack').value;slackT=1.0004+(1-v/100)*0.03;$('so').textContent=slackLabel(v)}
+$('slack').oninput=()=>{updSlack();creak(1)};
+$('wind').oninput=()=>{wind=+$('wind').value;$('wo').textContent=wind+' m/s'};
+$('mat').onchange=()=>{mat=$('mat').value;say(MATS[mat].name+'に張りかえました。'+(mat==='steel'?'伸びにくく、とても強い綱です。':mat==='vine'?'山のつる植物を編んだ、軽くて素朴な綱です。':'しなやかで扱いやすい綱です。'))};
+$('guy').onclick=e=>{guy=!guy;e.currentTarget.setAttribute('aria-pressed',guy);say(guy?'両岸から斜めに振れ止め綱を張りました。横揺れが抑えられます。':'振れ止め綱を外しました。')};
+$('rain').onclick=e=>{rain=!rain;e.currentTarget.setAttribute('aria-pressed',rain);say(rain?'雨で橋板が水を吸い、重くなっていきます。':'雨がやみました。')};
+$('clear').onclick=()=>{crates=[];say('木箱をすべて下ろしました。')};
+$('fix').onclick=()=>{reset();say('新しい綱で橋を架け直しました。')};
+let msgLock=0;function say(s){$('msg').textContent=s;msgLock=t+3}
+function pick(px,py){let bi=-1,bd=1e9;for(let i=1;i<N-1;i++){const p=P[i];const e=Math.sin(Math.PI*i/(N-1));const d=Math.hypot(X(p.x)+sway*S*.6*e-px,Y(p.y)-py);if(d<bd){bd=d;bi=i}}return bd<Math.max(40,S*3)?bi:-1}
+const st=$('stage');let down=null;
+st.addEventListener('pointerdown',e=>{audioOn&&ensureAudio();const i=pick(e.clientX,e.clientY);if(i<0||broken>=0&&false)return;down={i,x0:e.clientX,y0:e.clientY,moved:false};st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(!down)return;if(Math.hypot(e.clientX-down.x0,e.clientY-down.y0)>8)down.moved=true;if(down.moved){drag={i:down.i,x:(e.clientX-ox)/S,y:(oy-e.clientY)/S};st.style.cursor='grabbing'}});
+st.addEventListener('pointerup',e=>{if(down&&!down.moved&&down.i>0){if(broken<0){crates.push({i:down.i,off:(Math.random()-.5)*.3,rot:(Math.random()-.5)*.1});thud();say('木箱を置きました（60kg）。合計 '+crates.length*60+'kg')}}down=null;drag=null;st.style.cursor='grab'});
+// ---- sound ----
+let AC=null,audioOn=false,windN,windG,creakG;
+function ensureAudio(){if(AC)return;try{AC=new AudioContext();const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;windN=AC.createBufferSource();windN.buffer=n;windN.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.6;windG=AC.createGain();windG.gain.value=0;windN.connect(f).connect(windG).connect(AC.destination);windN.start()}catch(e){AC=null}}
+$('snd').onclick=e=>{audioOn=!audioOn;e.currentTarget.setAttribute('aria-pressed',audioOn);e.currentTarget.textContent=audioOn?'音 オン':'音 オフ';if(audioOn){ensureAudio();AC&&AC.resume()}else if(AC)AC.suspend()};
+function tone(type,f0,f1,dur,vol){if(!AC||!audioOn)return;const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f1,AC.currentTime+dur);gn.gain.setValueAtTime(vol,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function thud(){tone('sine',140,50,.25,.5);tone('triangle',400,120,.08,.15)}
+function creak(k){tone('sawtooth',180+peakT/MATS[mat].str*300,120,.18,.04*k)}
+function onSnap(){tone('square',900,60,.4,.35);tone('sawtooth',300,40,.9,.3);say('バチン！ 張力が綱の強さを超えて、綱が切れました。');$('fix').hidden=false}
+// ---- loop ----
+let last=performance.now();
+function hud(){const M=MATS[mat];const r=broken>=0?0:peakT/M.str;$('tv').textContent=broken>=0?'切断':Math.round(r*100)+'%（'+(peakT/1000).toFixed(1)+' kN）';$('tb').style.width=Math.min(100,r*100)+'%';
+  $('sv').textContent=broken>=0?'—':sagNow().toFixed(2)+' m';const sw=Math.abs(sway)*100;$('wv').textContent=sw.toFixed(0)+' cm';$('wb').style.width=Math.min(100,sw/1.5)+'%';$('lv').textContent=crates.length*60+' kg';
+  if(t>msgLock){let s;if(broken>=0)s='綱が切れています。「橋を架け直す」でやり直せます。';else if(r>.85)s='綱がきしんでいます。張りすぎか、積みすぎです。少しゆるめると張力が下がります。';else if(sw>60)s='風で大きく横に揺れています。振れ止め綱を張ると収まります。';else if(sagNow()>5)s='たるみが大きく、歩くと坂のようです。張力には余裕があります。';else if(sagNow()<1.2)s='ぴんと張って平らですが、そのぶん綱には大きな力がかかります。';else s='ほどよいたるみです。張りと強さのつり合いがとれています。';$('msg').textContent=s}
+  if(AC&&audioOn){windG.gain.setTargetAtTime(Math.min(.35,wind*wind*.0006),AC.currentTime,.3);creakAcc+=r>.6?r:0;if(creakAcc>40){creakAcc=0;creak(r)}}}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();hud();requestAnimationFrame(loop)}
+addEventListener('resize',layout);
+updSlack();reset();layout();requestAnimationFrame(loop);
+// test hooks
+window.sim={set:(o)=>{if(o.slack!=null){$('slack').value=o.slack;updSlack()}if(o.mat){mat=o.mat}if(o.wind!=null)wind=o.wind;if(o.guy!=null)guy=o.guy;if(o.rain!=null)rain=o.rain},addCrate:i=>crates.push({i,off:0,rot:0}),run:s=>{for(let k=0;k<s*60;k++)step(1/60,true)},state:()=>({T:peakT,str:MATS[mat].str,sag:sagNow(),sway:sway,broken,load:crates.length*60}),reset};
+}
+</script>
+
+</body></html>

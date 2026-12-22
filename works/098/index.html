@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>レシート割り勘</title>
+<meta name="claude:search" content="飲み会や旅行の割り勘を、品目ごとに食べた人・飲んだ人を選んで計算するツール。税込・税抜、傾斜（多め・少なめ）、10円・100円単位の端数処理に対応し、立て替えた人がいても「だれがだれにいくら払うか」まで一番少ない回数で出します。結果はレシート風に表示され、テキストでコピーできます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, friendly but exact
+   IDEA the thermal-paper receipt from the register, torn off and settled at the table
+   PICTURE the live receipt: each person's share and the transfer lines, updating as you edit
+   COLOUR deep teal tabletop, receipt white, ink charcoal, register red for amounts that move
+   TYPE DotGothic16 for the receipt + BIZ UDPGothic for the controls
+   LAYOUT laptop: editor left, receipt right (sticky); phone: receipt first then editor */
+:root{color-scheme:light;--table:#17383a;--table2:#1f4a4c;--paper:#fbfaf6;--ink:#232323;--dim:#6b6b66;--red:#cf3a2b;--line:#d9d6cc;--chip:#e9f1ef;--acc:#2f7f73}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(900px 600px at 70% 10%,var(--table2),var(--table));color:var(--ink);font:15px/1.55 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding-block:14px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#eef5f3;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid #ffffff40;background:#0c2224aa;color:#eef5f3;text-decoration:none;min-height:44px}
+.home:hover{border-color:#fff}.home svg{width:18px;height:18px}
+h1{font:700 clamp(26px,3.6vw,40px)/1.1 "BIZ UDPGothic",sans-serif;margin:0;letter-spacing:-.01em}
+.top p{margin:0;color:#bcd2ce;font-size:14px;flex:1 1 240px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.rcol{order:-1}}
+.card{background:#f4f6f2;border-radius:14px;padding:16px;box-shadow:0 10px 30px #0005;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lab{font-size:12.5px;color:var(--dim)}
+input,select{font:inherit;font-size:16px;border:1px solid #c9cdc4;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid #b9c1b8;background:#fff;color:var(--ink)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.x{border:none;background:none;color:#999;font-size:20px;width:36px;height:36px;border-radius:8px}.x:hover{background:#0000000d;color:var(--red)}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:8px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) 5.6em 36px;gap:6px;align-items:center;background:#fff;border:1px solid #dfe3da;border-radius:10px;padding:6px}
+.mem input{border:none;padding:5px 6px}.mem select{padding:5px 4px;font-size:14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 4.4em 36px;gap:6px;align-items:center;padding:8px 0;border-top:1px dashed #cfd3c9}
+.item:first-of-type{border-top:none}
+.who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+.who button{min-height:32px;border-radius:999px;border:1px solid #c7cec5;background:#fff;padding:3px 11px;font-size:14px;color:#666}
+.who button.on{background:var(--chip);border-color:var(--acc);color:#14524a;font-weight:700}
+.who .all{border-style:dashed}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) 8em;gap:8px;align-items:center;margin-bottom:6px}
+.rcol{position:sticky;top:12px}
+.receipt{position:relative;background:var(--paper);color:var(--ink);font-family:"DotGothic16","BIZ UDPGothic",monospace;padding:22px 20px 30px;box-shadow:0 14px 34px #0007;transform:rotate(.6deg);--zz:12px}
+.receipt::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background:linear-gradient(90deg,#0000 0 48%,#00000006 50%,#0000 52%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E")}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1*var(--zz));height:var(--zz);background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/var(--zz) var(--zz),linear-gradient(-135deg,var(--paper) 50%,transparent 50%) 0 0/var(--zz) var(--zz)}
+.rc{text-align:center}.rc h3{font-size:22px;margin:0;letter-spacing:.1em;font-weight:400}
+.rc small{display:block;color:#555;font-size:13px}
+.hr{border:none;border-top:2px dashed #9a9a92;margin:12px 0}
+.rrow{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.7}
+.rrow span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:26px}
+.red{color:var(--red)}
+.per{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:16px}
+.per .bar{grid-column:1/-1;height:6px;background:#ebe8de;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.per .bar i{display:block;height:100%;background:#3e3e3a}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:16px;border-bottom:1px dotted #bbb}
+.tr b{font-weight:400}
+.arrow{color:var(--red)}
+.ract{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ract .btn{flex:1 1 8em}
+.note{color:#bcd2ce;font-size:13px;margin-top:22px}
+.warn{background:#fff3cf;border:1px solid #e3c86a;border-radius:8px;padding:6px 10px;font-size:13.5px;margin-top:8px;font-family:"BIZ UDPGothic",sans-serif}
+@media(max-width:600px){.receipt{transform:none}}
+.stamp{position:absolute;right:16px;top:58px;border:3px solid var(--red);color:var(--red);border-radius:6px;padding:2px 8px;font-size:16px;transform:rotate(-12deg);opacity:.85}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+    <h1>レシート割り勘</h1>
+    <p>品目ごとに「だれの分か」を選ぶだけ。立て替えた人への支払いまで、一番少ない回数で出します。</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>メンバー <button class="btn" id="addM">＋ 追加</button></h2>
+        <div class="members" id="members"></div>
+        <div class="lab" style="margin-top:6px">「多め」「少なめ」は、同じ品目を分けるときの重み（1.3倍・0.7倍）です。</div></div>
+      <div class="card"><h2>品目 <span><button class="btn" id="addI">＋ 品目</button></span></h2>
+        <div class="lab">金額 ／ 個数。名前のボタンで、その品目を分ける人を選びます。</div>
+        <div id="items"></div></div>
+      <div class="card"><h2>立て替え・設定</h2>
+        <div id="payers"></div>
+        <div class="opts" style="margin-top:8px">
+          <label><span class="lab">金額の種類</span><select id="tax"><option value="0">税込（そのまま）</option><option value="10">税抜 → 消費税10%を足す</option><option value="8">税抜 → 消費税8%を足す</option></select></label>
+          <label><span class="lab">サービス料</span><select id="svc"><option value="0">なし</option><option value="10">10%</option><option value="15">15%</option></select></label>
+          <label><span class="lab">端数の単位</span><select id="unit"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="500">500円</option></select></label>
+          <label><span class="lab">端数の扱い</span><select id="mode"><option value="up">切り上げ（余りは立て替えた人へ）</option><option value="down">切り捨て（不足は立て替えた人が負担）</option><option value="round">四捨五入</option></select></label>
+          <label><span class="lab">割引（円）</span><input id="disc" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
+        </div></div>
+    </div>
+    <div class="rcol">
+      <div class="receipt" id="receipt"></div>
+      <div class="ract"><button class="btn pri" id="copy">結果をコピー</button><button class="btn" id="undo">元に戻す</button><button class="btn" id="sample">見本に戻す</button><button class="btn" id="clear">まっさら</button></div>
+      <div class="lab" id="msg" style="color:#cfe3df;margin-top:6px;min-height:1.4em"></div>
+    </div>
+  </div>
+  <p class="note">最初に入っているのは見本のデータです。入力はこの端末のブラウザにだけ保存されます。</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W={1:'ふつう',1.3:'多め',0.7:'少なめ',0:'払わない'};
+const SAMPLE={members:[{id:1,name:'さくら',w:1},{id:2,name:'けん',w:1.3},{id:3,name:'ゆい',w:1},{id:4,name:'はると',w:0.7}],
+  items:[{name:'焼き鳥盛り合わせ',price:1480,qty:2,who:[1,2,3,4]},{name:'生ビール',price:580,qty:6,who:[1,2,4]},{name:'烏龍茶',price:330,qty:2,who:[3]},{name:'だし巻き卵',price:620,qty:1,who:[1,2,3,4]},{name:'ハイボール',price:490,qty:3,who:[2]},{name:'〆の雑炊',price:880,qty:1,who:[1,2,3,4]}],
+  payers:{1:7070,2:3000},tax:0,svc:0,unit:100,mode:'up',disc:0,nid:5};
+let st;try{st=JSON.parse(localStorage.getItem('warikan-v1'))}catch(e){}
+if(!st||!st.members)st=structuredClone(SAMPLE);
+const hist=[];
+function save(push=true){if(push){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();}try{localStorage.setItem('warikan-v1',JSON.stringify(st))}catch(e){}}
+let snap=JSON.stringify(st);
+function commit(){hist.push(snap);if(hist.length>60)hist.shift();snap=JSON.stringify(st);try{localStorage.setItem('warikan-v1',snap)}catch(e){}render();}
+const yen=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- calculation ----------
+function calc(s){
+  const mult=(1+(+s.tax)/100)*(1+(+s.svc)/100);const raw={};s.members.forEach(m=>raw[m.id]=0);let gross=0;const warn=[];
+  for(const it of s.items){const amt=Math.max(0,+it.price||0)*Math.max(0,+it.qty||0)*mult;gross+=amt;const who=s.members.filter(m=>it.who.includes(m.id));
+    const wsum=who.reduce((a,m)=>a+(+m.w),0);if(!who.length){if(amt>0)warn.push(`「${it.name||'無題'}」を分ける人が選ばれていません`);continue;}
+    if(wsum===0){warn.push(`「${it.name||'無題'}」は全員「払わない」です`);continue;}
+    for(const m of who)raw[m.id]+=amt*(+m.w)/wsum;}
+  const disc=Math.min(gross,Math.max(0,+s.disc||0));const total=gross-disc;const rawSum=Object.values(raw).reduce((a,b)=>a+b,0)||1;
+  for(const k in raw)raw[k]=raw[k]*(total/rawSum);
+  const u=+s.unit;const f=s.mode==='up'?Math.ceil:s.mode==='down'?Math.floor:Math.round;const share={};
+  for(const k in raw)share[k]=raw[k]>0?f(raw[k]/u-1e-9*(s.mode==='up'?1:0))*u:0;
+  const collected=Object.values(share).reduce((a,b)=>a+b,0);
+  // payers
+  const paid={};s.members.forEach(m=>paid[m.id]=+(s.payers[m.id]||0));const paidSum=Object.values(paid).reduce((a,b)=>a+b,0);
+  if(paidSum>0&&Math.abs(paidSum-total)>=1)warn.push(`立て替えの合計 ${yen(paidSum)} が支払総額 ${yen(total)} と ${yen(paidSum-total)} ずれています`);
+  const bal={};s.members.forEach(m=>bal[m.id]=paid[m.id]-share[m.id]);
+  // rounding remainder goes to (or is covered by) the biggest payer
+  const main=s.members.slice().sort((a,b)=>paid[b.id]-paid[a.id])[0];
+  if(paidSum>0&&main){const diff=collected-paidSum;bal[main.id]+=diff;}
+  // greedy settlement
+  const cr=[],db=[];for(const m of s.members){const b=Math.round(bal[m.id]);if(b>0)cr.push({id:m.id,v:b});else if(b<0)db.push({id:m.id,v:-b});}
+  cr.sort((a,b)=>b.v-a.v);db.sort((a,b)=>b.v-a.v);const tr=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const v=Math.min(db[i].v,cr[j].v);if(v>0)tr.push({from:db[i].id,to:cr[j].id,v});db[i].v-=v;cr[j].v-=v;if(db[i].v<=0)i++;if(cr[j].v<=0)j++;}
+  return{gross,disc,total,raw,share,collected,paid,paidSum,tr,warn,remainder:collected-total,main};}
+window.calc=calc;
+// ---------- render editor ----------
+function render(){
+  $('members').innerHTML=st.members.map(m=>`<div class="mem"><input aria-label="名前" data-m="${m.id}" data-k="name" value="${esc(m.name)}"><select aria-label="重み" data-m="${m.id}" data-k="w">${[1,1.3,0.7,0].map(w=>`<option value="${w}" ${+m.w===w?'selected':''}>${W[w]}</option>`).join('')}</select><button class="x" data-delm="${m.id}" aria-label="${esc(m.name)}を外す">×</button></div>`).join('');
+  $('items').innerHTML=st.items.map((it,i)=>`<div class="item"><input aria-label="品目名" data-i="${i}" data-k="name" value="${esc(it.name)}" placeholder="品目名"><input aria-label="単価" data-i="${i}" data-k="price" type="number" inputmode="numeric" min="0" value="${it.price}"><input aria-label="個数" data-i="${i}" data-k="qty" type="number" inputmode="numeric" min="0" value="${it.qty}"><button class="x" data-deli="${i}" aria-label="品目を消す">×</button>
+    <div class="who">${st.members.map(m=>`<button class="${it.who.includes(m.id)?'on':''}" data-tog="${i}" data-id="${m.id}">${esc(m.name||'？')}</button>`).join('')}<button class="all" data-all="${i}">全員</button></div></div>`).join('')||'<div class="lab" style="padding:10px 0">品目がありません。「＋ 品目」で追加します。</div>';
+  $('payers').innerHTML='<div class="lab" style="margin-bottom:6px">お店に払った人と金額（立て替え）</div>'+st.members.map(m=>`<div class="pay"><span>${esc(m.name||'？')}</span><input type="number" inputmode="numeric" min="0" aria-label="${esc(m.name)}が払った額" data-pay="${m.id}" value="${st.payers[m.id]||''}" placeholder="0"></div>`).join('');
+  for(const k of ['tax','svc','unit','mode','disc'])$(k).value=st[k];
+  receipt();}
+function receipt(){const r=calc(st);const nm=id=>esc((st.members.find(m=>m.id==id)||{}).name||'？');const max=Math.max(1,...Object.values(r.share));
+  const d=new Date();const date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+  $('receipt').innerHTML=`<div class="rc"><h3>割り勘明細</h3><small>${date}　${st.members.length}名</small></div>${r.tr.length===0&&r.paidSum>0&&!r.warn.length?'<div class="stamp">精算済</div>':''}
+  <hr class="hr">${st.items.map(it=>`<div class="rrow"><span>${esc(it.name||'無題')} ×${+it.qty||0}</span><span>${yen((+it.price||0)*(+it.qty||0))}</span></div>`).join('')}
+  ${+st.tax?`<div class="rrow"><span>消費税 ${st.tax}%</span><span>込み</span></div>`:''}${+st.svc?`<div class="rrow"><span>サービス料 ${st.svc}%</span><span>込み</span></div>`:''}${r.disc?`<div class="rrow"><span>割引</span><span>${yen(-r.disc)}</span></div>`:''}
+  <hr class="hr"><div class="rrow big"><span>合計</span><span class="red">${yen(r.total)}</span></div>
+  <hr class="hr"><div class="per">${st.members.map(m=>`<span>${nm(m.id)}${+m.w!==1?`<small style="color:#777">（${W[m.w]}）</small>`:''}</span><span>${yen(r.share[m.id])}</span><div class="bar"><i style="width:${r.share[m.id]/max*100}%"></i></div>`).join('')}</div>
+  <div class="rrow"><span>集まる額</span><span>${yen(r.collected)}</span></div>${r.remainder?`<div class="rrow"><span>端数（${r.remainder>0?'立て替えた人へ':'立て替えた人が負担'}）</span><span>${yen(r.remainder)}</span></div>`:''}
+  <hr class="hr"><div class="rc"><small>だれが　だれに　いくら</small></div>
+  ${r.paidSum>0?(r.tr.map(t=>`<div class="tr"><span>${nm(t.from)} <span class="arrow">→</span> ${nm(t.to)}</span><b class="red">${yen(t.v)}</b></div>`).join('')||'<div class="rrow"><span>支払いはありません</span><span></span></div>'):'<div class="rrow"><span>立て替えた人を入れると、ここに送金が出ます</span><span></span></div>'}
+  ${r.warn.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
+  <div class="rc" style="margin-top:14px"><small>ありがとうございました</small></div>`;}
+// ---------- events ----------
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.m){const m=st.members.find(x=>x.id==t.dataset.m);m[t.dataset.k]=t.dataset.k==='w'?+t.value:t.value;if(t.tagName==='SELECT')commit();else{receipt();refreshNames();}}
+  else if(t.dataset.i!==undefined){const it=st.items[+t.dataset.i];it[t.dataset.k]=t.dataset.k==='name'?t.value:Math.max(0,+t.value||0);receipt();}
+  else if(t.dataset.pay){const v=Math.max(0,+t.value||0);if(v)st.payers[t.dataset.pay]=v;else delete st.payers[t.dataset.pay];receipt();}
+  else if(['tax','svc','unit','mode','disc'].includes(t.id)){st[t.id]=t.id==='mode'?t.value:+t.value;commit();}});
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='INPUT')commit();});
+function refreshNames(){document.querySelectorAll('[data-tog]').forEach(b=>{const m=st.members.find(x=>x.id==b.dataset.id);if(m)b.textContent=m.name||'？';});}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tog!==undefined){const it=st.items[+t.dataset.tog],id=+t.dataset.id;it.who=it.who.includes(id)?it.who.filter(x=>x!==id):[...it.who,id];commit();}
+  else if(t.dataset.all!==undefined){const it=st.items[+t.dataset.all];it.who=it.who.length===st.members.length?[]:st.members.map(m=>m.id);commit();}
+  else if(t.dataset.delm){const id=+t.dataset.delm;st.members=st.members.filter(m=>m.id!==id);st.items.forEach(it=>it.who=it.who.filter(x=>x!==id));delete st.payers[id];commit();}
+  else if(t.dataset.deli!==undefined){st.items.splice(+t.dataset.deli,1);commit();}});
+$('addM').onclick=()=>{const id=st.nid++;st.members.push({id,name:'メンバー'+(st.members.length+1),w:1});st.items.forEach(it=>{if(it.who.length===st.members.length-1&&it.who.length)it.who.push(id);});commit();};
+$('addI').onclick=()=>{st.items.push({name:'',price:0,qty:1,who:st.members.map(m=>m.id)});commit();const ins=document.querySelectorAll('#items input[data-k=name]');ins[ins.length-1]?.focus();};
+$('undo').onclick=()=>{if(!hist.length)return msg('これ以上は戻せません');st=JSON.parse(hist.pop());snap=JSON.stringify(st);try{localStorage.setItem('warikan-v1',snap)}catch(e){}render();msg('ひとつ前に戻しました');};
+$('sample').onclick=()=>{hist.push(snap);st=structuredClone(SAMPLE);snap=JSON.stringify(st);render();msg('見本のデータに戻しました（「元に戻す」で取り消せます）');};
+$('clear').onclick=()=>{hist.push(snap);st={members:[{id:1,name:'わたし',w:1},{id:2,name:'メンバー2',w:1}],items:[{name:'',price:0,qty:1,who:[1,2]}],payers:{},tax:0,svc:0,unit:100,mode:'up',disc:0,nid:3};snap=JSON.stringify(st);render();msg('まっさらにしました（「元に戻す」で取り消せます）');};
+let mt=0;function msg(s){$('msg').textContent=s;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500);}
+function text(){const r=calc(st);const nm=id=>(st.members.find(m=>m.id==id)||{}).name||'？';
+  return [`【割り勘】合計 ${yen(r.total)}（${st.members.length}名）`,...st.members.map(m=>`・${nm(m.id)}：${yen(r.share[m.id])}`),...(r.tr.length?['― 送金 ―',...r.tr.map(t=>`${nm(t.from)} → ${nm(t.to)}：${yen(t.v)}`)]:[])].join('\n');}
+window.resultText=text;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());msg('コピーしました。LINEなどに貼り付けられます');}catch(e){msg('コピーできませんでした。明細を長押しして選んでください');}};
+render();
+}
+</script>
+
+</body></html>

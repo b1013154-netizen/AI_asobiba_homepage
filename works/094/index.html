@@ -1,0 +1,328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>除夜の鐘つき堂</title>
+<meta name="claude:search" content="雪の夜の鐘楼で、撞木につながる綱を引いて梵鐘をつく物理シミュレーション。綱を振りに合わせて引くと撞木の振れが大きくなり、打つ速さで鐘の響きが変わります。弱いとコツン、強すぎると割れたような音、余韻の途中でつくと濁り、手で鐘を押さえると音が止まります。除夜の鐘、お寺の鐘つき、梵鐘シミュレーター。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter night at a temple
+   IDEA a temple bell tower on New Year's Eve; you pull the striker rope yourself
+   PICTURE the canvas scene: bronze bell, swinging log, snow, lanterns, sound rings
+   COLOUR night indigo ground, bronze gold lead, vermilion lantern accent
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT laptop: scene left 2/3, instrument panel right; phone: scene, then controls */
+:root{color-scheme:dark;--bg:#0b0f1c;--ink:#efe6d6;--mute:#a9a39a;--panel:#141a2b;--line:#2b3350;--gold:#d9a54a;--verm:#e0502e;--teal:#6fb7a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;background:#121829;font-weight:700;font-size:14px}
+.home:hover{border-color:var(--gold);color:#fff}
+.home svg{width:18px;height:18px}
+h1{font:800 clamp(28px,4vw,40px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:14px;margin:0;flex-basis:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}}
+.fig{position:relative;height:clamp(430px,68vh,700px);border-radius:14px;overflow:hidden;background:#070a14;touch-action:none;border:1px solid #1d2440}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig canvas.drag{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:12px;right:12px;font-size:13px;color:#d8cfbf;background:rgba(8,10,20,.62);padding:6px 10px;border-radius:8px;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{font:600 19px/1.4 "Shippori Mincho B1",serif;min-height:54px;color:#fff3dc}
+.meters{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.6em;align-items:center;gap:10px;font-size:14px}
+.m b{font-weight:700;color:var(--mute)}
+.m output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;border-radius:6px;background:#0b1020;position:relative;overflow:hidden;border:1px solid #232a44}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a5a1c,var(--gold));border-radius:6px}
+.bar .zone{position:absolute;top:0;bottom:0;background:rgba(111,183,166,.22);border-left:1px solid var(--teal);border-right:1px solid var(--teal)}
+.count{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.count strong{font:800 28px/1 "Shippori Mincho B1",serif;color:var(--ink);margin-right:4px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button,select{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:46px;border-radius:10px;border:1px solid #3a4366;background:#1b2238;color:var(--ink);cursor:pointer;padding:8px 10px}
+button:hover{border-color:var(--gold)}
+button:active,button.on{background:#2a2414;border-color:var(--gold);color:#ffe3a6}
+button.pull{background:#3a1a12;border-color:#7a3322}
+button.pull:active,button.pull.on{background:#5a2416;border-color:var(--verm);color:#fff}
+label.row{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+select{width:100%;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.log{font-size:13px;color:var(--mute);max-height:120px;overflow:auto;border-top:1px solid var(--line);padding-top:8px;margin:0;padding-left:1.1em}
+.log li{margin-bottom:2px}
+@media(max-width:600px){.fig{height:clamp(400px,62vh,520px)}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+
+<div class="wrap">
+<header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>除夜の鐘つき堂</h1>
+  <p class="sub">綱を引いて撞木（しゅもく）を振り、梵鐘をつきます。振りに合わせて引くと大きく振れ、打つ速さで響きが変わります。</p>
+</header>
+<div class="grid">
+  <div class="fig" id="fig"><canvas id="cv" aria-label="鐘楼の場面。綱をドラッグして撞木を振る"></canvas><div class="hint" id="hint">綱の先（赤い房）を右へドラッグして離すと、撞木が鐘を打ちます</div></div>
+  <div class="panel">
+    <div class="msg" id="msg">雪の夜。鐘楼は静まりかえっています。</div>
+    <div class="meters">
+      <div class="m"><b>撞木の振れ</b><div class="bar"><i id="bAng"></i></div><output id="oAng">0°</output></div>
+      <div class="m"><b>打つ速さ</b><div class="bar"><span class="zone" style="left:30%;width:42%"></span><i id="bSpd"></i></div><output id="oSpd">—</output></div>
+      <div class="m"><b>余韻</b><div class="bar"><i id="bRing"></i></div><output id="oRing">0%</output></div>
+    </div>
+    <div class="count"><span><strong id="cAll">0</strong>/ 108 打</span><span><strong id="cGood">0</strong>良い一打</span></div>
+    <div class="btns">
+      <button class="pull" id="bPull">綱を引く（長押し）</button>
+      <button id="bGassho">合掌する</button>
+      <button id="bDamp">鐘を手で押さえる</button>
+      <button id="bSound">音：オン</button>
+    </div>
+    <label class="row">撞木の木<select id="wood"><option value="sugi">杉（軽い・40kg）</option><option value="keyaki" selected>欅（重い・80kg）</option></select></label>
+    <label class="row">風<input type="range" id="wind" min="0" max="1" step="0.01" value="0.25"></label>
+    <ol class="log" id="log"></ol>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('fig');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rng(s){return()=>{s=s*16807%2147483647;return s/2147483647}}
+// ---------- simulation (SI units) ----------
+const G=9.8,L=1.6;
+const WOOD={sugi:{m:40,name:'杉'},keyaki:{m:80,name:'欅'}};
+const S={th:0,w:0,pullF:0,btnPull:false,ring:0,damp:false,gassho:false,wood:'keyaki',wind:0.25,strikes:0,good:0,lastV:0,t:0,dirty:0,harsh:0,shake:0,roofSnow:0.6,flash:0};
+function stepSim(dt){
+  const m=WOOD[S.wood].m;
+  let F=S.pullF+(S.btnPull?230:0);
+  const gust=S.wind*(Math.sin(S.t*0.7)*0.6+Math.sin(S.t*2.3+1)*0.4)*14;
+  const acc=-(G/L)*Math.sin(S.th)-0.12*S.w+(F+gust)/(m*L);
+  S.w+=acc*dt;S.th+=S.w*dt;
+  S.th=Math.min(S.th,1.15);if(S.th>=1.15&&S.w>0)S.w=0;
+  if(S.th<=0&&S.w<0){const v=-S.w*L;S.th=0;S.w=-S.w*0.3;if(v>0.05)strike(v,m)}
+  S.ring*=Math.exp(-dt/(S.damp?0.5:11));S.dirty*=Math.exp(-dt/3);S.harsh*=Math.exp(-dt/2);
+  S.shake*=Math.exp(-dt/0.25);S.flash*=Math.exp(-dt/0.12);
+  S.roofSnow=Math.min(1,S.roofSnow+dt*0.004*(1+S.wind));
+  S.t+=dt;
+}
+function strike(v,m){
+  const prev=S.ring;const E=0.5*m*v*v;
+  S.lastV=v;S.strikes++;S.shake=Math.min(1,E/250);S.flash=Math.min(1,E/200);
+  let kind,txt;
+  if(v<0.8){kind='weak';txt='コツン…鐘が鳴りきりません。もっと大きく振りましょう。';S.ring=Math.min(1.3,prev+E/1500)}
+  else{
+    S.ring=Math.min(1.3,prev*0.6+E/170);
+    if(v>2.9){kind='harsh';S.harsh=1;txt='ガァン！ 強すぎて、割れたような荒い響きに。';}
+    else if(prev>0.45){kind='dirty';S.dirty=1;txt='前の余韻が残っていて、音がにごりました。響きが消えるのを待ちましょう。'}
+    else{kind='good';txt=S.gassho?'ゴォーン…… 合掌してからの、良い一打です。':'ゴォーン…… よく響きました。（つく前に合掌すると良い一打に数えます）';if(S.gassho)S.good++}
+  }
+  if(E>160){S.roofSnow*=0.4;dropSnow(E)}
+  S.gassho=false;S.kind=kind;
+  say(txt);addLog(`${S.strikes}打目　${v.toFixed(2)} m/s　${({weak:'弱い',harsh:'強すぎ',dirty:'にごり',good:'よい響き'})[kind]}`);
+  playBell(v,m,kind,prev);
+  if(S.strikes===108)setTimeout(()=>say('108打、つき終えました。良いお年を。'),2500);
+}
+window.sim={S,step:stepSim,strike,run(sec,fn){for(let i=0;i<sec*120;i++){if(fn)fn(S,i/120);stepSim(1/120)}return {...S}},reset(){Object.assign(S,{th:0,w:0,pullF:0,btnPull:false,ring:0,strikes:0,good:0,lastV:0,dirty:0,harsh:0,gassho:false,damp:false})}};
+// ---------- audio ----------
+let AC=null,soundOn=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function playBell(v,m,kind,prev){
+  if(!soundOn)return;const a=ac();if(!a)return;const t0=a.currentTime;
+  const out=a.createGain();out.gain.value=0.5;out.connect(a.destination);
+  // wooden thump
+  const nb=a.createBuffer(1,a.sampleRate*0.25,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*0.03));
+  const ns=a.createBufferSource();ns.buffer=nb;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=kind==='harsh'?2500:700;const ng=a.createGain();ng.gain.value=Math.min(1,v/2)*0.8;ns.connect(lp).connect(ng).connect(out);ns.start(t0);
+  const amp=kind==='weak'?0.12*v:Math.min(1,0.25+v/3);
+  const base=m>60?98:104;
+  const parts=[[0.5,1,16],[1,0.75,10],[1.19,0.45,6],[1.5,0.32,4.5],[2.0,0.38,3.2],[2.66,0.2,2.2],[3.4,0.14,1.4],[4.2,0.08,0.9]];
+  parts.forEach(([r,g,dec],k)=>{
+    let gg=g*amp;if(kind==='harsh'&&k>3)gg*=3;if(kind==='weak')dec*=0.25;
+    [-0.35,0.35].forEach(dt=>{
+      const o=a.createOscillator();o.type='sine';o.frequency.value=base*r+dt*(1+k*0.4)+(kind==='dirty'?(k%2?3.1:-2.3):0);
+      const g2=a.createGain();g2.gain.setValueAtTime(0,t0);g2.gain.linearRampToValueAtTime(gg*0.18,t0+0.008);g2.gain.exponentialRampToValueAtTime(0.0001,t0+dec*(S.damp?0.08:1));
+      o.connect(g2).connect(out);o.start(t0);o.stop(t0+dec+0.1);
+    });
+  });
+}
+function stopRing(){if(AC){/* damping handled by quick decay of next sounds */}}
+// ---------- UI ----------
+function say(t){$('msg').textContent=t}
+function addLog(t){const li=document.createElement('li');li.textContent=t;const l=$('log');l.prepend(li);while(l.children.length>30)l.lastChild.remove()}
+const hold=(el,on,off)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();ac();on();el.classList.add('on')});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{off();el.classList.remove('on')}))};
+hold($('bPull'),()=>S.btnPull=true,()=>S.btnPull=false);
+hold($('bDamp'),()=>{S.damp=true;if(S.ring>0.05)say('手のひらで鐘を押さえると、響きがすっと消えていきます。')},()=>S.damp=false);
+$('bGassho').onclick=()=>{ac();S.gassho=true;$('bGassho').classList.add('on');say('合掌。心をしずめて、次の一打を。')};
+$('bSound').onclick=()=>{soundOn=!soundOn;$('bSound').textContent='音：'+(soundOn?'オン':'オフ');if(soundOn)ac()};
+$('wood').onchange=e=>{S.wood=e.target.value;say(`撞木を${WOOD[S.wood].name}に替えました（${WOOD[S.wood].m}kg）。重いほど同じ速さでも強く響きます。`)};
+$('wind').oninput=e=>S.wind=+e.target.value;
+// ---------- drawing ----------
+let W=0,H=0,DPR=1,geo={};
+const T={};
+function noiseCanvas(w,h,seed,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),R=rng(seed);
+  const g=16,grid=[];for(let i=0;i<(g+1)*(g+1);i++)grid.push(R());
+  const val=(u,v)=>{const X=Math.floor(u)%g,Y=Math.floor(v)%g,fx=u-Math.floor(u),fy=v-Math.floor(v),sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const a=grid[Y*(g+1)+X],b=grid[Y*(g+1)+(X+1)%g],c2=grid[((Y+1)%g)*(g+1)+X],d=grid[((Y+1)%g)*(g+1)+(X+1)%g];return a+(b-a)*sx+(c2-a)*sy+(a-b-c2+d)*sx*sy};
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){let n=0,amp=1,f=1,tot=0;for(let o=0;o<4;o++){n+=val(xx/w*g*f/ (o?1:1)%g,y/h*g*f%g)*amp;tot+=amp;amp*=.5;f*=2}const c3=fn(n/tot,xx,y,R);const i=(y*w+xx)*4;im.data[i]=c3[0];im.data[i+1]=c3[1];im.data[i+2]=c3[2];im.data[i+3]=c3[3]??255}
+  x.putImageData(im,0,0);return c}
+function buildTex(){
+  T.wood=noiseCanvas(256,64,7,(n,x,y)=>{const s=Math.sin((y/64*18)+n*9)*.5+.5;const v=60+s*40+n*30;return [v*1.25,v*.82,v*.5]});
+  T.bronze=noiseCanvas(192,192,11,(n,x,y,R)=>{const p=Math.max(0,n-.55)*3;const r=110+n*60,g=80+n*40,b=40+n*20;return [r*(1-p)+70*p,g*(1-p)+120*p,b*(1-p)+100*p]});
+  T.stone=noiseCanvas(192,192,23,(n)=>{const v=50+n*60;return [v*.9,v*.92,v]});
+  T.rope=noiseCanvas(32,32,5,(n,x,y)=>{const s=((x+y)%8<4)?1:.75;const v=(150+n*60)*s;return [v,v*.85,v*.6]});
+  const f=document.createElement('canvas');f.width=f.height=64;const fx=f.getContext('2d');const g=fx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');fx.fillStyle=g;fx.fillRect(0,0,64,64);T.flake=f;
+  const l=document.createElement('canvas');l.width=l.height=256;const lx=l.getContext('2d');const lg=lx.createRadialGradient(128,128,0,128,128,128);lg.addColorStop(0,'rgba(255,170,90,.9)');lg.addColorStop(.3,'rgba(255,120,50,.35)');lg.addColorStop(1,'rgba(255,100,40,0)');lx.fillStyle=lg;lx.fillRect(0,0,256,256);T.lamp=l;
+}
+const flakes=[];const R0=rng(99);for(let i=0;i<260;i++)flakes.push({x:R0(),y:R0(),z:R0(),s:R0()});
+const falling=[];function dropSnow(E){for(let i=0;i<Math.min(80,E/4);i++)falling.push({x:geo.roofL+Math.random()*(geo.roofR-geo.roofL),y:geo.eave,vx:(Math.random()-.5)*40,vy:Math.random()*30,life:2})}
+let stars=[];
+function resize(){const r=fig.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+  const s=Math.min(W/1.25,H*0.84);const cx=W*0.5;
+  const gr=H*0.88;geo={s,ground:gr,beam:gr-s*0.82,pillL:cx-s*0.55,pillR:cx+s*0.55,bellX:cx-s*0.16,bellTop:gr-s*0.76,bellH:s*0.5,bellW:s*0.32};
+  geo.strikeY=geo.bellTop+geo.bellH*0.74;geo.logLen=s*0.42;geo.logR=s*0.03;geo.Lpx=geo.strikeY-geo.beam;geo.logX0=geo.bellX+geo.bellW*0.52;
+  geo.roofL=geo.pillL-s*0.12;geo.roofR=geo.pillR+s*0.12;geo.eave=geo.beam-s*0.03;
+  const R=rng(3);stars=Array.from({length:120},()=>({x:R()*W,y:R()*H*0.5,r:R()*1.3+.2,p:R()*6}));
+}
+new ResizeObserver(resize).observe(fig);
+function logPos(){const dx=geo.Lpx*Math.sin(S.th),dy=geo.Lpx*(1-Math.cos(S.th));return {x:geo.logX0+dx,y:geo.strikeY-dy}}
+function ropeEnd(){const p=logPos();return {x:p.x+geo.logLen-geo.s*0.02,y:p.y+geo.s*0.3}}
+function draw(){
+  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);const s=geo.s;const t=S.t;
+  // sky
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060816');g.addColorStop(.55,'#162040');g.addColorStop(1,'#2a3352');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(const st of stars){c.globalAlpha=.4+.4*Math.sin(t*1.5+st.p);c.fillStyle='#dfe8ff';c.beginPath();c.arc(st.x,st.y,st.r,0,7);c.fill()}c.globalAlpha=1;
+  // moon
+  const mx=W*0.83,my=H*0.12;g=c.createRadialGradient(mx,my,0,mx,my,s*0.3);g.addColorStop(0,'rgba(220,230,255,.35)');g.addColorStop(1,'rgba(220,230,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#f4f1e4';c.beginPath();c.arc(mx,my,s*0.045,0,7);c.fill();c.fillStyle='rgba(180,180,170,.35)';c.beginPath();c.arc(mx-s*.012,my-s*.008,s*.012,0,7);c.arc(mx+s*.015,my+s*.012,s*.008,0,7);c.fill();
+  // mountains layers
+  [['#1c2544',0.62,0.08,1],['#161d36',0.7,0.06,2],['#10162a',0.78,0.05,3]].forEach(([col,base,amp,k])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=8){c.lineTo(x,H*base-Math.sin(x/W*3*k+k)*H*amp-Math.sin(x/W*11+k*2)*H*amp*.3)}c.lineTo(W,H);c.fill();
+    c.fillStyle='rgba(230,236,255,.12)';c.beginPath();for(let x=0;x<=W;x+=8){const y=H*base-Math.sin(x/W*3*k+k)*H*amp-Math.sin(x/W*11+k*2)*H*amp*.3;x?c.lineTo(x,y):c.moveTo(x,y)}for(let x=W;x>=0;x-=8){const y=H*base-Math.sin(x/W*3*k+k)*H*amp-Math.sin(x/W*11+k*2)*H*amp*.3;c.lineTo(x,y+H*0.012)}c.fill()});
+  // far snow (behind, blurred-ish small)
+  snow(c,0,.45);
+  // ground: stone + snow
+  const gy=geo.ground;c.fillStyle=c.createPattern(T.stone,'repeat');c.fillRect(0,gy,W,H-gy);g=c.createLinearGradient(0,gy,0,H);g.addColorStop(0,'rgba(220,228,245,.85)');g.addColorStop(.3,'rgba(190,200,225,.55)');g.addColorStop(1,'rgba(30,36,60,.6)');c.fillStyle=g;c.fillRect(0,gy,W,H-gy);
+  // stone platform of tower
+  c.fillStyle=c.createPattern(T.stone,'repeat');c.fillRect(geo.pillL-s*.08,gy-s*.06,geo.pillR-geo.pillL+s*.16,s*.06);c.fillStyle='rgba(235,240,255,.8)';c.fillRect(geo.pillL-s*.08,gy-s*.07,geo.pillR-geo.pillL+s*.16,s*.015);
+  c.fillStyle='rgba(0,0,0,.35)';c.fillRect(geo.pillL-s*.08,gy-s*.045,geo.pillR-geo.pillL+s*.16,s*.045*.4);
+  const shake=S.shake*s*0.006*Math.sin(t*90);
+  c.save();c.translate(shake,0);
+  // pillars
+  [geo.pillL,geo.pillR].forEach((px,i)=>{const pw=s*0.07;c.save();c.fillStyle=c.createPattern(T.wood,'repeat');c.translate(px-pw/2,geo.beam);c.rotate(Math.PI/2);c.fillRect(0,-pw,gy-s*.06-geo.beam,pw);c.restore();
+    g=c.createLinearGradient(px-pw/2,0,px+pw/2,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.35,'rgba(255,170,100,.15)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(px-pw/2,geo.beam,pw,gy-s*.06-geo.beam);
+    c.fillStyle='#5b5f6c';c.fillRect(px-pw*.75,gy-s*.085,pw*1.5,s*.03)});
+  // tie beams
+  c.fillStyle=c.createPattern(T.wood,'repeat');c.fillRect(geo.pillL-s*.05,geo.beam-s*.02,geo.pillR-geo.pillL+s*.1,s*.055);c.fillRect(geo.pillL,gy-s*.32,geo.pillR-geo.pillL,s*.03);
+  c.fillStyle='rgba(0,0,0,.35)';c.fillRect(geo.pillL-s*.05,geo.beam+s*.02,geo.pillR-geo.pillL+s*.1,s*.015);c.fillStyle='rgba(60,25,15,.6)';c.fillRect(geo.pillL,gy-s*.32,geo.pillR-geo.pillL,s*.03);
+  // roof
+  drawRoof(c,s);
+  c.restore();
+  // lanterns (hanging at pillars)
+  const lamp=(x,y)=>{c.save();c.globalCompositeOperation='lighter';c.drawImage(T.lamp,x-s*.32,y-s*.32,s*.64,s*.64);c.restore();c.fillStyle='#2a1a10';c.fillRect(x-1,y-s*.09,2,s*.05);g=c.createLinearGradient(x-s*.03,0,x+s*.03,0);g.addColorStop(0,'#a8381c');g.addColorStop(.5,'#ffb062');g.addColorStop(1,'#8a2a14');c.fillStyle=g;c.beginPath();c.ellipse(x,y,s*.03,s*.045,0,0,7);c.fill();c.fillStyle='#1a120c';c.fillRect(x-s*.02,y-s*.05,s*.04,s*.01);c.fillRect(x-s*.02,y+s*.04,s*.04,s*.01)};
+  lamp(geo.pillL+s*.07,geo.beam+s*.13+Math.sin(t*1.2)*s*.003*(1+S.wind*4));lamp(geo.pillR-s*.07,geo.beam+s*.13+Math.sin(t*1.1+1)*s*.003*(1+S.wind*4));
+  // bell
+  const bsh=S.ring*s*0.003*Math.sin(t*2*Math.PI*1.6)+shake;
+  drawBell(c,s,bsh);
+  // sound rings
+  if(S.ring>0.03){c.save();c.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const ph=((t*0.6+k/4)%1);c.strokeStyle=`rgba(${S.harsh>.3?'255,140,110':'255,215,150'},${(1-ph)*Math.min(.5,S.ring*.45)})`;c.lineWidth=2+3*(1-ph);c.beginPath();c.ellipse(geo.bellX,geo.bellTop+geo.bellH*.55,geo.bellW*.6+ph*s*.6,geo.bellH*.45+ph*s*.45,0,0,7);c.stroke()}c.restore()}
+  // log + ropes
+  drawLog(c,s);
+  // flash
+  if(S.flash>.02){c.save();c.globalCompositeOperation='lighter';g=c.createRadialGradient(geo.logX0,geo.strikeY,0,geo.logX0,geo.strikeY,s*.35);g.addColorStop(0,`rgba(255,230,180,${S.flash*.8})`);g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}
+  // falling roof snow
+  for(const f of falling){c.globalAlpha=Math.max(0,f.life/2);c.fillStyle='#eef2ff';c.beginPath();c.arc(f.x,f.y,s*.006,0,7);c.fill()}c.globalAlpha=1;
+  snow(c,0.45,1);
+  // vignette
+  g=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.3,W/2,H*.55,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.55)');c.fillStyle=g;c.fillRect(0,0,W,H);
+}
+function drawRoof(c,s){
+  const L0=geo.roofL,R0=geo.roofR,ey=geo.eave,top=geo.beam-s*.2,cx=(L0+R0)/2;
+  // roof body (tiles)
+  c.beginPath();c.moveTo(L0-s*.04,ey-s*.03);c.quadraticCurveTo(L0+s*.12,ey+s*.01,cx-s*.25,top+s*.05);c.lineTo(cx+s*.25,top+s*.05);c.quadraticCurveTo(R0-s*.12,ey+s*.01,R0+s*.04,ey-s*.03);c.lineTo(R0-s*.02,ey+s*.02);c.lineTo(L0+s*.02,ey+s*.02);c.closePath();
+  let g=c.createLinearGradient(0,top,0,ey);g.addColorStop(0,'#2b2f3d');g.addColorStop(1,'#14161f');c.fillStyle=g;c.fill();
+  c.save();c.clip();c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=s*.006;for(let x=L0;x<R0;x+=s*.028){c.beginPath();c.moveTo(x,ey+s*.02);c.lineTo(cx+(x-cx)*.55,top);c.stroke()}
+  c.strokeStyle='rgba(140,150,180,.18)';c.lineWidth=s*.003;for(let x=L0+s*.01;x<R0;x+=s*.028){c.beginPath();c.moveTo(x,ey+s*.02);c.lineTo(cx+(x-cx)*.55,top);c.stroke()}
+  // snow on roof
+  const sn=S.roofSnow;g=c.createLinearGradient(0,top,0,ey);g.addColorStop(0,`rgba(240,244,255,${.55+sn*.4})`);g.addColorStop(1,`rgba(210,220,245,${sn*.6})`);c.fillStyle=g;c.beginPath();c.moveTo(L0-s*.04,ey-s*.03-s*.005);c.quadraticCurveTo(L0+s*.12,ey+s*.01-s*.02*sn,cx-s*.25,top+s*.05-s*.01);c.lineTo(cx+s*.25,top+s*.05-s*.01);c.quadraticCurveTo(R0-s*.12,ey+s*.01-s*.02*sn,R0+s*.04,ey-s*.03-s*.005);c.lineTo(R0,ey-s*.02+s*.01);
+  for(let x=R0;x>L0;x-=s*.03)c.lineTo(x,ey-s*.035+s*.025*sn*(0.6+0.4*Math.sin(x*.3)));c.closePath();c.fill();c.restore();
+  // ridge
+  c.fillStyle='#1b1d27';c.fillRect(cx-s*.25,top+s*.05,s*.5,s*.025);c.fillStyle='rgba(235,240,255,.85)';c.fillRect(cx-s*.25,top+s*.045,s*.5,s*.008);
+  // eave edge
+  c.strokeStyle='#0c0d13';c.lineWidth=s*.012;c.beginPath();c.moveTo(L0-s*.04,ey-s*.03);c.quadraticCurveTo(cx,ey+s*.035,R0+s*.04,ey-s*.03);c.stroke();
+}
+function bellPath(c,x,top,w,h){c.beginPath();c.moveTo(x-w*.42,top+h*.12);c.bezierCurveTo(x-w*.42,top-h*.02,x+w*.42,top-h*.02,x+w*.42,top+h*.12);c.lineTo(x+w*.46,top+h*.9);c.quadraticCurveTo(x+w*.52,top+h*.97,x+w*.5,top+h);c.lineTo(x-w*.5,top+h);c.quadraticCurveTo(x-w*.52,top+h*.97,x-w*.46,top+h*.9);c.closePath()}
+function drawBell(c,s,dx){
+  const x=geo.bellX+dx,top=geo.bellTop,w=geo.bellW,h=geo.bellH;
+  // dragon hook
+  c.fillStyle='#3d2c18';c.fillRect(x-s*.01,geo.beam+s*.02,s*.02,top-geo.beam-s*.02);c.beginPath();c.ellipse(x,top-s*.012,w*.14,s*.03,0,0,7);c.fillStyle='#4a3620';c.fill();
+  c.save();bellPath(c,x,top,w,h);c.clip();
+  c.fillStyle=c.createPattern(T.bronze,'repeat');c.fillRect(x-w,top-h*.1,w*2,h*1.2);
+  let g=c.createLinearGradient(x-w*.5,0,x+w*.5,0);g.addColorStop(0,'rgba(255,170,90,.32)');g.addColorStop(.25,'rgba(255,220,160,.22)');g.addColorStop(.55,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,10,.65)');c.fillStyle=g;c.fillRect(x-w,top-h*.1,w*2,h*1.2);
+  // horizontal bands & vertical straps (袈裟襷)
+  c.strokeStyle='rgba(30,18,8,.65)';c.lineWidth=s*.007;[.18,.44,.62,.86].forEach(k=>{c.beginPath();c.moveTo(x-w,top+h*k);c.lineTo(x+w,top+h*k);c.stroke()});
+  [-.22,0,.22].forEach(k=>{c.beginPath();c.moveTo(x+w*k,top+h*.18);c.lineTo(x+w*k*1.06,top+h*.86);c.stroke()});
+  c.strokeStyle='rgba(255,210,150,.18)';c.lineWidth=s*.002;[.18,.44,.62,.86].forEach(k=>{c.beginPath();c.moveTo(x-w,top+h*k-s*.004);c.lineTo(x+w,top+h*k-s*.004);c.stroke()});
+  // bosses (乳)
+  for(let r=0;r<4;r++)for(let q=0;q<4;q++){const bx=x-w*.4+q*w*.055+(q>1?w*.45:0),by=top+h*(.22+r*.05);const gg=c.createRadialGradient(bx-s*.003,by-s*.003,0,bx,by,s*.011);gg.addColorStop(0,'rgba(255,220,160,.8)');gg.addColorStop(.5,'rgba(120,80,40,.9)');gg.addColorStop(1,'rgba(30,20,10,.9)');c.fillStyle=gg;c.beginPath();c.arc(bx,by,s*.01,0,7);c.fill()}
+  // 撞座 lotus (striking seat) - right side
+  const zx=x+w*.36,zy=geo.strikeY;c.fillStyle='rgba(40,24,10,.7)';c.beginPath();c.ellipse(zx,zy,w*.08,h*.05,0,0,7);c.fill();for(let k=0;k<8;k++){const a=k/8*7;c.fillStyle='rgba(200,150,90,.35)';c.beginPath();c.ellipse(zx+Math.cos(a)*w*.05,zy+Math.sin(a)*h*.03,w*.018,h*.012,a,0,7);c.fill()}
+  // specular sweep
+  g=c.createLinearGradient(x-w*.35,0,x-w*.2,0);g.addColorStop(0,'rgba(255,240,210,0)');g.addColorStop(.5,'rgba(255,240,210,.22)');g.addColorStop(1,'rgba(255,240,210,0)');c.fillStyle=g;c.fillRect(x-w*.4,top,w*.25,h);
+  // snow cap on shoulder
+  c.fillStyle='rgba(235,240,255,.75)';c.beginPath();c.ellipse(x,top+h*.02,w*.36,h*.035,0,Math.PI,0);c.fill();
+  c.restore();
+  // rim highlight
+  c.strokeStyle='rgba(255,200,130,.35)';c.lineWidth=2;c.beginPath();c.moveTo(x-w*.5,top+h);c.lineTo(x+w*.5,top+h);c.stroke();
+  // shadow on ground
+  c.fillStyle='rgba(0,0,10,.35)';c.beginPath();c.ellipse(x,geo.ground-s*.06,w*.6,s*.02,0,0,7);c.fill();
+}
+let trail=[];
+function drawLog(c,s){
+  const p=logPos(),r=geo.logR,len=geo.logLen;
+  trail.push({x:p.x,y:p.y});if(trail.length>7)trail.shift();
+  // ropes from beam
+  [0.25,0.75].forEach(k=>{const ax=geo.logX0+len*k;c.strokeStyle='#c9b48a';c.lineWidth=s*.006;c.beginPath();c.moveTo(ax,geo.beam+s*.03);c.lineTo(p.x+len*k,p.y-r);c.stroke();c.strokeStyle='rgba(60,40,20,.5)';c.setLineDash([3,4]);c.stroke();c.setLineDash([])});
+  // afterimage
+  const sp=Math.abs(S.w);if(sp>0.6){trail.forEach((q,i)=>{c.globalAlpha=0.06*i*Math.min(1,sp/2);c.fillStyle='#d9a56a';c.beginPath();c.roundRect(q.x,q.y-r,len,r*2,r);c.fill()});c.globalAlpha=1}
+  // log body
+  c.save();c.beginPath();c.roundRect(p.x,p.y-r,len,r*2,r*.5);c.clip();c.fillStyle=c.createPattern(T.wood,'repeat');c.fillRect(p.x,p.y-r,len,r*2);
+  let g=c.createLinearGradient(0,p.y-r,0,p.y+r);g.addColorStop(0,'rgba(255,210,150,.35)');g.addColorStop(.35,'rgba(255,190,120,.05)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(p.x,p.y-r,len,r*2);
+  // iron bands
+  [0.08,0.92].forEach(k=>{c.fillStyle='rgba(30,30,36,.85)';c.fillRect(p.x+len*k-r*.25,p.y-r,r*.5,r*2)});
+  c.restore();
+  // end face (struck end)
+  g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'#d7a46e');g.addColorStop(.5,'#9a6a3e');g.addColorStop(1,'#5a3a20');c.fillStyle=g;c.beginPath();c.ellipse(p.x,p.y,r*.35,r,0,0,7);c.fill();c.strokeStyle='rgba(70,40,20,.5)';c.lineWidth=1;for(let k=1;k<4;k++){c.beginPath();c.ellipse(p.x,p.y,r*.35*k/4,r*k/4,0,0,7);c.stroke()}
+  // pull rope (綱) hanging from tail
+  const e=ropeEnd(),sx=p.x+len-s*.02,sy=p.y+r*.6;const bend=(e.x-sx)*0.3;
+  c.strokeStyle='#8a2c1a';c.lineWidth=s*.012;c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(sx+bend+Math.sin(S.t*1.4)*s*.01*S.wind*3,(sy+e.y)/2,e.x,e.y);c.stroke();
+  c.strokeStyle='rgba(255,150,110,.35)';c.lineWidth=s*.004;c.setLineDash([5,5]);c.stroke();c.setLineDash([]);
+  // tassel
+  c.fillStyle='#c0402a';c.beginPath();c.moveTo(e.x-s*.018,e.y);c.lineTo(e.x+s*.018,e.y);c.lineTo(e.x+s*.026,e.y+s*.07);c.lineTo(e.x-s*.026,e.y+s*.07);c.fill();c.fillStyle='#e8b04a';c.fillRect(e.x-s*.02,e.y-s*.006,s*.04,s*.012);
+  if(!dragging&&S.strikes===0){c.strokeStyle=`rgba(255,220,160,${.4+.3*Math.sin(S.t*4)})`;c.lineWidth=2;c.beginPath();c.arc(e.x,e.y+s*.03,s*.06,0,7);c.stroke()}
+}
+function snow(c,z0,z1){const sp=geo.s;for(const f of flakes){if(f.z<z0||f.z>=z1)continue;const sz=(0.8+f.z*2.2)*sp*0.003;const x=((f.x*W+S.t*(10+60*S.wind)*(0.4+f.z)+Math.sin(S.t*.8+f.s*9)*12)%(W+20)+W+20)%(W+20)-10;const y=((f.y*H+S.t*(18+28*f.z))%(H+20))-10;c.globalAlpha=.25+.55*f.z;c.drawImage(T.flake,x-sz,y-sz,sz*2,sz*2)}c.globalAlpha=1}
+// ---------- input ----------
+let dragging=false,ptr={x:0,y:0};
+function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{ac();const p=pos(e);const en=ropeEnd();const bx=geo.bellX;
+  if(Math.hypot(p.x-en.x,p.y-en.y-geo.s*.03)<geo.s*.14||(p.x>en.x-geo.s*.12&&p.y>logPos().y)){dragging=true;ptr=p;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');$('hint').hidden=true}
+  else if(Math.abs(p.x-bx)<geo.bellW*.55&&p.y>geo.bellTop&&p.y<geo.bellTop+geo.bellH){S.damp=true;if(S.ring>.05)say('手のひらで鐘を押さえると、響きがすっと消えていきます。')}});
+cv.addEventListener('pointermove',e=>{if(dragging)ptr=pos(e)});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{dragging=false;S.pullF=0;S.damp=false;cv.classList.remove('drag')}));
+// ---------- loop ----------
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(dragging){const en=ropeEnd();S.pullF=clamp((ptr.x-en.x)/geo.s*1400,-260,320)}
+  const n=Math.ceil(dt/(1/240));for(let i=0;i<n;i++)stepSim(dt/n);
+  for(const f of falling){f.vy+=300*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}while(falling.length&&falling[0].life<=0)falling.shift();
+  draw();ui();requestAnimationFrame(loop)}
+function ui(){const deg=S.th*180/Math.PI;$('bAng').style.width=clamp(Math.abs(deg)/60*100,0,100)+'%';$('oAng').textContent=deg.toFixed(0)+'°';
+  $('bSpd').style.width=clamp(S.lastV/4*100,0,100)+'%';$('oSpd').textContent=S.lastV?S.lastV.toFixed(2)+' m/s':'—';
+  $('bRing').style.width=clamp(S.ring/1.2*100,0,100)+'%';$('oRing').textContent=Math.round(clamp(S.ring/1.2,0,1)*100)+'%';
+  $('cAll').textContent=S.strikes;$('cGood').textContent=S.good;$('bGassho').classList.toggle('on',S.gassho);$('bDamp').classList.toggle('on',S.damp)}
+buildTex();resize();
+// opening state: log swinging back after a previous strike, bell humming
+S.th=0;S.w=0;S.ring=0.3;
+requestAnimationFrame(loop);
+window.__draw=draw;
+}
+</script>
+
+</body></html>

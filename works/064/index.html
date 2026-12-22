@@ -1,0 +1,248 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>雪国のかまくら</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter night
+   IDEA 雪国の夜、自分で積んで固めて掘るかまくら
+   PICTURE 月夜の村を背景にした、質感のある雪山とかまくらの断面
+   COLOUR 夜の藍 #0d1630, 雪 #eef3fb, 灯り #ffb75e, 危険 #ff6a55
+   TYPE Shippori Mincho + Zen Kaku Gothic New
+   LAYOUT 上に情景（画面の6割）、下に道具と気温。広い画面では右に操作盤 */
+:root{color-scheme:dark;--bg:#0b1226;--panel:#121c38;--ink:#eef3fb;--sub:#a9b6d3;--warm:#ffb75e;--bad:#ff6a55;--ok:#8fe0b4;--line:rgba(238,243,251,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.stage{position:relative;overflow:hidden}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.home{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,16,36,.62);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;backdrop-filter:blur(6px);z-index:3}
+.home:hover{background:rgba(30,44,86,.8)}
+.home svg{width:18px;height:18px}
+.title{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(14px,env(safe-area-inset-right,0px));text-align:right;pointer-events:none;z-index:2}
+.title h1{margin:0;font:800 clamp(24px,4vw,40px)/1.05 "Shippori Mincho",serif;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.title p{margin:4px 0 0;color:var(--sub);font-size:13px}
+.hud{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 64px);display:grid;grid-template-columns:repeat(4,auto);gap:6px 18px;padding:10px 14px;border-radius:12px;background:rgba(10,16,36,.66);border:1px solid var(--line);backdrop-filter:blur(6px);z-index:2;font-size:13px}
+.hud b{display:block;font:700 18px/1.1 "Zen Kaku Gothic New";font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud span{color:var(--sub)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.meter i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--bad),var(--warm),var(--ok));transition:width .2s}
+.msg{grid-column:1/-1;font-weight:700;min-height:1.5em}
+.panel{background:var(--panel);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px));display:grid;gap:10px}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:#18244a;color:var(--ink);font:700 14px "Zen Kaku Gothic New";cursor:pointer;min-height:56px}
+.tool small{font-weight:500;color:var(--sub);font-size:11px}
+.tool[aria-pressed=true]{background:#2c3f7c;border-color:var(--warm);box-shadow:inset 0 0 0 1px var(--warm)}
+.tool:focus-visible,.btn:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.row label{display:flex;align-items:center;gap:8px;flex:1 1 240px;font-size:14px}
+input[type=range]{flex:1;accent-color:var(--warm);height:32px}
+.btn{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#18244a;color:var(--ink);font:700 14px "Zen Kaku Gothic New";cursor:pointer;min-height:40px;white-space:nowrap}
+.btn:hover,.tool:hover{background:#22336a}
+.btn.on{border-color:var(--warm);color:var(--warm)}
+@media(min-width:960px){.app{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 340px}.panel{border-top:0;border-left:1px solid var(--line);align-content:start;padding:80px 22px 22px}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool{white-space:nowrap}}
+@media(max-width:560px){.tool{white-space:nowrap;padding:8px 2px}.hud{grid-template-columns:repeat(4,auto);right:12px;gap:4px 10px;padding:8px 10px}.hud b{font-size:15px}.title p{display:none}.tool small{display:none}.tool{min-height:48px;font-size:13px}}
+</style>
+<div class="app">
+ <div class="stage">
+  <canvas id="c" aria-label="雪のかまくらの情景"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <div class="title"><h1>雪国のかまくら</h1><p>積んで、踏んで、寝かせて、掘る</p></div>
+  <div class="hud" aria-live="polite">
+   <div><span>てっぺんの壁</span><b id="hTop">-</b></div>
+   <div><span>横の壁</span><b id="hSide">-</b></div>
+   <div><span>雪の締まり</span><b id="hRho">-</b></div>
+   <div><span>中の気温</span><b id="hIn">-</b></div>
+   <div class="meter" title="強さの余裕"><i id="meter"></i></div>
+   <div class="msg" id="msg"></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="tools" role="toolbar" aria-label="道具">
+   <button class="tool" data-t="pile" aria-pressed="false">雪を積む<small>スコップ</small></button>
+   <button class="tool" data-t="pack" aria-pressed="false">踏み固める<small>長ぐつ</small></button>
+   <button class="tool" data-t="dig" aria-pressed="true">中を掘る<small>手スコップ</small></button>
+   <button class="tool" data-t="water" aria-pressed="false">水をかける<small>ひしゃく</small></button>
+   <button class="tool" data-t="candle" aria-pressed="false">ろうそく<small id="cn">1本</small></button>
+  </div>
+  <div class="row"><label for="temp">外の気温 <input id="temp" type="range" min="-14" max="4" step="1" value="-6"><b id="tv" style="width:3.5em;text-align:right">-6℃</b></label></div>
+  <div class="row">
+   <button class="btn" id="night">ひと晩寝かせる</button>
+   <button class="btn" id="snow">雪：降っていない</button>
+   <button class="btn" id="cut">断面：表示</button>
+   <button class="btn" id="snd">音：オフ</button>
+   <button class="btn" id="reset">はじめから</button>
+  </div>
+ </div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+// ---------- seeded random & noise texture ----------
+let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+function noiseTile(N,oct,contrast){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const im=x.createImageData(N,N);const acc=new Float32Array(N*N);let amp=1,tot=0;
+ for(let o=0;o<oct;o++){const P=4<<o,gr=new Float32Array(P*P).map(()=>R());for(let y=0;y<N;y++){const gy=y/N*P,y0=gy|0,fy=gy-y0,sy=fy*fy*(3-2*fy);for(let xx=0;xx<N;xx++){const gx=xx/N*P,x0=gx|0,fx=gx-x0,sx=fx*fx*(3-2*fx);const a=gr[(y0%P)*P+x0%P],b=gr[(y0%P)*P+(x0+1)%P],c2=gr[((y0+1)%P)*P+x0%P],d=gr[((y0+1)%P)*P+(x0+1)%P];acc[y*N+xx]+=amp*((a+(b-a)*sx)*(1-sy)+(c2+(d-c2)*sx)*sy);}}tot+=amp;amp/=2;}
+ for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(1,(acc[i]/tot-.5)*contrast+.5))*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255;}x.putImageData(im,0,0);return c;}
+const NZ=noiseTile(256,5,2.2),NS=noiseTile(256,3,1.6);
+// ---------- state ----------
+const NX=120,WX=1000; // world 1000 units = 5 m
+function fresh(){const h=new Float32Array(NX);for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;h[i]=Math.max(0,310*Math.sqrt(Math.max(0,1-(x/280)**2)));}
+ return {h,rho:.40,sinter:.45,ice:0,inW:105,inH:120,tOut:-6,tIn:-3,candles:1,sag:0,time:0,snowing:false,collapsed:0,drip:0,msg:''};}
+let S=fresh();
+let tool='dig',cut=true,sound=false;
+const hAt=x=>{const i=Math.max(0,Math.min(NX-1,Math.floor((x+500)/WX*NX)));return S.h[i];};
+function geom(){const top=hAt(0);let L=0,Rr=0;for(let i=0;i<NX;i++){if(S.h[i]>30){const x=(i+.5)/NX*WX-500;L=Math.min(L,x);Rr=Math.max(Rr,x);}}const half=(Rr-L)/2;
+ const tTop=top-S.inH,tSide=Math.min(-L,Rr)-S.inW;return {top,half,tTop,tSide};}
+function strength(){const G=geom();const t=Math.max(0,Math.min(G.tTop,G.tSide*1.2));
+ const mat=(S.rho/0.5)**2*(0.1+0.9*S.sinter)*(1+0.5*S.ice);
+ const cap=mat*t*5;const load=(S.inW/100)**2*(40+0.6*Math.max(0,G.top-S.inH))*(S.inH>20?1:0.2);return {G,cap,load,ratio:load>0?cap/load:9};}
+// ---------- actions ----------
+function act(t,wx,wy){ // wx world x (-500..500), wy height above ground
+ const G=geom();
+ if(t==='pile'){for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;const a=26*Math.exp(-(((x-wx)/70)**2));const old=S.h[i];S.h[i]+=a;}
+  S.rho=Math.max(.18,S.rho-0.012);S.sinter=Math.max(0,S.sinter-0.03);say('ふかふかの新雪を積みました','');sfx('crunch');}
+ if(t==='pack'){const r0=S.rho;S.rho=Math.min(.58,S.rho+0.035*(1-S.rho/0.6)+0.004);const k=r0/S.rho;for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;const w=Math.exp(-(((x-wx)/160)**2));S.h[i]=S.h[i]*(1-(1-k)*w);}
+  if(S.inH>40){S.sag+=0.06;say('中が空のまま上を踏むと、天井に響きます','bad');}else say('踏み固めて、雪が締まりました','');sfx('thump');}
+ if(t==='dig'){if(G.top<120){say('まだ雪山が低すぎます。先に積みましょう','bad');return;}
+  const tx=Math.max(-1,Math.min(1,wx/Math.max(80,S.inW)));
+  S.inW+=6*(0.5+Math.abs(tx)*0.6);S.inH+=5*(1-Math.abs(tx)*0.5);
+  if(S.sinter<0.25)S.sag+=0.12; // soft snow crumbles
+  say(S.sinter<0.25?'雪が若くて、掘るそばから崩れます':'中を広げました','');sfx('scrape');}
+ if(t==='water'){if(S.tOut>=0){S.rho=Math.max(.2,S.rho-0.02);S.sinter=Math.max(0,S.sinter-0.05);say('0℃以上では水がしみこんで、雪がゆるみます','bad');}else{S.ice=Math.min(1,S.ice+0.18);say('表面が凍って、つやが出てきました','');}sfx('splash');}
+ if(t==='candle'){S.candles=(S.candles+1)%5;$('cn').textContent=S.candles+'本';say(S.candles?`ろうそくを${S.candles}本ともしました`:'ろうそくを消しました','');sfx(S.candles?'match':'puff');}
+}
+// ---------- simulation step (dt seconds real; 1 s = 6 game minutes) ----------
+let shake=0;const chunks=[];
+function step(dt){const gm=dt*6; // game minutes
+ S.time+=gm;
+ // snowfall loads the roof
+ if(S.snowing){for(let i=0;i<NX;i++){if(S.h[i]>5||Math.abs((i+.5)/NX*WX-500)<400)S.h[i]+=0.025*gm;}S.rho+= (0.2-S.rho)*0.0004*gm;}
+ // sintering: snow bonds with time when below 0
+ const T=S.tOut;
+ if(T<0)S.sinter+=(1-S.sinter)*0.0016*gm*Math.min(1,(-T)/6+0.3);
+ else{S.sinter=Math.max(0,S.sinter-0.002*gm*(T+1));S.ice=Math.max(0,S.ice-0.003*gm*(T+1));}
+ // interior temperature: candles + insulation; entrance lets heat out
+ const G=geom();const ins=Math.max(0,Math.min(1,Math.min(G.tTop,G.tSide)/60));const enclosed=S.inH>60?1:0.2;
+ const target=T+(S.candles*2.2*ins+ (S.inH>60?3*ins:0))*enclosed;S.tIn+=(target-S.tIn)*0.02*gm;
+ // melting inside if interior above 0
+ const melt=Math.max(0,S.tIn)*0.012*gm+(T>0?T*0.01*gm:0);
+ if(melt>0){S.inW+=melt*0.8;S.inH+=melt;S.drip=Math.min(1,S.drip+melt*0.3);for(let i=0;i<NX;i++)if(T>0)S.h[i]=Math.max(0,S.h[i]-T*0.02*gm);}else S.drip=Math.max(0,S.drip-0.01*gm);
+ // stability
+ const st=strength();
+ if(st.ratio<1&&S.inH>30){S.sag+=(1-st.ratio)*0.004*gm+0.0006*gm;}else S.sag=Math.max(0,S.sag-0.0008*gm);
+ if(S.sag>=1&&S.inH>30)collapse();
+}
+function collapse(){const G=geom();for(let n=0;n<70;n++){chunks.push({x:(R()-.5)*S.inW*1.6,y:S.inH+(G.top-S.inH)*R(),vx:(R()-.5)*120,vy:-R()*60,s:6+R()*16,life:1.5+R()});}
+ for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;if(Math.abs(x)<S.inW+40)S.h[i]*=0.55;}
+ S.inW=30;S.inH=0;S.sag=0;S.collapsed++;S.sinter*=0.3;S.rho=Math.max(.25,S.rho-0.06);shake=1;say('ドサッ…天井が崩れました。積み直して固めましょう','bad');sfx('collapse');}
+function say(t,k){S.msg=t;S.msgK=k;S.msgT=performance.now();}
+// ---------- audio ----------
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function nbuf(a,d){const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;return b;}
+function burst(f,q,d,gain,type='bandpass'){const a=ac();if(!a)return;const s=a.createBufferSource();s.buffer=nbuf(a,d);const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=a.createGain();gg.gain.setValueAtTime(gain,a.currentTime);gg.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);s.connect(fl).connect(gg).connect(a.destination);s.start();}
+function osc(f,d,gain,type='sine',f2){const a=ac();if(!a)return;const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);const gg=a.createGain();gg.gain.setValueAtTime(gain,a.currentTime);gg.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);o.connect(gg).connect(a.destination);o.start();o.stop(a.currentTime+d);}
+function sfx(k){if(!sound)return;if(k==='crunch'){burst(1800,1.2,.25,.5);setTimeout(()=>burst(1200,1,.18,.35),70);}
+ if(k==='thump'){osc(110,.25,.6,'sine',50);burst(700,1,.15,.3);}
+ if(k==='scrape'){burst(2600,2,.3,.35);burst(900,1,.2,.25);}
+ if(k==='splash'){burst(3000,.7,.4,.35,'highpass');osc(600,.15,.08,'sine',1400);}
+ if(k==='match'){burst(4000,.8,.12,.5,'highpass');setTimeout(()=>burst(500,.6,.5,.2,'lowpass'),90);}
+ if(k==='puff'){burst(400,.5,.3,.25,'lowpass');}
+ if(k==='collapse'){burst(200,.6,1.6,.9,'lowpass');osc(70,1.2,.6,'sine',35);setTimeout(()=>burst(1200,1,.6,.3),150);}
+ if(k==='bell'){osc(1320,1.2,.12,'sine');}}
+let windNode=null;function wind(on){const a=ac();if(!a)return;if(on&&!windNode){const s=a.createBufferSource();s.buffer=nbuf(a,3);s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.6;const gg=a.createGain();gg.gain.value=.05;s.connect(f).connect(gg).connect(a.destination);s.start();windNode={s,gg,f};}else if(!on&&windNode){windNode.s.stop();windNode=null;}}
+// ---------- scene precompute ----------
+let W=0,H=0,DPR=1,sc=1,gx0=0,gy0=0;const flakes=[];for(let i=0;i<220;i++)flakes.push({x:R(),y:R(),z:.3+R()*1.4,p:R()*6});
+const stars=[];for(let i=0;i<120;i++)stars.push([R(),R()*.5,R()*1.4+.3,R()*6]);
+const houses=[];for(let i=0;i<7;i++)houses.push({x:R(),w:.07+R()*.05,h:.05+R()*.04,lit:R()});
+const trees=[];for(let i=0;i<18;i++)trees.push({x:R(),s:.6+R()*.8,d:R()});
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;sc=Math.min(W/1100,H/620)*(W<600?1.25:1);gx0=W/2;gy0=H*0.80;}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const toS=(x,y)=>[gx0+x*sc,gy0-y*sc];const toW=(px,py)=>[(px-gx0)/sc,(gy0-py)/sc];
+function pat(tex,scale,ox=0,oy=0){const p=g.createPattern(tex,'repeat');p.setTransform(new DOMMatrix().translate(ox,oy).scale(scale));return p;}
+function moundPath(){g.beginPath();let first=true;for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;const [px,py]=toS(x,S.h[i]);if(first){g.moveTo(toS(-500,0)[0],gy0);g.lineTo(px,py);first=false;}else g.lineTo(px,py);}g.lineTo(toS(500,0)[0],gy0);g.closePath();}
+function draw(ts){const t=ts/1000;g.setTransform(DPR,0,0,DPR,0,0);
+ let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*16*shake;sy=(Math.random()-.5)*16*shake;shake=Math.max(0,shake-0.03);}
+ g.save();g.translate(sx,sy);
+ // sky
+ const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#050a1c');sk.addColorStop(.55,'#162451');sk.addColorStop(1,'#3b4a7a');g.fillStyle=sk;g.fillRect(-20,-20,W+40,H+40);
+ for(const s of stars){g.fillStyle=`rgba(230,238,255,${.3+.5*(.5+.5*Math.sin(t*1.5+s[3]))})`;g.fillRect(s[0]*W,s[1]*H,s[2],s[2]);}
+ const mx=W*.78,my=H*.17;let mg=g.createRadialGradient(mx,my,4,mx,my,H*.3);mg.addColorStop(0,'rgba(220,230,255,.4)');mg.addColorStop(1,'rgba(220,230,255,0)');g.fillStyle=mg;g.fillRect(0,0,W,H);
+ g.save();g.beginPath();g.arc(mx,my,Math.max(16,H*.04),0,7);g.clip();g.fillStyle='#f2f4fa';g.fillRect(0,0,W,H);g.globalAlpha=.3;g.globalCompositeOperation='multiply';g.fillStyle=pat(NS,.5,mx,my);g.fillRect(mx-60,my-60,120,120);g.restore();
+ // far mountains
+ for(let l=0;l<2;l++){g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8){const y=gy0-(l?H*.2:H*.32)+Math.sin(x*.004+l*2)*H*.05+Math.sin(x*.013+l)*H*.02;g.lineTo(x,y);}g.lineTo(W,H);g.closePath();const mgr=g.createLinearGradient(0,gy0-H*.4,0,gy0);mgr.addColorStop(0,l?'#9fb0d6':'#6f80ad');mgr.addColorStop(1,l?'#55669a':'#3a4a7c');g.fillStyle=mgr;g.fill();g.save();g.clip();g.globalAlpha=.25;g.globalCompositeOperation='multiply';g.fillStyle=pat(NZ,1.5,l*40);g.fillRect(0,0,W,H);g.restore();}
+ // village houses
+ for(const hs of houses){const hx=hs.x*W,hw=hs.w*W*.6,hh=hs.h*H,hy=gy0-H*.06;g.fillStyle='#2b2f45';g.fillRect(hx,hy-hh,hw,hh);g.fillStyle='#e6ecf7';g.beginPath();g.moveTo(hx-8,hy-hh);g.lineTo(hx+hw/2,hy-hh-hh*.7);g.lineTo(hx+hw+8,hy-hh);g.quadraticCurveTo(hx+hw/2,hy-hh+6,hx-8,hy-hh);g.fill();if(hs.lit>.3){const fl=.85+.15*Math.sin(t*3+hs.x*20);g.fillStyle=`rgba(255,190,110,${fl})`;g.fillRect(hx+hw*.3,hy-hh*.6,hw*.22,hh*.3);const gl=g.createRadialGradient(hx+hw*.4,hy-hh*.45,1,hx+hw*.4,hy-hh*.45,hh);gl.addColorStop(0,'rgba(255,180,90,.35)');gl.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=gl;g.fillRect(hx-hh,hy-hh*2,hh*3,hh*3);}}
+ // trees (snowy cedars)
+ for(const tr of trees){const tx=tr.x*W,ty=gy0-H*.03-tr.d*H*.04,s=tr.s*H*.11*(0.6+tr.d*.6);g.fillStyle=`rgb(${18+tr.d*20|0},${38+tr.d*20|0},${48+tr.d*30|0})`;for(let k=0;k<3;k++){const yy=ty-k*s*.35;g.beginPath();g.moveTo(tx,yy-s*.55);g.lineTo(tx-s*(.32-k*.07),yy);g.lineTo(tx+s*(.32-k*.07),yy);g.fill();}g.fillStyle='rgba(235,242,255,.85)';for(let k=0;k<3;k++){const yy=ty-k*s*.35;g.beginPath();g.moveTo(tx,yy-s*.55);g.lineTo(tx-s*.12,yy-s*.36);g.lineTo(tx+s*.1,yy-s*.38);g.fill();}}
+ // ground snow
+ const gg=g.createLinearGradient(0,gy0-20,0,H);gg.addColorStop(0,'#c9d5ee');gg.addColorStop(1,'#7d8fbf');g.fillStyle=gg;g.fillRect(-20,gy0-H*.05,W+40,H);g.save();g.globalAlpha=.1;g.globalCompositeOperation='multiply';g.fillStyle=pat(NZ,.6,0,gy0);g.fillRect(-20,gy0-H*.05,W+40,H);g.restore();
+ // contact shadow
+ const G=geom();const [cx0]=toS(0,0);g.fillStyle='rgba(30,40,80,.35)';g.beginPath();g.ellipse(cx0+30*sc,gy0+6,(G.half+60)*sc,22*sc,0,0,7);g.fill();
+ // candle glow on ground in front
+ const fl=S.candles?(.85+.1*Math.sin(t*11)+.05*Math.sin(t*23)):0;
+ if(S.candles&&S.inH>40){const lg=g.createRadialGradient(cx0,gy0+10,4,cx0,gy0+10,(160+S.candles*40)*sc);lg.addColorStop(0,`rgba(255,175,90,${.35*fl})`);lg.addColorStop(1,'rgba(255,175,90,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=lg;g.fillRect(0,gy0-H*.3,W,H);g.restore();}
+ // mound
+ moundPath();g.save();g.clip();
+ const shg=g.createLinearGradient(toS(-300,0)[0],0,toS(300,0)[0],0);shg.addColorStop(0,'#f6f9ff');shg.addColorStop(.55,'#d5dff3');shg.addColorStop(1,'#8e9ec8');g.fillStyle=shg;g.fillRect(0,0,W,H);
+ const vg=g.createLinearGradient(0,toS(0,G.top)[1],0,gy0);vg.addColorStop(0,'rgba(255,255,255,.3)');vg.addColorStop(.8,'rgba(150,170,220,.15)');vg.addColorStop(1,'rgba(70,90,160,.45)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ g.globalAlpha=.1+.18*(1-S.rho);g.globalCompositeOperation='multiply';g.fillStyle=pat(NZ,.45*sc+.15,cx0,gy0);g.fillRect(0,0,W,H);g.globalAlpha=.12;g.fillStyle=pat(NS,1.6*sc+.3,cx0,gy0);g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ // ice glaze specular
+ if(S.ice>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=S.ice*.5;const ig=g.createLinearGradient(toS(-200,0)[0],toS(0,G.top)[1],toS(100,0)[0],gy0);ig.addColorStop(0,'rgba(200,230,255,0)');ig.addColorStop(.35,'rgba(200,230,255,.7)');ig.addColorStop(.45,'rgba(200,230,255,0)');g.fillStyle=ig;g.fillRect(0,0,W,H);g.restore();}
+ // sparkles
+ seed=11;for(let i=0;i<70;i++){const x=(R()-.5)*G.half*2,y=R()*hAt(x);const [px,py]=toS(x,y);const a=Math.max(0,Math.sin(t*2+i*1.7));if(a>.85){g.fillStyle=`rgba(255,255,255,${(a-.85)*6})`;g.fillRect(px-1,py-1,2.4,2.4);}}
+ // warm light leaking through thin walls
+ if(S.candles&&S.inH>40){const th=Math.max(0,1-Math.min(G.tTop,G.tSide)/80);const [ix,iy]=toS(0,S.inH*.5);const wg=g.createRadialGradient(ix,iy,4,ix,iy,(S.inW+70)*sc);wg.addColorStop(0,`rgba(255,170,80,${(.18+.5*th)*fl})`);wg.addColorStop(1,'rgba(255,170,80,0)');g.globalCompositeOperation='lighter';g.fillStyle=wg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';}
+ // cross-section ghost of cavity
+ if(cut&&S.inH>8){const sag=S.sag;g.save();g.setLineDash([6,6]);g.strokeStyle=S.sag>.4?'rgba(255,106,85,.9)':'rgba(40,60,120,.75)';g.lineWidth=2;g.beginPath();for(let k=0;k<=40;k++){const a=Math.PI*k/40;const x=-Math.cos(a)*S.inW,y=Math.sin(a)*S.inH*(1-sag*.25*Math.sin(a)**4);const [px,py]=toS(x,y);k?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();g.setLineDash([]);
+  // thickness markers
+  g.strokeStyle='rgba(255,183,94,.95)';g.fillStyle='#2a2140';g.lineWidth=2;const [a1x,a1y]=toS(0,S.inH),[a2x,a2y]=toS(0,G.top);g.beginPath();g.moveTo(a1x,a1y);g.lineTo(a2x,a2y);g.stroke();const [b1x,b1y]=toS(S.inW,S.inH*.35),[b2x]=toS(S.inW+Math.max(0,G.tSide),0);g.beginPath();g.moveTo(b1x,b1y);g.lineTo(b2x,b1y);g.stroke();g.restore();}
+ g.restore();
+ // entrance arch (front)
+ if(S.inH>40){const ew=Math.min(S.inW*.62,90),eh=Math.min(S.inH*.72,130);g.save();g.beginPath();const [ex,ey]=toS(0,0);g.moveTo(ex-ew*sc,ey);g.lineTo(ex-ew*sc,ey-eh*.45*sc);g.ellipse(ex,ey-eh*.45*sc,ew*sc,eh*.55*sc,0,Math.PI,0);g.lineTo(ex+ew*sc,ey);g.closePath();
+  const ig=g.createRadialGradient(ex,ey-eh*.3*sc,2,ex,ey-eh*.3*sc,eh*sc);ig.addColorStop(0,S.candles?`rgba(255,${170+20*fl|0},90,${.95})`:'#1b2142');ig.addColorStop(1,S.candles?'#4a2a20':'#0b0f22');g.fillStyle=ig;g.fill();g.clip();
+  if(S.candles){for(let k=0;k<S.candles;k++){const cxk=ex+(k-(S.candles-1)/2)*22*sc,cy=ey-8*sc;g.fillStyle='#f3ead8';g.fillRect(cxk-4*sc,cy-22*sc,8*sc,22*sc);const fh=(10+3*Math.sin(t*14+k))*sc;g.fillStyle='rgba(255,230,150,.95)';g.beginPath();g.ellipse(cxk,cy-22*sc-fh*.5,3.2*sc,fh*.6,0,0,7);g.fill();}}
+  // drips
+  if(S.drip>.05){for(let k=0;k<5;k++){const dx=ex+(k-2)*ew*.35*sc,ph=(t*1.2+k*.37)%1;g.fillStyle=`rgba(200,230,255,${.8*S.drip})`;g.beginPath();g.ellipse(dx,ey-eh*sc*.9+ph*eh*sc*.85,2,4,0,0,7);g.fill();}}
+  g.restore();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.stroke();}
+ // snow rim highlight along top
+ g.save();g.beginPath();for(let i=0;i<NX;i++){const x=(i+.5)/NX*WX-500;if(S.h[i]<4)continue;const [px,py]=toS(x,S.h[i]);g.lineTo(px,py);}g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.stroke();g.restore();
+ // chunks
+ for(const c of chunks){const [px,py]=toS(c.x,c.y);const r=c.s*sc;const cg=g.createRadialGradient(px-r*.3,py-r*.3,1,px,py,r);cg.addColorStop(0,'#ffffff');cg.addColorStop(.7,'#d8e2f4');cg.addColorStop(1,'#9fb0d6');g.globalAlpha=Math.min(1,c.life);g.fillStyle=cg;g.beginPath();g.ellipse(px,py,r*.8,r*.6,c.x,0,7);g.fill();g.globalAlpha=1;}
+ // falling snow (motion blurred, near flakes soft)
+ const ns=S.snowing?1:0.25;for(const f of flakes){if(f.z>1.2&&!S.snowing)continue;f.y+=(0.0009*f.z)*ns*1.6;f.x+=Math.sin(t+f.p)*0.0004+0.0002;if(f.y>1){f.y=-.02;f.x=R();}if(f.x>1)f.x-=1;const px=f.x*W,py=f.y*H,r=f.z*1.6;if(f.z>1.1){const fg=g.createRadialGradient(px,py,0,px,py,r*2.5);fg.addColorStop(0,'rgba(255,255,255,.55)');fg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=fg;g.fillRect(px-r*3,py-r*3,r*6,r*6);}else{g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(px,py,r*.6,r*1.2,0,0,7);g.fill();}}
+ // tool cursor hint
+ if(hover&&hoverOn){const [px,py]=hover;g.strokeStyle='rgba(255,183,94,.8)';g.lineWidth=2;g.beginPath();g.arc(px,py,tool==='pack'?28:18,0,7);g.stroke();}
+ g.restore();
+ // vignette
+ const v=g.createRadialGradient(W/2,H*.55,Math.min(W,H)*.3,W/2,H*.55,Math.max(W,H)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,10,.45)');g.fillStyle=v;g.fillRect(0,0,W,H);}
+// ---------- HUD ----------
+function hud(){const st=strength(),G=st.G;const cm=u=>Math.round(Math.max(0,u)*0.5)+'cm';
+ $('hTop').textContent=S.inH>8?cm(G.tTop):'—';$('hSide').textContent=S.inH>8?cm(G.tSide):'—';$('hRho').textContent=Math.round(S.rho*100)/100+' g/cm³';$('hIn').textContent=(S.inH>40?S.tIn:S.tOut).toFixed(1)+'℃';
+ const marg=S.inH>8?Math.max(0,Math.min(1,(st.ratio-0.6)/2)):1;$('meter').style.width=Math.round(marg*100)+'%';
+ let m=S.msg;let k=S.msgK;if(!m||performance.now()-S.msgT>4500){if(S.sag>.5){m='天井がたわんでいます！壁が薄いか、雪が若すぎます';k='bad';}else if(S.drip>.2){m='中が0℃をこえて、天井から水がしたたっています';k='bad';}else if(S.inH<40){m='雪山の真ん中をタップして、中を掘りましょう';k='';}else if(S.tIn>-2&&S.candles){m=`中は外より${(S.tIn-S.tOut).toFixed(0)}℃あたたかい`;k='ok';}else{m=S.sinter<.4?'ひと晩寝かせると、雪の粒がくっついて丈夫になります':'しっかりしたかまくらです';k='';}}
+ const el=$('msg');el.textContent=m;el.style.color=k==='bad'?'var(--bad)':k==='ok'?'var(--ok)':'var(--ink)';}
+// ---------- input ----------
+let hover=null,hoverOn=false,down=false,lastAct=0;
+function doAt(e){const r=cv.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;const [wx,wy]=toW(px,py);if(tool==='candle'){act('candle');return;}act(tool,wx,wy);}
+cv.addEventListener('pointerdown',e=>{ac();down=true;cv.setPointerCapture(e.pointerId);doAt(e);lastAct=performance.now();});
+cv.addEventListener('pointermove',e=>{hoverOn=e.pointerType==='mouse';const r=cv.getBoundingClientRect();hover=[e.clientX-r.left,e.clientY-r.top];if(down&&tool!=='candle'&&performance.now()-lastAct>260){doAt(e);lastAct=performance.now();}});
+cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointerleave',()=>hover=null);
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='candle'){act('candle');return;}tool=b.dataset.t;document.querySelectorAll('.tool').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));}));
+$('temp').addEventListener('input',e=>{S.tOut=+e.target.value;$('tv').textContent=S.tOut+'℃';});
+$('night').addEventListener('click',()=>{for(let i=0;i<200;i++)step(0.5);say(S.tOut<0?'ひと晩たって、雪の粒どうしがくっつきました':'気温が高く、ひと晩でかまくらがやせました',S.tOut<0?'ok':'bad');sfx('bell');});
+$('snow').addEventListener('click',e=>{S.snowing=!S.snowing;e.target.textContent=S.snowing?'雪：降っている':'雪：降っていない';e.target.classList.toggle('on',S.snowing);wind(sound&&S.snowing);});
+$('cut').addEventListener('click',e=>{cut=!cut;e.target.textContent=cut?'断面：表示':'断面：かくす';});
+$('snd').addEventListener('click',e=>{sound=!sound;ac();if(AC&&AC.state==='suspended')AC.resume();e.target.textContent=sound?'音：オン':'音：オフ';e.target.classList.toggle('on',sound);wind(sound&&S.snowing);if(sound)sfx('bell');});
+$('reset').addEventListener('click',()=>{S=fresh();$('temp').value=-6;$('tv').textContent='-6℃';$('cn').textContent='1本';chunks.length=0;say('雪山からやり直します','');});
+// ---------- loop ----------
+let last=performance.now();
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;step(dt);for(const c of chunks){c.vy-=-0;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy-=500*dt;if(c.y<0){c.y=0;c.vx*=.6;c.vy=0;}c.life-=dt;}for(let i=chunks.length-1;i>=0;i--)if(chunks[i].life<=0)chunks.splice(i,1);
+ if(W)draw(ts);hud();requestAnimationFrame(loop);}
+resize();requestAnimationFrame(loop);
+window.KM={get S(){return S},step,act,strength,geom,setT:v=>{S.tOut=v;},reset:()=>{S=fresh();}};
+}
+</script>
+
+</body></html>

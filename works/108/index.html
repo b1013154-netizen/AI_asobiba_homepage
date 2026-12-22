@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>キッチン多重タイマー</title>
+<meta name="claude:search" content="料理中に複数のタイマーを同時に動かせるキッチンタイマー。パスタ、ゆで卵、紅茶などのプリセットや自分で名前と時間を決めたタイマーを並べ、それぞれ開始・一時停止・1分足す・リセットができます。ダイヤル式の文字盤で残り時間が減り、終わると音と表示で知らせます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#17140f);--tile:light-dark(#efe8db,#221d16);--card:light-dark(#ffffff,#26211a);--ink:light-dark(#2a2118,#f5ede0);--soft:light-dark(#76695a,#b5a892);--acc:#e04a2f;--mint:light-dark(#2f9e7a,#5cc9a2);--line:light-dark(#e4dccd,#3a3328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:16px 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.hero{background:var(--tile);background-image:linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px);background-size:56px 56px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;border:2px solid var(--line)}
+.home svg{width:20px;height:20px}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:14px 0 4px}
+.lead{color:var(--soft);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:800 15px "M PLUS Rounded 1c",sans-serif;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f2b134;outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.preset small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.tm{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;box-shadow:0 10px 0 -4px var(--line)}
+.tm::before{content:'';position:absolute;inset:0;border-radius:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");opacity:.08;pointer-events:none;mix-blend-mode:multiply}
+.tm.ring{border-color:var(--acc);animation:shake .5s infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.2deg)}75%{transform:rotate(1.2deg)}}
+@media(prefers-reduced-motion:reduce){.tm::before{content:'';position:absolute;inset:0;border-radius:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");opacity:.08;pointer-events:none;mix-blend-mode:multiply}
+.tm.ring{animation:none}}
+.name{font-weight:800;font-size:18px;text-align:center;border:0;background:transparent;color:var(--ink);width:100%;font-family:inherit;padding:4px;border-radius:8px}
+.name:hover{background:var(--tile)}
+.dial{width:min(210px,100%);aspect-ratio:1;position:relative}
+.dial svg{width:100%;height:100%;display:block}
+.time{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:36px;font-variant-numeric:tabular-nums;pointer-events:none}
+.time span{display:block;text-align:center;line-height:1}
+.time small{display:block;font-size:12px;max-width:7.5em;margin-inline:auto;color:var(--soft);font-weight:500;margin-top:6px}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.ctl .pri{grid-column:1/-1}
+[hidden]{display:none!important}
+.ctl button{padding:4px;font-size:14px}
+.x{position:absolute;right:10px;top:10px;min-height:36px;width:36px;padding:0;border-radius:18px;font-size:18px;line-height:1}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.add input{font:500 16px "M PLUS Rounded 1c",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.add input[type=number]{width:5.2em}
+.empty{border:2px dashed var(--line);border-radius:26px;padding:30px;text-align:center;color:var(--soft);grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-weight:800;max-width:calc(100% - 32px)}
+.toast button{min-height:36px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+<div class="hero"><div class="band">
+<div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<div class="bar"><button id="allStop">ぜんぶ一時停止</button><button id="snd" aria-pressed="true">音：オン</button></div></div>
+<h1>キッチン多重タイマー</h1>
+<p class="lead">パスタと卵と紅茶を同時に。タイマーをいくつでも並べて、それぞれ別に動かせます。</p>
+<div class="bar" id="presets"></div>
+<form class="add" id="addForm"><input id="nm" placeholder="名前（例：煮物）" maxlength="16" aria-label="タイマーの名前"><input id="mm" type="number" min="0" max="599" value="5" aria-label="分"><span>分</span><input id="ss" type="number" min="0" max="59" value="0" aria-label="秒"><span>秒</span><button class="pri" type="submit">タイマーを追加</button></form>
+</div></div>
+<div class="band"><div class="grid" id="grid"></div>
+<p class="note">終わったタイマーは赤く揺れて音で知らせます（音を鳴らすには一度どこかをタップしてください）。タイマーはこのブラウザに保存され、ページを閉じても終わる時刻はずれません。</p></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">元に戻す</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRE=[['パスタ（1.6mm）',7*60],['半熟卵',6*60+30],['固ゆで卵',10*60],['紅茶',3*60],['カップ麺',3*60],['ブロッコリー',2*60+30],['ごはんの蒸らし',10*60],['ステーキを休ませる',5*60]];
+const COLORS=['#e04a2f','#2f9e7a','#e8a325','#3c7fd1','#b5579b','#6a8f2f'];
+let T=[],seq=1,last=null,sound=true,AC=null;
+const now=()=>Date.now();
+function save(){try{localStorage.setItem('kt',JSON.stringify({T,seq,sound}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('kt')||'null');if(d){T=d.T||[];seq=d.seq||1;sound=d.sound!==false}}catch(e){}}
+function rem(t){return t.run?Math.max(0,(t.end-now())/1000):t.left}
+function add(name,sec,start){const t={id:seq++,name,total:sec,left:sec,run:false,end:0,ring:false,c:COLORS[(seq)%COLORS.length]};T.push(t);if(start)toggle(t.id);draw();save();return t}
+function toggle(id){const t=T.find(x=>x.id===id);if(!t)return;if(t.ring){t.ring=false;t.left=t.total;draw();save();return}
+ if(t.run){t.left=rem(t);t.run=false}else{if(t.left<=0)t.left=t.total;t.end=now()+t.left*1000;t.run=true}draw();save()}
+function plus(id,s){const t=T.find(x=>x.id===id);if(!t)return;if(t.ring){t.ring=false;t.left=0}
+ if(t.run)t.end=Math.max(now(),t.end+s*1000);else t.left=Math.max(0,t.left+s);if(s>0)t.total=Math.max(t.total,Math.ceil(rem(t)));draw();save()}
+function resetT(id){const t=T.find(x=>x.id===id);if(!t)return;t.run=false;t.ring=false;t.left=t.total;draw();save()}
+function del(id){const i=T.findIndex(x=>x.id===id);if(i<0)return;last={t:T[i],i};T.splice(i,1);toast(`「${last.t.name}」を消しました`);draw();save()}
+function undo(){if(!last)return;T.splice(Math.min(last.i,T.length),0,last.t);last=null;$('toast').hidden=true;draw();save()}
+function rename(id,n){const t=T.find(x=>x.id===id);if(t){t.name=n.trim()||t.name;save()}}
+function stopAll(){T.forEach(t=>{if(t.run){t.left=rem(t);t.run=false}t.ring=false});draw();save()}
+let tt;function toast(m){$('tmsg').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const fmt=s=>{s=Math.ceil(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+function endClock(t){const d=new Date(t.end);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} に終わります`}
+// dial svg: enamel kitchen timer
+function dial(t){const r=rem(t),f=t.total?r/t.total:0;const ang=f*360;const R=88;
+ const ticks=Array.from({length:60},(_,i)=>{const a=i/60*Math.PI*2-Math.PI/2,l=i%5?6:13,o=R+4;return `<line x1="${100+Math.cos(a)*o}" y1="${100+Math.sin(a)*o}" x2="${100+Math.cos(a)*(o-l)}" y2="${100+Math.sin(a)*(o-l)}" stroke="currentColor" stroke-width="${i%5?1.5:3}" stroke-linecap="round" opacity=".55"/>`}).join('');
+ const a=(ang-90)*Math.PI/180,large=ang>180?1:0;const px=100+Math.cos(a)*(R-14),py=100+Math.sin(a)*(R-14);
+ const wedge=f>=.999?`<circle cx="100" cy="100" r="${R-14}" fill="${t.c}"/>`:f>0?`<path d="M100 100 L100 ${100-(R-14)} A${R-14} ${R-14} 0 ${large} 1 ${px} ${py} Z" fill="${t.c}"/>`:'';
+ const kx=100+Math.cos(a)*(R+6),ky=100+Math.sin(a)*(R+6);
+ return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="g${t.id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient></defs>
+ <ellipse cx="104" cy="192" rx="70" ry="6" fill="#000" opacity=".12"/>
+ <circle cx="100" cy="100" r="${R+10}" fill="${t.c}"/><circle cx="100" cy="100" r="${R+10}" fill="url(#g${t.id})"/>
+ <circle cx="100" cy="100" r="${R}" fill="var(--card)"/>${ticks}
+ <g opacity=".9">${wedge}</g><circle cx="100" cy="100" r="${R-14}" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>
+ <circle cx="100" cy="100" r="58" fill="var(--card)" opacity=".94"/>
+ ${f>0?`<circle cx="${kx}" cy="${ky}" r="7" fill="#fff" stroke="${t.c}" stroke-width="3"/>`:''}</svg>`}
+function card(t){const r=rem(t);return `<div class="tm${t.ring?' ring':''}" data-id="${t.id}">
+ <button class="x" data-a="del" aria-label="消す">×</button>
+ <input class="name" data-a="name" value="" aria-label="名前">
+ <div class="dial">${dial(t)}<div class="time"><div><span style="${t.ring?'font-size:26px':''}">${t.ring?'できた！':fmt(r)}</span><small>${t.ring?'タップで止める':t.run?endClock(t):r<t.total&&r>0?'一時停止中':'スタート待ち'}</small></div></div></div>
+ <div class="ctl"><button class="pri" data-a="go">${t.ring?'止める':t.run?'一時停止':'開始'}</button><button data-a="m">−1分</button><button data-a="p">＋1分</button><button data-a="r">最初から</button></div></div>`}
+function draw(){const g=$('grid');if(!T.length){g.innerHTML='<div class="empty">上のボタンから、タイマーを追加しましょう。</div>';return}
+ g.innerHTML=T.map(card).join('');g.querySelectorAll('.tm').forEach(el=>{const t=T.find(x=>x.id==el.dataset.id);el.querySelector('.name').value=t.name})}
+function tickDraw(){T.forEach(t=>{const el=document.querySelector(`.tm[data-id="${t.id}"]`);if(!el)return;const d=el.querySelector('.dial');d.innerHTML=dial(t)+d.querySelector('.time').outerHTML;
+ const s=d.querySelector('.time span');s.textContent=t.ring?'できた！':fmt(rem(t))})}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');const el=e.target.closest('.tm');if(!el)return;const id=+el.dataset.id;audio();
+ if(!b){const t=T.find(x=>x.id===id);if(t&&t.ring)toggle(id);return}
+ ({go:()=>toggle(id),m:()=>plus(id,-60),p:()=>plus(id,60),r:()=>resetT(id),del:()=>del(id)})[b.dataset.a]?.()});
+$('grid').addEventListener('change',e=>{if(e.target.dataset.a==='name')rename(+e.target.closest('.tm').dataset.id,e.target.value)});
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="preset" data-i="${i}">${p[0]}<small>${fmt(p[1])}</small></button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();const p=PRE[b.dataset.i];add(p[0],p[1],true);click()};
+$('addForm').onsubmit=e=>{e.preventDefault();audio();const s=(+$('mm').value||0)*60+(+$('ss').value||0);if(s<=0)return;add($('nm').value.trim()||'タイマー',Math.min(s,599*60+59),true);$('nm').value='';click()};
+$('undo').onclick=undo;$('allStop').onclick=stopAll;
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音：オン':'音：オフ';$('snd').setAttribute('aria-pressed',sound);save()};
+// audio
+function audio(){try{if(!AC)AC=new AudioContext();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(f,d,v,type){if(!AC||!sound)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(g).connect(AC.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}
+function click(){beep(1200,.06,.15,'triangle')}
+function chime(i){const base=[880,988,784,1047,698,932][i%6];[0,.18,.36].forEach((d,k)=>setTimeout(()=>beep(base*(k===2?1.5:1),.35,.25),d*1000))}
+let lastRing=0;
+function loop(){let changed=false;T.forEach((t,i)=>{if(t.run&&t.end<=now()){t.run=false;t.left=0;t.ring=true;changed=true;}});if(changed){draw();save()}
+ const ringing=T.filter(t=>t.ring);if(ringing.length&&now()-lastRing>1600){lastRing=now();ringing.forEach(t=>chime(t.id))}
+ tickDraw();document.title=ringing.length?`できた！ ${ringing[0].name}`:'キッチン多重タイマー'}
+window.timers={get list(){return T},add,toggle,plus,resetT,del,undo,stopAll,rem,_now:()=>now()};
+load();if(!T.length&&!(()=>{try{return localStorage.getItem('kt')}catch(e){return null}})()){add('パスタ（1.6mm）',7*60,false);add('半熟卵',6*60+30,false);add('紅茶',3*60,false)}
+$('snd').textContent=sound?'音：オン':'音：オフ';draw();setInterval(loop,250);
+}
+</script>
+
+</body></html>

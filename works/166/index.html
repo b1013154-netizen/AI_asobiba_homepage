@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家事当番わりふり帳</title>
+<meta name="claude:search" content="家族やルームメイトで家事を公平に分けるための当番表ツール。メンバーの使える時間と都合の悪い曜日、家事ごとの所要時間と回数を入れると、1週間の当番を負担が均等になるように自動で割りふり、冷蔵庫のマグネットボードのような表に並べます。当番の入れかえ、ひとつ戻す、来週分の作成、テキストでのコピーができます。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#1c1a18);--card:light-dark(#ffffff,#26231f);--ink:light-dark(#1f2328,#f2ede6);--sub:light-dark(#6b6660,#b9b1a6);--line:light-dark(#e6ddd0,#3a352f);--acc:#e8553d;--sup:#f2b134;--board:light-dark(#f4f1ec,#2c2925)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px max(16px,4vw);background:var(--acc);color:#fff}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;color:#2a1a14;text-decoration:none;font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{margin:0;font:800 clamp(26px,3.6vw,40px)/1.05 "M PLUS Rounded 1c",sans-serif}
+header p{flex-basis:100%;margin:0;font-size:15px;opacity:.95}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.fridge{background:linear-gradient(160deg,light-dark(#ffffff,#3a3631),light-dark(#e9e4dc,#2a2723));border-radius:26px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.18),inset 0 0 0 2px light-dark(#fff,#4a443d)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h2{margin:0 auto 0 0;font:800 22px/1.1 "M PLUS Rounded 1c",sans-serif}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+button.p{background:var(--acc);color:#fff;border-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,.home:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.board{overflow-x:auto;border-radius:16px;background:var(--board);padding:10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:8px;min-width:820px}
+.day{background:var(--card);border-radius:12px;padding:8px;min-height:220px;border:1px solid var(--line)}
+.day h3{margin:0 0 6px;font:800 15px "M PLUS Rounded 1c",sans-serif;display:flex;justify-content:space-between}
+.day h3 span{color:var(--sub);font-weight:500}
+.day.today{outline:3px solid var(--sup)}
+.mag{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:6px 8px;margin:0 0 6px;color:#1a1410;font-size:13.5px;line-height:1.3;min-height:44px;box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6);position:relative}
+.mag b{display:block;font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere}
+.mag small{opacity:.8}
+.mag.bad{outline:2px dashed var(--acc)}
+.mag:hover{transform:translateY(-1px)}
+.load{margin-top:14px;display:grid;gap:8px}
+.lr{display:grid;grid-template-columns:6em minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
+.lt{height:16px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
+.lt i{display:block;height:100%;border-radius:8px}
+.lt u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.6}
+.lr span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.side{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card h2{margin:0 0 10px;font:800 19px "M PLUS Rounded 1c",sans-serif}
+.it{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=text],input[type=number],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:6px 10px}
+input[type=number]{width:5.2em}
+input[type=text]{flex:1;min-width:7em}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days label{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);cursor:pointer;font-size:14px;user-select:none}
+.days input{position:absolute;opacity:0;pointer-events:none}
+.days input:checked+span{color:#fff}
+.days label:has(input:checked){background:var(--ink);color:var(--bg)}
+.days label:has(input:focus-visible){outline:3px solid var(--sup)}
+.x{min-height:44px;min-width:44px;padding:0;border-radius:10px}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.mag:hover{transform:none}}
+</style></head>
+<body>
+<header>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>家事当番わりふり帳</h1>
+<p>メンバーの使える時間と都合の悪い曜日、家事の時間と回数から、1週間の当番を負担が均等になるように割りふります。マグネットを押すと担当を入れかえられます。</p>
+</header>
+<div class="wrap">
+<section>
+<div class="fridge">
+<div class="bar"><h2 id="wk">今週の当番</h2>
+<button id="prev" aria-label="前の週">‹</button><button id="next" aria-label="次の週">›</button>
+<button id="redo" class="p">わりふり直す</button><button id="undo">ひとつ戻す</button><button id="copy">コピー</button></div>
+<div class="board"><div class="grid" id="grid"></div></div>
+<div class="load" id="load"></div>
+<p class="hint" id="note"></p>
+</div>
+</section>
+<aside class="side">
+<div class="card"><h2>メンバー</h2><div id="mem"></div><div class="r" style="display:flex;gap:8px;margin-top:8px"><button id="addm">メンバーを追加</button></div>
+<p class="hint">「時間」は1週間に家事へ使える目安の分数です。曜日に印をつけた日は当番を入れません。</p></div>
+<div class="card"><h2>家事</h2><div id="ch"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="addc">家事を追加</button>
+<select id="preset" aria-label="例を読みこむ"><option value="">例を読みこむ</option><option value="duo">二人暮らし</option><option value="fam">家族4人</option><option value="share">シェアハウス3人</option></select></div>
+<p class="hint">回数は「毎日」か、曜日を選んで決めます。例の名前と時間は見本です。</p></div>
+</aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DN=['月','火','水','木','金','土','日'];
+const COL=['#ffb4a2','#ffd166','#a0d8ef','#c3b1e1','#b7e4a8','#ffc4dd'];
+const PRE={
+ duo:{m:[{n:'ゆう',h:300,off:[2]},{n:'りん',h:240,off:[4]}],c:[{n:'夕食づくり',min:40,d:'all'},{n:'皿洗い',min:15,d:'all'},{n:'洗濯',min:20,d:[0,2,4,6]},{n:'風呂そうじ',min:15,d:[1,4]},{n:'掃除機',min:20,d:[2,5]},{n:'ゴミ出し',min:5,d:[0,3,4]},{n:'買い出し',min:45,d:[5]}]},
+ fam:{m:[{n:'母',h:300,off:[]},{n:'父',h:240,off:[1,2]},{n:'はると',h:90,off:[2,4]},{n:'さき',h:90,off:[0]}],c:[{n:'夕食づくり',min:45,d:'all'},{n:'皿洗い',min:15,d:'all'},{n:'洗濯たたみ',min:15,d:'all'},{n:'風呂そうじ',min:15,d:'all'},{n:'掃除機',min:20,d:[2,5]},{n:'ゴミ出し',min:5,d:[0,3]},{n:'玄関はき',min:5,d:[1,4,6]},{n:'買い出し',min:45,d:[5]}]},
+ share:{m:[{n:'けい',h:150,off:[5]},{n:'みお',h:150,off:[]},{n:'そら',h:150,off:[0,1]}],c:[{n:'キッチン片づけ',min:15,d:'all'},{n:'共用トイレ',min:10,d:[0,3,6]},{n:'風呂そうじ',min:15,d:[1,4]},{n:'掃除機',min:20,d:[2,6]},{n:'ゴミ出し',min:5,d:[0,2,4]},{n:'日用品の補充',min:20,d:[5]}]}};
+function blank(){return JSON.parse(JSON.stringify(PRE.fam))}
+let S;try{S=JSON.parse(localStorage.getItem('kajiwari')||'null')}catch(e){}
+if(!S||!S.m)S=Object.assign(blank(),{week:0,plan:{},hist:[]});
+S.hist=S.hist||[];S.plan=S.plan||{};
+const save=()=>{try{localStorage.setItem('kajiwari',JSON.stringify({m:S.m,c:S.c,week:S.week,plan:S.plan}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function monday(off){const d=new Date();d.setHours(0,0,0,0);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k+off*7);return d}
+function slots(){const out=[];S.c.forEach((c,ci)=>{const ds=c.d==='all'?[0,1,2,3,4,5,6]:c.d;ds.forEach(d=>out.push({ci,d}))});return out}
+// assignment: greedy by biggest task first, minimize projected load ratio, rotate same chore, respect off days
+function assign(seed){const L=S.m.map(()=>0),cap=S.m.map(m=>Math.max(10,+m.h||0)),last={},cnt=S.m.map(()=>({}));
+  const sl=slots().sort((a,b)=>S.c[b.ci].min-S.c[a.ci].min||a.d-b.d);const res={};let r=seed||1;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+  const dayLoad=Array.from({length:7},()=>S.m.map(()=>0));
+  for(const s of sl){const c=S.c[s.ci];let best=-1,bs=1e9;
+    S.m.forEach((m,i)=>{if((m.off||[]).includes(s.d))return;const ratio=(L[i]+c.min)/cap[i];const rep=(cnt[i][s.ci]||0)*.08;const crowd=dayLoad[s.d][i]/cap[i]*1.5;const sc=ratio+rep+crowd+rnd()*.02;if(sc<bs){bs=sc;best=i}});
+    res[`${s.ci}-${s.d}`]=best;if(best>=0){L[best]+=c.min;dayLoad[s.d][best]+=c.min;cnt[best][s.ci]=(cnt[best][s.ci]||0)+1}}
+  return res}
+function key(){return String(S.week)}
+function plan(){let p=S.plan[key()];const valid=p&&slots().every(s=>(`${s.ci}-${s.d}` in p));if(!valid){p=assign(7+S.week*131);S.plan[key()]=p}return p}
+function loads(p){const L=S.m.map(()=>0);for(const s of slots()){const i=p[`${s.ci}-${s.d}`];if(i>=0&&S.m[i])L[i]+=S.c[s.ci].min}return L}
+function push(){S.hist.push(JSON.stringify({m:S.m,c:S.c,plan:S.plan}));if(S.hist.length>40)S.hist.shift()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function drawBoard(){const p=plan(),mon=monday(S.week),today=new Date();today.setHours(0,0,0,0);
+  $('wk').textContent=S.week===0?'今週の当番':S.week===1?'来週の当番':S.week===-1?'先週の当番':`${mon.getMonth()+1}月${mon.getDate()}日からの週`;
+  $('grid').innerHTML=DN.map((dn,d)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+d);const items=slots().filter(s=>s.d===d).map(s=>{const c=S.c[s.ci],i=p[`${s.ci}-${s.d}`],m=S.m[i];
+      const bad=!m||(m.off||[]).includes(d);return`<button class="mag${bad?' bad':''}" data-k="${s.ci}-${s.d}" style="background:${m?COL[i%COL.length]:'#ddd'}" aria-label="${esc(c.name||c.n)} ${m?esc(m.n):'未定'}。押すと担当を入れかえ"><b>${esc(c.n)}</b><small>${m?esc(m.n):'担当なし'}・${c.min}分</small></button>`}).join('');
+    return`<div class="day${+dt===+today?' today':''}"><h3>${dn}<span>${dt.getMonth()+1}/${dt.getDate()}</span></h3>${items||'<small style="color:var(--sub)">当番なし</small>'}</div>`}).join('');
+  const L=loads(p),tot=L.reduce((a,b)=>a+b,0),capT=S.m.reduce((a,m)=>a+Math.max(10,+m.h||0),0),mx=Math.max(...L,...S.m.map(m=>+m.h||0),1);
+  $('load').innerHTML=S.m.map((m,i)=>{const fair=tot*Math.max(10,+m.h||0)/capT;return`<div class="lr"><span><span class="dot" style="display:inline-block;vertical-align:-4px;background:${COL[i%COL.length]}"></span> ${esc(m.n)}</span><div class="lt"><i style="width:${L[i]/mx*100}%;background:${COL[i%COL.length]}"></i><u style="left:${fair/mx*100}%"></u></div><span>${L[i]}分 / ${m.h}分</span></div>`}).join('');
+  const over=S.m.map((m,i)=>L[i]-(+m.h||0)).map((v,i)=>v>0?`${S.m[i].n}が${v}分オーバー`:'').filter(Boolean);
+  $('note').textContent=`1週間の家事は合計${tot}分（1日平均${Math.round(tot/7)}分）。棒の縦線は、使える時間の比で分けた場合の目安です。`+(over.length?` ${over.join('、')}しています。家事を減らすか時間を見直しましょう。`:'');
+}
+function drawForms(){
+  $('mem').innerHTML=S.m.map((m,i)=>`<div class="it"><div class="r"><span class="dot" style="background:${COL[i%COL.length]}"></span><input type="text" id="mn${i}" value="${esc(m.n)}" aria-label="名前"><input type="number" id="mh${i}" value="${m.h}" min="0" step="10" aria-label="1週間に使える分数"><span>分</span><button class="x" data-dm="${i}" aria-label="${esc(m.n)}を削除">×</button></div>
+   <div class="days" role="group" aria-label="都合の悪い曜日">${DN.map((d,j)=>`<label><input type="checkbox" id="mo${i}_${j}" ${(m.off||[]).includes(j)?'checked':''}><span>${d}</span></label>`).join('')}</div></div>`).join('');
+  $('ch').innerHTML=S.c.map((c,i)=>`<div class="it"><div class="r"><input type="text" id="cn${i}" value="${esc(c.n)}" aria-label="家事の名前"><input type="number" id="cm${i}" value="${c.min}" min="1" step="5" aria-label="かかる分数"><span>分</span><button class="x" data-dc="${i}" aria-label="${esc(c.n)}を削除">×</button></div>
+   <div class="days" role="group" aria-label="行う曜日"><label style="width:auto;padding:0 10px"><input type="checkbox" id="ca${i}" ${c.d==='all'?'checked':''}><span>毎日</span></label>${DN.map((d,j)=>`<label><input type="checkbox" id="cd${i}_${j}" ${c.d==='all'||c.d.includes(j)?'checked':''}><span>${d}</span></label>`).join('')}</div></div>`).join('')}
+function all(){drawForms();drawBoard();save()}
+// events
+document.addEventListener('change',e=>{const id=e.target.id;let m;
+  if(m=id.match(/^mo(\d+)_(\d+)$/)){push();const o=S.m[+m[1]].off||(S.m[+m[1]].off=[]);const d=+m[2];e.target.checked?o.push(d):o.splice(o.indexOf(d),1);delete S.plan[key()];all()}
+  else if(m=id.match(/^ca(\d+)$/)){push();S.c[+m[1]].d=e.target.checked?'all':[];delete S.plan[key()];all()}
+  else if(m=id.match(/^cd(\d+)_(\d+)$/)){push();const c=S.c[+m[1]];let ds=c.d==='all'?[0,1,2,3,4,5,6]:c.d.slice();const d=+m[2];e.target.checked?ds.push(d):ds=ds.filter(x=>x!==d);ds=[...new Set(ds)].sort();c.d=ds.length===7?'all':ds;delete S.plan[key()];all()}
+  else if(m=id.match(/^(mn|mh|cn|cm)(\d+)$/)){push();const i=+m[2],v=e.target.value;if(m[1]=='mn')S.m[i].n=v||'名前';if(m[1]=='mh')S.m[i].h=Math.max(0,+v||0);if(m[1]=='cn')S.c[i].n=v||'家事';if(m[1]=='cm'){S.c[i].min=Math.max(1,+v||1);delete S.plan[key()]}if(m[1]=='mh')delete S.plan[key()];all()}
+  else if(id=='preset'&&e.target.value){push();const p=JSON.parse(JSON.stringify(PRE[e.target.value]));S.m=p.m;S.c=p.c;S.plan={};e.target.value='';all();toast('例を読みこみました')}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){push();const p=plan(),k=b.dataset.k,d=+k.split('-')[1];let i=p[k],n=S.m.length;for(let t=0;t<n;t++){i=(i+1)%n;if(!(S.m[i].off||[]).includes(d))break}p[k]=i;save();drawBoard();toast(`${S.m[i].n}さんの担当にしました`);return}
+  if(b.dataset.dm!==undefined){if(S.m.length<=1)return toast('メンバーは1人以上必要です');push();S.m.splice(+b.dataset.dm,1);S.plan={};all();return}
+  if(b.dataset.dc!==undefined){push();S.c.splice(+b.dataset.dc,1);S.plan={};all();return}
+  switch(b.id){
+   case'redo':push();S.plan[key()]=assign(Date.now()%100000+3);save();drawBoard();toast('わりふり直しました');break;
+   case'undo':{const h=S.hist.pop();if(!h)return toast('戻せる操作がありません');const o=JSON.parse(h);S.m=o.m;S.c=o.c;S.plan=o.plan;all();toast('ひとつ戻しました');break}
+   case'prev':S.week--;all();break;case'next':S.week++;all();break;
+   case'addm':if(S.m.length>=6)return toast('メンバーは6人までです');push();S.m.push({n:`メンバー${S.m.length+1}`,h:120,off:[]});S.plan={};all();break;
+   case'addc':push();S.c.push({n:'新しい家事',min:10,d:[5]});delete S.plan[key()];all();break;
+   case'copy':{const p=plan(),mon=monday(S.week);const lines=[`${$('wk').textContent}（${mon.getMonth()+1}/${mon.getDate()}〜）`];
+     DN.forEach((dn,d)=>{const it=slots().filter(s=>s.d===d).map(s=>`${S.c[s.ci].n}=${S.m[p[`${s.ci}-${s.d}`]]?.n||'未定'}`);lines.push(`${dn}：${it.join('、')||'なし'}`)});
+     const L=loads(p);lines.push('合計：'+S.m.map((m,i)=>`${m.n} ${L[i]}分`).join('／'));
+     navigator.clipboard?.writeText(lines.join('\n')).then(()=>toast('当番表をコピーしました'),()=>toast('コピーできませんでした'));break}}});
+addEventListener('claude:export',e=>{const p=plan();e.detail.setRows('#grid',slots().map(s=>({曜日:DN[s.d],家事:S.c[s.ci].n,担当:S.m[p[`${s.ci}-${s.d}`]]?.n||'未定',分:S.c[s.ci].min})))});
+window.kaji={get S(){return S},assign,loads,plan,slots};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({m:S.m,c:S.c,week:S.week,plan:S.plan}));
+const boot=d=>{if(d&&d.m)Object.assign(S,d);all()};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>

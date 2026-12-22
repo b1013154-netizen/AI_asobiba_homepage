@@ -1,0 +1,333 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜更けのネオン管工房</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: workshop canvas on top, a brass-and-enamel control console below; one dark look on purpose (a night workshop). */
+:root{
+  --bg:#141012; --wall:#1f181a; --panel:#221b1d; --panel2:#2b2225; --line:#4a3a3c;
+  --fg:#efe4d6; --mute:#a8978a; --brass:#c99a52; --brass2:#8a6630;
+  --neon:#ff5a36; --argon:#5fa8ff; --ok:#7fd49a; --warn:#f2c14e; --bad:#ff6b6b;
+  --f-disp:'Zen Antique Soft','Hiragino Mincho ProN',serif;
+  --f-body:'Zen Kaku Gothic New','Hiragino Sans',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;box-sizing:border-box;border-radius:999px;border:1px solid var(--brass2);background:linear-gradient(180deg,#2d2426,#1c1617);color:var(--brass);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover,.home:focus-visible{border-color:var(--brass);color:#f0c98a;outline:none;box-shadow:0 0 0 3px rgba(201,154,82,.25)}
+.home svg{width:18px;height:18px}
+h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(22px,4.4vw,34px);margin:0;letter-spacing:.06em;flex:1;min-width:0;text-wrap:balance;color:#ffd9c8;text-shadow:0 0 6px rgba(255,90,54,.8),0 0 22px rgba(255,90,54,.45)}
+.snd{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;cursor:pointer}
+.snd[aria-pressed="true"]{border-color:var(--brass);color:#f0c98a}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid #2e2427;background:#0d0a0b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+canvas#cv{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.status{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:center;pointer-events:none}
+.status span{background:rgba(14,10,11,.78);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;max-width:100%;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{font:inherit;font-size:13px;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer;min-height:44px}
+.steps button b{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--brass2)}
+.steps button[aria-current="step"]{border-color:var(--brass);color:var(--fg);background:var(--panel2)}
+.steps button.done{color:var(--ok)}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.console{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media (max-width:720px){.console{grid-template-columns:1fr}.steps button{font-size:12px}}
+@media (max-width:560px){h1{order:3;flex-basis:100%}.status span{font-size:12px;padding:4px 10px}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2{font-family:var(--f-disp);font-weight:400;font-size:19px;margin:0 0 4px;letter-spacing:.05em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid #5a4644;background:linear-gradient(180deg,#3a2e2f,#2a2122);color:var(--fg);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn:hover{border-color:var(--brass)}
+.btn:focus-visible,.steps button:focus-visible,.snd:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.btn.hot{background:linear-gradient(180deg,#7a3b1e,#4e2414);border-color:#d8743a}
+.btn.on{background:linear-gradient(180deg,#2f5a3c,#1f3a28);border-color:var(--ok)}
+.btn.primary{border-color:var(--brass);color:#f6d7a0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=range]{font:inherit}
+select{min-height:44px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;min-height:46px;padding:8px 14px;border:0;background:var(--panel);color:var(--mute);cursor:pointer}
+.seg button[aria-pressed="true"]{color:#fff;background:#3a2e2f}
+.seg button.ne[aria-pressed="true"]{color:#ffd0c2;box-shadow:inset 0 -3px 0 var(--neon)}
+.seg button.ar[aria-pressed="true"]{color:#cfe3ff;box-shadow:inset 0 -3px 0 var(--argon)}
+.range{display:flex;align-items:center;gap:10px;width:100%}
+.range input{flex:1;accent-color:var(--brass);min-height:40px}
+.range output{font-family:var(--f-mono);font-size:15px;min-width:5.5ch;text-align:right}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{background:#191314;border:1px solid #352a2b;border-radius:10px;padding:8px 10px;min-width:0}
+.g .k{font-size:12px;color:var(--mute);letter-spacing:.05em}
+.g .v{font-family:var(--f-mono);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.g .bar{height:6px;border-radius:3px;background:#2a2122;margin-top:6px;position:relative;overflow:hidden}
+.g .bar i{position:absolute;inset:0 auto 0 0;background:var(--brass);border-radius:3px}
+.g .bar u{position:absolute;top:0;bottom:0;background:rgba(127,212,154,.35)}
+.g .s{font-size:12px;margin-top:3px}
+.s.ok{color:var(--ok)}.s.warn{color:var(--warn)}.s.bad{color:var(--bad)}
+.log{font-size:13px;color:var(--mute);margin:8px 0 0;padding-left:1.1em}
+.log li{margin:2px 0}
+.note{font-size:12px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+<header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>夜更けのネオン管工房</h1>
+  <button class="snd" id="snd" aria-pressed="false">音 オフ</button>
+</header>
+<div class="stage"><canvas id="cv" width="1000" height="620" aria-label="ネオン管の作業台"></canvas><div class="status"><span id="status">管をバーナーで炙って、柔らかくなったら曲げます</span></div></div>
+<nav class="steps" aria-label="工程">
+  <button id="st0" aria-current="step"><b>01</b>曲げ</button>
+  <button id="st1" disabled><b>02</b>排気・焼き出し</button>
+  <button id="st2" disabled><b>03</b>ガス封入</button>
+  <button id="st3" disabled><b>04</b>点灯</button>
+</nav>
+<div class="console">
+  <section class="card" id="pane"></section>
+  <section class="card"><h2>計器</h2><div class="gauges" id="gauges"></div><ul class="log" id="log"></ul></section>
+</div>
+<p class="note">ガラスは約560〜720℃で曲げどき。冷たいと割れ、熱すぎるとつぶれます。曲げるあいだは息を吹き込んで管の太さを保ちます。ネオンは赤橙、アルゴン（水銀入り）は青に光ります。</p>
+</div>
+<script>
+(()=>{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');
+const LW=1000,LH=620;
+function fit(){const r=Math.min(2,window.devicePixelRatio||1);cv.width=LW*r;cv.height=LH*r;X.setTransform(r,0,0,r,0,0)}fit();
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function hash(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+// ---------- periodic value noise (seamless)
+function pnoise(w,h,cells,seed){const g=[];for(let j=0;j<cells;j++){g[j]=[];for(let i=0;i<cells;i++)g[j][i]=hash(i*31+j*17+seed)}
+  const s=t=>t*t*(3-2*t);return (x,y)=>{const fx=x/w*cells,fy=y/h*cells;const i0=Math.floor(fx)%cells,j0=Math.floor(fy)%cells,i1=(i0+1)%cells,j1=(j0+1)%cells;const u=s(fx-Math.floor(fx)),v=s(fy-Math.floor(fy));
+  return lerp(lerp(g[j0][i0],g[j0][i1],u),lerp(g[j1][i0],g[j1][i1],u),v)}}
+function fbm(w,h,seed,oct=5){const ns=[];for(let o=0;o<oct;o++)ns.push(pnoise(w,h,4<<o,seed+o*13));return (x,y)=>{let v=0,a=.5,n=0;for(const f of ns){v+=a*f(x,y);n+=a;a*=.5}return v/n}}
+// ---------- textures
+function mkBrick(){const c=document.createElement('canvas');c.width=LW;c.height=430;const g=c.getContext('2d');const id=g.createImageData(c.width,c.height);const nz=fbm(c.width,c.height,5,6);const bh=34,bw=92;
+  for(let y=0;y<c.height;y++){const row=Math.floor(y/bh);const off=row%2?bw/2:0;for(let x=0;x<c.width;x++){const col=Math.floor((x+off)/bw);const bx=(x+off)%bw,by=y%bh;const mortar=bx<4||by<4;
+    const n=nz(x,y);const tone=hash(row*91+col*7);let r,gg,b;
+    if(mortar){const m=70+n*40;r=m;gg=m*.93;b=m*.88}else{const base=90+tone*50;const ed=Math.min(bx-4,bw-bx,by-4,bh-by);const bev=ed<4?(4-ed)*-6:0;r=base+n*60+bev;gg=(base*.48)+n*28+bev*.6;b=(base*.38)+n*22+bev*.5;
+      if(hash(x*3+y*7)>.985){r*=.7;gg*=.7;b*=.7}}
+    const i=(y*c.width+x)*4;id.data[i]=r;id.data[i+1]=gg;id.data[i+2]=b;id.data[i+3]=255}}
+  g.putImageData(id,0,0);const v=g.createLinearGradient(0,0,0,c.height);v.addColorStop(0,'rgba(0,0,0,.55)');v.addColorStop(1,'rgba(0,0,0,.15)');g.fillStyle=v;g.fillRect(0,0,c.width,c.height);return c}
+function mkWood(){const c=document.createElement('canvas');c.width=LW;c.height=190;const g=c.getContext('2d');const id=g.createImageData(c.width,c.height);const nz=fbm(c.width,c.height,9,5);
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const n=nz(x,y);const grain=Math.sin((y*.55+n*28+Math.sin(x*.004)*6))*.5+.5;const knot=Math.exp(-(((x-720)/60)**2+((y-80)/22)**2));
+    const k=.55+grain*.3+n*.25-knot*.3;const i=(y*c.width+x)*4;id.data[i]=118*k;id.data[i+1]=74*k;id.data[i+2]=44*k;id.data[i+3]=255}
+  g.putImageData(id,0,0);const v=g.createLinearGradient(0,0,0,c.height);v.addColorStop(0,'rgba(255,220,180,.12)');v.addColorStop(.08,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,c.width,c.height);return c}
+const BRICK=mkBrick(),WOOD=mkWood();
+// ---------- designs (logical coords, centered at 0,0)
+function crescent(){const p=[];for(let i=0;i<=5;i++){const a=-1.95+i*(3.9/5);p.push([30-Math.cos(a)*150,Math.sin(a)*150])}for(let i=0;i<4;i++){const a=1.15-i*(2.3/3);p.push([110-Math.cos(a)*141,Math.sin(a)*141])}return p}
+const DESIGNS={moon:{name:'三日月',pts:crescent()},wave:{name:'さざ波',pts:[[-230,30],[-150,-60],[-70,40],[10,-60],[90,40],[170,-60],[240,20]]},
+  star:{name:'一番星',pts:(()=>{const p=[];for(let i=0;i<=9;i++){const a=-Math.PI/2+i*Math.PI/5;const r=i%2?62:150;p.push([Math.cos(a)*r,Math.sin(a)*r+10])}return p})()}};
+// ---------- state
+const S={stage:0,maxStage:0,design:'moon',k:1,T:25,heating:false,blowing:false,bend:-1,kink:0,bulge:0,sag:0,bends:[],broken:'',
+  P:760,pump:false,bomb:false,Tb:25,I:100,gas:'neon',fill:false,V:0,lit:false,Te:25,black:0,flick:0,tapT:-9,sealed:false,t:0,offX:0,offY:0,msg:''};
+const B={x:500,y:500};
+function pts(){return DESIGNS[S.design].pts}
+function tubeLen(){const p=pts();let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function turnAngle(p,k){const a1=Math.atan2(p[k][1]-p[k-1][1],p[k][0]-p[k-1][0]),a2=Math.atan2(p[k+1][1]-p[k][1],p[k+1][0]-p[k][0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+// current tube shape: vertices 0..k fixed (k = next bend index), rest straight, rotated by progress
+function shape(){const p=pts();if(S.stage>0||S.k>=p.length-1&&S.bend<0)return p.map(q=>q.slice());
+  const out=p.slice(0,S.k+1).map(q=>q.slice());const k=S.k;let rem=0;for(let i=k+1;i<p.length;i++)rem+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+  const a1=Math.atan2(p[k][1]-p[k-1][1],p[k][0]-p[k-1][0]);const prog=S.bend>=0?S.bend:0;const a=a1+turnAngle(p,k)*prog;
+  if(prog>0&&k+1<p.length){const segL=Math.hypot(p[k+1][0]-p[k][0],p[k+1][1]-p[k][1]);const n=6;for(let i=1;i<=n;i++){} out.push([p[k][0]+Math.cos(a)*rem,p[k][1]+Math.sin(a)*rem])}
+  else out.push([p[k][0]+Math.cos(a1)*rem,p[k][1]+Math.sin(a1)*rem]);return out}
+function quality(){if(!S.bends.length)return 1;return S.bends.reduce((a,b)=>a+b.q,0)/S.bends.length}
+function minQ(){return S.bends.reduce((a,b)=>Math.min(a,b.q),1)}
+function strikeV(){const L=tubeLen()/600;const p=Math.max(S.P,.2);return (1.0+0.32*p*L+2.6/p+0.03*S.I)*(S.gas==='argon'?.82:1)}
+function current(){if(!S.lit)return 0;const vs=strikeV();return cl(5+(S.V-vs)*7.5,1,70)}
+function bright(){const i=current();let b=Math.min(1.25,i/24);b*=(.55+.45*quality());if(S.P<4)b*=.55+.1*S.P;if(S.P>16)b*=Math.max(.35,1-(S.P-16)*.06);b*=1-S.black*.6;return b}
+function lifeH(){if(!S.sealed)return 0;const i=current();let h=40000*(1-S.I/100)**3;if(S.P<5)h*=.35+.13*S.P;if(i>30)h*=Math.max(.05,1-(i-30)/40);h*=1-S.black;h*=.4+.6*minQ();return Math.round(h/100)*100}
+// ---------- log
+const logEl=document.getElementById('log');function log(t){const li=document.createElement('li');li.textContent=t;logEl.prepend(li);while(logEl.children.length>4)logEl.lastChild.remove()}
+function status(t){S.msg=t;document.getElementById('status').textContent=t}
+// ---------- simulation step
+function step(dt){S.t+=dt;
+  if(S.stage===0&&!S.broken){
+    const target=S.heating?1120:25,rate=S.heating?.4:.12;S.T+=(target-S.T)*(1-Math.exp(-rate*dt));
+    if(S.T>760)S.sag+=(S.T-760)/110*dt;
+    if(S.sag>1.25){breakTube('熱しすぎて管がつぶれました。新しい管で');return}
+    if(S.bend>=0){S.bend+=dt/0.9;
+      if(S.T<480){breakTube('冷たいまま曲げて、ガラスにひびが入りました');return}
+      if(S.T<560&&Math.random()<(560-S.T)/80*1.6*dt){breakTube('硬いまま曲げて、ガラスにひびが入りました');return}
+      if(S.blowing){if(S.T>730)S.bulge+=dt*1.4;S.kink=Math.max(0,S.kink-dt*.2)}else S.kink=Math.min(1,S.kink+dt*1.15);
+      if(S.bend>=1){const q=cl(1-.55*S.kink-.4*Math.min(1,S.sag)-.35*Math.min(1,S.bulge),0,1);S.bends.push({q,kink:S.kink,bulge:S.bulge});
+        log(`${S.bends.length}か所目：${q>.8?'きれいな曲がり':q>.5?'少しゆがんだ曲がり':'つぶれ気味の曲がり'}（${Math.round(q*100)}点）`);sfx('clink');
+        S.bend=-1;S.kink=0;S.bulge=0;S.sag=0;S.k++;S.T=25;
+        if(S.k>=pts().length-1){S.maxStage=Math.max(S.maxStage,1);steps();buildPane();status('曲げ終わり。電極を付けて排気台へ');log('すべて曲げ終わりました');}
+        else status(`次の曲げどころをバーナーへ（残り${pts().length-1-S.k}か所）`)}}
+  }
+  if(S.stage===1){
+    if(S.bomb&&S.P<25){S.Tb+=(660-S.Tb)*(1-Math.exp(-.33*dt))}else S.Tb+=(25-S.Tb)*(1-Math.exp(-.16*dt));
+    if(S.bomb&&S.P>=25&&Math.random()<dt*2)status('気圧が高くて放電しません。先にポンプで引きます');
+    const og=S.I*Math.pow(Math.max(0,(S.Tb-120)/220),1.5)*.38;S.I=Math.max(0,S.I-og*dt);S.P+=og*dt*.5;
+    if(S.pump)S.P=Math.max(.002,S.P*Math.exp(-1.1*dt));
+    if(S.Tb>455){breakTube('焼きすぎてガラスが軟らかくなり、穴が開きました');S.bomb=false;S.Tb=300;return}
+  }
+  if(S.stage===2&&S.fill){S.P+=2.6*dt}
+  if(S.stage===3){const vs=strikeV();if(!S.lit&&S.V>=vs){S.lit=true;sfx('strike');log(`${S.V.toFixed(1)}kVで点灯しました`)}if(S.lit&&S.V<vs*.78){S.lit=false;log('電圧が足りず消えました')}
+    const i=current();S.Te+=((25+i*i*.55)-S.Te)*(1-Math.exp(-.5*dt));if(i>30)S.black=Math.min(.9,S.black+(i-30)*.0009*dt);
+    S.flick=S.lit?(S.I>12?(S.I-12)/60:0)+(S.P<3?.25:0):0}
+  hum();
+}
+function breakTube(m){S.broken=m;S.heating=false;S.bend=-1;status(m+'。「新しい管」でやり直せます');log(m);sfx('crack');render()}
+// ---------- render
+function blackbody(T){const k=cl((T-400)/700,0,1);return [255,lerp(60,220,k),lerp(10,140,k*k),cl((T-380)/300,0,1)]}
+function gasColor(){if(S.gas==='argon')return [95,170,255];return [255,72,38]}
+function draw(){const t=S.t;X.clearRect(0,0,LW,LH);
+  X.drawImage(BRICK,0,0);X.drawImage(WOOD,0,430);
+  // bench edge
+  X.fillStyle='rgba(255,210,160,.18)';X.fillRect(0,430,LW,3);X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,433,LW,10);
+  const lit=S.stage===3&&S.lit;const br=lit?bright():0;const gc=gasColor();
+  // lamp ambient
+  const amb=X.createRadialGradient(200,-40,10,200,-40,700);amb.addColorStop(0,'rgba(255,190,120,.22)');amb.addColorStop(1,'rgba(255,190,120,0)');X.fillStyle=amb;X.fillRect(0,0,LW,LH);
+  // darken when lit stage to let neon dominate
+  if(S.stage===3){X.fillStyle=`rgba(5,3,6,${.35+.2*br})`;X.fillRect(0,0,LW,LH)}
+  // transformer box (stage 3) & manifold (stage1)
+  const center=S.stage===0?null:{x:500,y:S.stage===3?225:250};
+  let p=shape();let ox,oy;
+  if(S.stage===0){const anchor=S.broken?p[Math.min(S.k,p.length-1)]:p[S.k];const tx=B.x-anchor[0],ty=B.y-18-anchor[1];S.offX=lerp(S.offX||tx,tx,.12);S.offY=lerp(S.offY||ty,ty,.12);ox=S.offX;oy=S.offY}
+  else{ox=center.x;oy=center.y}
+  const P=p.map(q=>[q[0]+ox,q[1]+oy]);
+  // wall light spill
+  if(lit){X.save();X.globalCompositeOperation='screen';for(const q of P){const g=X.createRadialGradient(q[0],q[1],0,q[0],q[1],260);g.addColorStop(0,`rgba(${gc},${.22*br})`);g.addColorStop(1,`rgba(${gc},0)`);X.fillStyle=g;X.fillRect(q[0]-260,q[1]-260,520,520)}X.restore();
+    // bench reflection
+    X.save();X.globalCompositeOperation='screen';const g=X.createLinearGradient(0,433,0,560);g.addColorStop(0,`rgba(${gc},${.35*br})`);g.addColorStop(1,`rgba(${gc},0)`);X.fillStyle=g;X.fillRect(260,433,480,130);X.restore()}
+  if(S.stage>=1){// mounting standoffs & wires
+    X.strokeStyle='#2b2b2b';X.lineWidth=3;const a=P[0],z=P[P.length-1];
+    X.beginPath();X.moveTo(a[0],a[1]);X.bezierCurveTo(a[0]-40,a[1]+120,820,300,880,330);X.moveTo(z[0],z[1]);X.bezierCurveTo(z[0]+40,z[1]+100,820,340,880,350);X.stroke();
+    // transformer
+    X.fillStyle='#2a2a2e';X.fillRect(850,300,110,90);X.fillStyle='#3c3c44';X.fillRect(850,300,110,10);X.fillStyle='#8a6630';X.font='700 11px JetBrains Mono, monospace';X.fillText('NST 15kV',860,330);
+    X.fillStyle=lit?'#ff8a5a':'#552';X.beginPath();X.arc(940,370,6,0,7);X.fill();
+    for(let i=0;i<P.length;i+=2){const q=P[i];X.fillStyle='#777';X.fillRect(q[0]-3,q[1]+10,6,14);X.fillStyle='#bbb';X.beginPath();X.arc(q[0],q[1]+24,6,0,7);X.fill()}}
+  if(S.stage===1){// pump manifold hose from first end
+    const a=P[0];X.strokeStyle='#4a4f55';X.lineWidth=12;X.lineCap='round';X.beginPath();X.moveTo(a[0],a[1]);X.bezierCurveTo(a[0]-20,a[1]+160,260,600,95,560);X.stroke();X.strokeStyle='#6b7178';X.lineWidth=4;X.stroke();
+    X.fillStyle='#3a3e44';X.fillRect(40,540,110,70);X.fillStyle=S.pump?'#7fd49a':'#544';X.beginPath();X.arc(130,556,6,0,7);X.fill();X.fillStyle='#aaa';X.font='700 11px JetBrains Mono, monospace';X.fillText('VACUUM',52,600);
+    if(S.pump){X.fillStyle='rgba(255,255,255,.06)';X.fillRect(40+Math.sin(t*30)*1,540,110,70)}}
+  // electrodes at ends
+  if(S.stage>=1||S.k>=1){for(const e of [P[0],P[P.length-1]]){X.save();X.translate(e[0],e[1]);const g=X.createLinearGradient(-10,0,10,0);g.addColorStop(0,'#555');g.addColorStop(.5,'#ddd');g.addColorStop(1,'#444');X.fillStyle=g;X.beginPath();X.arc(0,0,11,0,7);X.fill();X.restore()}}
+  // ---- tube
+  const path=()=>{X.beginPath();X.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];X.quadraticCurveTo(P[i][0],P[i][1],i<P.length-2?m[0]:P[i+1][0],i<P.length-2?m[1]:P[i+1][1])}if(P.length===2)X.lineTo(P[1][0],P[1][1])};
+  X.lineCap='round';X.lineJoin='round';
+  // shadow on wall
+  if(S.stage>=1){X.save();X.translate(10,16);path();X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=16;X.filter='blur(4px)';X.stroke();X.restore();X.filter='none'}
+  if(lit||(S.stage===1&&S.bomb&&S.P<25)){// glow layers
+    const col=lit?gc:[190,170,255];const fl=1-S.flick*(.5+.5*Math.sin(t*37)*Math.sin(t*11.3))-(t-S.tapT<.4?(.4-(t-S.tapT))*Math.abs(Math.sin(t*60)):0);
+    const bb=lit?br*fl:.5+.3*Math.sin(t*50);
+    X.save();X.globalCompositeOperation='lighter';
+    for(const [w,a,bl] of [[46,.10,18],[26,.22,8],[14,.55,2]]){path();X.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${a*bb})`;X.lineWidth=w;X.filter=`blur(${bl}px)`;X.stroke()}
+    X.filter='none';path();X.strokeStyle=`rgba(255,${lit&&S.gas==='neon'?200:235},${lit&&S.gas==='neon'?170:255},${.9*Math.min(1,bb)})`;X.lineWidth=5;X.stroke();
+    // kink dark spots
+    if(lit){S.bends.forEach((b,j)=>{if(b.q<.75){const q=P[j+1];X.globalCompositeOperation='source-over';X.fillStyle=`rgba(10,5,5,${(.75-b.q)*.9})`;X.beginPath();X.arc(q[0],q[1],9,0,7);X.fill();X.globalCompositeOperation='lighter'}})}
+    if(lit&&S.P<4){for(const e of [P[0],P[P.length-1]]){const g=X.createRadialGradient(e[0],e[1],0,e[0],e[1],40);g.addColorStop(0,`rgba(${col},.6)`);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(e[0]-40,e[1]-40,80,80)}}
+    X.restore()}
+  // glass body
+  path();X.strokeStyle=lit?'rgba(255,255,255,.06)':'rgba(190,220,232,.22)';X.lineWidth=16;X.stroke();
+  path();X.strokeStyle='rgba(20,30,34,.35)';X.lineWidth=16;X.globalCompositeOperation='source-over';X.setLineDash([]);X.save();X.lineWidth=16;X.strokeStyle='rgba(230,245,255,.10)';X.stroke();X.restore();
+  X.save();X.translate(-2.5,-4);path();X.strokeStyle=lit?'rgba(255,255,255,.25)':'rgba(255,255,255,.55)';X.lineWidth=2.2;X.stroke();X.restore();
+  X.save();X.translate(3,4);path();X.strokeStyle='rgba(0,0,0,.25)';X.lineWidth=2;X.stroke();X.restore();
+  if(S.black>0){for(const e of [P[0],P[P.length-1]]){X.fillStyle=`rgba(20,15,10,${S.black})`;X.beginPath();X.arc(e[0],e[1],14,0,7);X.fill()}}
+  // heat glow at bend spot (stage 0) or whole tube bombard (stage1)
+  if(S.stage===0){const bb2=blackbody(S.T);if(bb2[3]>0){X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(B.x,B.y-18,0,B.x,B.y-18,60);g.addColorStop(0,`rgba(${bb2[0]|0},${bb2[1]|0},${bb2[2]|0},${bb2[3]})`);g.addColorStop(1,'rgba(255,80,0,0)');X.fillStyle=g;X.fillRect(B.x-70,B.y-90,140,140);X.restore()}}
+  if(S.stage===1&&S.Tb>200){X.save();X.globalCompositeOperation='lighter';path();X.strokeStyle=`rgba(255,120,40,${cl((S.Tb-200)/400,0,.6)})`;X.lineWidth=20;X.filter='blur(6px)';X.stroke();X.restore();X.filter='none'}
+  // broken crack overlay
+  if(S.broken&&S.stage===0){X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=1.5;X.beginPath();const c=[B.x,B.y-18];for(let i=0;i<7;i++){const a=i*.9;X.moveTo(c[0],c[1]);X.lineTo(c[0]+Math.cos(a)*(20+hash(i)*25),c[1]+Math.sin(a)*(12+hash(i+3)*14))}X.stroke()}
+  // burner (stage 0)
+  if(S.stage===0){drawBurner(t)}
+  // vignette
+  const v=X.createRadialGradient(LW/2,LH/2,200,LW/2,LH/2,700);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=v;X.fillRect(0,0,LW,LH);
+}
+function drawBurner(t){const x=B.x,y=B.y+40;
+  // body
+  const g=X.createLinearGradient(x-90,0,x+90,0);g.addColorStop(0,'#3a3530');g.addColorStop(.45,'#9b8f80');g.addColorStop(.55,'#c8b9a4');g.addColorStop(1,'#2e2925');
+  X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.ellipse(x,y+58,120,12,0,0,7);X.fill();
+  X.fillStyle=g;X.fillRect(x-90,y,180,26);X.fillStyle='#2b2622';X.fillRect(x-14,y+26,28,30);X.fillStyle=g;X.fillRect(x-40,y+50,80,10);
+  X.fillStyle='#1b1816';for(let i=-80;i<=80;i+=10){X.beginPath();X.arc(x+i,y+2,2.4,0,7);X.fill()}
+  // gas hose
+  X.strokeStyle='#5a2a20';X.lineWidth=8;X.beginPath();X.moveTo(x+14,y+45);X.bezierCurveTo(x+140,y+60,x+220,y+20,x+300,y+80);X.stroke();
+  // flame
+  const on=S.heating;const h=on?62:16;X.save();X.globalCompositeOperation='lighter';
+  for(let i=-80;i<=80;i+=10){const fh=h*(.85+.3*Math.sin(t*23+i)*Math.sin(t*7.1+i*.3));
+    const fg=X.createLinearGradient(0,y,0,y-fh);fg.addColorStop(0,on?'rgba(120,170,255,.75)':'rgba(90,140,255,.45)');fg.addColorStop(.6,on?'rgba(70,110,255,.35)':'rgba(70,110,255,.2)');fg.addColorStop(1,'rgba(60,90,255,0)');
+    X.fillStyle=fg;X.beginPath();X.moveTo(x+i-5,y);X.quadraticCurveTo(x+i-4,y-fh*.6,x+i+Math.sin(t*9+i)*2,y-fh);X.quadraticCurveTo(x+i+4,y-fh*.6,x+i+5,y);X.fill()}
+  if(on){const og=X.createRadialGradient(x,y-40,0,x,y-40,140);og.addColorStop(0,'rgba(255,150,60,.18)');og.addColorStop(1,'rgba(255,150,60,0)');X.fillStyle=og;X.fillRect(x-150,y-180,300,220)}
+  X.restore()}
+// ---------- UI
+const pane=document.getElementById('pane'),gauges=document.getElementById('gauges');
+function holdBtn(el,key,on,off){const down=e=>{e.preventDefault();if(el.disabled)return;audioInit();S[key]=true;el.classList.add('hot');on&&on()};const up=()=>{if(!S[key])return;S[key]=false;el.classList.remove('hot');off&&off()};
+  el.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,up));
+  el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e)});el.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()})}
+function buildPane(){const s=S.stage;let h='';
+  if(s===0)h=`<h2>01 曲げ</h2><p>押しているあいだバーナーで炙ります。560〜720℃で「曲げる」。曲げているあいだは「吹く」を押して管の太さを保ちます。</p>
+   <div class="ctl" style="margin-bottom:10px"><label for="design" class="note">図案</label><select id="design">${Object.entries(DESIGNS).map(([k,d])=>`<option value="${k}" ${k===S.design?'selected':''}>${d.name}</option>`).join('')}</select></div>
+   <div class="ctl"><button class="btn" id="heat">炙る</button><button class="btn" id="blow">吹く</button><button class="btn primary" id="bendb">曲げる</button><button class="btn" id="newt">新しい管</button><button class="btn primary" id="toPump" ${S.k>=pts().length-1&&!S.broken?'':'disabled'}>排気台へ進む</button></div>`;
+  if(s===1)h=`<h2>02 排気・焼き出し</h2><p>ポンプで空気を抜き、「焼き出し」の放電で管を250〜400℃に熱して、ガラスと電極にしみこんだ不純物を追い出します。450℃を超えると穴が開きます。</p>
+   <div class="ctl"><button class="btn" id="pump" aria-pressed="false">ポンプ</button><button class="btn" id="bomb">焼き出し</button><button class="btn primary" id="tofill">ガス封入へ</button></div>`;
+  if(s===2)h=`<h2>03 ガス封入</h2><p>ガスを選び、バルブを押しているあいだ管に入れます。入れすぎたら少しだけ「抜く」。決まったら封じ切ります。</p>
+   <div class="ctl" style="margin-bottom:10px"><div class="seg" role="group" aria-label="ガス"><button class="ne" id="gNe" aria-pressed="${S.gas==='neon'}">ネオン（赤橙）</button><button class="ar" id="gAr" aria-pressed="${S.gas==='argon'}">アルゴン＋水銀（青）</button></div></div>
+   <div class="ctl"><button class="btn" id="fillb">バルブを開く</button><button class="btn" id="bleed">少し抜く</button><button class="btn primary" id="seal">封じ切って点灯へ</button></div>`;
+  if(s===3)h=`<h2>04 点灯</h2><p>変圧器の電圧を上げていくと、ある電圧で放電が始まります。流しすぎると電極が焼けて管の端が黒ずみ、寿命が縮みます。管をタップすると揺らせます。</p>
+   <div class="range"><label for="volt" class="note">電圧</label><input type="range" id="volt" min="0" max="15" step="0.1" value="${S.V}"><output id="vout">${S.V.toFixed(1)} kV</output></div>
+   <div class="ctl" style="margin-top:8px"><button class="btn" id="tap">管を指ではじく</button><button class="btn" id="again">最初から作る</button></div>`;
+  pane.innerHTML=h;wire()}
+function wire(){const $=id=>document.getElementById(id);
+  if(S.stage===0){$('design').onchange=e=>{if(S.bends.length){$('design').value=S.design;status('曲げ始めた管の図案は変えられません。「新しい管」で');return}S.design=e.target.value;S.k=1;S.offX=0;S.offY=0;status(`図案「${DESIGNS[S.design].name}」：曲げどころは${pts().length-2}か所`)};
+    holdBtn($('heat'),'heating',()=>sfx('burner'));holdBtn($('blow'),'blowing',()=>sfx('blow'));
+    $('bendb').onclick=()=>{audioInit();if(S.broken){status('割れた管は使えません。「新しい管」で');return}if(S.k>=pts().length-1){status('もう曲げるところはありません');return}if(S.bend>=0)return;S.bend=0;sfx('bend')};
+    $('newt').onclick=()=>{resetTube();buildPane();log('新しいガラス管を用意しました')};$('toPump').onclick=goPump}
+  if(S.stage===1){$('pump').onclick=e=>{audioInit();S.pump=!S.pump;e.currentTarget.classList.toggle('on',S.pump);e.currentTarget.setAttribute('aria-pressed',S.pump);sfx('pump');log(S.pump?'ポンプを回しました':'ポンプを止めました')};
+    holdBtn($('bomb'),'bomb',()=>sfx('zap'));
+    $('tofill').onclick=()=>{if(S.broken){status('穴の開いた管は使えません。工程01からやり直します');return}if(S.P>1){status('まだ空気が残っています（1 Torr 以下まで引きます）');return}if(S.Tb>200){status('管が熱いうちは封入できません。少し冷まします');return}
+      if(S.I>15)log(`不純物が${S.I.toFixed(0)}%残ったまま進みました`);S.pump=false;S.stage=2;S.maxStage=Math.max(S.maxStage,2);S.P=Math.max(S.P,.01);steps();buildPane();status('ガスを入れます')}}
+  if(S.stage===2){$('gNe').onclick=()=>{S.gas='neon';buildPane()};$('gAr').onclick=()=>{S.gas='argon';buildPane()};holdBtn($('fillb'),'fill',()=>sfx('hiss'));
+    $('bleed').onclick=()=>{S.P=Math.max(.05,S.P-1.5);sfx('hiss');log('ガスを少し抜きました')};
+    $('seal').onclick=()=>{if(S.P<.5){status('まだガスが入っていません');return}S.sealed=true;S.stage=3;S.maxStage=3;steps();buildPane();log(`${S.gas==='neon'?'ネオン':'アルゴン'}を${S.P.toFixed(1)} Torrで封じ切りました`);status('電圧を上げて点灯します')}}
+  if(S.stage===3){const v=$('volt');v.oninput=()=>{audioInit();S.V=+v.value;$('vout').textContent=S.V.toFixed(1)+' kV'};$('tap').onclick=()=>tap();$('again').onclick=()=>{fullReset();log('最初からやり直します')}}}
+function tap(){audioInit();S.tapT=S.t;sfx('tink')}
+cv.addEventListener('pointerdown',()=>{if(S.stage===3)tap()});
+function steps(){for(let i=0;i<4;i++){const b=document.getElementById('st'+i);b.disabled=i>S.maxStage||(i<S.stage&&i<2&&S.stage>=2);b.toggleAttribute('aria-current',false);if(i===S.stage)b.setAttribute('aria-current','step');b.classList.toggle('done',i<S.stage)}}
+function goPump(){if(S.stage===0&&S.k>=pts().length-1&&!S.broken){S.stage=1;S.maxStage=Math.max(S.maxStage,1);S.P=760;S.I=100;S.Tb=25;steps();buildPane();status('ポンプで空気を抜き、焼き出しで不純物を追い出します')}}
+for(let i=0;i<4;i++)document.getElementById('st'+i).onclick=()=>{if(i===1&&S.stage===0)goPump();else if(i===S.stage){}else if(i>S.stage)status('前の工程を終わらせてから進みます')};
+function resetTube(){Object.assign(S,{k:1,T:25,heating:false,blowing:false,bend:-1,kink:0,bulge:0,sag:0,bends:[],broken:'',offX:0,offY:0});if(S.stage===0){S.maxStage=0}steps();status('管をバーナーで炙って、柔らかくなったら曲げます')}
+function fullReset(){Object.assign(S,{stage:0,maxStage:0,P:760,pump:false,bomb:false,Tb:25,I:100,fill:false,V:0,lit:false,Te:25,black:0,flick:0,sealed:false});resetTube();buildPane()}
+function gauge(k,v,frac,zone,state,note){return `<div class="g"><div class="k">${k}</div><div class="v">${v}</div><div class="bar">${zone?`<u style="left:${zone[0]*100}%;width:${(zone[1]-zone[0])*100}%"></u>`:''}<i style="width:${cl(frac,0,1)*100}%"></i></div><div class="s ${state}">${note}</div></div>`}
+function lp(P){return cl((Math.log10(Math.max(P,.001))+3)/(Math.log10(760)+3),0,1)}
+let gT=0;function updGauges(){const s=S.stage;let h='';
+  if(s===0){const T=S.T;const st=S.broken?['bad','割れ']:T<480?['','冷たい']:T<560?['warn','まだ硬い']:T<=720?['ok','曲げどき']:T<=760?['warn','やわらかすぎ']:['bad','つぶれはじめ'];
+    h+=gauge('ガラス温度',`${Math.round(T)}℃`,T/1000,[.56,.72],st[0],st[1]);
+    h+=gauge('曲げ',`${S.bends.length} / ${pts().length-2}`,S.bends.length/(pts().length-2),null,'',S.bend>=0?(S.blowing?'息を吹き込み中':'吹かないとつぶれます'):'');
+    h+=gauge('仕上がり',`${Math.round(quality()*100)}点`,quality(),[.8,1],quality()>.8?'ok':quality()>.5?'warn':'bad',S.bends.length?'曲がりの平均':'まだ曲げていません');
+    h+=gauge('たるみ',`${Math.round(Math.min(1,S.sag)*100)}%`,S.sag/1.25,null,S.sag>.6?'bad':S.sag>.2?'warn':'ok',S.sag>.2?'熱しすぎ':'問題なし')}
+  if(s>=1){const P=S.P;h+=gauge('管内の気圧',P>=10?`${P.toFixed(0)} Torr`:P>=.1?`${P.toFixed(2)} Torr`:`${(P*1000).toFixed(1)} mTorr`,s===1?lp(P):P/25,s===1?[0,lp(1)]:(S.gas==='neon'?[8/25,13/25]:[6/25,11/25]),
+    s===1?(P<1?'ok':'warn'):(S.gas==='neon'?(P>=8&&P<=13?'ok':'warn'):(P>=6&&P<=11?'ok':'warn')),s===1?(P<1?'十分に引けた':'排気中'):(S.gas==='neon'?'ネオンの目安 8〜13 Torr':'アルゴンの目安 6〜11 Torr'));
+    h+=gauge('不純物',`${S.I.toFixed(0)}%`,S.I/100,[0,.08],S.I<8?'ok':S.I<20?'warn':'bad',S.I<8?'きれい':'焼き出しで追い出す')}
+  if(s===1)h+=gauge('管の温度',`${Math.round(S.Tb)}℃`,S.Tb/500,[.5,.8],S.Tb>420?'bad':S.Tb>=250?'ok':'',S.Tb>420?'穴が開きそう':S.Tb>=250?'不純物が出ている':'まだ低い'),h+=gauge('曲げの仕上がり',`${Math.round(quality()*100)}点`,quality(),[.8,1],quality()>.8?'ok':'warn','');
+  if(s===3){const i=current();const vs=strikeV();h=gauge('電圧 / 点灯電圧',`${S.V.toFixed(1)} / ${vs.toFixed(1)} kV`,S.V/15,[vs/15,Math.min(1,vs/15+.02)],S.lit?'ok':'',S.lit?'点灯中':'まだ放電しない')+
+    gauge('電流',`${i.toFixed(0)} mA`,i/60,[15/60,30/60],i>30?'bad':i>=15?'ok':'',i>30?'流しすぎ':i>=15?'ちょうどよい':'暗い')+
+    gauge('明るさ',`${Math.round(bright()*100)}%`,bright()/1.25,null,'',S.flick>.15?'ちらつく':'')+
+    gauge('推定寿命',`${lifeH().toLocaleString()} 時間`,lifeH()/40000,[.5,1],lifeH()>20000?'ok':lifeH()>8000?'warn':'bad',S.black>.05?'管の端が黒ずんだ':(S.I>12?'不純物で短命':''))}
+  gauges.innerHTML=h}
+// ---------- audio
+let AC=null,soundOn=false,master=null,humO=null,humG=null,hissG=null,noiseBuf=null;
+const sndBtn=document.getElementById('snd');sndBtn.onclick=()=>{soundOn=!soundOn;sndBtn.setAttribute('aria-pressed',soundOn);sndBtn.textContent=soundOn?'音 オン':'音 オフ';audioInit();if(master)master.gain.value=soundOn?.6:0};
+function audioInit(){if(AC||!soundOn)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  humO=AC.createOscillator();humO.type='sawtooth';humO.frequency.value=120;const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=900;humG=AC.createGain();humG.gain.value=0;humO.connect(lp2).connect(humG).connect(master);humO.start();
+  const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.6;hissG=AC.createGain();hissG.gain.value=0;n.connect(bp).connect(hissG).connect(master);n.start()}catch(e){AC=null}}
+function hum(){if(!AC)return;const t=AC.currentTime;const i=current();humG.gain.setTargetAtTime(S.stage===3&&S.lit?.02+i*.0012:0,t,.08);
+  const hz=S.heating?.09:S.fill?.05:(S.stage===1&&S.bomb&&S.P<25)?.06:(S.stage===1&&S.pump?.02:0);hissG.gain.setTargetAtTime(hz,t,.06)}
+function tone(f,d,type='sine',g=.2,f2){if(!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg).connect(master);o.start(t);o.stop(t+d)}
+function noise(d,f,g=.3,q=1){if(!AC)return;const t=AC.currentTime;const n=AC.createBufferSource();n.buffer=noiseBuf;const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(b).connect(gg).connect(master);n.start(t);n.stop(t+d)}
+function sfx(k){if(!AC)return;({clink:()=>{tone(2600,.4,'sine',.15);tone(3900,.25,'sine',.08)},crack:()=>{noise(.35,3500,.6,.8);tone(1800,.2,'square',.05,400)},bend:()=>noise(.6,600,.12,2),blow:()=>noise(.4,500,.1,1),burner:()=>noise(.2,1200,.15),
+  pump:()=>{for(let i=0;i<3;i++)setTimeout(()=>tone(70,.18,'square',.12),i*140)},zap:()=>tone(1400,.3,'sawtooth',.06,300),hiss:()=>noise(.3,2600,.12),strike:()=>{tone(60,.5,'sawtooth',.2,120);noise(.2,4000,.15)},tink:()=>{tone(3100,.5,'sine',.12);tone(4700,.3,'sine',.05)}})[k]?.()}
+// ---------- loop
+let last=performance.now();function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();gT+=dt;if(gT>.1){gT=0;updGauges()}requestAnimationFrame(frame)}
+function render(){draw();updGauges()}
+// test hooks
+window.neon={S,step,sim:(sec,fn)=>{for(let t=0;t<sec;t+=1/60){fn&&fn(t);step(1/60)}render();return {...S,current:current(),bright:bright(),life:lifeH(),strike:strikeV(),quality:quality()}},buildPane,steps,strikeV,current,bright,lifeH,pts,goPump,go:i=>{S.stage=i;S.maxStage=Math.max(S.maxStage,i);steps();buildPane()}};
+buildPane();steps();updGauges();requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

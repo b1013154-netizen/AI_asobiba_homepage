@@ -1,0 +1,247 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>風紋の砂丘</title>
+<meta name="claude:search" content="風で砂が運ばれて砂丘が育つようすを上空から見るシミュレーション。風の強さと向きを変え、砂をまく・草を植える・雨を降らせると、三日月型（バルハン）や横列、放物線型、星型の砂丘に姿を変えます。夕日の陰影と風紋が描かれた砂漠の航空写真のような画面です。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday toy, calm desert evening
+   IDEA an aerial survey plate of a desert, read like a field notebook
+   PICTURE live top-down dune field with low sun shadows, ripples and blowing sand
+   COLOUR night indigo ground, sand gold, wind cyan, warning coral
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT laptop: field left 2/3, instrument panel right; phone: field, readouts, controls */
+:root{color-scheme:dark;--bg:#160f2b;--panel:#211843;--edge:#3b2f6b;--ink:#f6ecd9;--mute:#c8b9a0;--sand:#f0b45a;--wind:#7fe3ee;--warn:#ff7a5c;--leaf:#9cc96b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 20% -10%,#2c1d55 0,transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:18px 36px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid var(--edge);background:#1d1539;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{border-color:var(--sand);color:var(--sand)}
+.home svg{width:20px;height:20px}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:0;font-size:15px;flex-basis:100%}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.fig{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--edge);aspect-ratio:5/3;background:#5a3a2a;touch-action:none;cursor:crosshair}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;left:12px;top:12px;background:rgba(18,12,36,.72);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;max-width:min(70%,360px);backdrop-filter:blur(3px)}
+.badge b{font:800 22px/1.2 "Shippori Mincho B1",serif;color:var(--sand);display:block}
+.badge span{font-size:13px;color:var(--ink)}
+.compass{position:absolute;right:12px;top:12px;width:86px;height:86px;border-radius:50%;background:rgba(18,12,36,.72);border:1px solid rgba(255,255,255,.2);touch-action:none;cursor:grab}
+.compass svg{width:100%;height:100%}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin-top:12px}
+.g{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 12px}
+.g small{display:block;color:var(--mute);font-size:13px}
+.g strong{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g i{display:block;height:5px;border-radius:3px;background:#120c26;margin-top:6px;overflow:hidden}
+.g i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--c,var(--sand));transition:width .3s}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;display:grid;gap:16px}
+.panel h2{font:700 18px/1.2 "Shippori Mincho B1",serif;margin:0 0 6px}
+label.r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;align-items:center}
+label.r output{font-variant-numeric:tabular-nums;color:var(--sand);font-weight:700}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--sand);height:28px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 14px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:#1a1336;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sand)}
+button[aria-pressed=true]{background:var(--sand);color:#2a1606;border-color:var(--sand)}
+button.rain[aria-pressed=true]{background:var(--wind);border-color:var(--wind)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.log{font-size:14px;margin:0;min-height:3em;color:var(--ink)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.compass{width:66px;height:66px}.badge b{font-size:18px}.badge{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.g i::after{transition:none}}
+</style>
+<div class="band">
+  <div class="top">
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+    <h1>風紋の砂丘</h1>
+    <p class="sub">風が砂粒を跳ね飛ばし、砂丘が少しずつ歩いていきます。上空から見下ろした砂漠を、風・砂・草・雨で育ててください。</p>
+  </div>
+  <div class="main">
+    <div>
+      <div class="fig" id="fig"><canvas id="cv"></canvas>
+        <div class="badge"><b id="kind">三日月型の砂丘</b><span id="kindTxt"></span></div>
+        <div class="compass" id="compass" title="ドラッグで風向きを変える"><svg viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="rgba(255,255,255,.25)"/><text y="-33" text-anchor="middle" fill="#c8b9a0" font-size="11">北</text><g id="arrow"><path d="M0 30 L0 -26" stroke="#7fe3ee" stroke-width="5" stroke-linecap="round"/><path d="M-11 -14 L0 -32 L11 -14Z" fill="#7fe3ee"/></g></svg></div>
+      </div>
+      <div class="read">
+        <div class="g"><small>風速</small><strong id="rW">9 m/s</strong><i id="bW" style="--c:var(--wind)"></i></div>
+        <div class="g"><small>飛砂（動いた砂）</small><strong id="rF">0</strong><i id="bF"></i></div>
+        <div class="g"><small>砂の湿り</small><strong id="rM">0%</strong><i id="bM" style="--c:#6fb7ff"></i></div>
+        <div class="g"><small>砂におおわれた地面</small><strong id="rC">0%</strong><i id="bC"></i></div>
+        <div class="g"><small>いちばん高い砂丘</small><strong id="rH">0 m</strong><i id="bH"></i></div>
+        <div class="g"><small>草の生えた地面</small><strong id="rV">0%</strong><i id="bV" style="--c:var(--leaf)"></i></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div><h2>風</h2>
+        <label class="r">風の強さ<output id="oW">9 m/s</output><input id="wind" type="range" min="0" max="20" step="0.5" value="9"></label>
+        <label class="r">風向きのゆらぎ<output id="oV">小</output><input id="vary" type="range" min="0" max="3" step="1" value="0"></label>
+        <p class="note">砂が跳ね始めるのはおよそ秒速5mから。風向きは右上の羅針盤をドラッグ。</p></div>
+      <div><h2>手でさわる（画面をなぞる）</h2>
+        <div class="tools"><button id="tSand" aria-pressed="true">砂をまく</button><button id="tGrass" aria-pressed="false">草を植える</button><button id="tFlat" aria-pressed="false">ならす</button></div></div>
+      <div><h2>空</h2>
+        <div class="btns"><button id="rain" class="rain" aria-pressed="false">雨を降らす</button></div>
+        <label class="r">太陽の高さ<output id="oS">夕方</output><input id="sun" type="range" min="8" max="70" value="18"></label></div>
+      <div><h2>時間</h2>
+        <div class="btns"><button id="sp1" aria-pressed="false">ふつう</button><button id="sp2" aria-pressed="true">早送り</button><button id="sp3" aria-pressed="false">超早送り</button><button id="snd" aria-pressed="false">音を出す</button></div></div>
+      <div><h2>はじめから</h2>
+        <div class="btns"><button id="pB">砂が少ない砂漠</button><button id="pT">砂の海</button><button id="pP">草のある海岸</button></div></div>
+      <p class="log" id="log"></p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const GW=200,GH=120,N=GW*GH,SLAB=0.18; // slab height in m
+const hs=new Float32Array(N),h=new Float32Array(N),veg=new Float32Array(N),wet=new Float32Array(N),ripple=new Float32Array(N),shade=new Uint8Array(N);
+let seed=12345;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const S={wind:9,dir:Math.PI*0.25,vary:0,sunAlt:18,rain:0,raining:false,speed:2,tool:'sand',moved:0,flux:0,aval:0,time:0,dirBase:Math.PI*.25,dirHist:[]};
+const idx=(x,y)=>((y%GH+GH)%GH)*GW+((x%GW+GW)%GW);
+function preset(k){h.fill(0);veg.fill(0);wet.fill(0);ripple.fill(0);seed=777;
+  if(k==='B'){for(let n=0;n<5;n++){const cx=R()*GW,cy=R()*GH,r=9+R()*7;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y)/r;if(d<1)h[idx(Math.round(cx+x),Math.round(cy+y))]+=Math.round((1-d*d)*14)}}}
+  if(k==='T'){for(let i=0;i<N;i++)h[i]=6+Math.floor(R()*3)}
+  if(k==='P'){for(let i=0;i<N;i++)h[i]=3+Math.floor(R()*2);for(let n=0;n<260;n++){const x=Math.floor(R()*GW),y=Math.floor(R()*GH);for(let k2=0;k2<6;k2++)veg[idx(x+Math.floor(R()*5)-2,y+Math.floor(R()*5)-2)]=0.6+R()*.4}}
+  S.moved=0;S.dirHist=[];log(k==='B'?'砂の少ない岩の砂漠。一方向の風で三日月型の砂丘が育ちます。':k==='T'?'一面の砂。風に直角な長い砂丘の列ができます。':'草の生えた海辺の砂地。草が砂をつかまえると、U字型の砂丘になります。')}
+// ---- Werner-style dune model
+function windVec(){return [Math.cos(S.dir),Math.sin(S.dir)]}
+function inShadow(x,y,wx,wy){const h0=h[idx(x,y)];for(let s=1;s<14;s++){const xx=Math.round(x-wx*s),yy=Math.round(y-wy*s);if(h[idx(xx,yy)]-h0>s*0.6)return true}return false}
+function avalanche(i0){let i=i0,guard=0;while(guard++<20){const x=i%GW,y=(i/GW)|0;let best=-1,bd=2;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=idx(x+dx,y+dy);const d=h[i]-h[j];if(d>bd){bd=d;best=j}}if(best<0)return;h[i]--;h[best]++;S.aval++;i=best}}
+function erode(i){if(h[i]<1)return false;const x=i%GW,y=(i/GW)|0;const [wx,wy]=windVec();
+  const u=S.wind,th=5;if(u<th)return false;
+  let p=Math.min(1,((u-th)/10)**1.5);p*=(1-wet[i]*.95);p*=(1-veg[i]*.92);if(R()>p)return false;
+  if(inShadow(x,y,wx,wy))return false;
+  h[i]--;let L=1+u*0.35,fx=x,fy=y;avalanche(i);
+  for(let hop=0;hop<40;hop++){fx+=wx*L;fy+=wy*L;const j=idx(Math.round(fx),Math.round(fy));
+    let pd=h[j]>0?0.6:0.4;pd=Math.max(pd,veg[j]*0.95);if(wet[j]>.3)pd=Math.max(pd,.7);
+    if(inShadow(Math.round(fx),Math.round(fy),wx,wy)||R()<pd){h[j]++;if(veg[j]>0&&h[j]>16)veg[j]*=.9;avalanchUp(j);S.moved++;return true}}
+  h[i]++;return false}
+function avalanchUp(j){const x=j%GW,y=(j/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=idx(x+dx,y+dy);if(h[j]-h[k]>2){avalanche(j);break}}}
+function step(){ // one model tick
+  if(S.vary>0){S.dir=S.dirBase+Math.sin(S.time*[0,.15,.25,.4][S.vary])*[0,.35,1.0,Math.PI][S.vary]}
+  const n=Math.floor(N*0.06);for(let k=0;k<n;k++)erode(Math.floor(R()*N));
+  // moisture & vegetation
+  const dry=0.002*(0.3+S.sunAlt/40)*(1+S.wind/15);
+  for(let i=0;i<N;i++){if(S.raining)wet[i]=Math.min(1,wet[i]+0.02);else wet[i]=Math.max(0,wet[i]-dry);
+    if(veg[i]>0){const g=(wet[i]>.2?0.004:-0.0006)-(h[i]>18?0.01:0);veg[i]=Math.max(0,Math.min(1,veg[i]+g))}
+    ripple[i]=S.wind>5&&wet[i]<.4?Math.min(1,ripple[i]+.03):Math.max(0,ripple[i]-.004)}
+  S.time+=1;S.dirHist.push(S.dir);if(S.dirHist.length>200)S.dirHist.shift()}
+function stats(){let cov=0,mx=0,vg=0,w=0;for(let i=0;i<N;i++){if(h[i]>=1)cov++;if(h[i]>mx)mx=h[i];if(veg[i]>.2)vg++;w+=wet[i]}
+  let sx=0,sy=0;for(const a of S.dirHist){sx+=Math.cos(a);sy+=Math.sin(a)}const coh=S.dirHist.length?Math.hypot(sx,sy)/S.dirHist.length:1;
+  return{cover:cov/N,maxH:mx*SLAB,veg:vg/N,wet:w/N,coherence:coh,flux:S.flux}}
+function classify(st){
+  if(st.wet>.45)return['湿った砂原','雨でぬれた砂は粒どうしが水でくっつき、強い風でもほとんど動きません。'];
+  if(S.wind<5)return['風紋も止まった砂原','風が秒速5mを下回ると砂粒は跳ねません。形はそのまま止まります。'];
+  if(st.veg>.04)return['放物線型の砂丘','草が両端をつかまえ、まん中だけが風下へ走ってU字型になります。'];
+  if(st.coherence<.6)return['星型の砂丘','風向きがくるくる変わると、腕が何本ものびた背の高い砂丘になります。'];
+  if(st.cover<.55)return['三日月型の砂丘（バルハン）','砂が少ないと、角の先が風下を向いた三日月になります。小さいものほど速く進みます。'];
+  if(st.cover<.85)return['バルハンのつながった列','三日月どうしがつながり、波打つ列になります。'];
+  return['横列砂丘','砂が多いと、風に直角な長い尾根が何本も並びます。']}
+// ---- rendering
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const RW=400,RH=240;const off=document.createElement('canvas');off.width=RW;off.height=RH;const oc=off.getContext('2d');const img=oc.createImageData(RW,RH);
+const grain=new Float32Array(RW*RH);for(let i=0;i<grain.length;i++)grain[i]=R();
+function smooth(){for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let s2=h[idx(x,y)]*4;s2+=h[idx(x+1,y)]*2+h[idx(x-1,y)]*2+h[idx(x,y+1)]*2+h[idx(x,y-1)]*2;s2+=h[idx(x+1,y+1)]+h[idx(x-1,y-1)]+h[idx(x+1,y-1)]+h[idx(x-1,y+1)];hs[y*GW+x]=s2/16}}
+function hAt(fx,fy){const x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;const a=hs[idx(x0,y0)],b=hs[idx(x0+1,y0)],c=hs[idx(x0,y0+1)],d=hs[idx(x0+1,y0+1)];return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty}
+function computeShadows(){const az=S.dir+Math.PI*0.75,sx=Math.cos(az),sy=Math.sin(az),t=Math.tan(S.sunAlt*Math.PI/180);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x,h0=hs[i]*SLAB;let s=0;for(let k=1;k<16;k++){const hh=hs[idx(Math.round(x+sx*k),Math.round(y+sy*k))]*SLAB;if(hh>h0+.12+k*1.6*t){s=1;break}}shade[i]=s}}
+function render(){
+  const az=S.dir+Math.PI*0.75,lx=Math.cos(az),ly=Math.sin(az),alt=S.sunAlt*Math.PI/180,lz=Math.sin(alt),lh=Math.cos(alt);
+  const warm=1-Math.min(1,(S.sunAlt-8)/50);const [wx,wy]=windVec();const d=img.data;
+  for(let py=0;py<RH;py++)for(let px=0;px<RW;px++){const fx=px*GW/RW,fy=py*GH/RH;const hc=hAt(fx,fy);
+    const dx=(hAt(fx+.7,fy)-hAt(fx-.7,fy))*SLAB/1.4*3.2,dy=(hAt(fx,fy+.7)-hAt(fx,fy-.7))*SLAB/1.4*3.2;
+    const ci=idx(Math.round(fx),Math.round(fy));
+    // ripples perpendicular to wind
+    let rip=0;if(hc>.6){const s=(fx*wx+fy*wy)*3.1+Math.sin((fx*-wy+fy*wx)*.18)*1.4+Math.sin((fx*-wy+fy*wx)*.05+fx*.02)*2;rip=Math.sin(s)*.2*ripple[ci]*Math.min(1,hc/2)}
+    const nx=-(dx+rip*wx),ny=-(dy+rip*wy),nz=1;const nl=Math.hypot(nx,ny,nz);
+    let l=(nx*lx*lh+ny*ly*lh+nz*lz)/nl;l=Math.max(0,l);if(shade[ci])l*=.5;
+    const sandAmt=Math.min(1,hc/1.2),g=grain[py*RW+px];
+    // base colors
+    const pb=g>.93?.6:g<.06?1.25:1;let r1=lerp(126,156,g)*pb,g1=lerp(96,114,g)*pb,b1=lerp(76,90,g)*pb; // gravel
+    let r2=255,g2=lerp(196,182,warm),b2=lerp(130,104,warm); // lit sand
+    const amb=.28+.12*(1-warm);
+    let r=lerp(r1,r2*(.55+.45*g*0+.45),sandAmt),gg=lerp(g1,g2,sandAmt),b=lerp(b1,b2,sandAmt);
+    const k=amb+l*(1.05-amb*.4);
+    // cool shadow tint
+    const sh=1-Math.min(1,l*1.6);r=r*k-sh*18;gg=gg*k-sh*10;b=b*k+sh*26*(1-warm*.3);
+    const w=wet[ci];r*=1-w*.38;gg*=1-w*.33;b*=1-w*.22;
+    const o=(py*RW+px)*4;d[o]=r;d[o+1]=gg;d[o+2]=b;d[o+3]=255}
+  oc.putImageData(img,0,0);
+  const W=cv.width,H=cv.height;ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
+  // vegetation tufts
+  const sx=W/GW,sy=H/GH;ctx.lineCap='round';
+  for(let y=0;y<GH;y+=1)for(let x=0;x<GW;x+=1){const v=veg[y*GW+x];if(v<.15)continue;const jx=(x+((x*7+y*13)%10)/10)*sx,jy=(y+((x*3+y*5)%10)/10)*sy;
+    ctx.fillStyle=`rgba(20,28,10,.35)`;ctx.beginPath();ctx.ellipse(jx+3,jy+2,4*v*sx/3,2.4*v*sy/3,0,0,7);ctx.fill();
+    ctx.strokeStyle=`rgb(${90+v*40},${130+v*60},${60})`;ctx.lineWidth=Math.max(1,sx*.35);for(let b=0;b<4;b++){const a=-1.4+b*.9+Math.sin(S.time*.05+x)*.15*Math.min(1,S.wind/10);ctx.beginPath();ctx.moveTo(jx,jy);ctx.lineTo(jx+Math.cos(a)*sx*1.6*v+wx*sx*.4,jy+Math.sin(a)*sy*1.6*v+wy*sy*.4);ctx.stroke()}}
+  // blowing sand streaks (trails)
+  const flux=S.flux;parts.forEach(p=>{p.x+=wx*p.v;p.y+=wy*p.v;p.life--;if(p.life<0||p.x<0||p.x>W||p.y<0||p.y>H){Object.assign(p,newPart(W,H))}
+    if(flux>0.01){ctx.strokeStyle=`rgba(255,236,200,${Math.min(.55,flux*1.2)*p.a})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-wx*p.v*5,p.y-wy*p.v*5);ctx.stroke()}});
+  if(S.raining){ctx.strokeStyle='rgba(190,220,255,.45)';ctx.lineWidth=1.3;for(let k=0;k<140;k++){const x=(k*97+S.time*13)%W,y=(k*61+S.time*29)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+12);ctx.stroke()}}
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,8,30,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  // scale bar
+  ctx.fillStyle='rgba(18,12,36,.7)';ctx.fillRect(12,H-36,120,24);ctx.fillStyle='#f6ecd9';ctx.fillRect(20,H-20,GW>0?W/GW*25:50,4);ctx.font='12px "Zen Kaku Gothic New"';ctx.fillText('100 m',24+W/GW*25,H-15);
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const parts=[];function newPart(W,H){return{x:Math.random()*W,y:Math.random()*H,v:2+Math.random()*4,life:30+Math.random()*60,a:.4+Math.random()*.6}}
+function size(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(300,r.width*dpr);cv.height=Math.max(180,r.height*dpr);parts.length=0;for(let i=0;i<220;i++)parts.push(newPart(cv.width,cv.height))}
+const fig=document.getElementById('fig');const ro=new ResizeObserver(size);ro.observe(fig);
+// ---- UI
+const $=id=>document.getElementById(id);
+function log(t){$('log').textContent=t}
+function setBar(id,p){$(id).style.setProperty('--p',Math.round(Math.max(0,Math.min(1,p))*100)+'%')}
+let lastAval=0;
+function ui(st){const[k,t]=classify(st);$('kind').textContent=k;$('kindTxt').textContent=t;
+  $('rW').textContent=S.wind.toFixed(1)+' m/s';setBar('bW',S.wind/20);
+  $('rF').textContent=S.wind<5?'0（静止）':st.flux<.02?'少し':st.flux<.08?'さらさら':st.flux<.2?'地吹雪':'砂嵐';setBar('bF',st.flux*4);
+  $('rM').textContent=Math.round(st.wet*100)+'%';setBar('bM',st.wet);
+  $('rC').textContent=Math.round(st.cover*100)+'%';setBar('bC',st.cover);
+  $('rH').textContent=st.maxH.toFixed(1)+' m';setBar('bH',st.maxH/8);
+  $('rV').textContent=(st.veg*100).toFixed(1)+'%';setBar('bV',st.veg*5);
+  $('arrow').setAttribute('transform',`rotate(${(S.dir*180/Math.PI)+90})`)}
+$('wind').oninput=e=>{S.wind=+e.target.value;$('oW').textContent=S.wind+' m/s'};
+$('vary').oninput=e=>{S.vary=+e.target.value;S.dirBase=S.dir;$('oV').textContent=['小','中','大','四方から'][S.vary]};
+$('sun').oninput=e=>{S.sunAlt=+e.target.value;$('oS').textContent=S.sunAlt<15?'日の出・日の入り':S.sunAlt<30?'夕方':S.sunAlt<50?'午後':'真昼'};
+$('rain').onclick=e=>{S.raining=!S.raining;e.target.setAttribute('aria-pressed',S.raining);e.target.textContent=S.raining?'雨をやませる':'雨を降らす';log(S.raining?'雨がしみこむと、粒のすき間の水が砂をつなぎとめます。':'晴れると、日差しと風で表面から乾いていきます。')};
+['tSand','tGrass','tFlat'].forEach(id=>$(id).onclick=()=>{S.tool={tSand:'sand',tGrass:'grass',tFlat:'flat'}[id];['tSand','tGrass','tFlat'].forEach(j=>$(j).setAttribute('aria-pressed',j===id))});
+const sp={sp1:1,sp2:3,sp3:10};Object.keys(sp).forEach(id=>$(id).onclick=()=>{S.speed=sp[id];Object.keys(sp).forEach(j=>$(j).setAttribute('aria-pressed',j===id))});
+$('pB').onclick=()=>preset('B');$('pT').onclick=()=>preset('T');$('pP').onclick=()=>preset('P');
+let drawing=false;
+function brush(e){const r=fig.getBoundingClientRect();const gx=(e.clientX-r.left)/r.width*GW,gy=(e.clientY-r.top)/r.height*GH;
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.hypot(x,y);if(d>4)continue;const i=idx(Math.round(gx+x),Math.round(gy+y));
+    if(S.tool==='sand'&&R()<.5*(1-d/4.5)){h[i]+=1;sfx.pour()}
+    if(S.tool==='grass'&&d<3){if(h[i]>14)log('砂に埋もれすぎた場所では草が育ちません。');veg[i]=Math.max(veg[i],.8)}
+    if(S.tool==='flat'){const m=(h[idx(Math.round(gx),Math.round(gy))]);h[i]=Math.round(lerp(h[i],m*.6,.25))}}}
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('#compass'))return;drawing=true;fig.setPointerCapture(e.pointerId);brush(e);audio.start()});
+fig.addEventListener('pointermove',e=>{if(drawing)brush(e)});
+fig.addEventListener('pointerup',()=>drawing=false);
+const cp=$('compass');let cdrag=false;
+function setDir(e){const r=cp.getBoundingClientRect();S.dir=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));S.dirBase=S.dir}
+cp.addEventListener('pointerdown',e=>{e.stopPropagation();cdrag=true;cp.setPointerCapture(e.pointerId);setDir(e)});
+cp.addEventListener('pointermove',e=>{if(cdrag)setDir(e)});cp.addEventListener('pointerup',()=>cdrag=false);
+// ---- audio
+const audio={ctx:null,on:false,start(){},nodes:null};
+const sfx={last:0,pour(){if(!audio.on||!audio.ctx)return;const t=audio.ctx.currentTime;if(t-this.last<.06)return;this.last=t;const b=audio.ctx.createBufferSource();b.buffer=audio.noise;const f=audio.ctx.createBiquadFilter();f.type='highpass';f.frequency.value=3000;const g=audio.ctx.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);b.connect(f).connect(g).connect(audio.ctx.destination);b.start(t,Math.random()*1,.15)},
+  boom(){if(!audio.on||!audio.ctx)return;const t=audio.ctx.currentTime;const o=audio.ctx.createOscillator();o.frequency.value=95+Math.random()*20;const g=audio.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.3);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(g).connect(audio.ctx.destination);o.start(t);o.stop(t+1.7)}};
+function initAudio(){try{const A=new (window.AudioContext||window.webkitAudioContext)();audio.ctx=A;const len=A.sampleRate*2;const buf=A.createBuffer(1,len,A.sampleRate);const ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;audio.noise=buf;
+  const mk=(type,f,q)=>{const s=A.createBufferSource();s.buffer=buf;s.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=A.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(A.destination);s.start();return{fl,g}};
+  audio.nodes={wind:mk('bandpass',400,.7),hiss:mk('highpass',4500,.5),rain:mk('bandpass',2500,.4)}}catch(e){audio.on=false}}
+$('snd').onclick=e=>{audio.on=!audio.on;if(audio.on&&!audio.ctx)initAudio();if(audio.ctx&&audio.ctx.state==='suspended')audio.ctx.resume();e.target.setAttribute('aria-pressed',audio.on);e.target.textContent=audio.on?'音を消す':'音を出す'};
+function updAudio(st){if(!audio.nodes)return;const t=audio.ctx.currentTime,n=audio.nodes;const on=audio.on?1:0;
+  n.wind.g.gain.setTargetAtTime(on*Math.min(.25,S.wind/60),t,.2);n.wind.fl.frequency.setTargetAtTime(250+S.wind*40,t,.3);
+  n.hiss.g.gain.setTargetAtTime(on*Math.min(.12,st.flux*.6),t,.2);n.rain.g.gain.setTargetAtTime(on*(S.raining?.12:0),t,.3)}
+// ---- loop
+let frame=0,last=performance.now(),movedWin=0;
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;S.moved=0;S.aval=0;
+  for(let k=0;k<S.speed;k++)step();
+  S.flux=S.flux*.85+(S.moved/(N*0.06*S.speed))*.15;
+  if(S.aval>40*S.speed&&Math.random()<.05)sfx.boom();
+  smooth();if(frame%3===0)computeShadows();
+  render();if(frame%6===0){const st=stats();ui(st);updAudio(st)}frame++;requestAnimationFrame(tick)}
+preset('B');for(let k=0;k<160;k++)step();smooth();computeShadows();
+window.sim={step:(n=1)=>{for(let i=0;i<n;i++)step()},stats,preset,classify,S,h,veg,wet,set:(o)=>Object.assign(S,o)};
+requestAnimationFrame(tick);
+}
+</script>
+
+</body></html>

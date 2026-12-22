@@ -1,0 +1,279 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>峠の茶屋の焙じ茶</title>
+<meta name="claude:search" content="峠の茶屋で、炭火にかけた素焼きの焙烙（ほうろく）を揺すって番茶を焙じ、ほうじ茶を淹れる遊び。炭の量、うちわ、火からの高さで温度が変わり、揺すらないと焦げ、弱火だと青くさいまま。夜の山の茶屋を描いた焙煎シミュレーション。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a night tea stall on a mountain pass
+   IDEA the clay horoku over a shichirin; leaves turn green to chestnut as you shake
+   PICTURE the canvas scene of pan, charcoal and leaves, live
+   COLOUR night indigo #141a2e, charcoal ember #ff8a3a, roasted chestnut #8a5430, paper #f3e9d6
+   TYPE Shippori Mincho + Zen Kaku Gothic New
+   LAYOUT scene full width on top, gauges floating at its top-right, control rail below; phone same order */
+:root{color-scheme:dark;--bg:#0f1322;--ink:#f3e9d6;--dim:#b9ad97;--ember:#ff8a3a;--tea:#c8884a;--panel:rgba(16,18,32,.82);--line:rgba(243,233,214,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:300px;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#cv:active{cursor:grabbing}
+.home{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:3;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;min-height:44px}
+.home:hover{border-color:var(--ember)}
+.home svg{width:18px;height:18px}
+h1{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));margin:0;font:800 clamp(26px,4.4vw,40px)/1.05 "Shippori Mincho",serif;letter-spacing:-.01em;z-index:2;text-shadow:0 2px 12px #000;pointer-events:none}
+h1 small{display:block;font:500 14px/1.4 "Zen Kaku Gothic New";color:var(--dim);margin-top:6px}
+#gauges{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:2;width:min(250px,46vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:7px;backdrop-filter:blur(4px)}
+.g{display:grid;grid-template-columns:5.2em 1fr auto;align-items:center;gap:8px;font-size:13px}
+.g b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+#msg{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:2;background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-weight:700;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#rail{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0b0e1a;border-top:1px solid var(--line)}
+#rail button{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#1a1f34;color:var(--ink);font:700 15px "Zen Kaku Gothic New";cursor:pointer;display:flex;align-items:center;gap:6px}
+#rail button:hover{border-color:var(--ember)}
+#rail button:active,#rail button.on{background:#3a2516;border-color:var(--ember)}
+#rail button.main{background:linear-gradient(#a8642f,#7a4220);border-color:#d99a5a}
+#cup{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(5,6,12,.6)}
+#cup[hidden]{display:none}
+#cup .card{width:min(360px,90%);background:#f3e9d6;color:#2a1c12;border-radius:18px;padding:20px 22px;text-align:center;box-shadow:0 10px 40px #000}
+#cup h2{margin:6px 0 4px;font:800 26px/1.2 "Shippori Mincho",serif}
+#cup p{margin:6px 0;font-size:15px}
+#cup button{margin-top:10px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#7a4220;color:#fff;font:700 15px "Zen Kaku Gothic New";cursor:pointer}
+#cupc{width:150px;height:110px;display:block;margin:0 auto}
+@media(max-width:560px){#gauges{top:calc(62px + env(safe-area-inset-top,0px))}h1{top:auto;bottom:58px;font-size:24px}h1 small{display:none}#rail button{padding:0 11px;font-size:14px}.g{grid-template-columns:4.6em 1fr auto}}
+</style>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>峠の茶屋の焙じ茶<small>焙烙をつかんで左右に揺すり、番茶を焙じます</small></h1>
+  <div id="gauges">
+    <div class="g"><span>焙烙の熱</span><div class="bar"><i id="gT"></i></div><b id="vT">0℃</b></div>
+    <div class="g"><span>葉の水分</span><div class="bar"><i id="gM"></i></div><b id="vM">0%</b></div>
+    <div class="g"><span>焙じ具合</span><div class="bar"><i id="gR"></i></div><b id="vR">生</b></div>
+    <div class="g"><span>むら</span><div class="bar"><i id="gS"></i></div><b id="vS">0</b></div>
+    <div class="g"><span>香り</span><div class="bar"><i id="gA"></i></div><b id="vA">0</b></div>
+    <div class="g"><span>炭</span><div class="bar"><i id="gF"></i></div><b id="vF">0</b></div>
+  </div>
+  <div id="msg">炭が赤くなっています。焙烙が温まったら揺すってみましょう</div>
+  <div id="cup" hidden><div class="card"><canvas id="cupc" width="300" height="220"></canvas><h2 id="cupT"></h2><p id="cupD"></p><button id="again">もう一度焙じる</button></div></div>
+</div>
+<div id="rail">
+  <button id="bShake">揺する</button>
+  <button id="bFan">あおぐ</button>
+  <button id="bCoal">炭を足す</button>
+  <button id="bLift">火から上げる</button>
+  <button id="bLeaf">茶葉を入れる</button>
+  <button id="bBrew" class="main">急須で淹れる</button>
+  <button id="bSnd">音：入</button>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+// ---------- textures ----------
+function noiseTex(n,oct,sd){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');const im=g.createImageData(n,n);const v=new Float32Array(n*n);let s=sd;const r=()=>(s=s*16807%2147483647)/2147483647;
+  for(let o=0;o<oct;o++){const k=4<<o,grid=[];for(let i=0;i<k*k;i++)grid.push(r());const a=1/(1<<o);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const fx=x/n*k,fy=y/n*k,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      const A=grid[(y0%k)*k+x0%k],B=grid[(y0%k)*k+(x0+1)%k],C=grid[((y0+1)%k)*k+x0%k],D=grid[((y0+1)%k)*k+(x0+1)%k];v[y*n+x]+=a*lerp(lerp(A,B,sx),lerp(C,D,sx),sy)}}
+  let mn=9,mx=-9;for(const q of v){mn=Math.min(mn,q);mx=Math.max(mx,q)}for(let i=0;i<v.length;i++){const q=(v[i]-mn)/(mx-mn)*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=q;im.data[i*4+3]=255}g.putImageData(im,0,0);return c}
+const NZ=noiseTex(128,5,11),NZ2=noiseTex(128,4,57);
+function woodTex(){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#5a3a22';g.fillRect(0,0,512,128);
+  g.globalCompositeOperation='multiply';g.drawImage(NZ,0,0,512*4,128);g.globalCompositeOperation='source-over';
+  for(let i=0;i<60;i++){g.strokeStyle=`rgba(${30+rnd()*30},${15+rnd()*15},8,${0.25+rnd()*0.3})`;g.lineWidth=0.6+rnd()*1.6;g.beginPath();const y=rnd()*128;g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x/70+i)*3+Math.sin(x/23+i*2)*1.2);g.stroke()}
+  return c}
+const WOOD=woodTex();
+function puff(r,g,b){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');const gr=x.createRadialGradient(48,48,4,48,48,46);gr.addColorStop(0,`rgba(${r},${g},${b},.55)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,96,96);
+  x.globalCompositeOperation='destination-in';x.globalAlpha=.85;x.drawImage(NZ2,0,0,96,96);return c}
+const STEAM=puff(240,240,245),SMOKE=puff(90,80,74);
+const MT=[];for(let k=0;k<3;k++){const pts=[];for(let i=0;i<=24;i++)pts.push(0.15+0.25*Math.abs(Math.sin(i*0.7+k*2))*(0.6+rnd()*0.5)+k*0.08);MT.push(pts)}
+const STARS=Array.from({length:90},()=>({x:rnd(),y:rnd()*0.5,r:rnd()*1.4+0.3,p:rnd()*6}));
+// ---------- simulation ----------
+const S={fuel:3.2,fan:0,lifted:false,panT:20,panX:0,panV:0,shakeHold:false,t:0,leaves:[],burnt:0,still:0,parts:[],sparks:[]};
+const LEAF_SHAPES=[];for(let k=0;k<6;k++){const p=[];const n=9;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const rr=(Math.abs(Math.cos(a))*0.9+0.25)*(0.75+rnd()*0.45);p.push([Math.cos(a)*rr,Math.sin(a)*rr*0.62])}LEAF_SHAPES.push(p)}
+function addLeaves(n=150){for(let i=0;i<n&&S.leaves.length<260;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*0.8;
+  S.leaves.push({x:Math.cos(a)*r,y:Math.sin(a)*r,z:0.3+rnd()*0.4,vx:0,vy:0,vz:0,ang:rnd()*6.28,va:0,T:18,m:0.1+rnd()*0.03,r:0,shape:(rnd()*6)|0,s:0.8+rnd()*0.5})}}
+function fireP(){const ash=1;return Math.pow(Math.max(S.fuel,0),0.8)*(0.55+0.9*S.fan)*ash}
+function step(dt){
+  S.t+=dt;S.fan=Math.max(0,S.fan-dt*0.35);
+  S.fuel=Math.max(0,S.fuel-dt*0.006*(1+2*S.fan)*Math.min(S.fuel,4));
+  // pan heat balance
+  const load=S.leaves.reduce((a,l)=>a+(l.z<0.02?1:0),0)/260;
+  S.panT+=dt*(6.2*fireP()*(S.lifted?0.22:1)-0.04*(S.panT-15)-load*Math.max(0,S.panT-60)*0.004);
+  S.panT=clamp(S.panT,10,430);
+  // shaking: pan horizontal motion
+  if(S.shakeHold){S.panV+=Math.sin(S.t*14)*dt*40}
+  const acc=-S.panX*30-S.panV*3.2;S.panV+=acc*dt;S.panX+=S.panV*dt;const panA=(S.panV-(S.lastV??S.panV))/dt;S.lastV=S.panV;
+  const moving=Math.abs(S.panV)>0.25;S.still=moving?0:S.still+dt;
+  let ev=0,burnt=0;
+  for(const l of S.leaves){
+    // contact: leaves on bottom get kicked by pan acceleration
+    if(l.z<=0.001){if(Math.abs(panA)>6){l.vx+=-panA*0.012*(0.6+rnd()*0.8);l.vz+=Math.min(0.7,Math.abs(panA)*0.012*rnd());l.vy+=(rnd()-0.5)*Math.abs(panA)*0.01;l.va+=(rnd()-0.5)*8}
+      l.vx*=0.9;l.vy*=0.9;l.va*=0.9}
+    l.vz-=dt*9;l.z+=l.vz*dt;if(l.z<0){if(l.vz<-0.3){const a=rnd()*6.28,q=Math.sqrt(rnd())*0.85;l.x=lerp(l.x,Math.cos(a)*q,0.7);l.y=lerp(l.y,Math.sin(a)*q,0.7)}l.z=0;l.vz=0}
+    l.x+=l.vx*dt;l.y+=l.vy*dt;l.ang+=l.va*dt;
+    // slide toward centre (bowl)
+    if(l.z===0){l.vx-=l.x*dt*0.3;l.vy-=l.y*dt*0.3}
+    const rr=Math.hypot(l.x,l.y);if(rr>0.92){l.x*=0.92/rr;l.y*=0.92/rr;l.vx*=-0.4;l.vy*=-0.4}
+    // heat
+    const hot=1.12-0.35*rr*rr;const settled=1+Math.min(S.still,8)*0.08;
+    if(l.z===0)l.T+=dt*(S.panT*hot+Math.min(S.still,8)*7-l.T)*0.5*settled;else l.T+=dt*(90-l.T)*0.35;
+    if(l.m>0.005&&l.T>95){const e=dt*0.012*(l.T-92)/60;l.m=Math.max(0,l.m-e);ev+=e;l.T=Math.min(l.T,102+Math.max(0,0.13-l.m)*500)}
+    if(l.T>140)l.r=Math.min(1.4,l.r+dt*0.014*Math.exp((l.T-200)/38)*(l.m<0.03?1:0.35));
+    if(l.r>1.05)burnt++;
+    if(l.r>0.95&&l.T>235&&rnd()<dt*0.9)S.parts.push({k:'smoke',x:l.x,y:l.y,z:0.1,a:1,s:0.6});
+  }
+  if(ev>0&&rnd()<Math.min(1,ev*900))S.parts.push({k:'steam',x:(rnd()-0.5)*1.2,y:(rnd()-0.5)*0.8,z:0.1,a:1,s:0.5});
+  S.burnt=burnt/Math.max(1,S.leaves.length);
+  for(const p of S.parts){p.z+=dt*(p.k==='steam'?0.9:0.6);p.x+=Math.sin(S.t*2+p.y*5)*dt*0.15+0.05*dt;p.s+=dt*0.7;p.a-=dt*(p.k==='steam'?0.55:0.3)}
+  S.parts=S.parts.filter(p=>p.a>0).slice(-160);
+  if(S.fan>0.2&&rnd()<S.fan*dt*30)S.sparks.push({x:(rnd()-0.5)*0.6,y:0,vy:0.4+rnd()*0.6,vx:(rnd()-0.5)*0.3,a:1});
+  for(const s of S.sparks){s.y+=s.vy*dt;s.x+=s.vx*dt;s.a-=dt*1.3}S.sparks=S.sparks.filter(s=>s.a>0);
+  audioTick(ev,Math.abs(S.panV));
+}
+function stats(){const L=S.leaves;if(!L.length)return{n:0,m:0,r:0,sd:0,aroma:0,green:0,burnt:0};
+  const n=L.length,m=L.reduce((a,l)=>a+l.m,0)/n,r=L.reduce((a,l)=>a+l.r,0)/n,sd=Math.sqrt(L.reduce((a,l)=>a+(l.r-r)**2,0)/n);
+  const green=L.filter(l=>l.r<0.25).length/n,burnt=L.filter(l=>l.r>1.05).length/n;
+  const aroma=clamp(Math.exp(-(((r-0.7)/0.2)**2))*(1-sd*1.6)-burnt*2-green*0.6,0,1);
+  return{n,m,r,sd,aroma,green,burnt}}
+function verdict(){const s=stats();if(!s.n)return['空っぽの急須','茶葉を入れて焙じてから淹れましょう。',[230,220,200]];
+  if(s.burnt>0.25)return['焦げくさい焙じ茶','真っ黒な葉が多く、苦みと煙のにおいが強く出ました。揺する手を止めないのがこつです。',[70,40,22]];
+  if(s.r<0.3)return['青くさい番茶','まだ生の葉の香りです。もう少し火を強くして、香ばしい色になるまで焙じましょう。',[170,160,90]];
+  if(s.sd>0.28)return['むらのある焙じ茶','香ばしい葉と生っぽい葉が混ざって、味がちぐはぐ。よく揺すってそろえましょう。',[170,110,60]];
+  if(s.r>0.95)return['深煎りの焙じ茶','香りは強いけれど、少し苦みが勝っています。',[110,60,30]];
+  if(s.aroma>0.6)return['香ばしい焙じ茶','栗のような香りがふわっと立つ、茶屋自慢の一杯です。',[184,112,56]];
+  return['あっさりした焙じ茶','やさしい香り。あと少し焙じると香ばしさが増します。',[196,140,70]]}
+window.sim={S,step,stats,verdict,addLeaves,shake:(v)=>{S.panV+=v},coal:()=>addCoal(),fan:()=>doFan(),lift:(b)=>{S.lifted=b}};
+// ---------- audio ----------
+let AC=null,sound=true,noiseBuf=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;noiseBuf=AC.createBuffer(1,n,n);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}return AC}
+function burst(f,q,dur,g,type='bandpass'){if(!sound||!ac())return;const s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=AC.createGain();const t=AC.currentTime;gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(gn);gn.connect(AC.destination);s.start(t,Math.random()*0.5);s.stop(t+dur+0.05)}
+function clack(){if(!sound||!ac())return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(300,t+0.08);g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.2);burst(2500,2,0.12,0.15)}
+let audAcc=0;function audioTick(ev,v){if(!sound||!AC)return;audAcc+=1;if(ev>0.00002&&Math.random()<Math.min(0.6,ev*4000))burst(3000+Math.random()*3000,3,0.03,0.12);
+  if(v>0.6&&audAcc%3===0)burst(1800+v*400,1.2,0.09,Math.min(0.12,v*0.05));
+  if(S.burnt>0.05&&Math.random()<0.05)burst(900,1,0.08,0.06)}
+// ---------- controls ----------
+function addCoal(){S.fuel=Math.min(7,S.fuel+1.1);clack();setMsg('炭をくべました。熱が上がるまで少し待ちます')}
+function doFan(){S.fan=Math.min(1,S.fan+0.45);burst(700,0.7,0.35,0.25,'lowpass')}
+$('bCoal').onclick=addCoal;$('bFan').onclick=doFan;
+$('bLift').onclick=()=>{S.lifted=!S.lifted;$('bLift').textContent=S.lifted?'火に戻す':'火から上げる';$('bLift').classList.toggle('on',S.lifted);clack()};
+$('bLeaf').onclick=()=>{if(S.leaves.length>=260){setMsg('焙烙がいっぱいです');return}addLeaves(110);burst(4000,1,0.3,0.12)};
+$('bSnd').onclick=()=>{sound=!sound;$('bSnd').textContent='音：'+(sound?'入':'切');if(sound)ac()};
+const sh=$('bShake');const on=e=>{e.preventDefault();ac();S.shakeHold=true;sh.classList.add('on')},off=()=>{S.shakeHold=false;sh.classList.remove('on')};
+sh.addEventListener('pointerdown',on);sh.addEventListener('pointerup',off);sh.addEventListener('pointerleave',off);
+$('bBrew').onclick=()=>{ac();const [t,d,c]=verdict();$('cupT').textContent=t;$('cupD').textContent=d;drawCup(c);$('cup').hidden=false;burst(1200,0.6,1.2,0.18,'lowpass')};
+$('again').onclick=()=>{$('cup').hidden=true;S.leaves=[];addLeaves(150);S.panT=Math.min(S.panT,120);setMsg('新しい番茶を入れました')};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{ac();drag={x:e.clientX,t:performance.now()};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now();const dx=(e.clientX-drag.x)/Math.max(200,W*0.4);const dtm=Math.max(8,now-drag.t)/1000;S.panV=clamp(dx/dtm,-6,6);S.panX=clamp(S.panX+dx,-0.6,0.6);drag={x:e.clientX,t:now}});
+const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let msgT=0;function setMsg(s){$('msg').textContent=s;msgT=3}
+function drawCup(c){const g=$('cupc').getContext('2d');g.clearRect(0,0,300,220);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(150,196,110,14,0,0,7);g.fill();
+  const gr=g.createLinearGradient(40,0,260,0);gr.addColorStop(0,'#c9c0b0');gr.addColorStop(.5,'#f6f1e6');gr.addColorStop(1,'#b8ae9c');g.fillStyle=gr;g.beginPath();g.moveTo(40,60);g.quadraticCurveTo(50,190,150,192);g.quadraticCurveTo(250,190,260,60);g.closePath();g.fill();
+  g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.beginPath();g.ellipse(150,62,108,26,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(120,56,40,8,0,0,7);g.fill();
+  g.strokeStyle='#8a7d68';g.lineWidth=3;g.beginPath();g.ellipse(150,60,110,28,0,0,7);g.stroke()}
+// ---------- drawing ----------
+const LC=[[0,[96,132,60]],[0.3,[128,124,54]],[0.55,[150,100,48]],[0.8,[118,66,32]],[1.0,[74,40,22]],[1.3,[26,18,14]]];
+function leafCol(r){for(let i=1;i<LC.length;i++)if(r<=LC[i][0]){const t=(r-LC[i-1][0])/(LC[i][0]-LC[i-1][0]);return LC[i-1][1].map((v,k)=>v+(LC[i][1][k]-v)*t)}return LC[LC.length-1][1]}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+new ResizeObserver(resize).observe(cv);resize();
+function scene(){
+  const g=ctx;g.setTransform(DPR,0,0,DPR,0,0);
+  // sky
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1024');gr.addColorStop(.6,'#1d2442');gr.addColorStop(1,'#2a2238');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(const s of STARS){g.globalAlpha=.4+.4*Math.sin(S.t*1.5+s.p);g.fillStyle='#fff8e8';g.beginPath();g.arc(s.x*W,s.y*H*0.6,s.r,0,7);g.fill()}g.globalAlpha=1;
+  // moon
+  const mx=W*0.78,my=H*0.2;gr=g.createRadialGradient(mx,my,4,mx,my,90);gr.addColorStop(0,'rgba(255,240,210,.35)');gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;g.fillRect(mx-90,my-90,180,180);g.fillStyle='#f4ead2';g.beginPath();g.arc(mx,my,22,0,7);g.fill();
+  // mountains
+  const cols=['#2b3354','#222842','#191d30'];
+  MT.forEach((p,k)=>{g.fillStyle=cols[k];g.beginPath();g.moveTo(0,H);for(let i=0;i<p.length;i++)g.lineTo(i/(p.length-1)*W,H*(0.62-p[i]*0.45+k*0.05));g.lineTo(W,H);g.fill()});
+  // mist band
+  gr=g.createLinearGradient(0,H*0.5,0,H*0.66);gr.addColorStop(0,'rgba(180,190,220,0)');gr.addColorStop(1,'rgba(180,190,220,.12)');g.fillStyle=gr;g.fillRect(0,H*0.5,W,H*0.16);
+  // tea house post + noren
+  const px=W*0.06;g.fillStyle=g.createPattern(WOOD,'repeat');g.save();g.translate(px,0);g.rotate(Math.PI/2);g.fillRect(0,-28,H,40);g.restore();
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(px+12,0,6,H);
+  const nw=Math.min(W*0.5,420),nx=W*0.5-nw/2;for(let i=0;i<4;i++){const sw=Math.sin(S.t*1.2+i)*2;g.fillStyle=i%2?'#283b6a':'#2d4275';g.beginPath();g.moveTo(nx+i*nw/4,0);g.lineTo(nx+(i+1)*nw/4-3,0);g.lineTo(nx+(i+1)*nw/4-3+sw,H*0.09);g.lineTo(nx+i*nw/4+sw,H*0.09);g.fill()}
+  g.fillStyle='#f3e9d6';g.font=`800 ${Math.min(30,H*0.04)}px "Shippori Mincho"`;g.textAlign='center';g.fillText('茶',nx+nw*0.38,H*0.065);g.fillText('屋',nx+nw*0.63,H*0.065);
+  // counter
+  const cy=H*0.72;g.save();g.fillStyle=g.createPattern(WOOD,'repeat');g.fillRect(0,cy,W,H-cy);g.restore();
+  gr=g.createLinearGradient(0,cy,0,H);gr.addColorStop(0,'rgba(255,170,90,.18)');gr.addColorStop(.2,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=gr;g.fillRect(0,cy,W,H-cy);
+  g.fillStyle='rgba(255,200,140,.25)';g.fillRect(0,cy,W,2);
+  // brazier
+  const U=Math.min(W*(W<600?1.3:0.95),H*1.05)/700;const bx=W*0.52,by=cy+10*U;
+  const fp=fireP();const glowA=clamp(fp/4,0.1,1)*(0.85+0.15*Math.sin(S.t*7));
+  // warm light on counter
+  gr=g.createRadialGradient(bx,by,10,bx,by,330*U);gr.addColorStop(0,`rgba(255,130,50,${0.35*glowA})`);gr.addColorStop(1,'rgba(255,130,50,0)');g.fillStyle=gr;g.fillRect(bx-330*U,by-330*U,660*U,660*U);
+  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(bx+20*U,by+8*U,150*U,22*U,0,0,7);g.fill();
+  gr=g.createLinearGradient(bx-120*U,0,bx+120*U,0);gr.addColorStop(0,'#5b4636');gr.addColorStop(.45,'#a88b6c');gr.addColorStop(1,'#4a382a');
+  g.fillStyle=gr;g.beginPath();g.moveTo(bx-115*U,by-150*U);g.lineTo(bx+115*U,by-150*U);g.lineTo(bx+100*U,by);g.lineTo(bx-100*U,by);g.closePath();g.fill();
+  g.save();g.clip();g.globalCompositeOperation='multiply';g.globalAlpha=.6;g.drawImage(NZ,bx-120*U,by-160*U,240*U,170*U);g.restore();
+  g.fillStyle='#3a2a20';g.fillRect(bx-118*U,by-158*U,236*U,12*U);
+  // air window
+  g.fillStyle='#1a0e0a';g.beginPath();g.roundRect(bx-36*U,by-70*U,72*U,46*U,6*U);g.fill();
+  gr=g.createRadialGradient(bx,by-40*U,2,bx,by-40*U,40*U);gr.addColorStop(0,`rgba(255,150,60,${glowA})`);gr.addColorStop(1,'rgba(120,30,10,0.2)');g.fillStyle=gr;g.beginPath();g.roundRect(bx-32*U,by-66*U,64*U,38*U,5*U);g.fill();
+  // charcoal top
+  const coals=Math.ceil(S.fuel);for(let i=0;i<Math.max(1,coals);i++){const cx=bx+(i-(coals-1)/2)*32*U,cyy=by-158*U+Math.sin(i*2.3)*4*U;
+    const fl=0.6+0.4*Math.sin(S.t*(3+i)+i);g.fillStyle='#1b1512';g.beginPath();g.ellipse(cx,cyy,20*U,11*U,i*0.4,0,7);g.fill();
+    gr=g.createRadialGradient(cx,cyy,1,cx,cyy,20*U);gr.addColorStop(0,`rgba(255,${120+80*fl*glowA|0},40,${glowA*fl})`);gr.addColorStop(1,'rgba(180,40,10,0)');g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fill();g.globalCompositeOperation='source-over'}
+  // sparks
+  g.globalCompositeOperation='lighter';for(const s of S.sparks){g.fillStyle=`rgba(255,180,80,${s.a})`;g.beginPath();g.arc(bx+s.x*120*U,by-160*U-s.y*220*U,2.2*U,0,7);g.fill()}g.globalCompositeOperation='source-over';
+  // pan (horoku)
+  const lift=S.lifted?70*U:0;const ox=bx+S.panX*90*U,oy=by-195*U-lift;const pr=150*U,pry=62*U;
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(ox+12*U,oy+34*U,pr*0.95,pry*0.6,0,0,7);g.fill();
+  // handle
+  g.save();g.translate(ox-pr*0.9,oy-6*U);g.rotate(-0.35);gr=g.createLinearGradient(0,-16*U,0,16*U);gr.addColorStop(0,'#c9a27c');gr.addColorStop(1,'#6a4a32');g.fillStyle=gr;g.beginPath();g.roundRect(-130*U,-15*U,140*U,30*U,15*U);g.fill();g.fillStyle='#2a1a12';g.beginPath();g.ellipse(-128*U,0,6*U,12*U,0,0,7);g.fill();g.restore();
+  // bowl outer
+  gr=g.createLinearGradient(ox-pr,0,ox+pr,0);gr.addColorStop(0,'#7a5a40');gr.addColorStop(.4,'#c49b72');gr.addColorStop(1,'#5a3e2b');
+  g.fillStyle=gr;g.beginPath();g.ellipse(ox,oy,pr,pry,0,0,Math.PI);g.lineTo(ox-pr,oy);g.ellipse(ox,oy+16*U,pr*0.96,pry*1.05,0,Math.PI,0,true);g.fill();
+  // heated tint
+  const heat=clamp((S.panT-80)/300,0,1);g.fillStyle=`rgba(255,90,30,${heat*0.25})`;g.fill();
+  // inner floor
+  gr=g.createRadialGradient(ox-30*U,oy-10*U,10,ox,oy,pr);gr.addColorStop(0,'#b38d68');gr.addColorStop(1,'#6b4d36');g.fillStyle=gr;g.beginPath();g.ellipse(ox,oy,pr*0.93,pry*0.88,0,0,7);g.fill();
+  g.save();g.clip();g.globalCompositeOperation='multiply';g.globalAlpha=.45;g.drawImage(NZ2,ox-pr,oy-pry,pr*2,pry*2);g.restore();
+  g.strokeStyle='#d8b892';g.lineWidth=3*U;g.beginPath();g.ellipse(ox,oy,pr*0.95,pry*0.9,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  g.strokeStyle='#4a3020';g.lineWidth=4*U;g.beginPath();g.ellipse(ox,oy,pr*0.95,pry*0.9,0,0,Math.PI);g.stroke();
+  // leaves (sorted by y)
+  const L=[...S.leaves].sort((a,b)=>a.y-b.y);
+  for(const l of L){const X=ox+l.x*pr*0.88,Y=oy+l.y*pry*0.82-l.z*90*U;const c=leafCol(l.r);const sz=10*U*l.s;
+    if(l.z>0.02){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(X,oy+l.y*pry*0.82,sz,sz*0.4,0,0,7);g.fill()}
+    g.save();g.translate(X,Y);g.rotate(l.ang);g.beginPath();const p=LEAF_SHAPES[l.shape];g.moveTo(p[0][0]*sz,p[0][1]*sz);for(let i=1;i<p.length;i++){const q=p[i],pp=p[i-1];g.quadraticCurveTo(pp[0]*sz*1.1,pp[1]*sz*1.1,q[0]*sz,q[1]*sz)}g.closePath();
+    g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.fill();g.strokeStyle='rgba(20,10,5,.35)';g.lineWidth=0.8;g.stroke();
+    g.strokeStyle=`rgba(255,240,200,${0.18+(l.m>0.05?0.1:0)})`;g.beginPath();g.moveTo(-sz*0.8,0);g.lineTo(sz*0.8,0);g.stroke();g.restore()}
+  // smoke & steam
+  for(const p of S.parts){const X=ox+p.x*pr*0.8,Y=oy-20*U-p.z*220*U,sz=(50+p.s*80)*U;g.globalAlpha=clamp(p.a,0,1)*(p.k==='smoke'?0.8:0.5);g.drawImage(p.k==='smoke'?SMOKE:STEAM,X-sz/2,Y-sz/2,sz,sz)}g.globalAlpha=1;
+  // hand-fan hint when fanning
+  if(S.fan>0.05){g.save();g.translate(bx+180*U,by-70*U);g.rotate(Math.sin(S.t*18)*0.35*S.fan);g.fillStyle='#d9c7a0';g.beginPath();g.ellipse(0,-40*U,34*U,40*U,0,0,7);g.fill();g.strokeStyle='#8a6a40';g.lineWidth=2;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(0,0);g.lineTo(i*10*U,-76*U);g.stroke()}g.fillStyle='#6a4a2a';g.fillRect(-4*U,0,8*U,50*U);g.restore()}
+}
+function gauge(id,v,col,txt,tid){const e=$(id);e.style.width=clamp(v,0,1)*100+'%';e.style.background=col;$(tid).textContent=txt}
+function hudUpdate(){const s=stats();
+  gauge('gT',S.panT/400,S.panT>300?'#ff5a3a':S.panT>180?'#ff9a3a':'#e0b070',Math.round(S.panT)+'℃','vT');
+  gauge('gM',s.m/0.13,'#7fb0e0',(s.m*100).toFixed(1)+'%','vM');
+  const name=s.r<0.25?'生':s.r<0.5?'浅煎り':s.r<0.8?'中煎り':s.r<1.0?'深煎り':'焦げ';
+  const c=leafCol(s.r);gauge('gR',s.r/1.2,`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`,name,'vR');
+  gauge('gS',s.sd/0.4,s.sd>0.28?'#ff7a5a':'#b8a88a',s.sd>0.28?'大':s.sd>0.15?'中':'小','vS');
+  gauge('gA',s.aroma,'#e8b060',Math.round(s.aroma*100),'vA');
+  gauge('gF',S.fuel/7,'#ff8a3a',S.fuel.toFixed(1)+'本','vF');
+  if(msgT>0)return;let m;
+  if(!s.n)m='茶葉を入れましょう';
+  else if(s.burnt>0.08)m='焦げはじめています！ 揺するか火から上げて';
+  else if(S.panT>320&&S.still>2)m='熱すぎます。止まった葉から焦げていきます';
+  else if(S.fuel<0.6)m='炭が尽きかけています。炭を足しましょう';
+  else if(S.panT<110&&s.r<0.3)m='火が弱めです。うちわであおぐか、炭を足して';
+  else if(s.m>0.03&&S.panT>110)m='シュワッと湯気。葉の水分が飛んでいます';
+  else if(s.sd>0.28)m='色にむらが出ています。よく揺すってそろえて';
+  else if(s.aroma>0.6)m='香ばしい香りが立ちました。淹れどきです';
+  else m='茶色く色づいてきました。揺すり続けましょう';
+  $('msg').textContent=m}
+addLeaves(150);
+// open mid-use: warm pan, leaves partly roasted
+S.panT=190;for(const l of S.leaves){l.m=0.045+Math.random()*0.02;l.r=0.18+Math.random()*0.1;l.T=95}
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;msgT=Math.max(0,msgT-dt);step(dt);scene();hudUpdate();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

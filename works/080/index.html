@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>放課後のペットボトルロケット</title>
+<meta name="claude:search" content="ペットボトルに水を入れ、ポンプで空気を押し込んで飛ばす水ロケットの物理シミュレーション。水の量、空気圧、発射角度、風で飛び方が変わり、入れすぎると破裂します。夕方の校庭を描いた画面で、飛距離と高さを記録して遊べる理科の実験おもちゃ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: 放課後の理科クラブ、のびのび
+   IDEA 校庭の発射台。水と空気圧で本物どおりに飛ぶ
+   PICTURE 夕方の校庭と発射台・ロケット・水しぶき・軌跡（canvas全面）
+   COLOUR 夕空の橙〜群青、芝の緑、ボトルの透明、アクセントに安全オレンジ
+   TYPE Zen Maru Gothic 900 / 500
+   LAYOUT 全面キャンバス、下に操作ドック（スマホは2段） */
+:root{color-scheme:dark;--ink:#fff8ec;--dock:rgba(22,26,44,.86);--line:rgba(255,255,255,.16);--acc:#ff7a2f;--water:#5fc6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1b2038;color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#cv{flex:1;width:100%;display:block;touch-action:none}
+.home{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;border-radius:12px;background:rgba(20,24,40,.72);color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--line);backdrop-filter:blur(6px)}
+.home:hover{background:rgba(40,46,74,.9)}
+.home svg{width:18px;height:18px}
+.snd{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));min-height:44px;padding:10px 14px;border-radius:12px;background:rgba(20,24,40,.72);color:#fff;border:1px solid var(--line);font:700 14px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.hud{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.title{font-weight:900;font-size:clamp(22px,3.4vw,34px);line-height:1.1;letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.msg{font-weight:700;font-size:15px;background:rgba(20,24,40,.66);border-radius:10px;padding:6px 10px;max-width:min(420px,80vw)}
+.rec{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));text-align:right;background:rgba(20,24,40,.66);border-radius:12px;padding:8px 12px;font-size:14px;pointer-events:none}
+.rec b{font-size:22px;font-variant-numeric:tabular-nums}
+.dock{background:var(--dock);border-top:1px solid var(--line);display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:12px 16px;align-items:center;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label{font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ctl label span{font-variant-numeric:tabular-nums;color:#ffd27a;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--water),#2b6fb0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--water),#2b6fb0)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--acc)}
+input[type=range]:disabled{opacity:.45}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.b{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#2c3456;color:#fff;font:700 16px "Zen Maru Gothic",sans-serif;cursor:pointer;touch-action:manipulation}
+button.b:hover{background:#3a4470}
+button.b:active{transform:translateY(1px)}
+button.b:disabled{opacity:.4;cursor:default}
+button.go{background:var(--acc);border-color:#ffb27f;color:#2a1200;font-weight:900}
+button.go:hover{background:#ff8f4e}
+.wind{display:flex;gap:6px}
+.wind button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#252c4a;color:#fff;font:700 14px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.wind button[aria-pressed=true]{background:#e9f4ff;color:#14213d}
+@media(max-width:760px){.rec{top:calc(172px + env(safe-area-inset-top,0px))}.dock{grid-template-columns:1fr 1fr;gap:8px 12px}.btns{grid-column:1/-1}.btns .b{flex:1}.rec b{font-size:18px}.title{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div id="wrap">
+ <canvas id="cv"></canvas>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <button class="snd" id="snd" aria-pressed="true">音：オン</button>
+ <div class="hud"><div class="title">放課後のペットボトルロケット</div><div class="msg" id="msg">水を入れて、ポンプで空気を押しこもう。</div></div>
+ <div class="rec">今回 <b id="r1">—</b><br>高さ <span id="r2">—</span> ／ 最高 <span id="r3">—</span></div>
+ <div class="dock">
+  <div class="ctl"><label for="water">水の量 <span id="wv">0.50 L</span></label><input id="water" type="range" min="0" max="1.3" step="0.05" value="0.5"></div>
+  <div class="ctl"><label for="ang">発射の角度 <span id="av">45°</span></label><input id="ang" type="range" min="20" max="85" step="1" value="45"></div>
+  <div class="ctl"><label>風</label><div class="wind" id="wind"><button data-w="0" aria-pressed="true">なし</button><button data-w="3">そよ風</button><button data-w="-6">向かい風</button></div></div>
+  <div class="btns"><button class="b" id="pump">ポンプ ＋1回</button><button class="b" id="vent">空気を抜く</button><button class="b go" id="fire">発射！</button></div>
+ </div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+// ---------- physics ----------
+const VB=1.5e-3,PA=101325,RHO=1000,AN=Math.PI*0.0105**2,MD=0.12,AREA=Math.PI*0.05**2,CD=0.45,G=9.81,VP=0.45e-3,PBURST=7.5;
+const S={water:0.5,pg:0,angle:45,wind:0,phase:'ready',x:0,y:0,vx:0,vy:0,vol:0.5e-3,pabs:PA,t:0,trail:[],best:0,maxH:0,burst:0,land:null,parts:[],strokes:0,leakWarn:false};
+function step(st,dt){ // st: x,y,vx,vy,vol(water m3),pabs, burning flag
+  let ax=0,ay=-G,m=MD+st.vol*RHO;
+  const sp=Math.hypot(st.vx,st.vy);let ux=Math.cos(st.ang),uy=Math.sin(st.ang);
+  if(sp>0.5){ux=st.vx/sp;uy=st.vy/sp}
+  if(st.vol>0&&st.pabs>PA){
+    const va0=VB-st.vol0;const F=2*AN*(st.pabs-PA);const u=Math.sqrt(2*(st.pabs-PA)/RHO);
+    st.vol=Math.max(0,st.vol-AN*u*dt);st.pabs=st.p0*Math.pow(va0/(VB-st.vol),1.4);
+    ax+=F/m*ux;ay+=F/m*uy;st.thrust=F;
+  } else if(st.pabs>PA*1.02){ // air pulse
+    const F=1.2*AN*(st.pabs-PA);st.pabs-= (st.pabs-PA)*Math.min(1,dt*150);ax+=F/m*ux;ay+=F/m*uy;st.thrust=F;
+  } else st.thrust=0;
+  const rvx=st.vx-st.windv,rvy=st.vy,rs=Math.hypot(rvx,rvy);const D=0.5*1.2*CD*AREA*rs*rs;
+  if(rs>0){ax-=D/m*rvx/rs;ay-=D/m*rvy/rs}
+  // on rail: constrain along angle until 0.6m
+  st.vx+=ax*dt;st.vy+=ay*dt;
+  if(Math.hypot(st.x,st.y)<0.6){const v=st.vx*Math.cos(st.ang)+st.vy*Math.sin(st.ang);st.vx=Math.max(0,v)*Math.cos(st.ang);st.vy=Math.max(0,v)*Math.sin(st.ang)}
+  st.x+=st.vx*dt;st.y+=st.vy*dt;
+}
+function simulate(waterL,pg,angleDeg,wind){
+  const st={x:0,y:0.01,vx:0,vy:0,vol:waterL/1000,vol0:waterL/1000,p0:PA*(1+pg),pabs:PA*(1+pg),ang:angleDeg*Math.PI/180,windv:wind,thrust:0};
+  let t=0,mh=0;while(t<30){step(st,0.001);t+=0.001;mh=Math.max(mh,st.y);if(st.y<0&&t>0.1)break}
+  return {range:+st.x.toFixed(1),maxH:+mh.toFixed(1),time:+t.toFixed(2)};
+}
+function pumpStroke(){ // isothermal-ish add VP of atmospheric air into air space
+  const va=VB-S.water/1000;S.pg+=VP/va*1.0*(1-S.pg*0.03);S.strokes++;
+  if(S.pg>5.8){const p=Math.min(1,((S.pg-5.8)/(PBURST-5.8))**2*0.5);if(S.pg>=PBURST||Math.random()<p*0.35)return 'burst'}
+  return 'ok';
+}
+window.rocketSim={simulate,pumpStroke,state:S,PBURST};
+// ---------- textures ----------
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+function noiseCanvas(sz,seed,c0,c1,oct=5){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d'),im=g.createImageData(sz,sz),R=rng(seed);const gr=[];
+  for(let o=0;o<oct;o++){const n=4<<o,a=[];for(let i=0;i<n*n;i++)a.push(R());gr.push([n,a])}
+  for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){let v=0,am=1,tt=0;for(const[n,a]of gr){const fx=x/sz*n,fy=y/sz*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+    const A=a[(y0%n)*n+x0%n],B=a[(y0%n)*n+(x0+1)%n],C=a[((y0+1)%n)*n+x0%n],D=a[((y0+1)%n)*n+(x0+1)%n];v+=am*((A+(B-A)*sx)+((C+(D-C)*sx)-(A+(B-A)*sx))*sy);tt+=am;am*=.55}
+    v/=tt;const k=Math.max(0,Math.min(1,(v-.25)/.5)),i=(y*sz+x)*4;for(let j=0;j<3;j++)im.data[i+j]=c0[j]+(c1[j]-c0[j])*k;im.data[i+3]=255}
+  g.putImageData(im,0,0);return c}
+const GRASS=noiseCanvas(256,7,[58,112,46],[120,168,72]),DIRT=noiseCanvas(256,11,[150,108,70],[204,164,114]),WALL=noiseCanvas(128,5,[196,186,168],[232,224,206],4),METAL=noiseCanvas(64,3,[120,126,138],[200,206,214],3);
+let grassP,dirtP,wallP;
+// ---------- view ----------
+let W=0,H=0,DPR=1,view={span:40,cx:18};
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);grassP=cx.createPattern(GRASS,'repeat');dirtP=cx.createPattern(DIRT,'repeat');wallP=cx.createPattern(WALL,'repeat')}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const GY=()=>H*0.76;
+function sc(){return W/view.span}
+function wx(x){return (x-view.cx)*sc()+W/2}function wy(y){return GY()-y*sc()}
+// ---------- sound ----------
+let ac=null,sOn=true;
+function A(){if(!sOn)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function nz(d,f0,f1,g,q=1){const a=A();if(!a)return;const n=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+  const s=a.createBufferSource();s.buffer=n;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,a.currentTime);f.frequency.exponentialRampToValueAtTime(f1,a.currentTime+d);
+  const gn=a.createGain();gn.gain.setValueAtTime(g,a.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);s.connect(f).connect(gn).connect(a.destination);s.start()}
+function tone(f,d,g,type='sine'){const a=A();if(!a)return;const o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,a.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+// ---------- UI ----------
+const msg=t=>{$('msg').textContent=t};
+function ui(){$('wv').textContent=S.water.toFixed(2)+' L';$('av').textContent=S.angle+'°';const busy=S.phase==='fly';
+  $('water').disabled=S.pg>0.05||busy;$('pump').disabled=busy||S.phase==='burst';$('vent').disabled=busy||S.pg<0.05;$('fire').disabled=busy||S.phase==='burst'}
+$('water').oninput=e=>{S.water=+e.target.value;S.vol=S.water/1000;ui();msg(S.water===0?'水なしだと空気だけがすぐ抜けて、ほとんど飛びません。':S.water>0.9?'水が多いと重いうえに、押す空気が少なくなります。':'水の量はボトルの3分の1くらいがよく飛ぶと言われます。')};
+$('ang').oninput=e=>{S.angle=+e.target.value;ui()};
+document.querySelectorAll('#wind button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#wind button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.wind=+b.dataset.w});
+$('snd').onclick=()=>{sOn=!sOn;$('snd').textContent='音：'+(sOn?'オン':'オフ');$('snd').setAttribute('aria-pressed',sOn)};
+$('pump').onclick=()=>{if(S.phase==='landed'||S.phase==='ready'){if(S.phase==='landed')reset(false)}
+  const r=pumpStroke();S.pumpAnim=1;nz(0.25,300,1200,0.35,2);tone(90,0.12,0.2,'triangle');
+  if(r==='burst'){burst();return}
+  msg(S.pg<2?'シュッ、シュッ。まだ圧力は低めです。':S.pg<4.5?'いい張り具合。ボトルがパンパンになってきました。':S.pg<6?'かなり高圧！このあたりで止めるのが安全です。':'危険！ボトルがきしんでいます。');ui()};
+$('vent').onclick=()=>{S.pg=0;S.strokes=0;nz(0.6,2000,500,0.25,0.7);msg('空気を抜きました。水の量を変えられます。');ui()};
+$('fire').onclick=()=>{if(S.phase==='landed')reset(false);if(S.pg<0.1){msg('空気が入っていないので、水がちょろっと出るだけです。ポンプで空気を入れて。');nz(0.3,400,200,0.15);return}launch()};
+function reset(full){S.phase='ready';S.x=0;S.y=0;S.vx=S.vy=0;S.trail=[];S.maxH=0;S.land=null;S.parts=[];if(full){S.pg=0;S.strokes=0}}
+function launch(){const st={x:0,y:0.01,vx:0,vy:0,vol:S.water/1000,vol0:S.water/1000,p0:PA*(1+S.pg),pabs:PA*(1+S.pg),ang:S.angle*Math.PI/180,windv:S.wind,thrust:0};
+  S.st=st;S.phase='fly';S.t=0;S.trail=[];S.maxH=0;S.parts=[];S.pg=0;S.strokes=0;nz(1.1,3000,300,0.6,0.6);tone(60,0.4,0.4);msg('発射！');ui()}
+function burst(){S.phase='burst';S.burst=1;S.pg=0;S.strokes=0;tone(50,0.6,0.7,'sawtooth');nz(0.8,4000,200,0.9,0.4);
+  const R=rng(Date.now()%9999+1);for(let i=0;i<70;i++){const a=R()*Math.PI*2,v=4+R()*10;S.parts.push({x:0.3,y:0.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v+3,life:1,k:i%4?'w':'p',r:R()})}
+  msg('バン！圧力をかけすぎてボトルが破裂しました。新しいボトルで「空気を抜く」からやり直そう。');setTimeout(()=>{S.phase='ready';S.burst=0;ui()},2600);ui()}
+// ---------- drawing ----------
+function sky(){const g=cx.createLinearGradient(0,0,0,GY());g.addColorStop(0,'#24305e');g.addColorStop(.55,'#e98a5e');g.addColorStop(1,'#ffd49a');cx.fillStyle=g;cx.fillRect(0,0,W,GY()+2);
+  const sx=W*0.82,sy=GY()-H*0.12;const sg=cx.createRadialGradient(sx,sy,4,sx,sy,H*0.5);sg.addColorStop(0,'rgba(255,236,180,.9)');sg.addColorStop(.12,'rgba(255,200,130,.45)');sg.addColorStop(1,'rgba(255,170,110,0)');cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+  cx.fillStyle='#fff3cf';cx.beginPath();cx.arc(sx,sy,Math.min(W,H)*0.045,0,7);cx.fill()}
+function clouds(t){const R=rng(42);for(let i=0;i<7;i++){const y=H*(0.08+R()*0.28),x=((R()*W*1.4+t*(4+R()*6))%(W*1.6))-W*0.3,s=(40+R()*60)*Math.min(1.4,W/800+0.5);
+  for(let j=0;j<5;j++){const ox=(j-2)*s*0.7,oy=-Math.abs(j-2)*-s*0.12,r=s*(0.6+R()*0.5);const g=cx.createRadialGradient(x+ox,y+oy-r*.3,1,x+ox,y+oy,r);g.addColorStop(0,'rgba(255,214,190,.85)');g.addColorStop(.7,'rgba(214,130,140,.35)');g.addColorStop(1,'rgba(214,130,140,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x+ox,y+oy,r,0,7);cx.fill()}}}
+function school(){const gy=GY(),bx=wx(-30)*0.35+W*0.05,bw=Math.max(W*0.7,520),bh=H*0.2,by=gy-H*0.09;
+  cx.save();cx.globalAlpha=0.92;cx.fillStyle=wallP;cx.fillRect(bx,by-bh,bw,bh);
+  const g=cx.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'rgba(255,170,110,.35)');g.addColorStop(1,'rgba(40,30,60,.45)');cx.fillStyle=g;cx.fillRect(bx,by-bh,bw,bh);
+  const cols=Math.floor(bw/46),rows=3;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=bx+12+c*46,y=by-bh+14+r*bh/rows;cx.fillStyle=(r*7+c*3)%5===0?'rgba(255,214,140,.9)':'rgba(70,90,130,.75)';cx.fillRect(x,y,30,bh/rows-26)}
+  // clock tower
+  const tx=bx+bw*0.42;cx.fillStyle=wallP;cx.fillRect(tx,by-bh-50,70,52);cx.fillStyle='#f5efe0';cx.beginPath();cx.arc(tx+35,by-bh-22,17,0,7);cx.fill();cx.strokeStyle='#333';cx.lineWidth=2;cx.beginPath();cx.moveTo(tx+35,by-bh-22);cx.lineTo(tx+35,by-bh-34);cx.moveTo(tx+35,by-bh-22);cx.lineTo(tx+45,by-bh-18);cx.stroke();
+  cx.restore();
+  // fence + trees
+  const R=rng(9);for(let i=0;i<9;i++){const x=W*(i/8)+R()*30-15,y=gy-H*0.075,r=H*(0.05+R()*0.03);const tg=cx.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r);tg.addColorStop(0,'#6f9a4a');tg.addColorStop(1,'#24402a');cx.fillStyle=tg;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  cx.strokeStyle='rgba(60,70,80,.7)';cx.lineWidth=1;for(let x=0;x<W;x+=10){cx.beginPath();cx.moveTo(x,gy-H*0.06);cx.lineTo(x+10,gy-H*0.02);cx.moveTo(x+10,gy-H*0.06);cx.lineTo(x,gy-H*0.02);cx.stroke()}
+}
+function ground(){const gy=GY();const off=-(view.cx*sc())%256;
+  cx.save();cx.translate(off,0);cx.fillStyle=grassP;cx.fillRect(-off-10,gy-H*0.02,W+20,H);cx.restore();
+  // dirt track band
+  cx.save();cx.translate(off,0);cx.fillStyle=dirtP;cx.fillRect(-off-10,gy+H*0.05,W+20,H*0.09);cx.restore();
+  const g=cx.createLinearGradient(0,gy-H*0.02,0,H);g.addColorStop(0,'rgba(255,190,120,.25)');g.addColorStop(1,'rgba(10,20,10,.45)');cx.fillStyle=g;cx.fillRect(0,gy-H*0.02,W,H);
+  // distance flags
+  cx.font='700 13px "Zen Maru Gothic",sans-serif';cx.textAlign='center';
+  for(let m=(view.span<25?2:10);m<=200;m+=(view.span<25?2:10)){const x=wx(m);if(x<-20||x>W+20)continue;cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=m%10?1:m%50?1.5:3;cx.beginPath();cx.moveTo(x,gy);cx.lineTo(x,gy+H*0.04);cx.stroke();
+    if(view.span<25?m%4===0:(m%20===0||view.span<60)){cx.fillStyle='#fff';cx.fillText(m+'m',x,gy+H*0.04+14)}}
+}
+function launcher(){const x0=wx(0),y0=GY(),s=Math.max(28,Math.min(60,sc()*1.2));const a=S.angle*Math.PI/180;
+  cx.save();cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x0,y0+4,s*1.4,s*.25,0,0,7);cx.fill();
+  const mp=cx.createPattern(METAL,'repeat');cx.fillStyle=mp;cx.fillRect(x0-s*1.1,y0-s*.18,s*2.2,s*.22);
+  cx.strokeStyle='#5b6170';cx.lineWidth=s*.12;cx.lineCap='round';cx.beginPath();cx.moveTo(x0-s*.8,y0);cx.lineTo(x0,y0-s*.4);cx.lineTo(x0+s*.6,y0);cx.stroke();
+  cx.translate(x0,y0-s*.4);cx.rotate(-a);cx.fillStyle=mp;cx.fillRect(0,-s*.07,s*.9,s*.14);cx.restore();
+  // hose to pump
+  const px=x0-s*2.6;cx.strokeStyle='#1d1d22';cx.lineWidth=4;cx.beginPath();cx.moveTo(x0-s*.2,y0-s*.3);cx.quadraticCurveTo(px+s*0.5,y0+s*.4,px+s*.2,y0-s*.2);cx.stroke();
+  // pump
+  const pa=S.pumpAnim||0;const ph=s*1.6;cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(px,y0+3,s*.5,s*.12,0,0,7);cx.fill();
+  const pg=cx.createLinearGradient(px-s*.2,0,px+s*.2,0);pg.addColorStop(0,'#1f6fd1');pg.addColorStop(.5,'#69a9f5');pg.addColorStop(1,'#174f99');cx.fillStyle=pg;cx.fillRect(px-s*.18,y0-ph,s*.36,ph);
+  const hy=y0-ph-s*.6+pa*s*.5;cx.fillStyle='#ccc';cx.fillRect(px-s*.04,hy,s*.08,y0-ph-hy);cx.fillStyle='#222';cx.fillRect(px-s*.5,hy-s*.1,s,s*.16);
+  // gauge
+  const gx=px+s*.5,gy2=y0-ph*0.7,gr=s*.42;cx.fillStyle='#f4f1e8';cx.beginPath();cx.arc(gx,gy2,gr,0,7);cx.fill();cx.strokeStyle='#333';cx.lineWidth=3;cx.stroke();
+  for(let i=0;i<=8;i++){const an=Math.PI*0.75+i/8*Math.PI*1.5;cx.strokeStyle=i>=6?'#d33':'#333';cx.lineWidth=2;cx.beginPath();cx.moveTo(gx+Math.cos(an)*gr*.7,gy2+Math.sin(an)*gr*.7);cx.lineTo(gx+Math.cos(an)*gr*.9,gy2+Math.sin(an)*gr*.9);cx.stroke()}
+  const shown=S.phase==='fly'?0:S.pg;const an=Math.PI*0.75+Math.min(8.5,shown)/8*Math.PI*1.5+(shown>5.8?Math.sin(performance.now()/30)*0.03:0);cx.strokeStyle='#c22';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(gx,gy2);cx.lineTo(gx+Math.cos(an)*gr*.82,gy2+Math.sin(an)*gr*.82);cx.stroke();
+  cx.fillStyle='#fff';cx.font='900 '+Math.max(12,s*.32)+'px "Zen Maru Gothic",sans-serif';cx.textAlign='center';cx.fillText(shown.toFixed(1)+' 気圧',gx,gy2-gr-6);
+}
+function rocket(x,y,ang,water,pfrac,t){const L=Math.max(56,Math.min(120,sc()*0.5*2.2)),R=L*0.17;
+  cx.save();cx.translate(x,y);cx.rotate(-ang);
+  // shadow body
+  const bg=cx.createLinearGradient(0,-R,0,R);bg.addColorStop(0,'rgba(230,248,255,.55)');bg.addColorStop(.35,'rgba(255,255,255,.85)');bg.addColorStop(.6,'rgba(170,215,240,.45)');bg.addColorStop(1,'rgba(90,140,180,.6)');
+  // fins
+  cx.fillStyle='#ff7a2f';for(const s of [-1,1]){cx.beginPath();cx.moveTo(L*0.05,s*R*0.9);cx.lineTo(-L*0.08,s*R*2.0);cx.lineTo(L*0.28,s*R*0.9);cx.fill()}
+  // bottle
+  cx.beginPath();cx.moveTo(0,-R*0.35);cx.lineTo(L*0.08,-R);cx.lineTo(L*0.85,-R);cx.quadraticCurveTo(L,-R,L,0);cx.quadraticCurveTo(L,R,L*0.85,R);cx.lineTo(L*0.08,R);cx.lineTo(0,R*0.35);cx.closePath();
+  cx.fillStyle=bg;cx.fill();cx.strokeStyle='rgba(40,70,100,.7)';cx.lineWidth=1.5;cx.stroke();
+  // water inside (near nozzle side when pointing up: gravity pulls to x=0 end)
+  if(water>0){cx.save();cx.clip();const wl=L*0.85*Math.min(1,water/1.5)*1.1;const wg=cx.createLinearGradient(0,0,wl,0);wg.addColorStop(0,'rgba(40,140,220,.85)');wg.addColorStop(1,'rgba(110,200,255,.7)');cx.fillStyle=wg;
+    cx.beginPath();cx.moveTo(-2,-R);for(let k=0;k<=8;k++){cx.lineTo(wl+Math.sin(t*9+k)*R*0.12,-R+k*R/4)}cx.lineTo(-2,R);cx.fill();cx.restore()}
+  // ribs + gloss
+  cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1;for(let k=1;k<5;k++){cx.beginPath();cx.moveTo(L*0.15*k+L*0.05,-R);cx.lineTo(L*0.15*k+L*0.05,R);cx.stroke()}
+  cx.fillStyle='rgba(255,255,255,.65)';cx.fillRect(L*0.12,-R*0.7,L*0.6,R*0.18);
+  // nose cone
+  cx.fillStyle='#e8402a';cx.beginPath();cx.moveTo(L*0.95,-R*0.8);cx.quadraticCurveTo(L*1.35,0,L*0.95,R*0.8);cx.closePath();cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(L*1.05,-R*0.3,L*0.08,R*0.15,0,0,7);cx.fill();
+  // cap
+  cx.fillStyle='#ddd';cx.fillRect(-R*0.25,-R*0.38,R*0.3,R*0.76);
+  // bulge glow when pressurised
+  if(pfrac>0.75){cx.strokeStyle=`rgba(255,80,60,${(pfrac-0.75)*3*(0.6+0.4*Math.sin(t*20))})`;cx.lineWidth=3;cx.strokeRect(L*0.1,-R*1.05,L*0.7,R*2.1)}
+  cx.restore()}
+function parts(dt){const s=sc();for(const p of S.parts){p.vy-=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*0.9;if(p.y<0){p.y=0;p.vy*=-0.2;p.vx*=0.6}
+  const X=wx(p.x),Y=wy(p.y);if(p.life<=0)continue;if(p.k==='w'){const r=Math.max(2,s*0.06)*(0.6+p.r);const g=cx.createRadialGradient(X-r*.3,Y-r*.3,0,X,Y,r);g.addColorStop(0,`rgba(230,248,255,${p.life})`);g.addColorStop(1,`rgba(80,170,240,0)`);cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,r,0,7);cx.fill()}
+  else{cx.save();cx.translate(X,Y);cx.rotate(p.r*20+p.life*8);cx.fillStyle=`rgba(200,230,245,${p.life})`;cx.fillRect(-6,-3,12,6);cx.restore()}}
+  S.parts=S.parts.filter(p=>p.life>0)}
+// ---------- loop ----------
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;
+  if(S.pumpAnim)S.pumpAnim=Math.max(0,S.pumpAnim-dt*4);
+  // leak
+  if(S.phase==='ready'&&S.pg>0){S.pg=Math.max(0,S.pg-S.pg*0.004*dt);}
+  if(S.phase==='fly'){const st=S.st;const sub=Math.ceil(dt/0.001);for(let i=0;i<sub;i++){const prev=st.vol;step(st,dt/sub);
+      if(st.thrust>0&&Math.random()<0.6){const back=st.ang;const sp=Math.hypot(st.vx,st.vy)||1;const ux=st.vx/sp||Math.cos(st.ang),uy=st.vy/sp||Math.sin(st.ang);const k=st.vol>0?'w':'w';
+        if(i%3===0)S.parts.push({x:st.x,y:st.y,vx:-ux*(8+Math.random()*10)+(Math.random()-.5)*3,vy:-uy*(8+Math.random()*10)+(Math.random()-.5)*3,life:st.vol>0?0.9:0.35,k,r:Math.random()})}}
+    S.maxH=Math.max(S.maxH,st.y);S.trail.push([st.x,st.y]);if(S.trail.length>600)S.trail.shift();
+    if(st.y<0&&S.trail.length>5){S.phase='landed';st.y=0;S.land=st.x;S.best=Math.max(S.best,st.x);tone(140,0.2,0.4,'triangle');nz(0.3,800,200,0.4);
+      $('r1').textContent=st.x.toFixed(1)+' m';$('r2').textContent=S.maxH.toFixed(1)+' m';$('r3').textContent=S.best.toFixed(1)+' m';
+      msg(st.x>60?'すごい！'+st.x.toFixed(1)+'m 飛びました。':st.x>25?st.x.toFixed(1)+'m。水と空気のバランスを変えて記録を伸ばそう。':st.x.toFixed(1)+'m。水の量や圧力を見直してみよう。');ui()}}
+  // camera
+  const hNeed=S.st?Math.max(S.maxH,S.st.y+Math.max(0,S.st.vy)*0.6)*W/(GY()*0.75):0;const tgtSpan=S.phase==='fly'||S.phase==='landed'?Math.max(18,(S.st?S.st.x:0)*1.3+8,hNeed):Math.max(9,W/H*7);
+  view.span+=(tgtSpan-view.span)*Math.min(1,dt*(tgtSpan>view.span?5:2));const tcx=view.span/2-view.span*(S.phase==='ready'||S.phase==='burst'?0.3:0.12);view.cx+=(tcx-view.cx)*Math.min(1,dt*3);
+  // draw
+  sky();clouds(T);school();ground();launcher();
+  // trail
+  if(S.trail.length>1){cx.strokeStyle='rgba(255,255,255,.55)';cx.setLineDash([6,8]);cx.lineWidth=2;cx.beginPath();S.trail.forEach(([x,y],i)=>i?cx.lineTo(wx(x),wy(y)):cx.moveTo(wx(x),wy(y)));cx.stroke();cx.setLineDash([])}
+  parts(dt);
+  const s0=Math.max(28,Math.min(60,sc()*1.2)),a=S.angle*Math.PI/180;
+  if(S.phase==='fly'||S.phase==='landed'){const st=S.st;const ang=S.phase==='landed'?-0.3:Math.atan2(st.vy,st.vx)||a;
+    // afterimages
+    for(let k=1;k<=3;k++){const p=S.trail[S.trail.length-1-k*4];if(!p||S.phase!=='fly')break;cx.save();cx.globalAlpha=0.15/k;rocket(wx(p[0]),wy(p[1]),ang,st.vol*1000,0,T);cx.restore()}
+    cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(wx(st.x),GY()+3,20,5,0,0,7);cx.fill();
+    rocket(wx(st.x),wy(Math.max(0,st.y)),ang,st.vol*1000,0,T)}
+  else if(S.phase!=='burst'){rocket(wx(0)+Math.cos(a)*s0*0.1,GY()-s0*0.4-Math.sin(a)*s0*0.1,a,S.water,S.pg/PBURST,T)}
+  if(S.burst>0){S.burst=Math.max(0,S.burst-dt*2);cx.fillStyle=`rgba(255,255,255,${S.burst*0.6})`;cx.fillRect(0,0,W,H)}
+  // max height marker
+  if(S.phase==='landed'&&S.maxH>1){const y=wy(S.maxH);cx.strokeStyle='rgba(255,220,120,.6)';cx.setLineDash([4,6]);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffe08a';cx.font='700 14px "Zen Maru Gothic",sans-serif';cx.textAlign='left';cx.fillText('最高 '+S.maxH.toFixed(1)+'m',12,y-6)}
+  // wind sock
+  const wsx=W-70,wsy=GY()-H*0.16;cx.strokeStyle='#ddd';cx.lineWidth=3;cx.beginPath();cx.moveTo(wsx,GY()-H*0.02);cx.lineTo(wsx,wsy);cx.stroke();const wl=Math.abs(S.wind)*6+6,dir=S.wind>=0?1:-1;
+  for(let k=0;k<4;k++){cx.fillStyle=k%2?'#fff':'#ff5a2f';const x1=wsx+dir*k*wl/4,dy=Math.sin(T*6+k)*(S.wind?2:0)+(S.wind?0:k*5);cx.beginPath();cx.moveTo(x1,wsy-8+k+dy*.5);cx.lineTo(x1+dir*wl/4,wsy-7+k+1+dy);cx.lineTo(x1+dir*wl/4,wsy+7-k-1+dy);cx.lineTo(x1,wsy+8-k+dy*.5);cx.fill()}
+  requestAnimationFrame(frame)}
+resize();ui();requestAnimationFrame(frame);
+// preset: 開いた時点で圧力をかけた状態
+for(let i=0;i<8;i++)pumpStroke();S.strokes=8;msg('準備OK：水0.5L、8回ポンプ済み。「発射！」を押してみよう。');ui();
+}
+</script>
+
+</body></html>

@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>路地裏の手押しポンプ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed Showa evening
+   IDEA a cast-iron hand pump in a back alley, with a cut-away of the well pipe below it
+   PICTURE one large canvas: pump, stone curb, bucket, kettle, and the water column under the ground
+   COLOUR night indigo ground, cast-iron green, lamp amber, water blue
+   TYPE Zen Antique + Zen Kaku Gothic New
+   LAYOUT laptop: scene left, gauges and controls right; phone: scene on top, controls under it */
+:root{color-scheme:dark;--bg:#121626;--panel:#1b2136;--line:#33406a;--ink:#f1ead8;--mute:#b9b3a2;--iron:#3f7a64;--amber:#f0a64a;--water:#7cc4ee;--rust:#c8692f;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;min-height:100%;padding-block:16px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#232b46;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{background:#2c365a}.home svg{width:20px;height:20px}
+h1{font:400 clamp(28px,4vw,42px)/1.05 "Zen Antique",serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:15px;margin:0;flex-basis:100%}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:10/11;align-self:start;background:#0d1120;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.msg{position:absolute;left:14px;right:14px;bottom:14px;padding:10px 14px;border-radius:12px;background:rgba(10,14,28,.78);border:1px solid var(--line);font-weight:700;font-size:15px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{font:400 20px/1.2 "Zen Antique",serif;margin:0 0 10px}
+.g{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.bar{height:12px;border-radius:6px;background:#0e1222;overflow:hidden;border:1px solid #2a3458}
+.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .15s}
+.g b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#26304f;color:var(--ink);cursor:pointer;padding:8px 10px}
+button:hover{background:#303c63}button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.on{background:var(--iron);border-color:#6fb39a}
+button.big{grid-column:1/-1;background:linear-gradient(#4a8a72,#2f5d4e);border-color:#7cc0a4;font-size:17px;min-height:54px}
+.score{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.score b{color:var(--amber);font-size:22px;font-variant-numeric:tabular-nums}
+.how{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<div class="app">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>路地裏の手押しポンプ</h1>
+  <p class="sub">井戸の水を、柄を上下させて汲み上げます。乾いた革のパッキンは空気が漏れるので、まず呼び水を。</p>
+ </div>
+ <div class="stage" id="stage"><canvas id="cv" aria-label="手押しポンプの場面。柄をドラッグして上下させます"></canvas><div class="msg" id="msg">柄をつかんで上下に動かしてみましょう。</div></div>
+ <div class="side">
+  <div class="card"><h2>ポンプの様子</h2>
+   <div class="g"><span>管の水位</span><div class="bar"><i id="bH" style="background:var(--water)"></i></div><b id="vH">0%</b></div>
+   <div class="g"><span>革の湿り</span><div class="bar"><i id="bW" style="background:#c99a5b"></i></div><b id="vW">0%</b></div>
+   <div class="g"><span>バケツ</span><div class="bar"><i id="bB" style="background:#9fd6f5"></i></div><b id="vB">0 L</b></div>
+   <div class="g"><span>やかん</span><div class="bar"><i id="bK" style="background:#d8dde6"></i></div><b id="vK">1.0 L</b></div>
+   <div class="g"><span>筒の凍り</span><div class="bar"><i id="bI" style="background:#e6f6ff"></i></div><b id="vI">0%</b></div>
+  </div>
+  <div class="card"><h2>道具</h2>
+   <div class="btns">
+    <button class="big" id="pumpBtn">押しているあいだ こぐ</button>
+    <button id="prime">呼び水を注ぐ</button>
+    <button id="kettle">やかんに汲む</button>
+    <button id="drain">水抜き栓：閉</button>
+    <button id="season">季節：夏の夕方</button>
+    <button id="carry">バケツを運ぶ</button>
+    <button id="snd">音：オフ</button>
+   </div>
+  </div>
+  <div class="card"><div class="score"><span>運んだ水 <b id="sDel">0</b> L</span><span>こぼした水 <b id="sLost">0</b> L</span><span>気温 <b id="sT">24</b> ℃</span></div>
+  <p class="how">ゆっくり大きくこぐと水がよく出ます。速すぎると飛び散り、しばらく放っておくと管の水が井戸へ落ちます。冬は使い終わったら水抜き栓を開けないと筒が凍ります。</p></div>
+ </div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+// ---------- simulation
+const S={cyl:0,h:0.25,w:0.15,bucket:2.0,kettle:1.0,ice:0,temp:24,winter:false,drain:false,theta:0.6,vel:0,delivered:0,lost:0,flow:0,splash:0,air:0,overflow:0,msg:'',msgT:0,locked:false,idle:0};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function say(m){S.msg=m;S.msgT=3}
+function moveHandle(nt,dt){ // nt target theta in [-1,1]; up=+1
+ if(S.locked){if(Math.abs(nt-S.theta)>.05)say('筒の中の水が凍って、柄が動きません。お湯の呼び水でとかしましょう。');return}
+ nt=clamp(nt,-1,1);const d=nt-S.theta;S.theta=nt;S.vel=d/Math.max(dt,1e-3);
+ if(d<0){ // handle down = piston up = suction / delivery
+  const lift=-d;S.idle=0;const seal=clamp(S.w*1.15-.1)*(1-S.ice);
+  if(S.drain){S.air+=lift;if(Math.random()<.02)say('水抜き栓が開いたままです。空気を吸うばかり。');return}
+  if(S.h>.6)S.w=Math.min(1,S.w+lift*.2*S.h);
+  if(S.h<.97){const g=lift*.32*seal*seal;S.h=Math.min(1,S.h+g);if(seal<.45){S.air+=lift;if(S.msgT<=0)say('スカスカ…革が乾いて空気が漏れています。呼び水を。')}}
+  else{S.h=1;S.cyl=1;const v=Math.abs(S.vel);const vol=lift*.36*(0.4+0.6*seal);const sp=clamp((v-4.5)/5)*.55;S.flow+=vol;S.splash+=vol*sp;
+   const got=vol*(1-sp);S.bucket+=got;S.lost+=vol*sp;S.w=Math.min(1,S.w+lift*.4);if(sp>.25&&S.msgT<=0)say('速すぎて水が飛び散っています。ゆっくり大きく。')}
+ }
+}
+function step(dt){S.msgT-=dt;S.idle+=dt;
+ S.flow*=Math.pow(.02,dt);S.splash*=Math.pow(.02,dt);S.air*=Math.pow(.05,dt);S.overflow*=Math.pow(.1,dt);
+ // leather dries when idle and dry pipe
+ S.w=clamp(S.w-dt*(S.cyl>.5?0.002:0.012)*(S.winter?.6:1.3));if(S.drain)S.cyl=clamp(S.cyl-dt*.5);
+ // foot valve leak: column slowly falls back
+ const leak=S.drain?0.35:(0.006+0.02*(1-S.w))*(S.idle>2?1:0.3);S.h=clamp(S.h-leak*dt);
+ // freezing
+ if(S.winter&&S.cyl>.3&&!S.drain){S.ice=clamp(S.ice+dt*.018*(S.idle>3?1.6:0.4))}else if(!S.winter){S.ice=clamp(S.ice-dt*.05)}
+ if(S.drain)S.ice=clamp(S.ice-dt*.004);
+ const was=S.locked;S.locked=S.ice>.8;if(S.locked&&!was)say('しまった、筒の水が凍りつきました！');
+ if(S.bucket>10){S.overflow+=S.bucket-10;S.lost+=S.bucket-10;S.bucket=10;if(S.msgT<=0)say('バケツがあふれています。運びましょう。')}
+}
+function prime(){if(S.kettle<.25){say('やかんが空です。バケツから汲みましょう。');return false}
+ S.kettle=Math.max(0,S.kettle-.5);S.w=clamp(S.w+.65);S.h=clamp(S.h+.12);S.cyl=1;pourT=1.2;
+ if(S.winter&&S.ice>0){S.ice=clamp(S.ice-.55);say('お湯を注ぐと、凍った筒がとけてきました。')}else say('呼び水で革が湿り、すき間がふさがりました。');snd('pour');return true}
+function fillKettle(){if(S.bucket<.5){say('バケツに水がありません。');return false}const a=Math.min(1-S.kettle,S.bucket,1);S.bucket-=a;S.kettle+=a;say(S.winter?'やかんに汲んで、火鉢で温めました。':'やかんに汲みました。');return true}
+function carry(){if(S.bucket<1){say('まだほとんど空です。');return}S.delivered+=S.bucket;say(`${S.bucket.toFixed(1)} L を打ち水に運びました。`);S.bucket=0;snd('carry')}
+function setDrain(v){S.drain=v;$('drain').textContent='水抜き栓：'+(v?'開':'閉');$('drain').classList.toggle('on',v);say(v?'水抜き栓を開けました。管の水が井戸へ戻っていきます。':'水抜き栓を閉めました。')}
+function setWinter(v){S.winter=v;S.temp=v?-6:24;$('season').textContent='季節：'+(v?'冬の夜':'夏の夕方');$('season').classList.toggle('on',v);say(v?'冷えこむ冬の夜です。使ったあとは水抜きを。':'夏の夕方。打ち水にちょうどいい時間です。')}
+window.sim={S,step,moveHandle,prime,fillKettle,carry,setDrain,setWinter,pumpCycle(n,period){for(let i=0;i<n;i++){const k=20;for(let j=0;j<k;j++){const ph=(j+1)/k;const th=Math.cos(ph*Math.PI*2)*0.95;const dt=period/k;moveHandle(th,dt);step(dt)}}}};
+// ---------- textures
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rnd(s){return()=>{s=s*16807%2147483647;return s/2147483647}}
+function noise(size,cell,oct,seed){const r=rnd(seed),c=mk(size,size),g=c.getContext('2d'),im=g.createImageData(size,size),acc=new Float32Array(size*size);let amp=1,tot=0;
+ for(let o=0;o<oct;o++){const n=Math.max(2,Math.round(size/cell*2**o)),L=[];for(let i=0;i<n*n;i++)L.push(r());
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const fx=x/size*n,fy=y/size*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+   const a=L[(y0%n)*n+x0%n],b=L[(y0%n)*n+(x0+1)%n],c2=L[((y0+1)%n)*n+x0%n],d=L[((y0+1)%n)*n+(x0+1)%n];acc[y*size+x]+=amp*((a+(b-a)*sx)*(1-sy)+(c2+(d-c2)*sx)*sy)}
+  tot+=amp;amp*=.5}
+ for(let i=0;i<size*size;i++){const v=acc[i]/tot*255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g.putImageData(im,0,0);return c}
+const N1=noise(256,32,5,7),N2=noise(256,64,4,13);
+function grainTex(base,dark,stretch,seed){const c=mk(512,512),g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);const r=rnd(seed);g.globalAlpha=.5;
+ for(let i=0;i<260;i++){g.strokeStyle=dark;g.lineWidth=.6+r()*2;const y=r()*512;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin(x/stretch+i)*4*r());g.stroke()}
+ g.globalAlpha=.45;g.globalCompositeOperation='multiply';g.drawImage(N1,0,0,512,512);g.globalCompositeOperation='source-over';g.globalAlpha=1;return c}
+const WOOD=grainTex('#8a6440','#4a321e',60,3),FENCE=grainTex('#4d3a2c','#2a1f17',90,5),SOIL=(()=>{const c=mk(512,512),g=c.getContext('2d');g.fillStyle='#5a4532';g.fillRect(0,0,512,512);g.globalCompositeOperation='multiply';g.drawImage(N1,0,0,512,512);g.drawImage(N2,0,0,1024,1024);g.globalCompositeOperation='source-over';const r=rnd(9);for(let i=0;i<500;i++){g.fillStyle=`rgba(${150+r()*60|0},${120+r()*50|0},${90},${.25+r()*.3})`;g.beginPath();g.ellipse(r()*512,r()*512,1+r()*3,1+r()*2,r()*3,0,7);g.fill()}return c})();
+const IRON=(()=>{const c=mk(512,512),g=c.getContext('2d');g.fillStyle='#3f7a64';g.fillRect(0,0,512,512);const d=N1.getContext('2d').getImageData(0,0,256,256).data;const im=g.getImageData(0,0,512,512);
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){const v=d[((y>>1)*256+(x>>1))*4]/255;const i=(y*512+x)*4;if(v>.62){const k=clamp((v-.62)*5);im.data[i]=lerp(63,150,k);im.data[i+1]=lerp(122,72,k);im.data[i+2]=lerp(100,36,k)}else{const s=.85+v*.3;im.data[i]*=s;im.data[i+1]*=s;im.data[i+2]*=s}}
+ g.putImageData(im,0,0);return c})();
+function lerp(a,b,t){return a+(b-a)*t}
+// ---------- drawing (scene coords 1000x1100)
+let SW=1000,SH=1100,scale=1,ox=0,oy=0,dpr=1;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);const w=stage.clientWidth,h=stage.clientHeight;cv.width=w*dpr;cv.height=h*dpr;scale=Math.min(w/SW,h/SH)*1.0;ox=(w-SW*scale)/2;oy=(h-SH*scale)/2}
+new ResizeObserver(resize).observe(stage);
+const GROUND=640,PX=520; // pump axis x, ground y
+const pat=(img)=>ctx.createPattern(img,'repeat');
+let drops=[],flakes=[],pourT=0,t0=performance.now(),T=0;
+for(let i=0;i<70;i++)flakes.push({x:Math.random()*SW,y:Math.random()*SH,s:1+Math.random()*3,v:20+Math.random()*40});
+function texFill(path,img,alpha=1){ctx.save();path();ctx.clip();ctx.globalAlpha=alpha;ctx.fillStyle=pat(img);ctx.fill();ctx.fillRect(-50,-50,SW+100,SH+100);ctx.restore()}
+function shadeRect(x,y,w,h,lit){const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,`rgba(255,220,160,${lit})`);g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.55)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
+function drawBG(){// sky
+ const g=ctx.createLinearGradient(0,0,0,GROUND);if(S.winter){g.addColorStop(0,'#0a1024');g.addColorStop(1,'#25324f')}else{g.addColorStop(0,'#1b1d3c');g.addColorStop(.6,'#6b3f52');g.addColorStop(1,'#e08a52')}ctx.fillStyle=g;ctx.fillRect(0,0,SW,GROUND);
+ // roofs silhouettes
+ ctx.fillStyle=S.winter?'#141a2c':'#2a1f2c';ctx.beginPath();ctx.moveTo(0,250);ctx.lineTo(160,170);ctx.lineTo(330,250);ctx.lineTo(330,GROUND);ctx.lineTo(0,GROUND);ctx.fill();ctx.beginPath();ctx.moveTo(620,230);ctx.lineTo(820,140);ctx.lineTo(1000,220);ctx.lineTo(1000,GROUND);ctx.lineTo(620,GROUND);ctx.fill();
+ // lit window
+ ctx.fillStyle='rgba(255,190,110,.85)';ctx.fillRect(720,300,90,70);ctx.fillStyle='rgba(60,30,20,.8)';ctx.fillRect(762,300,6,70);ctx.fillRect(720,332,90,5);
+ // fence planks
+ for(let i=0;i<14;i++){const x=i*74-10,top=360+((i*37)%23);ctx.save();ctx.beginPath();ctx.moveTo(x,top+12);ctx.lineTo(x+34,top);ctx.lineTo(x+68,top+12);ctx.lineTo(x+68,GROUND);ctx.lineTo(x,GROUND);ctx.closePath();ctx.fillStyle=pat(FENCE);ctx.fill();ctx.clip();shadeRect(x,top,68,GROUND-top,.12);ctx.restore();ctx.strokeStyle='rgba(10,6,4,.7)';ctx.lineWidth=3;ctx.stroke()}
+ ctx.fillStyle='rgba(20,12,8,.6)';ctx.fillRect(0,440,SW,14);ctx.fillRect(0,560,SW,14);
+ // lamp glow
+ const lg=ctx.createRadialGradient(150,330,10,150,330,520);lg.addColorStop(0,'rgba(255,190,110,.42)');lg.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=lg;ctx.fillRect(0,0,SW,SH);
+ ctx.fillStyle='#2a1c14';ctx.fillRect(146,250,8,90);ctx.fillStyle='#ffd9a0';ctx.beginPath();ctx.arc(150,350,16,0,7);ctx.fill();ctx.fillStyle='#3a2a1c';ctx.beginPath();ctx.moveTo(122,345);ctx.lineTo(178,345);ctx.lineTo(160,325);ctx.lineTo(140,325);ctx.fill();
+}
+function drawUnder(){// cut-away soil with pipe & water table
+ ctx.save();ctx.beginPath();ctx.rect(0,GROUND,SW,SH-GROUND);ctx.fillStyle=pat(SOIL);ctx.fill();
+ const g=ctx.createLinearGradient(0,GROUND,0,SH);g.addColorStop(0,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,10,.55)');ctx.fillStyle=g;ctx.fillRect(0,GROUND,SW,SH-GROUND);
+ // strata lines
+ ctx.strokeStyle='rgba(30,20,10,.5)';ctx.lineWidth=3;for(const y of[760,880]){ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=SW;x+=50)ctx.lineTo(x,y+Math.sin(x/90)*8);ctx.stroke()}
+ // water table
+ const wt=1010;const wg=ctx.createLinearGradient(0,wt,0,SH);wg.addColorStop(0,'rgba(90,160,210,.75)');wg.addColorStop(1,'rgba(30,70,120,.9)');ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(0,wt);for(let x=0;x<=SW;x+=20)ctx.lineTo(x,wt+Math.sin(x/40+T*1.5)*3);ctx.lineTo(SW,SH);ctx.lineTo(0,SH);ctx.fill();
+ ctx.font='700 22px "Zen Kaku Gothic New"';ctx.fillStyle='rgba(220,240,255,.85)';ctx.fillText('地下水',40,1060);
+ // pipe (glassy cutaway)
+ const pt=GROUND-20,pb=wt+50,pw=34;ctx.fillStyle='rgba(20,30,40,.75)';ctx.fillRect(PX-pw/2-6,pt,pw+12,pb-pt);ctx.fillStyle='rgba(170,190,200,.25)';ctx.fillRect(PX-pw/2,pt,pw,pb-pt);
+ const top=lerp(pb,pt,S.h);const cg=ctx.createLinearGradient(PX-pw/2,0,PX+pw/2,0);cg.addColorStop(0,'#3d86bd');cg.addColorStop(.4,'#9fdcff');cg.addColorStop(1,'#2a5f8f');ctx.fillStyle=cg;ctx.fillRect(PX-pw/2,top,pw,pb-top);
+ ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(PX,top,pw/2,4,0,0,7);ctx.fill();
+ // bubbles when air leaking
+ for(let i=0;i<6;i++){const y=top+((T*90+i*40)%Math.max(1,pb-top));ctx.fillStyle='rgba(230,250,255,.5)';ctx.beginPath();ctx.arc(PX+Math.sin(i*3+T*4)*8,y,2+i%3,0,7);ctx.fill()}
+ // foot valve
+ ctx.fillStyle='#2b3a33';ctx.fillRect(PX-30,pb-6,60,22);ctx.strokeStyle='#9cc';ctx.lineWidth=2;ctx.strokeRect(PX-30,pb-6,60,22);
+ ctx.fillStyle='rgba(230,240,255,.85)';ctx.font='700 20px "Zen Kaku Gothic New"';ctx.fillText('逆止弁',PX+40,pb+12);ctx.fillText(`管の水 ${Math.round(S.h*100)}%`,PX+40,Math.max(top,pt+20));
+ ctx.restore()}
+function stoneCurb(){const r=rnd(21);const cx=PX,cy=GROUND-10;
+ // flat stone slab
+ ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,330,46,0,0,7);ctx.fillStyle='#6b6a66';ctx.fill();ctx.clip();ctx.globalCompositeOperation='multiply';ctx.drawImage(N2,cx-340,cy-60,680,680);ctx.globalCompositeOperation='source-over';
+ const sg=ctx.createLinearGradient(0,cy-46,0,cy+46);sg.addColorStop(0,'rgba(255,230,190,.25)');sg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=sg;ctx.fillRect(cx-340,cy-50,680,100);
+ // wet darkening
+ const wet=clamp(S.lost/6+S.delivered/80,0,.7);ctx.fillStyle=`rgba(20,30,40,${wet*.6})`;ctx.beginPath();ctx.ellipse(cx+160,cy+5,140*wet+40,26,0,0,7);ctx.fill();ctx.restore();
+ // rim stones
+ for(let i=0;i<9;i++){const a=Math.PI*(0.08+i*0.105);const x=cx+Math.cos(a)*310,y=cy+Math.sin(a)*40+4;ctx.save();ctx.beginPath();ctx.ellipse(x,y,44+r()*14,24+r()*6,(r()-.5)*.4,0,7);ctx.fillStyle='#7c7a72';ctx.fill();ctx.clip();ctx.globalCompositeOperation='multiply';ctx.drawImage(N1,x-60,y-60,120,120);ctx.globalCompositeOperation='source-over';const g=ctx.createLinearGradient(x-40,y-24,x+40,y+24);g.addColorStop(0,'rgba(255,225,180,.35)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(x-60,y-40,120,80);ctx.fillStyle='rgba(70,110,50,.55)';ctx.beginPath();ctx.ellipse(x-10,y-14,18,6,0,0,7);ctx.fill();ctx.restore()}
+}
+function drawPump(){const x=PX,base=GROUND-30,top=250;
+ // cast shadow
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.moveTo(x-30,base);ctx.lineTo(x+170,base+30);ctx.lineTo(x+200,base+20);ctx.lineTo(x+40,base-6);ctx.fill();
+ // column
+ const body=()=>{ctx.beginPath();ctx.moveTo(x-42,base);ctx.lineTo(x-36,top+70);ctx.quadraticCurveTo(x,top+40,x+36,top+70);ctx.lineTo(x+42,base);ctx.closePath()};
+ texFill(body,IRON);ctx.save();body();ctx.clip();shadeRect(x-44,top,88,base-top,.35);ctx.restore();ctx.strokeStyle='#14231c';ctx.lineWidth=3;body();ctx.stroke();
+ // flange rings
+ for(const y of[base-20,top+120]){ctx.save();ctx.beginPath();ctx.ellipse(x,y,52,12,0,0,7);ctx.fillStyle=pat(IRON);ctx.fill();const g=ctx.createLinearGradient(x-52,0,x+52,0);g.addColorStop(0,'rgba(255,220,170,.35)');g.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#14231c';ctx.stroke();ctx.restore()}
+ // cylinder head
+ const head=()=>{ctx.beginPath();ctx.ellipse(x,top+60,58,20,0,0,7);ctx.rect(x-58,top-10,116,70);ctx.ellipse(x,top-10,58,20,0,0,7)};
+ texFill(head,IRON);ctx.save();head();ctx.clip();shadeRect(x-60,top-30,120,110,.35);ctx.restore();ctx.strokeStyle='#14231c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,top-10,58,20,0,0,7);ctx.stroke();
+ // spout
+ const sp=()=>{ctx.beginPath();ctx.moveTo(x+40,top+150);ctx.lineTo(x+190,top+168);ctx.quadraticCurveTo(x+208,top+172,x+206,top+196);ctx.lineTo(x+180,top+200);ctx.lineTo(x+176,top+186);ctx.lineTo(x+40,top+180);ctx.closePath()};
+ texFill(sp,IRON);ctx.save();sp();ctx.clip();const g2=ctx.createLinearGradient(0,top+150,0,top+200);g2.addColorStop(0,'rgba(255,220,170,.4)');g2.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=g2;ctx.fillRect(x,top+140,220,70);ctx.restore();ctx.strokeStyle='#14231c';ctx.lineWidth=3;sp();ctx.stroke();
+ // icicles in winter
+ if(S.winter&&S.ice>.05){ctx.fillStyle='rgba(220,245,255,.85)';for(let i=0;i<5;i++){const L=10+S.ice*60*(0.6+((i*7)%5)/8);ctx.beginPath();ctx.moveTo(x+180+i*6,top+198);ctx.lineTo(x+183+i*6,top+198+L);ctx.lineTo(x+186+i*6,top+198);ctx.fill()}ctx.save();head();ctx.clip();ctx.fillStyle=`rgba(225,245,255,${S.ice*.45})`;ctx.fillRect(x-60,top-30,120,110);ctx.restore()}
+ // handle: pivot at top-left bracket, lever extends left
+ const pvx=x-58,pvy=top-28;const ang=-0.42*S.theta+0.05;
+ ctx.save();ctx.translate(pvx,pvy);ctx.rotate(ang);
+ // piston rod link
+ ctx.restore();const rodx=x-8,rody=pvy+Math.sin(ang)*-70;ctx.strokeStyle='#1b2b24';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(pvx+Math.cos(ang)*60,pvy+Math.sin(ang)*60);ctx.lineTo(rodx,top-14);ctx.stroke();
+ ctx.save();ctx.translate(pvx,pvy);ctx.rotate(ang);const lev=()=>{ctx.beginPath();ctx.moveTo(80,-9);ctx.lineTo(-210,-7);ctx.quadraticCurveTo(-240,-6,-260,0);ctx.lineTo(-210,9);ctx.lineTo(80,9);ctx.closePath()};texFill(lev,IRON);ctx.strokeStyle='#14231c';ctx.lineWidth=3;lev();ctx.stroke();
+ // wooden grip
+ ctx.beginPath();ctx.roundRect(-380,-15,150,30,14);ctx.fillStyle=pat(WOOD);ctx.fill();const wg=ctx.createLinearGradient(0,-15,0,15);wg.addColorStop(0,'rgba(255,230,190,.45)');wg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=wg;ctx.fill();ctx.strokeStyle='#2a1a0e';ctx.stroke();
+ // motion trail
+ if(Math.abs(S.vel)>1.5){ctx.globalAlpha=clamp(Math.abs(S.vel)/12,0,.35);ctx.fillStyle='#f0d0a0';ctx.beginPath();ctx.ellipse(-305,S.vel>0?16:-16,70,10,0,0,7);ctx.fill();ctx.globalAlpha=1}
+ ctx.restore();
+ ctx.fillStyle='#0f1a15';ctx.beginPath();ctx.arc(pvx,pvy,11,0,7);ctx.fill();ctx.fillStyle='#8fb';ctx.globalAlpha=.4;ctx.beginPath();ctx.arc(pvx-3,pvy-3,3,0,7);ctx.fill();ctx.globalAlpha=1;
+ S._grip=[pvx+Math.cos(ang)*-305,pvy+Math.sin(ang)*-305];S._spout=[x+193,top+200];
+}
+function drawBucket(){const bx=PX+193,by=GROUND+6,bw=96,bh=110;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx+30,by+4,90,16,0,0,7);ctx.fill();
+ const sh=()=>{ctx.beginPath();ctx.moveTo(bx-bw/2-8,by-bh);ctx.lineTo(bx+bw/2+8,by-bh);ctx.lineTo(bx+bw/2,by);ctx.lineTo(bx-bw/2,by);ctx.closePath()};
+ texFill(sh,WOOD);ctx.save();sh();ctx.clip();shadeRect(bx-60,by-bh,120,bh,.3);ctx.strokeStyle='rgba(40,25,12,.6)';ctx.lineWidth=2;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(bx+i*16,by-bh);ctx.lineTo(bx+i*14,by);ctx.stroke()}ctx.restore();
+ ctx.strokeStyle='#2a1a0e';ctx.lineWidth=3;sh();ctx.stroke();for(const y of[by-bh+18,by-22]){ctx.strokeStyle='#5b6670';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(bx-bw/2-6,y);ctx.lineTo(bx+bw/2+6,y);ctx.stroke()}
+ // water surface
+ const f=S.bucket/10;ctx.save();ctx.beginPath();ctx.ellipse(bx,by-bh,bw/2+8,12,0,0,7);ctx.fillStyle='#2a1a0e';ctx.fill();if(f>0.01){ctx.beginPath();ctx.ellipse(bx,by-bh+2+(1-f)*8,(bw/2+6)*(0.85+0.15*f),10,0,0,7);const wg=ctx.createRadialGradient(bx-10,by-bh,2,bx,by-bh,60);wg.addColorStop(0,'#bfe8ff');wg.addColorStop(1,'#3b7fb2');ctx.fillStyle=wg;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;const rr=(T*40)%30;ctx.beginPath();ctx.ellipse(bx,by-bh+4,rr,rr*.2,0,0,7);ctx.stroke()}ctx.restore();
+ ctx.fillStyle='rgba(240,234,216,.9)';ctx.font='700 20px "Zen Kaku Gothic New"';ctx.fillText(`${S.bucket.toFixed(1)} L`,bx-26,by+30);
+}
+function drawKettle(){const kx=PX-250,ky=GROUND-2;ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(kx+20,ky+4,70,12,0,0,7);ctx.fill();
+ let tilt=pourT>0?-0.0:0;const b=()=>{ctx.beginPath();ctx.moveTo(kx-56,ky);ctx.quadraticCurveTo(kx-66,ky-70,kx-20,ky-80);ctx.lineTo(kx+20,ky-80);ctx.quadraticCurveTo(kx+66,ky-70,kx+56,ky);ctx.closePath()};
+ const g=ctx.createLinearGradient(kx-60,0,kx+60,0);g.addColorStop(0,'#eef1f5');g.addColorStop(.35,'#a7adb6');g.addColorStop(1,'#4c535d');ctx.fillStyle=g;b();ctx.fill();ctx.save();b();ctx.clip();ctx.globalAlpha=.25;ctx.globalCompositeOperation='multiply';ctx.drawImage(N2,kx-80,ky-100,200,200);ctx.restore();ctx.strokeStyle='#2c3138';ctx.lineWidth=3;b();ctx.stroke();
+ ctx.strokeStyle='#8d949e';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(kx+50,ky-40);ctx.quadraticCurveTo(kx+90,ky-60,kx+100,ky-92);ctx.stroke();ctx.lineWidth=6;ctx.strokeStyle='#2a1a0e';ctx.beginPath();ctx.arc(kx,ky-86,40,Math.PI,0);ctx.stroke();
+ if(S.winter&&S.kettle>0.1){for(let i=0;i<3;i++){ctx.globalAlpha=.25;ctx.fillStyle='#fff';const p=(T*0.5+i/3)%1;ctx.beginPath();ctx.arc(kx+100+Math.sin(p*6)*8,ky-100-p*70,6+p*14,0,7);ctx.fill()}ctx.globalAlpha=1}
+ ctx.fillStyle='rgba(240,234,216,.9)';ctx.font='700 20px "Zen Kaku Gothic New"';ctx.fillText(`やかん ${S.kettle.toFixed(1)} L`,kx-60,ky+30);ctx.restore()}
+function drawWater(dt){const [sx,sy]=S._spout;const rate=S.flow;// stream
+ if(rate>0.02){const w=clamp(rate*14,2,16),len=GROUND-sy-104;ctx.save();const g=ctx.createLinearGradient(sx-w,0,sx+w,0);g.addColorStop(0,'rgba(80,150,200,.6)');g.addColorStop(.5,'rgba(220,245,255,.9)');g.addColorStop(1,'rgba(60,120,170,.6)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx-w/2,sy);ctx.lineTo(sx+w/2,sy);ctx.lineTo(sx+w*.4,sy+len);ctx.lineTo(sx-w*.4,sy+len);ctx.fill();
+  ctx.globalAlpha=.35;ctx.globalCompositeOperation='overlay';ctx.drawImage(N1,0,(T*400)%256,256,40,sx-w/2,sy,w,len);ctx.restore();
+  for(let i=0;i<Math.min(3,rate*4);i++)drops.push({x:sx+(Math.random()-.5)*w,y:sy+len,vx:(Math.random()-.5)*60,vy:-Math.random()*90,l:.5})}
+ if(S.splash>0.02)for(let i=0;i<Math.min(10,S.splash*12);i++)drops.push({x:sx+(Math.random()-.5)*30,y:sy+20,vx:(Math.random()-.5)*420,vy:-Math.random()*260,l:.9});
+ if(S.overflow>0.02)for(let i=0;i<6;i++)drops.push({x:PX+193+(Math.random()-.5)*110,y:GROUND-104,vx:(Math.random()-.5)*120,vy:-Math.random()*40,l:.8});
+ if(pourT>0){pourT-=dt;const px=PX-40,py=250-40;ctx.strokeStyle='rgba(200,235,255,.8)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(px-30,py-60);ctx.quadraticCurveTo(px-10,py-40,px,py);ctx.stroke();for(let i=0;i<3;i++)drops.push({x:px,y:py,vx:(Math.random()-.5)*40,vy:20,l:.4})}
+ ctx.fillStyle='rgba(200,235,255,.85)';drops=drops.filter(d=>{d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt;if(d.l>0){ctx.beginPath();ctx.ellipse(d.x,d.y,2.2,3.6,Math.atan2(d.vy,d.vx),0,7);ctx.fill()}return d.l>0&&d.y<GROUND+40});
+ if(drops.length>350)drops.splice(0,drops.length-350)}
+function drawSnow(dt){if(!S.winter)return;ctx.fillStyle='rgba(255,255,255,.8)';for(const f of flakes){f.y+=f.v*dt;f.x+=Math.sin(T+f.s)*10*dt;if(f.y>GROUND)f.y=-5;ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,7);ctx.fill()}}
+function frame(now){const dt=Math.max(0,Math.min(.05,(now-t0)/1000));t0=now;T+=dt;
+ if(pumping){autoPh+=dt*Math.PI*2/1.6;moveHandle(Math.cos(autoPh)*.95,dt)}else if(!drag){S.vel*=.8}
+ step(dt);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0d1120';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+ drawBG();drawUnder();stoneCurb();drawKettle();drawPump();drawBucket();drawWater(dt);drawSnow(dt);
+ if(S.winter){ctx.fillStyle='rgba(120,160,220,.12)';ctx.fillRect(0,0,SW,SH)}
+ snds(dt);ui();requestAnimationFrame(frame)}
+// ---------- input
+let drag=false,pumping=false,autoPh=0;
+function toScene(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/scale,(e.clientY-r.top-oy)/scale]}
+let lastY=0,lastTh=0;
+cv.addEventListener('pointerdown',e=>{const [x,y]=toScene(e);const g=S._grip;if(Math.hypot(x-g[0],y-g[1])<160||x<PX-60){drag=true;lastY=y;lastTh=S.theta;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';ensureAudio()}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=toScene(e);const nt=lastTh-(y-lastY)/150;const dt=1/60;moveHandle(nt,dt);lastTh=S.theta;lastY=y});
+const end=()=>{drag=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const pb=$('pumpBtn');const ps=e=>{e.preventDefault();pumping=true;autoPh=Math.acos(clamp(S.theta/.95,-1,1));ensureAudio()},pe=()=>pumping=false;
+pb.addEventListener('pointerdown',ps);pb.addEventListener('pointerup',pe);pb.addEventListener('pointerleave',pe);pb.addEventListener('pointercancel',pe);
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();pumping=true}});addEventListener('keyup',e=>{if(e.code==='Space')pumping=false});
+$('prime').onclick=()=>{ensureAudio();prime()};$('kettle').onclick=()=>fillKettle();$('carry').onclick=()=>{ensureAudio();carry()};
+$('drain').onclick=()=>setDrain(!S.drain);$('season').onclick=()=>setWinter(!S.winter);
+// ---------- UI
+function ui(){const set=(b,v,txt)=>{$(b[0]).style.width=(clamp(v)*100)+'%';$(b[1]).textContent=txt};
+ set(['bH','vH'],S.h,Math.round(S.h*100)+'%');set(['bW','vW'],S.w,Math.round(S.w*100)+'%');set(['bB','vB'],S.bucket/10,S.bucket.toFixed(1)+' L');set(['bK','vK'],S.kettle,S.kettle.toFixed(1)+' L');set(['bI','vI'],S.ice,Math.round(S.ice*100)+'%');
+ $('sDel').textContent=S.delivered.toFixed(1);$('sLost').textContent=S.lost.toFixed(1);$('sT').textContent=S.temp;
+ let m=S.msg;if(S.msgT<=0){m=S.locked?'筒が凍っています。やかんのお湯を呼び水に。':S.h>=1?(S.flow>.05?'ジャー…いい調子です。':'水が上まで来ています。こげば出ます。'):S.w<.4?'革が乾いています。呼び水を注ぎましょう。':'こいで管の水を上まで引き上げましょう。'}
+ $('msg').textContent=m}
+// ---------- sound
+let AC=null,on=false,water=null,air=null;
+function ensureAudio(){}
+$('snd').onclick=()=>{on=!on;$('snd').textContent='音：'+(on?'オン':'オフ');$('snd').classList.toggle('on',on);if(on&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const mkN=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=buf;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start();return{g,fl}};
+ water=mkN('bandpass',900,0.7);air=mkN('highpass',2500,0.5)}catch(e){on=false}}};
+let creakT=0;
+function snds(dt){if(!on||!AC)return;const t=AC.currentTime;water.g.gain.setTargetAtTime(clamp(S.flow*1.2+S.overflow*.5,0,.5),t,.05);water.fl.frequency.setTargetAtTime(500+S.bucket*90,t,.1);air.g.gain.setTargetAtTime(clamp(S.air*.4,0,.25),t,.05);
+ creakT-=dt;if(Math.abs(S.vel)>2&&creakT<=0){creakT=.45;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(180+Math.random()*60,t);o.frequency.exponentialRampToValueAtTime(90,t+.18);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.22)}}
+function snd(kind){if(!on||!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';if(kind==='pour'){o.frequency.setValueAtTime(400,t);o.frequency.linearRampToValueAtTime(900,t+.8)}else{o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(120,t+.3)}g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1)}
+resize();requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

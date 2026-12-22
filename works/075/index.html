@@ -1,0 +1,247 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夕焼けの糸電話</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and nostalgic: a dusk between two houses
+   IDEA a real string telephone: two cups, one string, sound travels only when it is taut
+   PICTURE the dusk alley scene drawn on canvas, the string sagging or humming, pulses running along it
+   COLOUR plum night ground, sunset orange, lamp cream, string white; accent coral for warnings
+   TYPE Yusei Magic display + Zen Maru Gothic text
+   LAYOUT scene full width on top (60% of screen), controls and readouts in a band below; phone: scene, then readouts, then controls */
+:root{color-scheme:dark;--bg:#211a30;--panel:#2d2440;--line:#4a3d63;--ink:#f6ead8;--mute:#c9b8d6;--sun:#f4a259;--lamp:#ffe3a3;--coral:#ff6b6b;--mint:#7fe0b6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.stage{position:relative;height:min(62svh,640px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.home{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;min-height:44px;border-radius:999px;background:rgba(33,26,48,.78);border:1px solid rgba(255,227,163,.35);color:var(--lamp);text-decoration:none;font-weight:700;font-size:15px;backdrop-filter:blur(4px)}
+.home:hover{background:rgba(60,44,84,.9)}
+.home svg{width:20px;height:20px}
+.snd{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;background:rgba(33,26,48,.78);border:1px solid rgba(255,227,163,.35);color:var(--lamp);font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.ttl{position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));font:400 clamp(26px,4vw,40px)/1.05 "Yusei Magic",sans-serif;color:var(--lamp);text-shadow:0 2px 0 #4b2f5e;white-space:nowrap;pointer-events:none}
+.hint{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:12px;font-size:13px;color:var(--ink);background:rgba(33,26,48,.6);padding:4px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.band{padding-block:20px 36px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.read div{background:#251d36;border-radius:12px;padding:8px 12px}
+.read b{display:block;font:400 26px/1.15 "Yusei Magic",sans-serif;color:var(--lamp);white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.meter{height:16px;border-radius:999px;background:#1a1426;border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--mint));transition:width .15s}
+.msg{margin-top:12px;font-size:17px;font-weight:700;min-height:2.6em}
+.msg.bad{color:var(--coral)}.msg.good{color:var(--mint)}
+h2{font:400 22px/1.1 "Yusei Magic",sans-serif;margin:0 0 10px;color:var(--lamp)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.row:last-child{margin-bottom:0}
+.lab{font-size:14px;color:var(--mute);margin:0 0 6px}
+button.b{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#3a2f52;color:var(--ink);font:700 16px "Zen Maru Gothic",sans-serif;cursor:pointer}
+button.b:hover{background:#463a62}
+button.b:active{transform:translateY(1px)}
+button.b:focus-visible,.home:focus-visible,.snd:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.b[aria-pressed=true]{background:var(--sun);color:#2a1830;border-color:var(--sun)}
+button.talk{background:#f4a25922;border-color:var(--sun)}
+button.warn{background:var(--coral);color:#2a1830;border-color:var(--coral)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:560px){.ttl{top:calc(66px + env(safe-area-inset-top,0px));font-size:24px}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{height:56svh}.hint{white-space:normal;text-align:center;width:90%}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+
+<div class="stage" id="stage">
+ <canvas id="cv"></canvas>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <button class="snd" id="snd" aria-pressed="true">音 ON</button>
+ <div class="ttl">夕焼けの糸電話</div>
+ <div class="hint" id="hint">右のコップを引っぱって糸を張る・糸を押さえると止まる・はじくと鳴る</div>
+</div>
+
+<div class="band"><div class="wrap">
+ <section class="card" aria-live="polite">
+  <div class="read">
+   <div><b id="rD">7.6 m</b><span>コップの間</span></div>
+   <div><b id="rT">0 N</b><span>糸の張り</span></div>
+   <div><b id="rQ">0 %</b><span>声の伝わり</span></div>
+  </div>
+  <div class="meter"><i id="mQ"></i></div>
+  <p class="msg" id="msg">糸がたるんでいます。右のコップを引いて、ぴんと張ってみましょう。</p>
+ </section>
+ <section class="card">
+  <h2>左の窓から話す</h2>
+  <div class="row" id="talks"></div>
+  <p class="lab">糸</p>
+  <div class="row" id="strs"></div>
+  <p class="lab">コップ</p>
+  <div class="row" id="cups"></div>
+  <div class="row"><button class="b" id="knot" hidden>糸を結び直す</button><button class="b" id="reset">はじめから</button></div>
+  <p class="note">糸の長さは8m。張りすぎると切れます。木綿は約3%、釣り糸は約12%、針金は約1%のびると限界です。</p>
+ </section>
+</div></div>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const L0=8;
+const STR={cotton:{n:'木綿糸',E:900,brk:.03,a:.075,mu:.002,col:'#f4ecdf',w:2.2},nylon:{n:'釣り糸',E:180,brk:.12,a:.05,mu:.0015,col:'#d8f2ff',w:1.6},wire:{n:'針金',E:9000,brk:.011,a:.014,mu:.02,col:'#c9cdd6',w:2.6}};
+const CUP={paper:{n:'紙コップ',k:1,ring:0},can:{n:'空き缶',k:.85,ring:1}};
+const PHR=['もしもし','きこえる？','あしたあそぼう','ごはんだよー'];
+const S={d:7.6,y:0,str:'cotton',cup:'paper',broken:false,pinch:null,pulses:[],heard:'',said:'',saidT:0,heardT:0,vib:0,vibF:0,snapT:-9,t:0,q:0,T:0,sag:0,strain:0,lastQ:0};
+let W=0,H=0,dpr=1,sc=60,ox=0,gy=0;
+// ---------- physics
+function phys(){const dx=S.d,dy=S.y,d=Math.hypot(dx,dy);const st=STR[S.str];
+ if(S.broken){S.T=0;S.sag=0;S.strain=0;S.q=0;S.q0=0;return}
+ if(d>=L0){S.strain=(d-L0)/L0;S.sag=0;S.T=st.E*S.strain+.6}else{S.strain=0;S.sag=Math.sqrt(3*d*(L0-d)/8);const w=st.mu*9.8+.004;S.T=w*d*d/(8*Math.max(S.sag,.01))}
+ if(S.strain>st.brk){S.broken=true;S.snapT=S.t;S.pulses=[];S.heard='';S.heardT=0;S.said='';snd('snap');ui();return}
+ const taut=S.sag<.02?1:Math.max(0,1-(S.sag-.02)/.12);
+ const tf=Math.min(1,S.T/4)*taut;const att=Math.exp(-st.a*d);S.q0=tf*CUP[S.cup].k;let q=S.q0*att;
+ if(S.pinch!==null)q*=.03;S.q=Math.max(0,Math.min(1,q))}
+function speed(){return 1.2+Math.min(4,Math.sqrt(Math.max(S.T,.01)/STR[S.str].mu)/40)} // 画面上の速さ（糸の長さ/秒）
+function step(dt){S.t+=dt;phys();
+ const vs=.45+speed()*.3;for(const p of S.pulses){const s0=p.s;p.s+=vs*dt;p.a*=Math.exp(-STR[S.str].a*S.d*vs*dt);
+  if(S.pinch!==null&&s0<S.pinch&&p.s>=S.pinch)p.a*=.03;
+  if(S.sag>.02)p.a*=Math.exp(-dt*6*Math.min(1,S.sag));
+  if(p.s>=1&&!p.done){p.done=true;arrive(p)}}
+ S.pulses=S.pulses.filter(p=>p.s<1.05);S.vib*=Math.exp(-dt*(S.str=='wire'?1.5:3.5))}
+function arrive(p){const keep=Math.max(0,p.a);let ch=p.ch;if(keep<.12)ch='';else if(keep<.35&&Math.random()>keep*2.2)ch='…';
+ S.heard+=ch;S.heardT=S.t;if(ch&&ch!=='…')speak(ch,keep);else if(ch==='…')speak('…',keep*.5)}
+function talk(i){if(S.broken){msg('糸が切れています。結び直してください。','bad');return}const ph=PHR[i];S.said=ph;S.saidT=S.t;S.heard='';
+ [...ph].forEach((c,k)=>setTimeout(()=>{S.pulses.push({s:0,a:S.broken?0:(S.q0||0),ch:c})},k*170))}
+// arrive amplitude: set to q at the end via attenuation along the way
+function pluck(s){if(S.broken)return;S.vib=S.sag<.02?1:.25;S.vibF=S.sag<.02?Math.min(600,90+Math.sqrt(S.T/STR[S.str].mu)/ (2*S.d)*2):60;snd('pluck',S.vibF)}
+// ---------- audio
+let AC=null,on=true;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function speak(ch,g){if(!on)return;const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.type='sawtooth';const vow='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';const idx=Math.max(0,vow.indexOf(ch))%5;const F=[[800,1200],[300,2300],[350,1300],[500,1900],[500,850]][idx];
+ o.frequency.setValueAtTime(240+Math.random()*30,t);o.frequency.linearRampToValueAtTime(210,t+.16);
+ const f1=a.createBiquadFilter();f1.type='bandpass';f1.frequency.value=F[0];f1.Q.value=6;const f2=a.createBiquadFilter();f2.type='bandpass';f2.frequency.value=F[1];f2.Q.value=8;
+ const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=450;const tin=a.createBiquadFilter();tin.type='peaking';tin.frequency.value=1500;tin.gain.value=10;
+ const g0=a.createGain();g0.gain.setValueAtTime(0,t);g0.gain.linearRampToValueAtTime(.9*g,t+.02);g0.gain.linearRampToValueAtTime(0,t+.16);
+ o.connect(f1);o.connect(f2);f1.connect(hp);f2.connect(hp);hp.connect(tin);tin.connect(g0);
+ if(ch==='…'){const n=a.createBufferSource();const b=a.createBuffer(1,a.sampleRate*.15,a.sampleRate);const dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*.3;n.buffer=b;n.connect(hp);n.start(t)}
+ let out=g0;if(CUP[S.cup].ring){const dl=a.createDelay();dl.delayTime.value=.011;const fb=a.createGain();fb.gain.value=.55;g0.connect(dl);dl.connect(fb);fb.connect(dl);const m=a.createGain();m.gain.value=.6;dl.connect(m);m.connect(a.destination)}
+ out.connect(a.destination);o.start(t);o.stop(t+.18)}
+function snd(k,f){if(!on)return;const a=ac();if(!a)return;const t=a.currentTime;
+ if(k==='pluck'){const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f,t);const g=a.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+(S.str=='wire'?1.6:.7));o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.7)}
+ if(k==='snap'){const n=a.createBufferSource();const b=a.createBuffer(1,a.sampleRate*.25,a.sampleRate);const dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.exp(-i/900);n.buffer=b;const h=a.createBiquadFilter();h.type='highpass';h.frequency.value=1500;n.connect(h);h.connect(a.destination);n.start(t)}
+ if(k==='click'){const o=a.createOscillator();o.frequency.value=900;const g=a.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.07)}}
+// ---------- textures
+function rngF(s){return()=>(s=s*16807%2147483647)/2147483647}
+function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
+const wood=tex(256,256,(g,w,h)=>{const r=rngF(7);g.fillStyle='#6b4a3a';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){g.fillStyle=`hsl(18,${28+r()*10}%,${24+r()*8}%)`;g.fillRect(x,0,31,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+31,0,1,h);for(let k=0;k<14;k++){g.strokeStyle=`rgba(30,15,10,${.12+r()*.15})`;g.lineWidth=.6+r();g.beginPath();const xx=x+r()*30;g.moveTo(xx,0);for(let y=0;y<=h;y+=16)g.lineTo(xx+Math.sin((y+r()*9)/30)*2,y);g.stroke()}}});
+const plaster=tex(256,256,(g,w,h)=>{const r=rngF(3);g.fillStyle='#8f7a86';g.fillRect(0,0,w,h);for(let i=0;i<3500;i++){g.fillStyle=`rgba(${r()<.5?255:30},${r()<.5?240:20},${230},${r()*.06})`;g.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}});
+const dirt=tex(256,256,(g,w,h)=>{const r=rngF(11);g.fillStyle='#3b2d3f';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${200+r()*55|0},${150+r()*60|0},${120},${r()*.08})`;g.beginPath();g.arc(r()*w,r()*h,.5+r()*2,0,7);g.fill()}});
+const pat={};
+// ---------- layout
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ox=Math.max(110,W*.15);sc=(W-ox-70)/ (L0*1.13);gy=H*.82;pat.wood=ctx.createPattern(wood,'repeat');pat.pl=ctx.createPattern(plaster,'repeat');pat.dirt=ctx.createPattern(dirt,'repeat')}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+function CY(){return H*(W<560?.58:.44)}
+function A(){return{x:ox,y:CY()}}
+function B(){return{x:ox+S.d*sc,y:CY()+S.y*sc}}
+function strPt(u){const a=A(),b=B();const x=a.x+(b.x-a.x)*u;let y=a.y+(b.y-a.y)*u+4*S.sag*sc*u*(1-u);
+ let off=0;for(const p of S.pulses){const dd=(u-p.s)*14;off+=Math.exp(-dd*dd)*p.a*7*Math.sin(S.t*60+u*40)}
+ off+=S.vib*Math.sin(Math.PI*u)*6*Math.sin(S.t*(S.vibF>200?90:40));
+ if(S.pinch!==null&&Math.abs(u-S.pinch)<.03)off*=.1;return{x,y:y+off}}
+// ---------- draw
+function draw(){const t=S.t;
+ // sky
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2149');g.addColorStop(.45,'#7a3f6b');g.addColorStop(.75,'#f08a4b');g.addColorStop(1,'#f9c26b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // sun
+ const sx=W*.62,sy=gy-H*.12;g=ctx.createRadialGradient(sx,sy,10,sx,sy,H*.5);g.addColorStop(0,'rgba(255,230,160,.9)');g.addColorStop(.2,'rgba(255,180,110,.35)');g.addColorStop(1,'rgba(255,150,90,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.beginPath();ctx.arc(sx,sy,H*.07,0,7);ctx.fillStyle='#ffe2a6';ctx.fill();
+ // far roofs
+ const r=rngF(21);for(let layer=0;layer<2;layer++){ctx.fillStyle=layer?'#4b2f5e':'#6c4170';let x=-20;const base=gy-H*(layer?.10:.17);ctx.beginPath();ctx.moveTo(-20,gy);while(x<W+40){const w=50+r()*90,h=20+r()*50;ctx.lineTo(x,base-h*.6);ctx.lineTo(x+w*.5,base-h);ctx.lineTo(x+w,base-h*.6);x+=w}ctx.lineTo(W+40,gy);ctx.fill()}
+ // utility pole + wires
+ ctx.strokeStyle='#2a1c35';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(W*.8,gy);ctx.lineTo(W*.8,H*.12);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W*.77,H*.16);ctx.lineTo(W*.83,H*.16);ctx.stroke();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(40,25,55,.8)';for(let k=0;k<2;k++){ctx.beginPath();ctx.moveTo(-10,H*(.2+k*.03));ctx.quadraticCurveTo(W*.4,H*(.3+k*.03),W*.8,H*(.16));ctx.quadraticCurveTo(W*.9,H*.22,W+10,H*.2+k*4);ctx.stroke()}
+ // crows
+ for(let i=0;i<3;i++){const cx=((t*18+i*170)%(W+200))-100,cy=H*.12+i*18+Math.sin(t+i)*6;ctx.strokeStyle='#2a1c35';ctx.lineWidth=2;ctx.beginPath();const f=Math.sin(t*6+i)*5;ctx.moveTo(cx-9,cy+f);ctx.quadraticCurveTo(cx-4,cy-4,cx,cy);ctx.quadraticCurveTo(cx+4,cy-4,cx+9,cy+f);ctx.stroke()}
+ // ground
+ ctx.fillStyle=pat.dirt;ctx.fillRect(0,gy,W,H-gy);g=ctx.createLinearGradient(0,gy,0,H);g.addColorStop(0,'rgba(240,138,75,.35)');g.addColorStop(1,'rgba(20,10,30,.4)');ctx.fillStyle=g;ctx.fillRect(0,gy,W,H-gy);
+ // left house
+ const hx=ox-60;ctx.fillStyle=pat.wood;ctx.fillRect(0,H*.16,hx,gy-H*.16);g=ctx.createLinearGradient(0,0,hx,0);g.addColorStop(0,'rgba(10,5,20,.45)');g.addColorStop(1,'rgba(255,160,90,.18)');ctx.fillStyle=g;ctx.fillRect(0,H*.16,hx,gy-H*.16);
+ ctx.fillStyle='#2a1c35';ctx.beginPath();ctx.moveTo(-10,H*.17);ctx.lineTo(hx+22,H*.17);ctx.lineTo(hx+8,H*.12);ctx.lineTo(-10,H*.12);ctx.fill();
+ // window with lamp
+ const wx=hx-78,wy=CY()-54;g=ctx.createLinearGradient(wx,wy,wx,wy+108);g.addColorStop(0,'#ffe3a3');g.addColorStop(1,'#f4a259');ctx.fillStyle=g;ctx.fillRect(wx,wy,78,108);ctx.strokeStyle='#3a2530';ctx.lineWidth=6;ctx.strokeRect(wx,wy,78,108);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wx+39,wy);ctx.lineTo(wx+39,wy+108);ctx.moveTo(wx,wy+54);ctx.lineTo(wx+78,wy+54);ctx.stroke();
+ g=ctx.createRadialGradient(wx+39,wy+54,10,wx+39,wy+54,160);g.addColorStop(0,'rgba(255,220,150,.35)');g.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=g;ctx.fillRect(wx-120,wy-110,320,330);
+ // sill
+ ctx.fillStyle='#4a3020';ctx.fillRect(wx-8,wy+108,hx-wx+30,10);
+ // right fence (block wall) shadow line far
+ const b=B(),a=A();
+ // ground shadows of cups
+ ctx.fillStyle='rgba(20,8,30,.35)';ctx.beginPath();ctx.ellipse(b.x,gy+10,26,6,0,0,7);ctx.fill();
+ // string
+ const st=STR[S.str];
+ if(!S.broken){ctx.lineCap='round';ctx.lineWidth=st.w+2;ctx.strokeStyle='rgba(30,10,40,.4)';ctx.beginPath();for(let i=0;i<=80;i++){const p=strPt(i/80);i?ctx.lineTo(p.x,p.y+3):ctx.moveTo(p.x,p.y+3)}ctx.stroke();
+  ctx.lineWidth=st.w;ctx.strokeStyle=st.col;ctx.beginPath();for(let i=0;i<=80;i++){const p=strPt(i/80);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke();
+  // pulses glow + trail
+  for(const p of S.pulses){if(p.a<.02)continue;for(let k=0;k<5;k++){const u=Math.max(0,Math.min(1,p.s-k*.012));const q=strPt(u);ctx.beginPath();ctx.arc(q.x,q.y,(6-k)*(.5+p.a),0,7);ctx.fillStyle=`rgba(255,227,163,${p.a*(1-k/5)*.8})`;ctx.fill()}}
+ }else{const dt=S.t-S.snapT;const fall=Math.min(1,dt*1.5);ctx.strokeStyle=st.col;ctx.lineWidth=st.w;for(const [o,dir] of [[a,1],[b,-1]]){ctx.beginPath();ctx.moveTo(o.x,o.y);const len=S.d*sc*.5;ctx.quadraticCurveTo(o.x+dir*len*.5*(1-fall*.6),o.y+len*.2*fall,o.x+dir*len*(1-fall*.85)*.6,o.y+len*.75*fall+8);ctx.stroke()}}
+ // pinch finger
+ if(S.pinch!==null&&!S.broken){const p=strPt(S.pinch);ctx.fillStyle='#f2c6a0';ctx.strokeStyle='#5a3a2a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-12,9,15,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(p.x,p.y+12,9,15,0,0,7);ctx.fill();ctx.stroke()}
+ cup(a.x,a.y,1,false);cup(b.x,b.y,-1,true);
+ // bubbles
+ if(S.said&&S.t-S.saidT<4)bubble(a.x+10,a.y-112,S.said,'#ffe3a3','#2a1830',1);
+ if(S.heardT&&S.t-S.heardT<3.5){bubble(b.x-10,b.y-70,S.heard||'（なにも聞こえない）',S.heard&&!S.heard.includes('…')?'#7fe0b6':'#f6ead8','#2a1830',-1)}
+ if(S.broken&&S.t-S.snapT<2){ctx.font='900 34px "Zen Maru Gothic"';ctx.fillStyle='#ff6b6b';ctx.textAlign='center';ctx.fillText('プツン！',(a.x+b.x)/2,a.y-30)}
+ // tension ticks on string
+ if(!S.broken&&S.q>.5&&S.pulses.length===0){ctx.fillStyle='rgba(255,227,163,.5)';const u=(t*.6)%1;const p=strPt(u);ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fill()}
+}
+function cup(x,y,dir,right){ctx.save();ctx.translate(x,y);ctx.scale(dir,1);const can=S.cup==='can';
+ // hand (mitten) behind
+ ctx.fillStyle='#e9b48f';ctx.strokeStyle='#5a3a2a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-34,10,20,24,.2,0,7);ctx.fill();ctx.stroke();
+ // sleeve
+ ctx.fillStyle=right?'#3d7fa8':'#c9576b';ctx.fillRect(-90,0,50,28);ctx.strokeRect(-90,0,50,28);
+ // cup body (bottom faces string → toward +x)
+ const g=ctx.createLinearGradient(0,-26,0,26);if(can){g.addColorStop(0,'#eef1f5');g.addColorStop(.45,'#9aa3b1');g.addColorStop(.55,'#d9dde4');g.addColorStop(1,'#6d7584')}else{g.addColorStop(0,'#fffaf0');g.addColorStop(.5,'#f1e4cc');g.addColorStop(1,'#c9b28e')}
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-34,-32);ctx.lineTo(6,-22);ctx.lineTo(6,22);ctx.lineTo(-34,32);ctx.closePath();ctx.fill();ctx.strokeStyle='#3a2530';ctx.lineWidth=2.5;ctx.stroke();
+ if(!can){ctx.strokeStyle='#e46f61';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-20,-28);ctx.lineTo(-20,28);ctx.stroke()}else{ctx.strokeStyle='rgba(60,70,90,.6)';ctx.lineWidth=1.5;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(-30,k*10);ctx.lineTo(4,k*8);ctx.stroke()}}
+ ctx.fillStyle='#3a2530';ctx.beginPath();ctx.ellipse(-34,0,5,32,0,0,7);ctx.fill();
+ // bottom disc vibrating
+ const vb=S.vib*2+(S.pulses.some(p=>p.s>.95&&p.a>.05)&&right?2:0);ctx.fillStyle=can?'#b7bec9':'#efe2c8';ctx.beginPath();ctx.ellipse(6+Math.sin(S.t*80)*vb,0,4,22,0,0,7);ctx.fill();ctx.stroke();
+ ctx.restore()}
+function bubble(x,y,txt,bg,fg,dir){ctx.save();ctx.font='700 17px "Zen Maru Gothic"';const w=ctx.measureText(txt).width+28;let bx=dir>0?x:x-w;bx=Math.max(8,Math.min(W-w-8,bx));const by=Math.max(70,y-36);
+ ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(bx,by,w,40,14);ctx.fill();ctx.beginPath();ctx.moveTo(x,by+40);ctx.lineTo(x+dir*12,by+52);ctx.lineTo(x+dir*22,by+40);ctx.fill();ctx.fillStyle=fg;ctx.textBaseline='middle';ctx.fillText(txt,bx+14,by+21);ctx.restore()}
+// ---------- input
+let drag=null,down=null;
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function nearString(p){if(S.broken)return null;let best=null,bd=1e9;for(let i=2;i<=78;i++){const u=i/80,q=strPt(u);const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=u}}return bd<26?best:null}
+cv.addEventListener('pointerdown',e=>{ac();const p=pos(e);const b=B();cv.setPointerCapture(e.pointerId);
+ if(Math.hypot(p.x-b.x,p.y-b.y)<55){drag={dx:p.x-b.x,dy:p.y-b.y};cv.style.cursor='grabbing';return}
+ const u=nearString(p);if(u!==null){down={u,t:performance.now()};S.pinch=u}});
+cv.addEventListener('pointermove',e=>{const p=pos(e);if(drag){const x=p.x-drag.dx,y=p.y-drag.dy;S.d=Math.max(1.5,Math.min(L0*1.16,(x-ox)/sc));S.y=Math.max(-1.6,Math.min(1.6,(y-CY())/sc))}else if(down){const u=nearString(p);if(u!==null)S.pinch=u}});
+function up(){if(down&&performance.now()-down.t<220){S.pinch=null;pluck(down.u)}else if(down)S.pinch=null;drag=null;down=null;cv.style.cursor='grab'}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+// ---------- UI
+const $=id=>document.getElementById(id);
+$('talks').innerHTML=PHR.map((p,i)=>`<button class="b talk" data-i="${i}">「${p}」</button>`).join('');
+$('strs').innerHTML=Object.entries(STR).map(([k,v])=>`<button class="b" data-s="${k}" aria-pressed="${k===S.str}">${v.n}</button>`).join('');
+$('cups').innerHTML=Object.entries(CUP).map(([k,v])=>`<button class="b" data-c="${k}" aria-pressed="${k===S.cup}">${v.n}</button>`).join('');
+$('talks').onclick=e=>{const b=e.target.closest('[data-i]');if(b){ac();talk(+b.dataset.i)}};
+$('strs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.str=b.dataset.s;S.broken=false;S.d=Math.min(S.d,L0*(1+STR[S.str].brk*.5));snd('click');ui()};
+$('cups').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cup=b.dataset.c;snd('click');ui()};
+$('knot').onclick=()=>{S.broken=false;S.d=L0*.97;S.y=0;snd('click');ui()};
+$('reset').onclick=()=>{Object.assign(S,{d:7.6,y:0,str:'cotton',cup:'paper',broken:false,pinch:null,pulses:[],heard:'',said:'',heardT:0,vib:0});ui()};
+$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'音 ON':'音 OFF';$('snd').setAttribute('aria-pressed',on)};
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function ui(){document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.str));document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.cup));$('knot').hidden=!S.broken}
+let lastMsg='';
+function readout(){const d=Math.hypot(S.d,S.y);$('rD').textContent=d.toFixed(2)+' m';$('rT').textContent=(S.T<10?S.T.toFixed(1):Math.round(S.T))+' N';$('rQ').textContent=Math.round(S.q*100)+' %';$('mQ').style.width=(S.q*100)+'%';
+ const st=STR[S.str];let m,c;
+ if(S.broken){m=`${st.n}が切れました。のびの限界（約${Math.round(st.brk*100)}%）をこえたためです。`;c='bad'}
+ else if(S.pinch!==null){m='指で糸を押さえているので、ふるえがそこで止まります。';c='bad'}
+ else if(S.sag>.12){m=`糸がたるんでいます（真ん中が約${Math.round(S.sag*100)}cm下がっている）。ふるえが伝わりません。`;c='bad'}
+ else if(S.sag>.02){m='もう少し！ たるみが残っていて、声が途切れます。';c=''}
+ else if(S.strain>st.brk*.75){m=`ぴんと張っています。でも${st.n}はのびが${(S.strain*100).toFixed(1)}%で、切れる寸前です。`;c='bad'}
+ else if(S.q>.6){m=`よく聞こえます。${st.n}・${CUP[S.cup].n}で、距離${d.toFixed(1)}mでも${Math.round(S.q*100)}%届きます。`;c='good'}
+ else{m=`張れています。距離が長いほど、糸の中でふるえが弱まります（今は${Math.round(S.q*100)}%）。`;c=''}
+ if(m!==lastMsg){msg(m,c);lastMsg=m}}
+// ---------- loop
+let last=performance.now(),acc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();acc+=dt;if(acc>.1){readout();acc=0}requestAnimationFrame(frame)}
+document.fonts&&document.fonts.ready.then(()=>{});resize();ui();requestAnimationFrame(frame);
+// test hooks
+window.sim={S,step,talk,pluck,phys,set:(o)=>{Object.assign(S,o);phys();ui()},STR};
+}
+</script>
+
+</body></html>

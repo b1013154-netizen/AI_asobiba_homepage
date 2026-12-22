@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>雪谷の間欠泉</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="月夜の雪の谷で間欠泉を育てる物理シミュレーション。地熱・地下水・のどの太さを変え、石けんや冷たい水を入れて、地下20mの水がいつ沸いて噴き上がるかを断面と温度で見ます。夜の雪景色と湯けむりの、触って遊べる自然科学のおもちゃです。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0b1522;color:#eaf1f4;font:500 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#v{position:relative;flex:1;min-height:0;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.top{position:absolute;left:0;right:0;top:0;padding:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;align-items:flex-start;pointer-events:none}.top>*{pointer-events:auto}
+a.home,button{font:700 15px/1.2 inherit;font-family:inherit;min-height:44px;border-radius:10px;border:1px solid #ffffff2e;background:#152636e0;color:#eaf1f4;padding:0 14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+button:hover,a.home:hover{background:#21394c}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #7fd6d0;outline-offset:2px}
+button[aria-pressed=true]{background:#7fd6d0;color:#08202a;border-color:#7fd6d0}svg{width:20px;height:20px;flex:none}
+h1{font:700 clamp(24px,4.6vw,42px)/1.1 "Kaisei Opti","Yu Mincho",serif;margin:0;text-shadow:0 2px 16px #05101c}
+#say{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:70px;max-width:min(330px,58vw);pointer-events:none;text-shadow:0 1px 8px #04101c,0 0 3px #04101c}
+#say b{display:block;font-size:19px;line-height:1.35;color:#a9ece6;margin-top:10px}#say span{display:block;font-size:14px}
+#rec{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:70px;text-align:right;font-size:14px;pointer-events:none;text-shadow:0 1px 8px #04101c}#rec b{font:700 30px/1.1 "Kaisei Opti",serif;display:block}
+.p{background:#101e2b;border-top:1px solid #2a4254;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 28px;align-items:center}
+.s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}label{font-size:14px;font-weight:700;display:block}label em{font-style:normal;color:#a9ece6;float:right}
+input{width:100%;height:30px;margin:0;accent-color:#7fd6d0;display:block}.b{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){.p{grid-template-columns:minmax(0,1fr)}.s{gap:12px}label em{float:none;display:block}.b button{flex:1 1 auto;justify-content:center;padding:0 10px}h1{display:none}}
+</style>
+<div id="v"><canvas id="c" aria-label="雪の谷の間欠泉と、その地下の断面"></canvas>
+<div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 3l9 8M6 9v11h12V9M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><button id="snd" aria-pressed="false" style="margin-left:auto">音 オフ</button></div>
+<div id="say"><h1>雪谷の間欠泉</h1><b id="st"></b><span id="why"></span></div><div id="rec"></div></div>
+<div class="p"><div class="s"><label>地熱<em id="o1"></em><input id="heat" type="range" min="0" max="100" value="60"></label><label>地下水<em id="o2"></em><input id="flow" type="range" min="0" max="100" value="45"></label><label>のどの細さ<em id="o3"></em><input id="neck" type="range" min="0" max="100" value="75"></label></div>
+<div class="b"><button id="soap">石けんを入れる</button><button id="cold">雪どけ水を注ぐ</button><button id="fast" aria-pressed="false">早送り</button><button id="reset">最初から</button></div></div>
+<script>
+// 間欠泉のシミュレーション（深さ20mの水の柱を1mごとに計算）
+const N=20;
+function makeSim(){const S={T:[],L:1,heat:.6,flow:.45,neck:.75,soap:0,nuc:0,E:0,steamAt:new Array(N).fill(0),t:0,erupt:false,count:0,last:null,gap:null,best:0,h:0,peak:0,quiet:0};
+ for(let i=0;i<N;i++)S.T.push(131-i*3.5);return S}
+const boilAt=p=>1/(1/373.15-8.314/40660*Math.log(p))-273.15;
+function press(S,i){const d=Math.max(0,S.L*N-i-.5);return 1+d*(1-.55*Math.min(1,S.E/9))/10.3}
+function step(S,dt){S.t+=dt;const T=S.T,top=Math.max(1,Math.ceil(S.L*N))-1;const q=.3+S.heat*9;
+ T[0]+=q*dt*.62;T[1]+=q*dt*.4;T[2]+=q*dt*.22;
+ // 対流：のどが太いほど上下がよく混ざる
+ const mix=.16+4.2*Math.pow(1-S.neck,2.2);for(let i=0;i<top;i++){const d=T[i]-T[i+1];const k=Math.min(.45,(d>0?mix:.02)*dt)*d;T[i]-=k;T[i+1]+=k}
+ T[top]-=(T[top]-4)*dt*(.010+.035*Math.pow(1-S.neck,1.5));
+ // 地下水：減った分をうめ、いっぱいでも少しずつ入れ替わる
+ const inflow=(S.erupt?.15:1)*(S.L<1?.012+.085*S.flow:.0)*dt,cool=(.0002+.013*S.flow*S.flow)*dt*(S.L<1?.4:1);const n0=S.L;S.L=Math.min(1,S.L+inflow);const add=(S.L-n0)*N;
+ for(let i=0;i<9;i++){T[i]+=(58-T[i])*Math.min(.5,cool+add*.05)}
+ for(let i=top+1;i<N;i++)T[i]=Math.min(T[i],Math.max(55,T[top]-1));
+ // 沸とう：最初の泡ができるまでは沸点を少しこえて熱くなる
+ const sp=S.soap>0,thr=sp?-2.5:3.4*(1-Math.min(1,S.nuc));let E=0,G=0;
+ for(let i=0;i<=top;i++){S.steamAt[i]*=Math.exp(-dt*3);const p=press(S,i),s=T[i]-boilAt(p)-thr;if(s>0){const x=s*Math.min(1,dt*1.1);T[i]-=x;let v=x/dt;G+=v;S.steamAt[i]+=x;
+   for(let j=i+1;j<=top&&v>0;j++){const room=boilAt(press(S,j))-T[j];if(room>(sp?14:2.5)){const g=Math.min(v*(sp?.07:.34),room*.5);T[j]+=g*dt*.95;v-=g}}E+=Math.max(0,v)/Math.sqrt(p)}}
+ S.E+=(E-S.E)*Math.min(1,dt*3);S.nuc+=((G>1.6||sp?1:0)-S.nuc)*Math.min(1,dt*(G>1.6||sp?1.2:.5));S.G=G;S.soap=Math.max(0,S.soap-dt);
+ const push=Math.max(0,S.E-2.2);S.L=Math.max(.12,S.L-push*(.5+.6*S.neck)*.0042*dt);
+ const target=S.L>.14?58*(1-Math.exp(-push/26))*(.18+.82*S.neck)*(S.soap>0?1.12:1):0;S.h+=(target-S.h)*Math.min(1,dt*2.2);
+ if(!S.erupt&&S.h>5){S.erupt=true;S.count++;if(S.last!=null)S.gap=S.t-S.last;S.last=S.t;S.peak=0}
+ if(S.erupt){S.peak=Math.max(S.peak,S.h);S.best=Math.max(S.best,S.h);if(S.h<1.5)S.erupt=false}
+ S.quiet=S.erupt?0:S.quiet+dt}
+function bucket(S){const top=Math.ceil(S.L*N)-1;for(let i=0;i<N;i++){const k=.10+.45*Math.max(0,1-(top-i)/7);S.T[i]+=(5-S.T[i])*Math.max(.06,k*.55)}S.L=Math.min(1,S.L+.08);S.nuc=0}
+function state(S){const top=Math.max(0,Math.ceil(S.L*N)-1);if(S.erupt)return['噴き上がっています',S.L>.5?'上の水が抜けて圧力が下がり、深い所まで一気に沸いています。':'お湯が減って、蒸気が多くなってきました。'];
+ if(S.L<.9)return['地下水がもどっています','空になった管に、新しい水がしみこんでいます。'];
+ const m=boilAt(press(S,0))-S.T[0];if(S.E>.9&&S.T[top]>88)return['ぐつぐつ沸く温泉池','のどが太くて熱が逃げるので、沸き続けるだけで噴きません。'];if(S.E>.5)return['湯があふれそうです','深い所で泡ができ、湯面が盛り上がっています。'];
+ if(m<4)return['もうすぐ沸きます','いちばん深い所が、圧力で高くなった沸点にとどきそうです。'];if(S.quiet>150&&m>14)return['静かなぬるい池','熱が足りないか、冷たい地下水が多すぎるようです。'];return['熱をためています','上の水の重みで、100℃をこえてもまだ沸きません。']}
+
+</script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2,mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const NT=new Float32Array(65536);{const r=rng(5);for(let i=0;i<65536;i++)NT[i]=r()}
+const vn=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);let f=x-X,e=y-Y;f=f*f*(3-2*f);e=e*e*(3-2*e);const a=X&255,b=X+1&255,c=(Y&255)<<8,d=(Y+1&255)<<8;return(NT[a+c]*(1-f)+NT[b+c]*f)*(1-e)+(NT[a+d]*(1-f)+NT[b+d]*f)*e},fb=(x,y,o=5)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(x+i*19,y+i*37);n+=a;a*=.5;x*=2;y*=2}return s/n};
+let S=makeSim(),W,H,K,gy,cx,depth,bg,pw,fast=false,snd=null;window.geyser={get S(){return S},step,state,run:n=>{for(let i=0;i<n*30;i++)step(S,1/30)},tick:t=>frame(t)};
+// 管の形：深さ0..1 → 半径
+const wob=d=>(fb(d*7+3,2,3)-.5)*pw*1.3,rad=d=>{const nk=S.neck;let r=pw*(.30+.22*fb(d*9+40,7,3));r*=mix(1.5,.42,nk*Math.exp(-Math.pow((d-.16)/.11,2))+nk*.25);r+=pw*.85*ss(.06,0,d)*(1.15-.3*nk);r+=pw*.75*Math.exp(-Math.pow((d-.9)/.085,2));return Math.max(pw*.11,r)};
+function build(){const b=$('v').getBoundingClientRect();K=Math.min(2,devicePixelRatio||1);if(b.width*K>2000)K=2000/b.width;W=Math.round(b.width*K);H=Math.round(b.height*K);cv.width=W;cv.height=H;gy=Math.round(H*.56);const wide=W>H*1.1;cx=Math.round(W*(wide?.56:.5));depth=H-gy-H*.035;pw=Math.min(W*.085,H*.07);
+ bg=mk(W,H);const q=bg.getContext('2d'),im=q.createImageData(W,H),d=im.data,mx=W*(wide?.83:.9),my=H*(wide?.17:.285);
+ const r1=[],r2=[],r3=[],sn=[];for(let x=0;x<W;x++){const u=x/H;r1[x]=gy-H*(.13+.27*Math.pow(fb(u*2.1+3,1,6),1.3));r2[x]=gy-H*(.05+.17*fb(u*2.8+30,9,6));r3[x]=gy-H*(.028+.06*fb(u*4+70,4,5));const dx=(x-cx)/(pw*5);sn[x]=gy-H*.045*Math.exp(-dx*dx)+H*.012*(fb(u*6,8,3)-.5)*Math.min(1,Math.abs(dx))}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(x+y*W)*4,u=x/H,v=y/H;let R,G,B;
+  if(y<r1[x]){const t=cl(y/(gy*.95)),md=Math.hypot(x-mx,y-my)/H,c=fb(u*2.2+5,v*5+3,6),cloud=ss(.5,.78,c)*(.35+.65*t);R=mix(13,66,t*t);G=mix(29,104,t);B=mix(54,134,t);R=mix(R,120,cloud*.5);G=mix(G,146,cloud*.5);B=mix(B,168,cloud*.5);const gl=Math.exp(-md*5.5)*.55+Math.exp(-md*38)*.8;R+=215*gl;G+=220*gl;B+=200*gl;const mr=H*.034,mm=md*H/mr;if(mm<1){const k=.84+.22*fb(u*38,v*38,4);R=250*k;G=247*k;B=226*k}else if(mm<1.06){R+=90;G+=90;B+=80}if(NT[(x*13+y*397)&65535]>.9993&&t<.7){const s=110+130*NT[(x+y)&65535];R+=s;G+=s;B+=s}}
+  else if(y<r2[x]){const s=fb(u*9+y/H*4,v*13,5),yy=v+(y-r1[x])/H*.15,e0=fb(u*7+9,yy*5,5),l=cl(.42+(fb(u*7+9.05,yy*5-.045,5)-e0)*9+(s-.5)*.35),hz=ss(0,H*.24,y-r1[x]);const rock=ss(.56,.66,fb(u*16,v*9+u*5,5)*.75+e0*.2+(y-r1[x])/H*.75)*.85;R=mix(mix(84,206,l),mix(34,74,l),rock);G=mix(mix(112,222,l),mix(52,92,l),rock);B=mix(mix(150,232,l),mix(76,118,l),rock);R=mix(R,72,hz*.55);G=mix(G,106,hz*.55);B=mix(B,134,hz*.55)}
+  else if(y<r3[x]){const s=fb(u*24,v*24,5),k=cl((y-r2[x])/(r3[x]-r2[x]));R=mix(58,34,k)+s*26;G=mix(92,62,k)+s*28;B=mix(118,82,k)+s*28}
+  else if(y<sn[x]){const s=fb(u*7,v*30,5),k=(y-r3[x])/Math.max(1,sn[x]-r3[x]);const l=.62+.5*(s-.5)+.2*k;R=178*l;G=203*l;B=222*l}
+  else{const dy=(y-sn[x])/depth,w2=fb(u*3+dy*.8,dy*3,5),st=fb(u*1.6+9,dy*13+w2*3.4,5),gr=fb(u*70,v*70,3),cr=Math.abs(fb(u*9+w2*2,v*9,5)-.5);let c0=st<.45?[78,66,66]:st<.56?[112,90,76]:[58,58,68];const e=cl(.55+(st-.5)*1.4+(gr-.5)*.95);R=c0[0]*e*1.25;G=c0[1]*e*1.25;B=c0[2]*e*1.25;if(cr<.012){R*=.45;G*=.45;B*=.5}const sc=Math.hypot((x-cx)/(pw*4.2),dy*9)+(st-.5)*.8;if(sc<1){const k=ss(1,.4,sc),b2=.7+.5*fb(u*40,dy*160,3);R=mix(R,206*b2,k);G=mix(G,190*b2,k);B=mix(B,164*b2,k)}if(dy<.02+.014*fb(u*20,4,3)){const k=.75+.3*gr;R=mix(R,205*k,.9);G=mix(G,222*k,.9);B=mix(B,234*k,.9)}const a=1-.45*ss(.2,1,Math.abs(x-cx)/(W*.6));R*=a;G*=a;B*=a}
+  d[p]=R;d[p+1]=G;d[p+2]=B;d[p+3]=255}
+ q.putImageData(im,0,0);
+ // 遠くの森
+ {const r=rng(3);for(let l=0;l<3;l++){const n=W/H*(70-l*12)|0;for(let i=0;i<n;i++){const x=(i+r())/n*W,X=cl(x|0,0,W-1),y=mix(r2[X],r3[X],.45+l*.27)+H*.012,h=H*(.034+.022*l)*(.65+r()*.7),a=[[70,104,128],[46,78,100],[28,54,72]][l];q.fillStyle=`rgb(${a})`;q.beginPath();q.moveTo(x,y-h);for(let k=1;k<=5;k++){const w=h*.052*k;q.lineTo(x+w,y-h*(1-k/5)+h*.03);q.lineTo(x+w*.6,y-h*(1-k/5))}for(let k=5;k>=1;k--){const w=h*.052*k;q.lineTo(x-w*.6,y-h*(1-k/5));q.lineTo(x-w,y-h*(1-k/5)+h*.03)}q.fill();q.strokeStyle=`rgba(206,226,238,${.3+.16*l})`;q.lineWidth=Math.max(.6,h*.026);for(let k=1;k<=5;k++){const w=h*.052*k;q.beginPath();q.moveTo(x+w*.1,y-h*(1-k/5)-h*.07);q.lineTo(x+w*.95,y-h*(1-k/5)+h*.015);q.stroke()}}}}
+ // 近くの針葉樹（雪つき）
+ const r=rng(17);const tree=(x,y,h)=>{q.fillStyle='#1a1c22';q.fillRect(x-h*.018,y-h*.12,h*.036,h*.13);for(let i=0;i<15;i++){const t=i/14,Y=y-h*(1-t*.92),w=h*.21*Math.pow(t+.05,.8)*(1+r()*.25);for(let k=0;k<13;k++){const s=(k/12*2-1),X=x+s*w,Z=Y+Math.abs(s)*h*.055+r()*h*.02;q.strokeStyle=`rgb(${18+r()*18|0},${38+r()*24|0},${46+r()*22|0})`;q.lineWidth=h*.017;q.lineCap='round';q.beginPath();q.moveTo(x+s*w*.25,Y-h*.02);q.quadraticCurveTo(x+s*w*.7,Y,X,Z);q.stroke();if(r()>.42){q.strokeStyle=`rgba(${205+s*35|0},${222+s*20|0},236,${.65+.25*s})`;q.lineWidth=h*.010;q.beginPath();q.moveTo(x+s*w*.45,Y-h*.024);q.lineTo(X,Z-h*.011);q.stroke()}}}};
+ const n=wide?9:5;for(let i=0;i<n;i++){const s=i%2?1:-1,x=s<0?r()*(cx-pw*5.2):cx+pw*5.2+r()*(W-cx-pw*5.2);tree(x,sn[cl(x|0,0,W-1)]+H*.004,H*(.12+.17*r()))}
+ bgS=sn}
+let bgS,drops=[],puffs=[],bub=[],toss=[],tm=0;
+const PUFF=(()=>{const a=[];for(let k=0;k<4;k++){const s=128,c=mk(s,s),q=c.getContext('2d'),im=q.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const dx=(x-64)/64,dy=(y-64)/64,r=Math.hypot(dx,dy),n=fb(x/22+k*31,y/22+k*11,5),a=cl((1-r*1.02)*1.7+(n-.5)*1.9-.3)*ss(1,.62,r),l=cl(.55+dx*.3-dy*.35+(n-.5)*.9),p=(x+y*s)*4;im.data[p]=mix(120,244,l);im.data[p+1]=mix(146,248,l);im.data[p+2]=mix(172,250,l);im.data[p+3]=a*255}q.putImageData(im,0,0);a.push(c)}return a})();
+const col=t=>{const k=cl((t-20)/115);return k<.5?[mix(24,36,k*2),mix(96,164,k*2),mix(150,176,k*2)]:[mix(36,168,k*2-1),mix(164,232,k*2-1),mix(176,222,k*2-1)]};
+function frame(now){const dt=Math.min(.05,(now-tm)/1000||.016);tm=now;const ts=(fast?14:S.erupt||S.h>1.2?1:4);let left=dt*ts;while(left>0){const d=Math.min(.04,left);step(S,d);left-=d}
+ const px=(H*.5)/58,vy=cx;g.drawImage(bg,0,0);const py=bgS?bgS[cx|0]:gy,DP=H-py-H*.035,Y=d=>py+d*DP;
+ // 地熱の光
+ const hg=.22+.7*S.heat,fl=1+.06*Math.sin(now/300);let q=g.createRadialGradient(cx,H+DP*.12,0,cx,H+DP*.12,DP*(.75+.5*S.heat)*fl);q.addColorStop(0,`rgba(255,132,50,${hg})`);q.addColorStop(.45,`rgba(222,62,28,${hg*.42})`);q.addColorStop(1,'rgba(150,20,10,0)');g.globalCompositeOperation='screen';g.fillStyle=q;g.fillRect(0,py+DP*.15,W,H);g.globalCompositeOperation='source-over';
+ // 管
+ const M=90,L=[],R=[];for(let i=0;i<=M;i++){const d=i/M;L.push(cx+wob(d)*ss(0,.1,d)-rad(d));R.push(cx+wob(d)*ss(0,.1,d)+rad(d))}
+ const path=()=>{g.beginPath();g.moveTo(L[0],Y(0)-2);for(let i=1;i<=M;i++)g.lineTo(L[i],Y(i/M));g.quadraticCurveTo(cx,Y(1)+pw*.4,R[M],Y(1));for(let i=M;i>=0;i--)g.lineTo(R[i],Y(i/M)-(i?0:2));g.closePath()};
+ g.save();path();g.lineWidth=pw*.3;g.strokeStyle='rgba(226,204,172,.28)';g.stroke();g.lineWidth=pw*.12;g.strokeStyle='rgba(240,224,196,.5)';g.stroke();g.clip();g.fillStyle='#0a0c12';g.fillRect(0,py,W,H);
+ const lv=S.L>.965?0:1-S.L,wy=Y(lv)-Math.min(pw*.3,S.E*pw*.06);q=g.createLinearGradient(0,Y(0),0,Y(1));for(let i=0;i<N;i++){const c=col(S.T[N-1-i]);q.addColorStop((i+.5)/N,`rgb(${c.map(v=>v|0)})`)}g.fillStyle=q;g.beginPath();g.moveTo(0,H);g.lineTo(0,wy);const wa=2*K+Math.min(8,S.E)*K;for(let x=cx-pw*2;x<=cx+pw*2;x+=4)g.lineTo(x,wy+Math.sin(x/(8*K)+now/160)*wa*.5+Math.sin(x/(5*K)-now/110)*wa*.3);g.lineTo(W,H);g.fill();
+ // ゆらぐ光の筋
+ g.globalCompositeOperation='screen';for(let i=0;i<14;i++){const d=((i/14+now/26000*(1+S.heat))%1),yy=Y(1-d);if(yy<wy)continue;g.strokeStyle=`rgba(190,255,240,${.10+.08*Math.sin(i*3+now/500)})`;g.lineWidth=2*K;g.beginPath();for(let k=0;k<=10;k++){const X=mix(cx-pw,cx+pw,k/10);g.lineTo(X,yy+Math.sin(k*1.1+i*2+now/700)*pw*.16)}g.stroke()}g.globalCompositeOperation='source-over';
+ for(let i=0;i<N;i++){const a=S.steamAt[i];if(a>.02&&bub.length<420&&Math.random()<Math.min(1,a*2.2)*dt*60*.5)bub.push({d:1-(i+Math.random())/N,x:Math.random()*2-1,r:1.5+Math.random()*3+Math.min(7,a*3),p:Math.random()*9})}
+ if(S.T[0]>boilAt(press(S,0))-7&&Math.random()<dt*9)bub.push({d:.93,x:Math.random()*1.6-.8,r:1+Math.random()*2,p:1,w:1});
+ bub=bub.filter(b=>{b.d-=dt*(.16+b.r*.03+S.E*.02);b.r+=dt*(b.w?-1.1:b.r*.45);if(b.d<lv||b.r<.5)return false;const X=cx+wob(b.d)*ss(0,.1,b.d)+b.x*rad(b.d)*.82+Math.sin(now/140+b.p)*2*K,y=Y(b.d),r=b.r*K;g.fillStyle='rgba(228,252,250,.30)';g.beginPath();g.ellipse(X,y,r,r*.82,0,0,TAU);g.fill();g.strokeStyle='rgba(240,255,255,.8)';g.lineWidth=K;g.stroke();g.fillStyle='#fff';g.fillRect(X-r*.45,y-r*.45,r*.32,r*.28);return true});
+ if(S.erupt||S.E>3){g.globalAlpha=cl(S.E/14,0,.75);for(let i=0;i<9;i++){const d=((i/9-now/500)%1+1)%1,s=rad(d)*2.6;g.drawImage(PUFF[i%4],cx+wob(d)-s/2,Y(d)-s,s,s*2)}g.globalAlpha=1}
+ q=g.createLinearGradient(cx-pw*1.3,0,cx+pw*1.3,0);q.addColorStop(0,'rgba(4,8,16,.5)');q.addColorStop(.35,'rgba(4,8,16,0)');q.addColorStop(.8,'rgba(4,8,16,0)');q.addColorStop(1,'rgba(4,8,16,.38)');g.fillStyle=q;g.fillRect(0,py-4,W,H);g.restore();
+ // 地上
+ const run=S.E*.5+(S.L>.97?cl((S.T[N-1]-30)/70)*.8:0),A=S.h;
+ if(A>.6){const n=Math.min(90,A*3.4)*dt*60*.7;for(let i=0;i<n&&drops.length<3200;i++){const f=Math.random(),v=Math.sqrt(2*9.8*A*f)*px;drops.push({x:cx+(Math.random()-.5)*pw*.5,y:py-2,vx:(Math.random()-.5)*v*.15+3*px*Math.random(),vy:-v*1.12,s:.7+Math.random()*1.9,l:0})}}
+ else if(S.E>.5&&S.L>.8&&Math.random()<dt*30*S.E)drops.push({x:cx+(Math.random()-.5)*pw,y:py-2,vx:(Math.random()-.5)*4*px,vy:-(2+Math.random()*4)*px,s:.8+Math.random(),l:0});
+ const sr=(.6+run*5+A*1.2)*dt*(S.T[Math.max(0,Math.ceil(S.L*N)-1)]>38?1:.25)*3;for(let i=0;i<sr||Math.random()<sr-i;i++){if(puffs.length>340)break;const f=Math.random();puffs.push({x:cx+(Math.random()-.5)*pw*(1+A*.03),y:py-A*px*f*.95,vx:(1.5+Math.random()*2.5)*px*1.1,vy:-(2+Math.random()*3+A*.12)*px,s:pw*(.5+Math.random()*.7)*(1+A*.028),a:A>3?.2+.16*Math.random():.28+Math.min(.4,run*.1),l:0,m:2.6+Math.random()*3,k:(Math.random()*4)|0,r:Math.random()*TAU})}
+ const dp=(b)=>{puffs=puffs.filter(p=>{if(b)return p.k>1||draw(p);return p.k<2||draw(p)})},draw=p=>{p.l+=dt;if(p.l>p.m)return false;p.x+=p.vx*dt*(1+p.l*.3);p.y+=p.vy*dt;p.vy*=1-.35*dt;const t=p.l/p.m,s=p.s*(1+t*3.4);g.globalAlpha=p.a*Math.sin(Math.PI*Math.min(1,t*1.15+.08));if(g.globalAlpha<.005)return true;g.save();g.translate(p.x,p.y);g.rotate(p.r+p.l*.12);g.drawImage(PUFF[p.k],-s/2,-s/2,s,s);g.restore();g.globalAlpha=1;return true};
+ dp(true);
+ dp(false);
+ if(A>1.5){const hh=A*px;for(let i=0;i<13;i++){const f=((i/13+now/900)%1),w=pw*(.55+f*1.1)*(1+A*.012),y=py-hh*f*.9;g.globalAlpha=.55*(1-f*.7)*cl(A/8);g.drawImage(PUFF[i%4],cx-w/2+f*f*px*3,y-w*.9,w,w*1.7)}g.globalAlpha=1}
+ g.lineCap='round';if(A>1){const hh=A*px;for(let i=0;i<46;i++){const u=vn(i*7.3,now/170+i*9),f=.35+.75*u,e=(i/45*2-1),x0=cx+e*pw*.26,top=hh*f*(1-.45*e*e),x1=x0+e*pw*(.35+A*.016)+(vn(i*3+9,now/230)-.5)*pw*.7+top*.05;const q2=g.createLinearGradient(0,py,0,py-top);q2.addColorStop(0,'rgba(236,250,255,.62)');q2.addColorStop(.6,'rgba(255,255,255,.5)');q2.addColorStop(1,'rgba(255,255,255,0)');g.strokeStyle=q2;g.lineWidth=pw*(.05+.10*vn(i*5,3));g.beginPath();g.moveTo(x0,py+pw*.2);g.quadraticCurveTo(x0+e*pw*.1,py-top*.6,x1,py-top);g.stroke()}}
+ for(const c of[['rgba(214,236,244,.5)',0],['rgba(250,254,255,.9)',1]]){g.strokeStyle=c[0];for(const w of[1,2.2]){g.lineWidth=w*K;g.beginPath();for(const p of drops){if((p.s>1.4?1:0)!=c[1]||(p.s*7%1>.5)!=(w>2))continue;g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.045,p.y-p.vy*.045)}g.stroke()}}
+ drops=drops.filter(p=>{p.vy+=9.8*px*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-.2*dt;p.l+=dt;const gr=bgS[cl(p.x|0,0,W-1)];if(p.y>gr+2&&p.l>.1){if(Math.random()<.35){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(p.x-2*K,gr-K,4*K,K)}return false}return p.l<7});
+ toss=toss.filter(o=>{o.t+=dt*1.5;const k=o.t;if(k>1)return false;const x=mix(o.x,cx,k),y=mix(o.y,py,k)-Math.sin(k*Math.PI)*H*.12;if(o.k=='soap'){g.save();g.translate(x,y);g.rotate(k*7);const s=pw*.3;const c=g.createLinearGradient(0,-s,0,s);c.addColorStop(0,'#fff6df');c.addColorStop(1,'#c9a978');g.fillStyle=c;g.beginPath();g.roundRect(-s,-s*.6,s*2,s*1.2,s*.35);g.fill();g.strokeStyle='#fff8';g.lineWidth=K;g.stroke();g.restore()}else{g.strokeStyle='rgba(170,215,240,.85)';for(let i=0;i<14;i++){const j=cl(k-i*.016),X=mix(o.x,cx,j)+Math.sin(i*5)*4*K,Z=mix(o.y,py,j)-Math.sin(j*Math.PI)*H*.12+Math.cos(i*3)*4*K;g.lineWidth=(2+i%3)*K;g.beginPath();g.moveTo(X,Z);g.lineTo(X-6*K,Z-3*K);g.stroke()}}return true});
+ if(S.soap>0&&S.L>.5){g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<26;i++){const a=i*2.4,r=pw*(.1+.5*((i*.37)%1));g.beginPath();g.arc(cx+Math.cos(a)*r,py+Math.sin(a+now/700)*pw*.05,(2+i%4)*K,0,TAU);g.fill()}}
+ // 温度めもり
+ g.font=`700 ${13*K}px "Zen Kaku Gothic New",sans-serif`;g.textBaseline='middle';const sx=cx+pw*1.75,bw=Math.min(W-sx-70*K,150*K);const rows=W/K<420?[2,10,17]:[1,5,9,13,17];for(const i of rows){const d=1-(i+.5)/N,y=Y(d),b=boilAt(press(S,i)),t=S.T[i],wet=i<S.L*N,near=b-t<4&&wet;g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=K;g.setLineDash([3*K,4*K]);g.beginPath();g.moveTo(cx+wob(d)+rad(d),y);g.lineTo(sx-6*K,y);g.stroke();g.setLineDash([]);g.fillStyle='rgba(6,14,24,.72)';g.beginPath();g.roundRect(sx-6*K,y-16*K,bw+66*K,32*K,7*K);g.fill();const f=v=>cl((v-20)/125)*bw;g.fillStyle='rgba(255,255,255,.16)';g.fillRect(sx,y+5*K,bw,5*K);if(wet){const c=col(t);g.fillStyle=near?'#ff9a5c':`rgb(${c.map(v=>v|0)})`;g.fillRect(sx,y+5*K,f(t),5*K)}g.fillStyle='#fff';g.fillRect(sx+f(b)-K,y+2*K,2*K,11*K);g.textAlign='left';g.fillStyle='#dfeaf0';g.fillText(`深さ${Math.round(d*20)}m`,sx,y-6*K);g.textAlign='right';g.fillStyle=near?'#ffb27c':'#fff';g.fillText(wet?`${t|0}℃`:'空',sx+bw+54*K,y-6*K);g.fillStyle='#b9cbd6';if(bw>95*K)g.fillText(`沸点${b|0}℃`,sx+bw+2*K,y-6*K)}
+ if((fc++%8)==0){const s=state(S);$('st').textContent=s[0];$('why').textContent=s[1];$('rec').innerHTML=`${S.erupt?'いまの高さ':'最高記録'}<b>${(S.erupt?S.h:S.best).toFixed(0)} m</b>噴出 ${S.count} 回`;if(snd)snd.set()}
+ }
+let fc=0;const raf=t=>{if(!window.geyser.pause)frame(t);requestAnimationFrame(raf)};
+const word=(v,a)=>a[v<20?0:v<45?1:v<70?2:v<90?3:4];function sl(){const[h,f,n]=['heat','flow','neck'].map(i=>+$(i).value);S.heat=h/100;S.flow=f/100;S.neck=n/100;$('o1').textContent=word(h,['ほんのり','弱め','ふつう','強め','とても強い']);$('o2').textContent=word(f,['わずか','少なめ','ふつう','多め','とても多い']);$('o3').textContent=word(n,['とても太い','太め','ふつう','細め','とても細い'])}
+for(const i of['heat','flow','neck'])$(i).oninput=sl;
+const tossIt=(k,fn)=>{toss.push({k,t:0,x:cx-pw*5,y:gy+H*.03});setTimeout(()=>{fn();if(snd)snd.plop()},680)};
+$('soap').onclick=()=>tossIt('soap',()=>{S.soap=14});$('cold').onclick=()=>tossIt('water',()=>bucket(S));$('fast').onclick=e=>{fast=!fast;e.currentTarget.setAttribute('aria-pressed',fast)};$('reset').onclick=()=>{S=makeSim();drops=[];puffs=[];bub=[];sl()};
+cv.onclick=e=>{const b=cv.getBoundingClientRect(),y=(e.clientY-b.top)*K;if(y<gy+pw)tossIt('water',()=>bucket(S))};
+$('snd').onclick=()=>{try{if(!snd){const a=new AudioContext(),m=a.createGain();m.connect(a.destination);const buf=a.createBuffer(1,a.sampleRate*3,a.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l}const ch=(type,f,q)=>{const s=a.createBufferSource();s.buffer=buf;s.loop=true;const b=a.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const v=a.createGain();v.gain.value=0;s.connect(b).connect(v).connect(m);s.start(0,Math.random()*2);return{b,v}};const jet=ch('bandpass',1400,.4),rum=ch('lowpass',95,.8),wind=ch('bandpass',360,1.6);snd={a,m,on:false,set(){const t=a.currentTime;jet.v.gain.setTargetAtTime(Math.min(.75,S.h*.02+S.E*.012),t,.15);rum.v.gain.setTargetAtTime(Math.min(2.4,S.E*.16+(S.nuc>.2?.5:0)),t,.2);wind.v.gain.setTargetAtTime(.10+.05*Math.sin(t*.5),t,.4);if(S.E>.15&&Math.random()<Math.min(.9,S.E*.5))snd.blub()},blub(){const t=a.currentTime,o=a.createOscillator(),v=a.createGain(),f=110+Math.random()*190;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.11);v.gain.setValueAtTime(.13,t);v.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(v).connect(m);o.start();o.stop(t+.15)},plop(){for(let i=0;i<3;i++)setTimeout(()=>snd.blub(),i*70)}}}snd.on=!snd.on;snd.a.resume();snd.m.gain.setTargetAtTime(snd.on?.7:0,snd.a.currentTime,.08);$('snd').setAttribute('aria-pressed',snd.on);$('snd').textContent=snd.on?'音 オン':'音 オフ'}catch(e){$('snd').textContent='音は使えません'}};
+build();sl();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,120)});requestAnimationFrame(raf);
+}</script>
+
+</body></html>

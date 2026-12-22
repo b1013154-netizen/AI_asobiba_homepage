@@ -1,0 +1,328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>冬山の炭焼き窯</title>
+<meta name="claude:search" content="雪の降る冬山で、土の炭焼き窯を焚いて木炭を焼くシミュレーション。焚き口と煙突の開き具合、口焚きの薪、窯止めの時機を操作し、煙の色と温度を見ながら炭化を進める。燃やしすぎると灰になり、早く止めると生焼けになる。炭焼き小屋、黒炭づくり、物理シミュレーションの遊び。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter night craft
+   IDEA a charcoal burner's earthen kiln on a snowy slope, read by its smoke
+   PICTURE the kiln scene drawn large: clay dome, fire mouth, chimney smoke changing colour
+   COLOUR deep indigo night, snow white, ember orange, smoke tints as signals
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT laptop: scene full-bleed, control ledger on the right; phone: scene top, ledger below */
+:root{color-scheme:dark;--ink:#f3ecdf;--dim:#b9b2c9;--panel:rgba(20,18,38,.82);--line:rgba(243,236,223,.16);--ember:#ff8a3c;--ember2:#ffc46b;--snow:#e8eef8;--bad:#ff6b5e;--ok:#9be3a1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0f0d22;color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#scene{position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.home{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;border-radius:12px;background:rgba(15,13,34,.72);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;backdrop-filter:blur(6px);z-index:3}
+.home:hover{background:rgba(40,34,70,.9)}
+.home svg{width:20px;height:20px}
+.ttl{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;z-index:2;pointer-events:none}
+.ttl h1{font:800 clamp(26px,3.4vw,44px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.01em;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.ttl p{margin:6px 0 0;color:var(--dim);font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:min(92%,560px);padding:10px 16px;border-radius:12px;background:rgba(15,13,34,.85);border:1px solid var(--line);font-weight:700;text-align:center;opacity:0;transition:opacity .4s;z-index:3;pointer-events:none}
+#toast.on{opacity:1}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.clock{font:800 28px/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+.phase{font-weight:700;color:var(--ember2)}
+.g{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;align-items:center;gap:8px;font-size:13.5px}
+.g b{font-weight:500;color:var(--dim)}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--ember);transition:width .2s}
+.g span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.smoke{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.sw{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.4)}
+.smoke small{display:block;color:var(--dim);font-size:13px}
+label.sl{display:grid;gap:4px;font-size:14px}
+label.sl .row span{font-variant-numeric:tabular-nums;color:var(--ember2);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#3b2a1e,#c46a2f)}
+input[type=range]::-moz-range-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#3b2a1e,#c46a2f)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#e9d6b8;border:3px solid #5a3a22;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e9d6b8;border:3px solid #5a3a22}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:700 14px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#2a2546;color:var(--ink);cursor:pointer}
+button:hover{background:#373060}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
+button.fire{background:linear-gradient(180deg,#9a4a1c,#6d2f10);border-color:#c8743a}
+button.seal{background:linear-gradient(180deg,#6b5a48,#4a3d31)}
+button.warn{background:#7a2a22;border-color:var(--bad)}
+button[disabled]{opacity:.45;cursor:default}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:38px;padding:4px}
+.seg button.on{background:#c46a2f;border-color:#ffb070}
+.log{font-size:13px;color:var(--dim);display:grid;gap:4px;max-height:7.5em;overflow:hidden}
+.log div:first-child{color:var(--ink)}
+#res{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,6,20,.72);z-index:4;padding:16px}
+#res[hidden]{display:none}
+#res .card{max-width:440px;width:100%;background:#1c1833;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+#res h2{font:800 30px/1.1 "Shippori Mincho B1",serif;margin:0 0 6px}
+#res canvas{width:100%;height:140px;cursor:pointer}
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.kv div{border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.kv b{display:block;font:800 22px "Shippori Mincho B1",serif}
+.kv small{color:var(--dim);font-size:13px}
+@media(max-width:820px){
+  body{overflow:auto}
+  #app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto;min-height:100%}
+  aside{border-left:0;border-top:1px solid var(--line);overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .ttl{bottom:10px}.ttl p{display:none}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<div id="app">
+ <div id="scene">
+  <canvas id="cv" aria-label="炭焼き窯の情景"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+  <div id="toast"></div>
+  <div class="ttl"><h1>冬山の炭焼き窯</h1><p>焚き口をタップで薪をくべる／煙突の煙をタップで煙を確かめる</p></div>
+  <div id="res" hidden><div class="card"><h2 id="rTitle">窯出し</h2><div id="rText" style="color:var(--dim)"></div><canvas id="rc" width="800" height="280" aria-label="焼き上がった炭"></canvas><div class="kv"><div><b id="rY">0</b><small>炭 kg</small></div><div><b id="rN">0</b><small>生焼け %</small></div><div><b id="rA">0</b><small>灰 %</small></div></div><p style="color:var(--dim);font-size:13px;margin:0 0 12px">炭をタップすると叩いた音が鳴ります</p><button id="again" class="fire" style="width:100%">次の窯を焼く</button></div></div>
+ </div>
+ <aside>
+  <div class="row"><div><div class="clock" id="clock">1:00</div><div style="font-size:13px;color:var(--dim)">火入れからの時間</div></div><div style="text-align:right"><div class="phase" id="phase">口焚き</div><button id="snd" style="min-height:36px;margin-top:4px">音：オフ</button></div></div>
+  <div class="smoke"><div class="sw" id="sw"></div><div><b id="smName">白い湯気の煙</b><small id="smNote">薪の水分が抜けています</small></div></div>
+  <div style="display:grid;gap:8px">
+   <div class="g"><b>窯の中</b><div class="bar"><i id="bT"></i></div><span id="vT">0℃</span></div>
+   <div class="g"><b>煙突口</b><div class="bar"><i id="bS" style="background:#c9b6ff"></i></div><span id="vS">0℃</span></div>
+   <div class="g"><b>木の水分</b><div class="bar"><i id="bM" style="background:#7cc3ff"></i></div><span id="vM">0%</span></div>
+   <div class="g"><b>炭化</b><div class="bar"><i id="bC" style="background:#e8e2d6"></i></div><span id="vC">0%</span></div>
+   <div class="g"><b>燃えて灰に</b><div class="bar"><i id="bB" style="background:var(--bad)"></i></div><span id="vB">0%</span></div>
+   <div class="g"><b>焚き口の薪</b><div class="bar"><i id="bF" style="background:#d9a066"></i></div><span id="vF">0kg</span></div>
+  </div>
+  <label class="sl"><div class="row"><b>焚き口の開き</b><span id="aV">60%</span></div><input id="air" type="range" min="0" max="100" value="60"></label>
+  <label class="sl"><div class="row"><b>煙突の開き</b><span id="cV">70%</span></div><input id="chim" type="range" min="0" max="100" value="70"></label>
+  <div class="btns"><button id="wood" class="fire">薪をくべる</button><button id="look">煙を確かめる</button><button id="seal" class="seal">窯止め</button><button id="out" disabled>窯出し</button></div>
+  <div class="row" style="gap:6px"><b style="font-size:14px">早送り</b><div class="seg" id="spd" style="flex:1"><button data-s="1">×1</button><button data-s="4" class="on">×4</button><button data-s="12">×12</button></div></div>
+  <div class="row" style="gap:6px"><b style="font-size:14px">天気</b><div class="seg" id="wx" style="flex:1"><button data-w="snow" class="on">雪</button><button data-w="clear">晴れ</button><button data-w="wind">強風</button></div></div>
+  <div class="log" id="log"></div>
+ </aside>
+</div>
+<script>
+{
+// ---------------- simulation ----------------
+const Ta0=-4;
+const K={};
+function fresh(m0){return{t:60,T:140,F:8,M:m0,M0:m0,C:0,B:0,refine:0,sealed:false,done:false,air:.6,chim:.7,wx:'snow',wind:0,steam:0,tar:0,rb:0,burnF:0,draft:0,Ts:40,events:{},m0}}
+K.s=fresh(.32);
+function clamp(x,a=0,b=1){return Math.max(a,Math.min(b,x))}
+K.step=function(dt){const s=K.s;if(s.done)return;
+  const Ta=s.wx==='clear'?2:Ta0;s.wind=s.wx==='wind'?.35+.25*Math.sin(s.t*.13):(s.wx==='snow'?.08:.04);
+  const a=s.sealed?0:s.air,c=s.sealed?0:s.chim;
+  const buoy=.3+.7*clamp((s.T-Ta)/350);
+  s.draft=a*c*buoy*(1+s.wind*.6)+(s.sealed?0:a*s.wind*.05);
+  // mouth fire (口焚き)
+  const o2=clamp(s.draft*2.4+.05*a);
+  s.burnF=s.F>0?.015*Math.min(s.F,14)*o2:0;s.F=Math.max(0,s.F-s.burnF*dt);
+  let H=s.burnF*65;
+  // drying of the charge: latent heat sink, white steam
+  let dM=0;if(s.T>60&&s.M>0)dM=-.0012*clamp((s.T-60)/200)*(.4+.6*s.M/.3)*(1+s.draft*.5);s.M=Math.max(0,s.M+dM*dt);s.steam=-dM;H+=dM*600;
+  // pyrolysis: self-sustaining carbonisation once the wood is dry and hot
+  let rc=0;if(s.M<.1&&s.T>270)rc=.0024*clamp((s.T-270)/130,0,1.6)*Math.pow(1-s.C,.3)*(1-s.M*4)*(s.sealed?.12:1);s.C=Math.min(1,s.C+rc*dt);s.tar=rc;
+  H+=rc*2200+Math.min(rc*2500,s.draft*20);
+  // excess air burns the charcoal itself (ash)
+  let rb=0;if(s.T>350&&!s.sealed)rb=.006*Math.max(0,s.draft-.12)*(s.C+.25)*(1-s.B)*clamp((s.T-350)/250);s.rb=rb;s.B=Math.min(1,s.B+rb*dt);H+=rb*3500;
+  // refining (精錬): high heat at the end tightens the charcoal
+  if(s.C>.93&&s.T>600&&!s.sealed)s.refine+=dt;
+  const loss=(s.T-Ta)*(.011+.004*s.draft+(s.wx==='snow'?.0015:0)+(s.wx==='wind'?.002:0));
+  s.T+=(H-loss)*dt;s.T=Math.max(Ta,s.T);
+  s.Ts=Ta+(s.T-Ta)*(.2+.5*clamp(s.draft*2))+s.steam*4000;
+  s.t+=dt;
+  if(s.sealed&&s.T<60){s.done=true;evt('cool','窯が冷めました。窯出しできます')}
+  // narration
+  if(s.steam>.00045&&s.C<.05)evt('steam','白い煙がもくもく。薪の水分が抜けています');
+  if(s.C>.03)evt('carb','煙が黄色っぽく、ツンと酸っぱい匂いに。炭化が始まりました');
+  if(s.C>.12&&s.F<.5&&s.T>300)evt('self','口焚きの薪がなくても温度が落ちません。窯が自分で燃えています');
+  if(rb>.0012)evt('flame'+Math.floor(s.t/120),'煙突から炎が！ 空気が多すぎて炭が燃えています');
+  if(s.C>.7&&s.T>420)evt('blue','煙が青紫に変わってきました。炭化の終わりが近いです');
+  if(s.C>.96&&rc<.0012&&!s.sealed)evt('clear','煙がほとんど透明に。窯止めの頃合いです');
+  if(s.T<200&&s.C>.05&&s.C<.9&&!s.sealed)evt('cold'+Math.floor(s.t/90),'温度が下がっています。火が消えかけています');
+  if(s.F>3&&s.draft<.05&&!s.sealed)evt('back'+Math.floor(s.t/60),'焚き口から煙が逆流。空気が足りません');
+  if(s.refine>30)evt('ref','精錬中。高い温度で炭が締まっていきます');
+};
+K.smoke=function(){const s=K.s;const st=clamp(s.steam*1600),tr=clamp(s.tar*300),fs=s.F>0&&s.draft<.12&&!s.sealed?clamp(s.F/10):0;
+  let col,name,note,dens=clamp(st+tr+fs*.6+(s.burnF>0?.08:0));
+  if(s.sealed){col=[200,200,205];name='止めた窯';note='口と煙突をふさいで、火を消しています';dens*=.2}
+  else if(st>tr*1.2&&st>.05){col=[240,242,246];name='白い湯気の煙';note='薪の水分が抜けています'}
+  else if(tr>.05&&s.C<.7){col=[226,205,150];name='黄色い刺激臭の煙';note='木が炭に変わりながら、木酢の煙を出しています'}
+  else if(tr>.05&&s.C>=.7){col=[150,150,210];name='青紫の煙';note='炭化が終わりに近づいています'}
+  else if(s.C>.9){col=[205,210,225];name='ほとんど透明';note='窯止めの頃合いです';dens*=.35}
+  else{col=[215,212,205];name='薄く弱い煙';note='火が弱っています。空気を少し入れましょう';dens*=.5}
+  if(s.rb>.0012){name='炎まじりの煙';note='空気が多すぎて炭が燃えています'}
+  return{col,name,note,dens}};
+const RS=[];function evt(k,msg){if(K.s.events[k])return;K.s.events[k]=1;log(msg)}
+window.kiln=K;
+// ---------------- noise & textures ----------------
+function vnoise(P,seed){const r=[];let x=seed;for(let i=0;i<P*P;i++){x=(x*16807)%2147483647;r.push(x/2147483647)}
+  return(u,v)=>{const xi=Math.floor(u),yi=Math.floor(v),fx=u-xi,fy=v-yi;const g=(i,j)=>r[((j%P+P)%P)*P+((i%P+P)%P)];const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    return (g(xi,yi)*(1-sx)+g(xi+1,yi)*sx)*(1-sy)+(g(xi,yi+1)*(1-sx)+g(xi+1,yi+1)*sx)*sy}}
+function fbm(n,u,v,oct=5){let a=0,amp=.5,f=1;for(let i=0;i<oct;i++){a+=amp*n(u*f,v*f);f*=2;amp*=.5}return a}
+function tex(size,fn){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const im=x.createImageData(size,size);for(let j=0;j<size;j++)for(let i=0;i<size;i++){const[r,g,b,a]=fn(i,j);const k=(j*size+i)*4;im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=a??255}x.putImageData(im,0,0);return c}
+const N1=vnoise(16,7),N2=vnoise(32,19),N3=vnoise(8,3);
+const CLAY=tex(256,(i,j)=>{const u=i/256*16,v=j/256*16;const n=fbm(N1,u,v,5),m=fbm(N2,u*2,v*2,3);const crack=Math.abs(N3(u*.5,v*.5)-.5)<.012?-.35:0;const k=.75+n*.45+crack;return[168*k+m*20,104*k+m*12,64*k,255]});
+const SNOWT=tex(256,(i,j)=>{const n=fbm(N2,i/256*32,j/256*32,4);const k=.86+n*.16;return[226*k,234*k,248*k,255]});
+const BARK=tex(128,(i,j)=>{const n=fbm(N1,i/128*16,j/128*4,4);const s=Math.sin(i/128*Math.PI*2*6+n*6)*.5+.5;const k=.45+n*.4+s*.15;return[96*k,70*k,48*k,255]});
+const STONE=tex(128,(i,j)=>{const n=fbm(N2,i/128*32,j/128*32,5);const k=.55+n*.5;return[118*k,116*k,120*k,255]});
+function puff(r,g,b){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const im=x.createImageData(128,128);for(let j=0;j<128;j++)for(let i=0;i<128;i++){const dx=(i-64)/64,dy=(j-64)/64,d=Math.sqrt(dx*dx+dy*dy);const n=fbm(N1,i/128*8,j/128*8,4);const a=clamp(1-d*(1.05-n*.5))**1.6;const k=(j*128+i)*4;const sh=.82+.18*(1-dy)*.5+n*.1;im.data[k]=r*sh;im.data[k+1]=g*sh;im.data[k+2]=b*sh;im.data[k+3]=a*255}x.putImageData(im,0,0);return c}
+const PUFF={};
+function puffFor(col){const key=col.join(',');return PUFF[key]||(PUFF[key]=puff(...col))}
+const FLAME=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(32,92,2,32,80,60);g.addColorStop(0,'rgba(255,250,210,1)');g.addColorStop(.25,'rgba(255,190,80,.9)');g.addColorStop(.6,'rgba(255,90,20,.45)');g.addColorStop(1,'rgba(160,20,0,0)');x.fillStyle=g;x.beginPath();x.moveTo(32,0);x.bezierCurveTo(60,60,62,110,32,124);x.bezierCurveTo(2,110,4,60,32,0);x.fill();return c})();
+// ---------------- scene ----------------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,base=null,geo={};
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;buildBase()}
+function rndS(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function buildBase(){base=document.createElement('canvas');base.width=W*DPR;base.height=H*DPR;const x=base.getContext('2d');x.scale(DPR,DPR);
+  const s=Math.min(W/900,H/640);const gy=H*.72;const kx=W*.5,ky=gy+8*s;geo={s,gy,kx,ky,rx:230*s,ry:150*s,mouthX:kx,mouthY:ky-40*s,chX:kx-190*s,chTop:ky-300*s};
+  // sky
+  let g=x.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#0e0c28');g.addColorStop(.55,'#2b2557');g.addColorStop(.9,'#6c4a6e');g.addColorStop(1,'#b07a6a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const r=rndS(11);for(let i=0;i<160;i++){x.globalAlpha=.3+r()*.7;x.fillStyle='#fff';const z=r()*1.6+.3;x.fillRect(r()*W,r()*gy*.7,z,z)}x.globalAlpha=1;
+  // moon
+  const mx=W*.82,my=H*.14;let mg=x.createRadialGradient(mx,my,0,mx,my,90*s);mg.addColorStop(0,'rgba(255,240,210,.5)');mg.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=mg;x.fillRect(mx-120*s,my-120*s,240*s,240*s);x.fillStyle='#f6ecd6';x.beginPath();x.arc(mx,my,26*s,0,7);x.fill();
+  // mountain layers
+  const layers=[['#4a4a7a','#d7dcf0',.42,140],['#34345e','#c4cbe6',.52,110],['#24224a','#aab4d8',.62,80]];
+  layers.forEach(([c1,cs,yy,amp],li)=>{const rr=rndS(30+li);x.beginPath();x.moveTo(0,gy);let px=0;const pts=[];while(px<=W+40){const py=H*yy-rr()*amp*s;pts.push([px,py]);px+=(60+rr()*90)*s}
+    pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.lineTo(W,gy);x.lineTo(0,gy);x.closePath();const lg=x.createLinearGradient(0,H*yy-amp*s,0,gy);lg.addColorStop(0,cs);lg.addColorStop(.25,c1);lg.addColorStop(1,c1);x.fillStyle=lg;x.fill();
+    // cedar forest on layer
+    const tr=rndS(50+li);for(let i=0;i<70;i++){const tx=tr()*W,idx=Math.min(pts.length-1,Math.floor(tx/((W+40)/pts.length)));const ty=pts[idx][1]+30*s+tr()*60*s;const th=(18+tr()*26)*s*(1+li*.4);x.fillStyle=li==2?'#151633':li==1?'#20214a':'#2e3060';x.beginPath();x.moveTo(tx,ty-th);x.lineTo(tx+th*.32,ty);x.lineTo(tx-th*.32,ty);x.fill();x.fillStyle='rgba(230,236,250,.5)';x.beginPath();x.moveTo(tx,ty-th);x.lineTo(tx+th*.1,ty-th*.6);x.lineTo(tx-th*.12,ty-th*.62);x.fill()}});
+  // ground snow with texture
+  x.save();x.beginPath();x.moveTo(0,gy-20*s);x.quadraticCurveTo(W*.5,gy-50*s,W,gy-10*s);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle=x.createPattern(SNOWT,'repeat');x.fill();
+  const sg=x.createLinearGradient(0,gy-40*s,0,H);sg.addColorStop(0,'rgba(120,130,190,.15)');sg.addColorStop(1,'rgba(40,40,90,.45)');x.fillStyle=sg;x.fill();x.restore();
+  // hut (charcoal shed roof) right
+  const hx=W*.8,hy=gy-6*s;x.fillStyle='#2a1d17';x.fillRect(hx-70*s,hy-90*s,8*s,90*s);x.fillRect(hx+62*s,hy-90*s,8*s,90*s);x.beginPath();x.moveTo(hx-100*s,hy-80*s);x.lineTo(hx,hy-130*s);x.lineTo(hx+100*s,hy-80*s);x.closePath();x.fillStyle='#4b3426';x.fill();x.fillStyle='#e8eef8';x.beginPath();x.moveTo(hx-104*s,hy-82*s);x.lineTo(hx,hy-136*s);x.lineTo(hx+104*s,hy-82*s);x.lineTo(hx+90*s,hy-90*s);x.lineTo(hx,hy-124*s);x.lineTo(hx-90*s,hy-90*s);x.closePath();x.fill();
+  // stacked charge wood under shed
+  for(let row=0;row<4;row++)for(let i=0;i<7-row%2;i++){const lx=hx-54*s+i*16*s+(row%2)*8*s,ly=hy-8*s-row*14*s;logEnd(x,lx,ly,7.5*s)}
+  // contact shadow of kiln
+  const cs2=x.createRadialGradient(kx,ky,10,kx,ky,geo.rx*1.3);cs2.addColorStop(0,'rgba(20,16,40,.55)');cs2.addColorStop(1,'rgba(20,16,40,0)');x.fillStyle=cs2;x.beginPath();x.ellipse(kx,ky,geo.rx*1.3,40*s,0,0,7);x.fill();
+  // chimney (clay pipe)
+  const cw=26*s;x.save();x.beginPath();x.moveTo(geo.chX-cw,ky-40*s);x.lineTo(geo.chX-cw*.8,geo.chTop);x.lineTo(geo.chX+cw*.8,geo.chTop);x.lineTo(geo.chX+cw,ky-40*s);x.closePath();x.fillStyle=x.createPattern(CLAY,'repeat');x.fill();
+  const chg=x.createLinearGradient(geo.chX-cw,0,geo.chX+cw,0);chg.addColorStop(0,'rgba(255,200,150,.18)');chg.addColorStop(.4,'rgba(0,0,0,0)');chg.addColorStop(1,'rgba(20,10,30,.55)');x.fillStyle=chg;x.fill();x.restore();
+  x.fillStyle='#3b2a22';x.beginPath();x.ellipse(geo.chX,geo.chTop,cw*.8,6*s,0,0,7);x.fill();
+  // kiln dome
+  x.save();x.beginPath();x.ellipse(kx,ky,geo.rx,geo.ry,0,Math.PI,0);x.closePath();x.clip();x.fillStyle=x.createPattern(CLAY,'repeat');x.fillRect(kx-geo.rx,ky-geo.ry,geo.rx*2,geo.ry);
+  const dg=x.createRadialGradient(kx-geo.rx*.35,ky-geo.ry*.85,10,kx,ky,geo.rx*1.1);dg.addColorStop(0,'rgba(255,215,170,.28)');dg.addColorStop(.55,'rgba(0,0,0,0)');dg.addColorStop(1,'rgba(15,8,25,.62)');x.fillStyle=dg;x.fillRect(kx-geo.rx,ky-geo.ry,geo.rx*2,geo.ry);
+  // clay patch strokes
+  const pr=rndS(77);x.strokeStyle='rgba(60,30,15,.25)';x.lineWidth=2*s;for(let i=0;i<40;i++){const a=Math.PI+pr()*Math.PI,rd=.3+pr()*.65;const px2=kx+Math.cos(a)*geo.rx*rd,py2=ky+Math.sin(a)*geo.ry*rd;x.beginPath();x.arc(px2,py2,(6+pr()*12)*s,a,a+1.2);x.stroke()}
+  x.restore();
+  // stone rim around base
+  for(let i=0;i<22;i++){const a=Math.PI+i/21*Math.PI;const sx=kx+Math.cos(a)*geo.rx*1.02,sy=ky+Math.sin(a)*geo.ry*.08;stoneAt(x,sx,sy+4*s,(14+((i*7)%5)*2)*s,9*s)}
+  // mouth frame stones
+  const mw=54*s,mh=62*s;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;stoneAt(x,geo.mouthX+Math.cos(a)*mw*1.12,ky-10*s+Math.sin(a)*mh*1.05-8*s,13*s,11*s)}
+  // firewood pile left front
+  for(let row=0;row<3;row++)for(let i=0;i<5-row;i++)logSide(x,kx+geo.rx*.95+i*22*s+row*11*s-40*s,ky+30*s-row*16*s,60*s,9*s,-.1);
+}
+function logEnd(x,px,py,r){x.save();x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=x.createPattern(BARK,'repeat');x.fill();x.beginPath();x.arc(px,py,r*.78,0,7);x.fillStyle='#c9a274';x.fill();x.strokeStyle='rgba(110,70,40,.6)';x.lineWidth=.8;for(let k=1;k<4;k++){x.beginPath();x.arc(px+.3,py,r*.2*k,0,7);x.stroke()}x.restore()}
+function logSide(x,px,py,len,r,rot){x.save();x.translate(px,py);x.rotate(rot);x.fillStyle=x.createPattern(BARK,'repeat');x.beginPath();x.roundRect(-len/2,-r,len,r*2,r);x.fill();const g=x.createLinearGradient(0,-r,0,r);g.addColorStop(0,'rgba(255,230,190,.25)');g.addColorStop(1,'rgba(10,5,20,.5)');x.fillStyle=g;x.fill();x.beginPath();x.ellipse(len/2,0,r*.5,r,0,0,7);x.fillStyle='#caa070';x.fill();x.fillStyle='rgba(230,236,250,.85)';x.beginPath();x.ellipse(0,-r*.8,len*.4,r*.35,0,0,7);x.fill();x.restore()}
+function stoneAt(x,px,py,rw,rh){x.save();x.beginPath();x.ellipse(px,py,rw,rh,0,0,7);x.fillStyle=x.createPattern(STONE,'repeat');x.fill();const g=x.createLinearGradient(px,py-rh,px,py+rh);g.addColorStop(0,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(0,0,20,.5)');x.fillStyle=g;x.fill();x.restore()}
+// particles
+const P=[],SNOW=[];for(let i=0;i<140;i++)SNOW.push({x:Math.random(),y:Math.random(),z:Math.random()});
+let snowCap=1;
+function draw(dtR){const s=K.s,g=geo,sc=g.s;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(base,0,0,W,H);
+  const heat=clamp((s.T-80)/700);const fire=clamp(s.burnF*2.2)*(s.sealed?0:1);const glowI=clamp(fire*.8+heat*.5)*(s.sealed?.15:1);
+  // heat on dome: glow cracks + snow cap melt
+  ctx.save();ctx.beginPath();ctx.ellipse(g.kx,g.ky,g.rx,g.ry,0,Math.PI,0);ctx.closePath();ctx.clip();
+  if(heat>.25){ctx.globalCompositeOperation='lighter';const hg=ctx.createRadialGradient(g.kx,g.ky-g.ry*.3,10,g.kx,g.ky,g.rx);hg.addColorStop(0,`rgba(255,90,30,${(heat-.25)*.25})`);hg.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=hg;ctx.fillRect(g.kx-g.rx,g.ky-g.ry,g.rx*2,g.ry);ctx.globalCompositeOperation='source-over'}
+  snowCap=clamp(snowCap+((s.T>160?-.0025*heat:.0004*(s.wx==='snow'?1:0)))*dtR*60);
+  if(snowCap>.02){ctx.fillStyle=ctx.createPattern(SNOWT,'repeat');ctx.beginPath();const cy=g.ky-g.ry;ctx.ellipse(g.kx-10*sc,cy+14*sc*(1-snowCap),g.rx*.7*snowCap+20*sc,34*sc*snowCap+6*sc,0,0,7);ctx.globalAlpha=.95;ctx.fill();ctx.globalAlpha=1}
+  ctx.restore();
+  // mouth opening
+  const mw=54*sc,mh=62*sc,mx=g.mouthX,my=g.ky-10*sc;
+  ctx.save();ctx.beginPath();ctx.ellipse(mx,my,mw,mh,0,Math.PI,0);ctx.closePath();ctx.clip();
+  ctx.fillStyle='#120806';ctx.fillRect(mx-mw,my-mh,mw*2,mh);
+  if(s.sealed){ctx.fillStyle=ctx.createPattern(CLAY,'repeat');ctx.fillRect(mx-mw,my-mh,mw*2,mh);ctx.fillStyle='rgba(30,15,10,.35)';ctx.fillRect(mx-mw,my-mh,mw*2,mh)}
+  else{const ig=ctx.createRadialGradient(mx,my,4,mx,my,mw*1.2);ig.addColorStop(0,`rgba(255,${120+heat*100},40,${.25+glowI*.75})`);ig.addColorStop(1,'rgba(80,10,0,.2)');ctx.fillStyle=ig;ctx.fillRect(mx-mw,my-mh,mw*2,mh);
+    // logs in mouth
+    const nl=Math.min(5,Math.ceil(s.F/3));for(let i=0;i<nl;i++){ctx.save();ctx.translate(mx-26*sc+i*13*sc,my-6*sc-(i%2)*8*sc);ctx.rotate(-.2+i*.1);ctx.fillStyle=s.F>0?'#2a120a':'#1a0c08';ctx.fillRect(-20*sc,-5*sc,40*sc,10*sc);ctx.fillStyle=`rgba(255,${100+fire*120},30,${.4+fire*.6})`;ctx.fillRect(-18*sc,2*sc,36*sc,3*sc);ctx.restore()}
+    // flames
+    ctx.globalCompositeOperation='lighter';const nf=Math.round(4+fire*14);for(let i=0;i<nf;i++){const ph=performance.now()/1000*(3+i%3)+i*1.7;const fx=mx+(Math.sin(i*2.3)*.6)*mw*.8+Math.sin(ph)*4*sc;const fh=(26+fire*60)*sc*(.6+.4*Math.sin(ph*1.3+i));ctx.globalAlpha=.35+fire*.5;ctx.drawImage(FLAME,fx-fh*.25,my-fh,fh*.5,fh)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    // air shutter (wooden board) covering part of mouth
+    const cover=(1-s.air);ctx.fillStyle=ctx.createPattern(BARK,'repeat');ctx.fillRect(mx-mw,my-mh,mw*2,mh*cover*.95);const bg2=ctx.createLinearGradient(0,my-mh,0,my-mh+mh*cover);bg2.addColorStop(0,'rgba(0,0,0,.4)');bg2.addColorStop(1,'rgba(255,200,150,.12)');ctx.fillStyle=bg2;ctx.fillRect(mx-mw,my-mh,mw*2,mh*cover*.95)}
+  ctx.restore();
+  // ground glow from mouth (lighter)
+  if(glowI>.02&&!s.sealed){ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(mx,my+20*sc,5,mx,my+20*sc,220*sc);gg.addColorStop(0,`rgba(255,130,50,${glowI*.5})`);gg.addColorStop(1,'rgba(255,90,30,0)');ctx.fillStyle=gg;ctx.fillRect(mx-240*sc,my-150*sc,480*sc,300*sc);ctx.globalCompositeOperation='source-over'}
+  // chimney damper plate
+  const cw=26*sc;ctx.save();ctx.translate(g.chX,g.chTop-2*sc);ctx.fillStyle='#5b5a60';ctx.fillRect(-cw*.9+(s.sealed?0:s.chim)*cw*1.6,-5*sc,cw*1.8,6*sc);ctx.restore();
+  // chimney flames when over-burning
+  if(s.rb>.0008&&!s.sealed){ctx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const ph=performance.now()/120+i;const fh=(20+clamp(s.rb*400)*50)*sc*(.6+.4*Math.sin(ph));ctx.globalAlpha=.7;ctx.drawImage(FLAME,g.chX-fh*.25+Math.sin(ph)*5*sc,g.chTop-fh,fh*.5,fh)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  // smoke particles
+  const sm=K.smoke();const em=sm.dens*dtR*60*(s.sealed?.2:1);let acc=em;while(acc>0){if(Math.random()<acc)P.push({x:g.chX+(Math.random()-.5)*cw,y:g.chTop,vx:(Math.random()-.3)*8+s.wind*60,vy:-(30+s.draft*90+Math.random()*20),r:(14+Math.random()*10)*sc,life:0,max:4+Math.random()*3,col:sm.col,a:.5+sm.dens*.4,rot:Math.random()*6});acc-=1}
+  // mouth backflow smoke
+  if(s.F>2&&s.draft<.1&&!s.sealed&&Math.random()<.5)P.push({x:mx,y:my-mh*.6,vx:(Math.random()-.5)*20,vy:-25,r:12*sc,life:0,max:3,col:[200,200,190],a:.5,rot:0});
+  // steam from melting snow on dome
+  if(snowCap>.05&&s.T>160&&Math.random()<.25)P.push({x:g.kx+(Math.random()-.5)*g.rx,y:g.ky-g.ry*.95,vx:s.wind*30,vy:-14,r:10*sc,life:0,max:2.4,col:[240,244,250],a:.35,rot:0});
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dtR;if(p.life>p.max){P.splice(i,1);continue}p.x+=p.vx*dtR*sc;p.y+=p.vy*dtR*sc;p.vx+=(s.wind*30+8)*dtR;p.vy*=.995;p.rot+=dtR*.3;const k=p.life/p.max;const rad=p.r*(1+k*3.2);ctx.save();ctx.globalAlpha=p.a*(1-k)*(k<.1?k*10:1);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.drawImage(puffFor(p.col),-rad,-rad,rad*2,rad*2);ctx.restore()}
+  // falling snow (foreground bigger)
+  if(s.wx!=='clear'){for(const f of SNOW){f.y+=(.02+f.z*.05)*dtR*(s.wx==='wind'?1.6:1);f.x+=(.004+s.wind*.08*(.5+f.z))*dtR;if(f.y>1)f.y-=1;if(f.x>1)f.x-=1;const r=(1+f.z*f.z*4)*sc;ctx.globalAlpha=.4+f.z*.5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x*W,f.y*H,r,0,7);ctx.fill()}ctx.globalAlpha=1}
+}
+// ---------------- UI ----------------
+const $=id=>document.getElementById(id);
+const logEl=$('log');function log(m){const d=document.createElement('div');d.textContent=m;logEl.prepend(d);while(logEl.children.length>5)logEl.lastChild.remove();toast(m)}
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function ui(){const s=K.s,sm=K.smoke();const h=Math.floor(s.t/60),m=Math.floor(s.t%60);$('clock').textContent=h+':'+String(m).padStart(2,'0');
+  const ph=s.done?'冷めた窯':s.sealed?'窯止め・冷却中':s.C<.03?'口焚き（乾燥）':s.C<.96?'炭化中':'精錬・窯止め待ち';$('phase').textContent=ph;
+  const set=(b,v,txt,id)=>{$(b).style.width=(clamp(v)*100)+'%';$(id).textContent=txt};
+  set('bT',s.T/900,Math.round(s.T)+'℃','vT');set('bS',s.Ts/450,Math.round(s.Ts)+'℃','vS');set('bM',s.M/.5,Math.round(s.M*100)+'%','vM');set('bC',s.C,Math.round(s.C*100)+'%','vC');set('bB',s.B,Math.round(s.B*100)+'%','vB');set('bF',s.F/30,s.F.toFixed(1)+'kg','vF');
+  $('sw').style.background=`rgba(${sm.col.join(',')},${.25+sm.dens*.75})`;$('smName').textContent=sm.name;$('smNote').textContent=sm.note;
+  $('out').disabled=!s.done;$('seal').disabled=s.sealed;$('wood').disabled=s.sealed;$('air').disabled=s.sealed;$('chim').disabled=s.sealed;}
+$('air').oninput=e=>{K.s.air=e.target.value/100;$('aV').textContent=e.target.value+'%';sfx('slide')};
+$('chim').oninput=e=>{K.s.chim=e.target.value/100;$('cV').textContent=e.target.value+'%';sfx('slide')};
+function addWood(){const s=K.s;if(s.sealed)return;if(s.F>26){toast('焚き口がいっぱいです');return}s.F=Math.min(30,s.F+8);sfx('wood');if(s.F>20&&s.draft<.15)toast('薪を詰めすぎると空気が通らず、くすぶります')}
+$('wood').onclick=addWood;
+function look(){const s=K.s,sm=K.smoke();toast(`煙突口 ${Math.round(s.Ts)}℃・${sm.name}：${sm.note}`);sfx('look')}
+$('look').onclick=look;
+let sealArm=0;$('seal').onclick=()=>{const b=$('seal');if(!sealArm){sealArm=1;b.textContent='本当に止める？';b.classList.add('warn');setTimeout(()=>{sealArm=0;b.textContent='窯止め';b.classList.remove('warn')},2600);return}
+  sealArm=0;b.textContent='窯止め';b.classList.remove('warn');K.s.sealed=true;sfx('seal');log(K.s.C<.85?'窯止めしました。まだ煙が濃いので、生焼けが残りそうです':'窯止めしました。焚き口と煙突を土でふさぎ、冷めるのを待ちます')};
+$('out').onclick=showResult;
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#spd button').forEach(x=>x.classList.remove('on'));b.classList.add('on');speed=+b.dataset.s});
+document.querySelectorAll('#wx button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#wx button').forEach(x=>x.classList.remove('on'));b.classList.add('on');K.s.wx=b.dataset.w;toast(b.dataset.w==='snow'?'雪：窯の熱が奪われやすくなります':b.dataset.w==='wind'?'強風：煙突の引きが強くなり、火が走ります':'晴れ：風もなく、落ち着いた焚き日和です')});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geo;
+  if(Math.hypot(x-g.mouthX,(y-(g.ky-40*g.s))*1.2)<80*g.s){addWood();return}
+  if(Math.abs(x-g.chX)<120*g.s&&y<g.chTop+30*g.s){look();return}
+  toast('焚き口をタップで薪、煙をタップで様子を確かめます')});
+function result(){const s=K.s;const wood=300;const C=s.C,B=s.B;const raw=(1-C)*(1-B);const char=wood*(1-.0)*.24*C*(1-B);
+  let title,text,grade;if(B>.35){title='灰が多い窯';text='空気を入れすぎて、炭が燃えてしまいました。炭化中は焚き口と煙突を絞りましょう。';grade=1}
+  else if(C<.85){title='生焼けの炭';text='窯止めが早すぎました。茶色い「ねじ」が残っています。煙が青く、透明になるまで待ちましょう。';grade=1}
+  else if(s.refine>30&&B<.25){title='キンと鳴る上炭';text='最後に温度を上げて精錬できました。よく締まった硬い炭です。';grade=3}
+  else{title='ふつうの黒炭';text='よく焼けました。最後に少し空気を入れて精錬すると、もっと硬い炭になります。';grade=2}
+  return{title,text,grade,char,raw,B}}
+function showResult(){const r=result();$('rTitle').textContent=r.title;$('rText').textContent=r.text;$('rY').textContent=Math.round(r.char);$('rN').textContent=Math.round(r.raw*100);$('rA').textContent=Math.round(r.B*100);$('res').hidden=false;drawChar(r);sfx('ring',r.grade)}
+function drawChar(r){const c=$('rc'),x=c.getContext('2d');x.clearRect(0,0,800,280);const rr=rndS(5);
+  for(let i=0;i<11;i++){const px=60+i*64+rr()*10,py=140+(rr()-.5)*30,len=200+rr()*40,rad=26+rr()*8;const raw=rr()<r.raw*1.3;x.save();x.translate(px,py);x.rotate(Math.PI/2+(rr()-.5)*.3);
+    const g=x.createLinearGradient(0,-rad,0,rad);if(raw){g.addColorStop(0,'#8a5a36');g.addColorStop(1,'#3b2416')}else{g.addColorStop(0,'#5a5a66');g.addColorStop(.3,'#202028');g.addColorStop(1,'#0b0b10')}
+    x.fillStyle=g;x.beginPath();x.roundRect(-len/2,-rad,len,rad*2,rad*.5);x.fill();x.strokeStyle=raw?'rgba(60,30,10,.6)':'rgba(150,150,170,.35)';x.lineWidth=2;for(let k=0;k<6;k++){x.beginPath();x.moveTo(-len/2+rr()*len,-rad*.7);x.lineTo(-len/2+rr()*len,rad*.7);x.stroke()}
+    if(r.B>.35){x.fillStyle='rgba(220,220,215,.55)';x.fillRect(-len/2,-rad,len*.3,rad*2)}x.restore()}}
+$('rc').onclick=()=>sfx('ring',result().grade);
+$('again').onclick=()=>{const w=K.s.wx;K.s=fresh(.32);K.s.wx=w;K.s.t=60;$('air').value=60;$('chim').value=70;$('aV').textContent='60%';$('cV').textContent='70%';$('res').hidden=true;snowCap=1;logEl.textContent='';log('新しい薪を窯に詰めました。口焚きで窯を温めます')};
+// ---------------- audio ----------------
+let AC=null,on=false,noiseB=null,roar=null,wind=null;
+function initAudio(){try{AC=new (window.AudioContext||window.webkitAudioContext)();noiseB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const mk=(f,q,type)=>{const src=AC.createBufferSource();src.buffer=noiseB;src.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=AC.createGain();gn.gain.value=0;src.connect(fl).connect(gn).connect(AC.destination);src.start();return{gn,fl}};
+  roar=mk(220,.7,'lowpass');wind=mk(700,.4,'bandpass')}catch(e){AC=null}}
+function sfx(k,v){if(!on||!AC)return;const t=AC.currentTime;
+  const burst=(dur,f,gain,type='bandpass')=>{const s=AC.createBufferSource();s.buffer=noiseB;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start(t,Math.random());s.stop(t+dur)};
+  const tone=(f,dur,gain,type='sine',at=0)=>{const o=AC.createOscillator();o.type=type;o.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(gain,t+at+.005);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+dur)};
+  if(k==='wood'){tone(90,.25,.4,'triangle');burst(.15,500,.4);burst(.3,2500,.08)}
+  if(k==='seal'){tone(60,.5,.5,'sine');burst(.4,300,.5,'lowpass')}
+  if(k==='slide'){burst(.06,1800,.05)}
+  if(k==='look'){burst(.5,600,.06,'lowpass')}
+  if(k==='crack'){burst(.03+Math.random()*.04,1500+Math.random()*3000,.12+Math.random()*.15,'highpass')}
+  if(k==='ring'){const base=v===3?1850:v===2?1200:600;const parts=v===3?[1,2.76,5.4,8.93]:[1,2.1];parts.forEach((p,i)=>tone(base*p,v===3?1.6-i*.3:.35,.18/(i+1),'sine'));if(v===1)burst(.2,400,.3,'lowpass')}}
+$('snd').onclick=()=>{if(!AC)initAudio();on=!on;if(AC&&AC.state==='suspended')AC.resume();$('snd').textContent=on?'音：オン':'音：オフ';if(!on&&roar){roar.gn.gain.value=0;wind.gn.gain.value=0}};
+function audioTick(){if(!on||!AC||!roar)return;const s=K.s;const fire=clamp(s.burnF*2.2+(s.T>300&&!s.sealed?s.draft*.6:0));roar.gn.gain.setTargetAtTime(fire*.25,AC.currentTime,.2);roar.fl.frequency.setTargetAtTime(150+fire*500,AC.currentTime,.2);wind.gn.gain.setTargetAtTime(s.wx==='wind'?.06:s.wx==='snow'?.025:.01,AC.currentTime,.5);if(Math.random()<fire*.35)sfx('crack')}
+// ---------------- loop ----------------
+let speed=4,last=performance.now(),acc=0;
+function frame(now){const dtR=Math.min(.05,(now-last)/1000);last=now;
+  // 1 real second = 2 game minutes at x1
+  const gm=dtR*2*speed;let steps=Math.ceil(gm/.5);for(let i=0;i<steps;i++)K.step(gm/steps);
+  draw(dtR);acc+=dtR;if(acc>.12){ui();audioTick();acc=0}requestAnimationFrame(frame)}
+window.addEventListener('resize',resize);resize();
+// warm up: open mid-use (fire lit for an hour)
+for(let i=0;i<0;i++)K.step(.5);ui();log('火入れから1時間。口焚きで窯を温めています');requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

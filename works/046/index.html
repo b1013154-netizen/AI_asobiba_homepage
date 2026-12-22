@@ -1,0 +1,293 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>書斎のスターリングエンジン</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* layout: 夜の書斎の机を真横から見た舞台（canvas）＋真鍮の計器盤。スマホでは縦に積む */
+:root{
+ --bg:#0f1418; --panel:#171e23; --ink:#e9e2d2; --muted:#9aa3a5; --brass:#d4a64a; --brass-d:#7d5a1e; --ice:#9ad8ef; --heat:#ff7a3a; --line:#2a343a;
+ --f-disp:"Zen Antique","Shippori Mincho",serif; --f-body:"Zen Kaku Gothic New","Hiragino Sans",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+ color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;display:grid;gap:14px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border:1px solid var(--brass-d);border-radius:999px;color:var(--ink);text-decoration:none;background:linear-gradient(180deg,#2a2418,#1a160f);font-size:14px;font-weight:500}
+.home svg{width:22px;height:22px;fill:none;stroke:var(--brass);stroke-width:1.8}
+.home:hover,.home:focus-visible{border-color:var(--brass);outline:none;box-shadow:0 0 0 3px rgba(212,166,74,.25)}
+h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(22px,3.4vw,34px);margin:0;letter-spacing:.04em;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-size:13px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+.snd{margin-left:auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--f-body);cursor:pointer}
+.snd[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#06090b;touch-action:none}
+canvas#cv{display:block;width:100%;height:auto;aspect-ratio:4/3;max-width:100%;cursor:grab}
+.status{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{font:500 13px var(--f-body);padding:6px 12px;border-radius:999px;background:rgba(10,12,14,.78);border:1px solid var(--line);backdrop-filter:blur(4px)}
+.pill.warn{border-color:var(--heat);color:#ffc2a0}.pill.good{border-color:#5bbf8a;color:#bdf0d2}.pill.cold{border-color:var(--ice);color:#d4f2ff}
+.hint{position:absolute;top:10px;left:12px;font:13px var(--f-body);color:var(--muted);background:rgba(10,12,14,.6);padding:4px 10px;border-radius:6px;pointer-events:none}
+aside{background:linear-gradient(180deg,#1b2328,#141a1e);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:14px;align-content:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#11171b;min-width:0}
+.g b{display:block;font:500 11px var(--f-body);color:var(--muted);letter-spacing:.06em}
+.g span{font:500 22px var(--f-mono);font-variant-numeric:tabular-nums}
+.g i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.bar{height:5px;background:#0a0e10;border-radius:3px;margin-top:6px;overflow:hidden}.bar>div{height:100%;width:0;background:var(--brass)}
+#gTh .bar>div{background:linear-gradient(90deg,#d8823a,#ff4a20)}#gTc .bar>div{background:var(--ice)}
+.ctrl{display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.b{flex:1 1 130px;min-height:44px;border-radius:8px;border:1px solid var(--brass-d);background:linear-gradient(180deg,#2d2618,#1c170f);color:var(--ink);font:500 14px var(--f-body);cursor:pointer;padding:8px 10px}
+button.b:hover,button.b:focus-visible{border-color:var(--brass);outline:none}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+label.s{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+label.s output{color:var(--ink);font-family:var(--f-mono);float:right}
+input[type=range]{width:100%;accent-color:var(--brass);height:30px}
+.log{font-size:13px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:10px;min-height:3.4em}
+.log strong{color:var(--ink);font-weight:500}
+footer{font-size:12px;color:var(--muted);line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div class="wrap">
+<header>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h5v-5h3v5h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>書斎のスターリングエンジン<small>熱いところと冷たいところの温度差だけで回る、外燃機関の模型</small></h1>
+ <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</header>
+<div class="main">
+ <div class="stage" id="stage">
+  <canvas id="cv" width="1200" height="900" aria-label="スターリングエンジンの模型。弾み車をドラッグしてはじけます"></canvas>
+  <div class="hint" id="hint">弾み車をつかんで回すと、はじけます</div>
+  <div class="status" id="status"></div>
+ </div>
+ <aside>
+  <div class="gauges">
+   <div class="g" id="gTh"><b>加熱側</b><span id="vTh">20</span><i>℃</i><div class="bar"><div></div></div></div>
+   <div class="g" id="gTc"><b>冷却側</b><span id="vTc">20</span><i>℃</i><div class="bar"><div></div></div></div>
+   <div class="g" id="gRpm"><b>回転数</b><span id="vRpm">0</span><i>rpm</i><div class="bar"><div></div></div></div>
+   <div class="g" id="gP"><b>出力（豆電球）</b><span id="vP">0</span><i>mW</i><div class="bar"><div></div></div></div>
+   <div class="g" id="gEff"><b>カルノー効率の上限</b><span id="vEff">0</span><i>%</i><div class="bar"><div></div></div></div>
+   <div class="g" id="gF"><b>ランプの燃料</b><span id="vF">100</span><i>%</i><div class="bar"><div></div></div></div>
+  </div>
+  <div class="ctrl">
+   <div class="row"><button class="b" id="bLamp">マッチでランプに点火</button><button class="b" id="bFlick">弾み車をはじく</button></div>
+   <div class="row"><button class="b" id="bIce">冷却板に氷をのせる</button><button class="b" id="bWin">窓を開ける</button></div>
+   <div class="row"><button class="b" id="bFuel">アルコールを足す</button></div>
+   <label class="s" for="wick">芯の出しかた（炎の大きさ）<output id="oWick">5 mm</output><input type="range" id="wick" min="1" max="10" value="5"></label>
+   <label class="s" for="brake">ひもブレーキ（負荷）<output id="oBrake">0</output><input type="range" id="brake" min="0" max="100" value="0"></label>
+  </div>
+  <div class="log" id="log"><strong>はじめかた：</strong>ランプに火をつけ、加熱側が温まったら弾み車をはじきます。冷却板に氷をのせると温度差が広がって速くなります。</div>
+ </aside>
+</div>
+<footer>模型の数値は、温度差・摩擦・負荷から計算したおおよその値です。スターリングエンジンは1816年にロバート・スターリングが特許を取った熱機関で、ピストンの中の空気を外から温めたり冷やしたりして動きます。</footer>
+</div>
+<script>
+(()=>{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');const W=1200,H=900;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function pnoise(size,cells,seed){const r=rnd(seed),g=[];for(let i=0;i<cells*cells;i++)g.push(r());return(x,y)=>{const fx=x/size*cells,fy=y/size*cells,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;const a=(i,j)=>g[((j%cells+cells)%cells)*cells+((i%cells+cells)%cells)];const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);return lerp(lerp(a(ix,iy),a(ix+1,iy),sx),lerp(a(ix,iy+1),a(ix+1,iy+1),sx),sy)}}
+function tex(size,oct,base,seed,fn){const c=mk(size,size),x=c.getContext('2d'),id=x.createImageData(size,size),N=[];for(let o=0;o<oct;o++)N.push(pnoise(size,base<<o,seed+o*13));
+ for(let y=0;y<size;y++)for(let i=0;i<size;i++){let v=0,a=.5,s=0;for(let o=0;o<oct;o++){v+=N[o](i,y)*a;s+=a;a*=.5}v/=s;const p=fn(v,i,y);const k=(y*size+i)*4;id.data[k]=p[0];id.data[k+1]=p[1];id.data[k+2]=p[2];id.data[k+3]=p[3]==null?255:p[3]}x.putImageData(id,0,0);return X.createPattern(c,'repeat')}
+const P={
+ walnut:tex(512,4,4,3,(v,i,y)=>{const r=Math.sin((y*.09+v*14))*.5+.5;const k=.5+.3*r+.25*v;return[92*k+18,56*k+10,34*k+6]}),
+ brass:tex(256,4,4,5,(v,i)=>{const k=.75+.35*v+Math.sin(i*1.3)*.03;return[212*k,166*k,80*k]}),
+ iron:tex(256,5,8,7,v=>{const k=38+v*40;return[k,k*1.02,k*1.06]}),
+ steel:tex(256,4,4,9,(v,i)=>{const k=150+v*70+Math.sin(i*2.1)*5;return[k*.95,k*.97,k]}),
+ plaster:tex(512,5,4,11,v=>{const k=34+v*26;return[k*.82,k*.9,k]}),
+ wool:tex(128,3,16,13,v=>{const k=60+v*120;return[k,k*.95,k*.9]}),
+ ice:tex(128,4,4,15,v=>{const k=Math.pow(v,1.5);return[200+k*55,235+k*20,255,140+k*90]}),
+};
+// ---- WebGL flame ----
+const fc=mk(160,260);const gl=fc.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});let flameOK=!!gl,uT,uS,uD;
+if(gl){const vs='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}';
+ const fs=`precision mediump float;varying vec2 u;uniform float t,s,d;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+ void main(){vec2 q=u;q.x-=.5;q.x-=d*q.y*q.y*.6;float y=q.y;float w=(.26+.14*s)*(1.-y)*(.45+y*1.3);
+  float nn=fbm(vec2(q.x*5.,y*3.-t*3.2))-.5;float sh=1.-smoothstep(0.,w+.02,abs(q.x+nn*.12*y));float top=1.-smoothstep(.15+.75*s,.25+.85*s,y+nn*.3);float f=sh*top*smoothstep(0.,.05,y);
+  vec3 c=mix(vec3(.25,.45,1.),vec3(1.,.55,.15),smoothstep(.05,.22,y));c=mix(c,vec3(1.,.92,.6),smoothstep(.5,0.,abs(q.x)/max(w,.01))*smoothstep(.1,.3,y)*.8);
+  float a=f*(.55+.45*smoothstep(.0,.18,y));if(y<.18)a*=.6;gl_FragColor=vec4(c*a,a);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS))flameOK=false;else{gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);uT=gl.getUniformLocation(pr,'t');uS=gl.getUniformLocation(pr,'s');uD=gl.getUniformLocation(pr,'d');gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}}
+function flameImg(t,s,d){if(!flameOK)return null;gl.viewport(0,0,160,260);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(uT,t);gl.uniform1f(uS,s);gl.uniform1f(uD,d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return fc}
+// ---- simulation ----
+const AMB=18;
+const S={Th:AMB,Tc:AMB,th:0,w:0,lit:false,fuel:1,wick:5,brake:0,ice:0,win:false,draft:0,seize:0,t:0,power:0,revs:0,msg:''};
+const I_FLY=0.012; // kg m^2
+function flameSize(){return S.lit?cl(S.wick/10)*(1-.35*S.draft)*(S.fuel>0?1:0):0}
+function step(dt){S.t+=dt;
+ S.draft=lerp(S.draft,S.win?1:0,dt*1.5)+(S.win?Math.sin(S.t*3.1)*.02:0);
+ const fl=flameSize();
+ if(S.lit){S.fuel=Math.max(0,S.fuel-dt*fl*0.0016);if(S.fuel<=0){S.lit=false;say('<strong>燃料切れ：</strong>アルコールがなくなり、炎が消えました。')}
+  if(S.win&&S.draft>.85&&S.wick<3&&Math.random()<dt*.5){S.lit=false;say('<strong>消えた：</strong>小さな炎がすきま風で吹き消されました。芯を出すと風に強くなります。')}}
+ const ambNow=AMB-6*S.draft;
+ // heat balances
+ const rpm=Math.abs(S.w)*60/(2*Math.PI);const transport=0.0006*rpm*(S.Th-S.Tc);
+ const Qin=fl*720;const lossH=(S.Th-ambNow)*(1.3+1.2*S.draft);const condH=(S.Th-S.Tc)*0.25;
+ S.Th+=dt*(Qin-lossH-condH-transport)/60;
+ let coolTarget=ambNow;let Kc=4.5+2.5*S.draft;
+ if(S.ice>0){coolTarget=0;Kc=6;S.ice=Math.max(0,S.ice-dt*cl((S.Tc+(S.Th-S.Tc)*.25)/300,0.002,1)*0.012);if(S.ice===0)say('<strong>氷がとけました：</strong>冷却側の温度がまた上がっていきます。')}
+ S.Tc+=dt*(condH+transport-(S.Tc-coolTarget)*Kc)/25;
+ // overheating: piston sticks (graphite dries)
+ if(S.Th>430)S.seize=Math.min(1,S.seize+dt*(S.Th-430)/400);else S.seize=Math.max(0,S.seize-dt*.05);
+ // mechanics
+ const dT=Math.max(0,S.Th-S.Tc);const carnot=dT/(S.Th+273);
+ const A=0.12*carnot*(1-0.5*S.seize); // N m scale
+ const tauGas=A*(0.62+Math.sin(S.th));
+ const fr=0.01+0.03*S.seize,visc=0.00012+S.brake*0.00002;
+ let tau=tauGas-visc*S.w;
+ if(Math.abs(S.w)<0.4){ if(Math.abs(tau)<0.06+0.04*S.seize){S.w*=Math.max(0,1-dt*20);tau=0} else tau-=Math.sign(tau)*fr }
+ else tau-=Math.sign(S.w)*fr;
+ S.w+=tau/I_FLY*dt; if(S.w<-30)S.w=-30;
+ S.th+=S.w*dt;const nr=Math.floor(S.th/(2*Math.PI));if(nr!==S.revs){S.revs=nr;if(S.w>3)click()}
+ // useful power at bulb: brake + dynamo share
+ S.power=S.w>0?0.05*S.w*S.w:0;
+}
+// ---- interaction ----
+let dragging=false,lastAng=0,lastT=0,flickV=0;
+function toCanvas(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+const FX=930,FY=300,FR=165;
+cv.addEventListener('pointerdown',e=>{const [x,y]=toCanvas(e);if(Math.hypot(x-FX,y-FY)<FR+30){dragging=true;cv.setPointerCapture(e.pointerId);lastAng=Math.atan2(y-FY,x-FX);lastT=performance.now();cv.style.cursor='grabbing';ensureAudio()}});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const [x,y]=toCanvas(e);const a=Math.atan2(y-FY,x-FX);let da=a-lastAng;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;const now=performance.now();const dt=Math.max(1,now-lastT)/1000;S.th+=da;flickV=lerp(flickV,da/dt,.5);S.w=flickV;lastAng=a;lastT=now});
+const end=()=>{if(!dragging)return;dragging=false;cv.style.cursor='grab';S.w=cl(flickV,-25,25);if(Math.abs(S.w)>2)whoosh();document.getElementById('hint').hidden=true};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const $=id=>document.getElementById(id);
+function say(h){$('log').innerHTML=h}
+const act={
+ lamp(){if(S.lit){S.lit=false;say('<strong>消火：</strong>ふたをかぶせてランプを消しました。');snuff()}else if(S.fuel<=0){say('<strong>つきません：</strong>燃料がありません。アルコールを足してください。')}else{S.lit=true;strike();say('<strong>点火：</strong>加熱側が温まるまで少し待ち、弾み車をはじきます。')}},
+ flick(){S.w+=9;whoosh();$('hint').hidden=true},
+ ice(){S.ice=1;crack();say('<strong>氷をのせた：</strong>冷却板が0℃近くまで冷え、温度差が広がります。')},
+ win(){S.win=!S.win;say(S.win?'<strong>窓を開けた：</strong>冷たいすきま風で冷却側は冷えますが、炎がゆれて加熱側も冷めます。':'<strong>窓を閉めた：</strong>風が止みました。')},
+ fuel(){S.fuel=1;pour();say('<strong>補充：</strong>アルコールをランプいっぱいに足しました。')},
+ wick(v){S.wick=+v},brake(v){S.brake=+v},
+};
+$('bLamp').onclick=()=>{ensureAudio();act.lamp()};$('bFlick').onclick=()=>{ensureAudio();act.flick()};$('bIce').onclick=()=>{ensureAudio();act.ice()};$('bWin').onclick=()=>{ensureAudio();act.win()};$('bFuel').onclick=()=>{ensureAudio();act.fuel()};
+$('wick').oninput=e=>{act.wick(e.target.value);$('oWick').textContent=e.target.value+' mm'};$('brake').oninput=e=>{act.brake(e.target.value);$('oBrake').textContent=e.target.value};
+// ---- audio ----
+let AC=null,on=false,hissG,hissN;
+function ensureAudio(){}
+$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'音：オン':'音：オフ';if(on&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;hissN=AC.createBufferSource();hissN.buffer=b;hissN.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.6;hissG=AC.createGain();hissG.gain.value=0;hissN.connect(f).connect(hissG).connect(AC.destination);hissN.start()}catch(e){}}if(AC)AC.resume&&AC.resume()};
+function nz(dur,f0,q,g,type='bandpass'){if(!on||!AC)return;const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=f0;f.Q.value=q;const G=AC.createGain();G.gain.value=g;n.connect(f).connect(G).connect(AC.destination);n.start()}
+function tone(fr,dur,g,type='sine',slide=1){if(!on||!AC)return;const o=AC.createOscillator(),G=AC.createGain();o.type=type;o.frequency.setValueAtTime(fr,AC.currentTime);o.frequency.exponentialRampToValueAtTime(fr*slide,AC.currentTime+dur);G.gain.setValueAtTime(g,AC.currentTime);G.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);o.connect(G).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function click(){tone(1800+Math.random()*200,.03,.05,'square');nz(.05,3000,2,.08)}
+function whoosh(){nz(.5,500,.8,.25)}function strike(){nz(.35,2500,1,.5);setTimeout(()=>nz(.6,800,.5,.25),120)}function snuff(){nz(.25,300,1,.3)}
+function crack(){for(let i=0;i<5;i++)setTimeout(()=>{tone(2400+Math.random()*1800,.06,.06,'triangle',.6)},i*70)}function pour(){for(let i=0;i<10;i++)setTimeout(()=>tone(500+i*60,.08,.05,'sine',1.4),i*60)}
+// ---- drawing ----
+const SNOW=[...Array(90)].map((_,i)=>{const r=rnd(i+5);return{x:r(),y:r(),z:r()}});
+const trail=[];
+function poly(pts){X.beginPath();X.moveTo(...pts[0]);for(const p of pts.slice(1))X.lineTo(...p);X.closePath()}
+function metalRect(pat,x,y,w,h,light=.35){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle=pat;X.fillRect(x,y,w,h);const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(255,240,210,${light})`);g.addColorStop(.25,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.5)');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore()}
+function hcyl(pat,x,y,w,h){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle=pat;X.fillRect(x,y,w,h);const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.28,'rgba(255,245,220,.45)');g.addColorStop(.4,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.6)');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore()}
+function vcyl(pat,x,y,w,h){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle=pat;X.fillRect(x,y,w,h);const g=X.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.3,'rgba(255,245,220,.45)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.6)');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore()}
+function glow(x,y,r,c,a){const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r)}
+function heatCol(T){const k=cl((T-120)/400);return[lerp(60,255,k),lerp(55,90,k),lerp(55,30,k),k]}
+function draw(){const t=S.t,fl=flameSize();
+ // room
+ X.fillStyle=P.plaster;X.fillRect(0,0,W,H);X.fillStyle='rgba(8,12,18,.55)';X.fillRect(0,0,W,H);
+ // window
+ const wx=90,wy=60,ww=360,wh=420;X.fillStyle='#0b1626';X.fillRect(wx,wy,ww,wh);const sky=X.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,'#0a1426');sky.addColorStop(1,'#23384f');X.fillStyle=sky;X.fillRect(wx,wy,ww,wh);
+ glow(wx+260,wy+90,120,'220,235,255',.35);X.fillStyle='#e8f0ff';X.beginPath();X.arc(wx+260,wy+90,26,0,7);X.fill();
+ X.fillStyle='#16222e';X.beginPath();X.moveTo(wx,wy+wh);for(let i=0;i<=20;i++)X.lineTo(wx+i*ww/20,wy+wh-60-Math.sin(i*1.3)*22-(i%3)*18);X.lineTo(wx+ww,wy+wh);X.fill();
+ X.save();X.beginPath();X.rect(wx,wy,ww,wh);X.clip();for(const s of SNOW){const sp=20+s.z*40,wind=S.draft*160;const x=wx+((s.x*ww+t*(10+wind)*(.5+s.z))%ww),y=wy+((s.y*wh+t*sp)%wh);X.fillStyle=`rgba(235,245,255,${.4+s.z*.5})`;X.beginPath();X.arc(x,y,1+s.z*2.2,0,7);X.fill()}X.restore();
+ const open=S.draft;X.fillStyle='#2b2016';X.fillRect(wx-14,wy-14,ww+28,14);X.fillRect(wx-14,wy+wh,ww+28,18);X.fillRect(wx-14,wy,14,wh);X.fillRect(wx+ww,wy,14,wh);
+ X.save();X.translate(wx+ww/2,wy);X.scale(1-open*.55,1);X.fillStyle='rgba(180,210,240,.08)';X.fillRect(0,0,ww/2,wh);X.strokeStyle='#3a2c1e';X.lineWidth=10;X.strokeRect(0,0,ww/2,wh);X.restore();X.fillStyle='#3a2c1e';X.fillRect(wx,wy+wh/2-5,ww/2,10);X.fillRect(wx+ww/2-5,wy,10,wh);
+ // moonlight on wall
+ X.save();X.globalCompositeOperation='screen';const mg=X.createLinearGradient(wx,wy,wx+500,wy+700);mg.addColorStop(0,'rgba(120,160,220,.12)');mg.addColorStop(1,'rgba(120,160,220,0)');X.fillStyle=mg;poly([[wx,wy],[wx+ww,wy],[wx+ww+420,700],[wx+300,700]]);X.fill();X.restore();
+ // bookshelf silhouettes right
+ X.fillStyle='#120d0a';X.fillRect(1060,40,140,640);for(let i=0;i<5;i++){for(let j=0;j<6;j++){const r=rnd(i*10+j);X.fillStyle=`hsl(${[10,200,40,350,150][j%5]},${25+r()*20}%,${16+r()*10}%)`;X.fillRect(1068+j*21,60+i*125+(r()*20),18,105-(r()*20))}}
+ // desk
+ const dy=690;X.fillStyle=P.walnut;X.fillRect(0,dy,W,H-dy);const dg=X.createLinearGradient(0,dy,0,H);dg.addColorStop(0,'rgba(255,220,170,.18)');dg.addColorStop(.06,'rgba(0,0,0,.1)');dg.addColorStop(1,'rgba(0,0,0,.65)');X.fillStyle=dg;X.fillRect(0,dy,W,H-dy);X.fillStyle='rgba(0,0,0,.6)';X.fillRect(0,dy,W,4);
+ // warm lamp light on scene
+ const Thk=heatCol(S.Th);
+ // contact shadows
+ X.fillStyle='rgba(0,0,0,.55)';X.beginPath();X.ellipse(780,712,380,22,0,0,7);X.fill();X.beginPath();X.ellipse(300,705,90,12,0,0,7);X.fill();
+ // plinth
+ metalRect(P.walnut,420,620,690,70,.25);X.fillStyle='rgba(0,0,0,.35)';X.fillRect(420,684,690,6);X.strokeStyle='rgba(255,220,170,.25)';X.strokeRect(420.5,620.5,689,69);
+ // lamp
+ const lx=320;X.save();X.beginPath();X.moveTo(lx-70,690);X.bezierCurveTo(lx-80,640,lx-60,610,lx-26,600);X.lineTo(lx+26,600);X.bezierCurveTo(lx+60,610,lx+80,640,lx+70,690);X.closePath();X.fillStyle='rgba(170,200,210,.18)';X.fill();X.clip();
+ const lv=600+90*(1-S.fuel);X.fillStyle='rgba(120,170,200,.35)';X.fillRect(lx-80,lv,160,100);X.strokeStyle='rgba(220,240,255,.6)';X.lineWidth=2;X.beginPath();X.moveTo(lx-80,lv);X.lineTo(lx+80,lv);X.stroke();
+ const lg=X.createLinearGradient(lx-70,0,lx+70,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.22,'rgba(255,255,255,.35)');lg.addColorStop(.3,'rgba(255,255,255,0)');X.fillStyle=lg;X.fillRect(lx-80,590,160,110);X.restore();
+ X.strokeStyle='rgba(220,240,255,.5)';X.lineWidth=2;X.beginPath();X.moveTo(lx-70,690);X.bezierCurveTo(lx-80,640,lx-60,610,lx-26,600);X.lineTo(lx+26,600);X.bezierCurveTo(lx+60,610,lx+80,640,lx+70,690);X.stroke();
+ vcyl(P.brass,lx-22,578,44,24);vcyl(P.brass,lx-8,566,16,14);X.fillStyle='#efe6cf';X.fillRect(lx-4,566-S.wick*1.2,8,S.wick*1.2);
+ // hot cylinder (glass) and displacer
+ const cy=470,hx0=300,hx1=650;
+ X.save();X.globalCompositeOperation='screen';if(Thk[3]>0)glow(hx0+20,cy,150,`${Thk[0]|0},${Thk[1]|0},${Thk[2]|0}`,.55*Thk[3]);X.restore();
+ // displacer
+ const disp=430+80*Math.cos(S.th);X.save();X.beginPath();X.rect(hx0+30,cy-50,hx1-hx0-30,100);X.clip();X.fillStyle=P.wool;X.fillRect(disp-110,cy-42,220,84);const dg2=X.createLinearGradient(0,cy-42,0,cy+42);dg2.addColorStop(0,'rgba(0,0,0,.4)');dg2.addColorStop(.3,'rgba(255,255,255,.25)');dg2.addColorStop(1,'rgba(0,0,0,.6)');X.fillStyle=dg2;X.fillRect(disp-110,cy-42,220,84);
+ // gas color: hot side
+ const hg=X.createLinearGradient(hx0,0,hx1,0);hg.addColorStop(0,`rgba(255,120,40,${.25*Thk[3]})`);hg.addColorStop(1,'rgba(120,200,255,.08)');X.fillStyle=hg;X.fillRect(hx0,cy-50,hx1-hx0,100);X.restore();
+ X.strokeStyle='#6a6e70';X.lineWidth=5;X.beginPath();X.moveTo(disp+110,cy);X.lineTo(760,cy);X.stroke();
+ // glass tube
+ X.fillStyle='rgba(190,220,235,.10)';X.fillRect(hx0+30,cy-52,hx1-hx0-30,104);const gg=X.createLinearGradient(0,cy-52,0,cy+52);gg.addColorStop(0,'rgba(255,255,255,.35)');gg.addColorStop(.12,'rgba(255,255,255,.05)');gg.addColorStop(.85,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(255,255,255,.2)');X.fillStyle=gg;X.fillRect(hx0+30,cy-52,hx1-hx0-30,104);X.strokeStyle='rgba(220,240,255,.55)';X.lineWidth=2;X.strokeRect(hx0+30,cy-52,hx1-hx0-30,104);
+ // hot end cap (steel heating color)
+ hcyl(P.steel,hx0-20,cy-60,52,120);X.fillStyle=`rgba(${Thk[0]|0},${Thk[1]|0},${Thk[2]|0},${.75*Thk[3]})`;X.fillRect(hx0-20,cy-60,52,120);
+ // cold block w/ fins
+ hcyl(P.brass,hx1,cy-66,120,132);for(let i=0;i<7;i++){const fx=hx1+10+i*16;metalRect(P.brass,fx,cy-110,8,220,.4)}
+ if(S.Tc<8){X.fillStyle=`rgba(220,240,255,${cl((8-S.Tc)/8)*.35})`;X.fillRect(hx1,cy-110,120,220)}
+ // ice block
+ if(S.ice>0){const s=S.ice;const iw=110*Math.sqrt(s)+10,ih=70*Math.sqrt(s)+6;const ix=hx1+60-iw/2,iy=cy-110-ih;X.save();X.beginPath();X.moveTo(ix+6,iy);X.lineTo(ix+iw-4,iy+4);X.lineTo(ix+iw,iy+ih);X.lineTo(ix,iy+ih);X.closePath();X.fillStyle=P.ice;X.fill();X.clip();const ig=X.createLinearGradient(ix,iy,ix+iw,iy+ih);ig.addColorStop(0,'rgba(255,255,255,.6)');ig.addColorStop(.4,'rgba(255,255,255,0)');ig.addColorStop(1,'rgba(40,90,130,.4)');X.fillStyle=ig;X.fillRect(ix,iy,iw,ih);X.restore();
+  for(let i=0;i<3;i++){const k=((t*.6+i*.33)%1);X.fillStyle=`rgba(180,220,255,${.7*(1-k)})`;X.beginPath();X.ellipse(hx1+20+i*40,cy-110+k*230,3,5,0,0,7);X.fill()}}
+ // supports
+ X.save();poly([[hx0+20,cy+56],[hx0+44,cy+56],[470,620],[436,620]]);X.clip();X.fillStyle=P.iron;X.fillRect(hx0,cy,200,200);X.fillStyle='rgba(255,230,200,.12)';X.fillRect(hx0,cy,200,200);X.restore();metalRect(P.iron,hx1+50,cy+110,24,510-cy+0,.2);
+ // power cylinder (vertical) on top of cold block
+ const pcx=790,pTop=300,pBot=470;vcyl(P.brass,pcx-34,pTop,68,pBot-pTop);X.fillStyle='rgba(0,0,0,.4)';X.fillRect(pcx-34,pTop,68,6);
+ const pistY=pTop+18+30*(1+Math.sin(S.th));X.fillStyle='#1c1a18';X.fillRect(pcx-28,pTop,56,pistY-pTop);vcyl(P.steel,pcx-26,pistY,52,26);
+ metalRect(P.brass,710,cy-20,100,40,.3);
+ // crank + flywheel
+ const cr=46,cxk=FX+cr*Math.cos(S.th),cyk=FY+cr*Math.sin(S.th);const cr2x=FX+cr*Math.cos(S.th+Math.PI/2),cr2y=FY+cr*Math.sin(S.th+Math.PI/2);
+ // posts
+ metalRect(P.iron,FX-90,FY,22,620-FY,.2);metalRect(P.iron,FX+68,FY,22,620-FY,.2);
+ // flywheel with motion trail
+ trail.unshift(S.th);if(trail.length>6)trail.pop();const spd=Math.abs(S.w);
+ for(let k=trail.length-1;k>=0;k--){const a=k===0?1:Math.min(.5,spd/40)*(1-k/trail.length);if(a<=0.01)continue;X.save();X.globalAlpha=a;X.translate(FX,FY);X.rotate(trail[k]);
+  if(k===0){X.fillStyle='rgba(0,0,0,.5)';X.beginPath();X.arc(8,10,FR,0,7);X.fill()}
+  X.beginPath();X.arc(0,0,FR,0,7);X.arc(0,0,FR-26,0,7,true);X.save();X.clip();X.fillStyle=P.iron;X.fillRect(-FR,-FR,FR*2,FR*2);const rg=X.createLinearGradient(-FR,-FR,FR,FR);rg.addColorStop(0,'rgba(255,230,200,.35)');rg.addColorStop(.5,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.5)');X.fillStyle=rg;X.fillRect(-FR,-FR,FR*2,FR*2);X.restore();
+  for(let i=0;i<6;i++){X.save();X.rotate(i*Math.PI/3);X.beginPath();X.moveTo(-9,20);X.quadraticCurveTo(-5,(FR-26)/2,-11,FR-24);X.lineTo(11,FR-24);X.quadraticCurveTo(5,(FR-26)/2,9,20);X.closePath();X.fillStyle=P.iron;X.fill();X.fillStyle='rgba(255,230,200,.12)';X.fill();X.restore()}
+  X.beginPath();X.arc(0,0,30,0,7);X.fillStyle=P.brass;X.fill();X.strokeStyle='rgba(255,240,200,.5)';X.lineWidth=2;X.beginPath();X.arc(0,0,FR-2,-2.4,-1.2);X.stroke();X.restore()}
+ // rods
+ X.strokeStyle='#9a9c9e';X.lineWidth=8;X.lineCap='round';X.beginPath();X.moveTo(pcx,pistY+12);X.lineTo(cxk,cyk);X.stroke();X.lineWidth=5;X.beginPath();X.moveTo(760,cy);X.lineTo(cr2x,cr2y);X.stroke();
+ X.fillStyle=P.brass;for(const [a,b] of [[cxk,cyk],[cr2x,cr2y]]){X.beginPath();X.arc(a,b,10,0,7);X.fill()}
+ // belt & dynamo bulb
+ const dx=1000,dyy=600;X.strokeStyle='rgba(60,40,25,.9)';X.lineWidth=4;X.beginPath();X.moveTo(FX+FR-4,FY);X.lineTo(dx+16,dyy);X.moveTo(FX+FR-30,FY+60);X.lineTo(dx-16,dyy);X.stroke();
+ vcyl(P.steel,dx-24,dyy-6,48,26);X.save();X.translate(dx,dyy+6);X.rotate(S.th*6);X.strokeStyle='#333';X.lineWidth=3;X.beginPath();X.moveTo(-14,0);X.lineTo(14,0);X.stroke();X.restore();
+ const pw=cl(S.power/400);X.save();X.globalCompositeOperation='screen';glow(1040,560,160*pw+10,'255,210,130',.8*pw);X.restore();X.fillStyle=`rgba(255,${200+55*pw},${120+100*pw},${.35+.65*pw})`;X.beginPath();X.arc(1040,560,16,0,7);X.fill();vcyl(P.brass,1032,574,16,14);
+ // flame
+ if(fl>0){const fi=flameImg(t,fl,S.draft*(1+Math.sin(t*5)*.4));const fh=110+fl*130,fw=fh*1.05;const fx0=lx+S.draft*12;X.save();X.globalCompositeOperation='screen';glow(fx0,562-fh*.4,180*fl+40,'255,170,80',.5*fl);
+  if(fi){X.drawImage(fi,fx0-fw/2,562-fh,fw,fh)}else{glow(fx0,562-fh*.4,fh*.5,'255,170,80',.9)}X.restore();
+  // warm light on desk
+  X.save();X.globalCompositeOperation='screen';const wl=X.createRadialGradient(lx,620,10,lx,620,520);wl.addColorStop(0,`rgba(255,160,80,${.22*fl})`);wl.addColorStop(1,'rgba(255,160,80,0)');X.fillStyle=wl;X.fillRect(0,0,W,H);X.restore()}
+ // heat shimmer particles
+ if(S.Th>60){for(let i=0;i<8;i++){const k=((t*.8+i*.125)%1);X.fillStyle=`rgba(255,200,150,${.12*(1-k)*cl((S.Th-60)/200)})`;X.beginPath();X.arc(hx0+Math.sin(t*3+i)*12,cy-70-k*200,6+k*14,0,7);X.fill()}}
+ // labels
+ X.font='500 18px "Zen Kaku Gothic New",sans-serif';X.fillStyle='rgba(233,226,210,.8)';X.fillText('加熱側',hx0-26,cy+90);X.fillText('冷却板',hx1+22,cy+140);X.fillText('ディスプレーサー',360,cy-66);X.fillText('出力ピストン',pcx-56,pTop-12);
+ // vignette
+ const v=X.createRadialGradient(600,450,300,600,450,820);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');X.fillStyle=v;X.fillRect(0,0,W,H);
+}
+function ui(){const rpm=S.w*60/(2*Math.PI);$('vTh').textContent=S.Th.toFixed(0);$('vTc').textContent=S.Tc.toFixed(1);$('vRpm').textContent=Math.round(Math.max(0,rpm));$('vP').textContent=S.power.toFixed(0);
+ const eff=Math.max(0,(S.Th-S.Tc)/(S.Th+273))*100;$('vEff').textContent=eff.toFixed(1);$('vF').textContent=Math.round(S.fuel*100);
+ const bars={gTh:S.Th/500,gTc:S.Tc/40,gRpm:rpm/900,gP:S.power/400,gEff:eff/50,gF:S.fuel};for(const k in bars)document.querySelector('#'+k+' .bar>div').style.width=cl(bars[k])*100+'%';
+ $('bLamp').textContent=S.lit?'ランプを消す':'マッチでランプに点火';$('bWin').textContent=S.win?'窓を閉める':'窓を開ける';
+ const st=[];const dT=S.Th-S.Tc;
+ if(Math.abs(rpm)<5){st.push(dT<40?['cold','温度差が足りません（'+dT.toFixed(0)+'℃）']:['','止まっています：弾み車をはじいてください'])}
+ else if(rpm<0)st.push(['warn','逆回し：このエンジンは時計回りにしか回りません']);
+ else st.push(['good',rpm>600?'快調に回っています':'回っています']);
+ if(S.seize>.2)st.push(['warn','過熱：ピストンが渋くなっています（芯を下げて）']);
+ if(S.ice>0)st.push(['cold','氷 '+Math.round(S.ice*100)+'%']);if(S.win)st.push(['cold','すきま風']);if(S.lit&&S.fuel<.15)st.push(['warn','燃料わずか']);
+ if(S.brake>70&&Math.abs(rpm)<5&&dT>40)st.push(['warn','ブレーキが強すぎます']);
+ $('status').innerHTML=st.map(s=>`<span class="pill ${s[0]}">${s[1]}</span>`).join('');
+ if(AC&&hissG)hissG.gain.value=on?flameSize()*.05:0;
+}
+let last=performance.now(),acc=0;const DT=1/120;
+function loop(now){const el=Math.min(.1,(now-last)/1000);last=now;acc+=el;while(acc>DT){step(DT);acc-=DT}draw();ui();requestAnimationFrame(loop)}
+window.sim={S,step,act,draw,ui,run(sec){for(let i=0;i<sec/DT;i++)step(DT)}};
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

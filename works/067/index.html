@@ -1,0 +1,226 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>炬燵の迷路盤</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a winter night at the kotatsu
+   IDEA a real wooden tilt-labyrinth (birch board, printed route, numbered holes) played under the kotatsu lamp
+   PICTURE the board itself, large, with a rolling steel ball, wall shadows and holes that move with the tilt
+   COLOUR night indigo ground, honey birch, persimmon kotatsu red, brass accent
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT laptop: board left, instrument panel right; phone: header, board, panel */
+:root{color-scheme:dark;--bg:#14131c;--quilt:#2a1d25;--ink:#f4ead8;--mute:#bfae94;--red:#c8462e;--brass:#d9a648;--panel:#1f1b24;--edge:#3a2f33}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(ellipse at 50% 38%,rgba(255,170,90,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 14px,transparent 14px 28px),repeating-linear-gradient(-45deg,rgba(200,70,46,.05) 0 14px,transparent 14px 28px)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:14px 24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{background:rgba(217,166,72,.15);border-color:var(--brass)}
+.home svg{width:18px;height:18px}
+h1{font:800 clamp(26px,4vw,38px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:0;flex:1}
+h1 small{display:block;font:400 13px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--brass)}.btn:active{transform:translateY(1px)}
+.btn[aria-pressed=true]{background:var(--brass);color:#24180a;border-color:var(--brass)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.stage{position:relative;aspect-ratio:1;width:100%;max-width:min(100%,78svh);margin:0 auto;touch-action:none;user-select:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,15,12,.82);border:1px solid var(--brass);padding:14px 22px;border-radius:14px;font:700 20px "Shippori Mincho B1",serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+.panel{background:linear-gradient(180deg,#221c25,#1a1620);border:1px solid var(--edge);border-radius:18px;padding:16px;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.lvl{width:112px;height:112px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.stat b{display:block;font:800 24px/1.1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.gauge{display:grid;gap:4px}.gauge .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b07a2c,var(--brass));border-radius:5px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{min-height:44px;font-size:14px;color:var(--ink);background:rgba(200,70,46,.12);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px}
+.hint{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{max-width:min(100%,62svh)}}
+@media(max-width:600px){h1{order:3;flex-basis:100%}.home{margin-right:auto}}
+@media(max-width:480px){.lvl{width:92px;height:92px}.stat b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<div class="wrap">
+<header>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+ <h1>炬燵の迷路盤<small>盤を傾けて、玉を穴に落とさず「上がり」まで運ぶ</small></h1>
+ <button class="btn" id="snd" aria-pressed="false">音：切</button>
+</header>
+<div class="main">
+ <div class="stage" id="stage"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+ <aside class="panel">
+  <div class="row"><canvas class="lvl" id="lvl" width="224" height="224"></canvas>
+   <div class="stats">
+    <div class="stat"><b id="tm">0:00.0</b><span>タイム</span></div>
+    <div class="stat"><b id="best">—</b><span>ベスト</span></div>
+    <div class="stat"><b id="drops">0</b><span>落ちた回数</span></div>
+    <div class="stat"><b id="cp">1</b><span>到達した番号</span></div>
+   </div></div>
+  <div class="gauge"><div class="lab"><span>速さ</span><span id="spd">0 mm/s</span></div><div class="bar"><i id="spdb"></i></div></div>
+  <div class="gauge"><div class="lab"><span>盤の蝋（すべり）</span><span id="wx">0%</span></div><div class="bar"><i id="wxb"></i></div></div>
+  <div><div class="lbl">玉の種類</div><div class="seg" id="balls">
+   <button class="btn" data-b="steel" aria-pressed="true">鋼</button><button class="btn" data-b="glass" aria-pressed="false">ガラス</button><button class="btn" data-b="wood" aria-pressed="false">木</button></div></div>
+  <div class="acts"><button class="btn" id="wax">蝋を塗る</button><button class="btn" id="level">水平に戻す</button><button class="btn" id="lift">玉を最初に戻す</button><button class="btn" id="dust">ほこりを払う</button></div>
+  <div class="msg" id="msg">盤を押さえた方向へ傾きます。ゆっくり傾けて、穴の間の黒い線をたどってください。</div>
+  <div class="hint">操作：盤をドラッグ（タッチ可）／矢印キー・WASD。鋼は重く跳ねにくく、ガラスはよく跳ね、木は転がりが重い。蝋は転がった距離だけ減り、ほこりは時間とともに積もります。</div>
+ </aside>
+</div>
+</div>
+<script>
+{
+const B=300,FR=14,R0=6,G=9800,MAXT=6*Math.PI/180;
+const WALLS=[[0,0,300,FR],[0,300-FR,300,FR],[0,0,FR,300],[300-FR,0,FR,300],
+ [FR,217,216,7],[70,147,230-FR,7],[FR,77,216,7],[118,266,6,20],[180,218,6,20],[98,154,6,20],[160,198,6,19],[130,84,6,20],[190,128,6,19],[150,14,6,20]];
+const HOLES=[[90,240],[150,276],[212,244],[244,238],[190,200],[130,166],[70,200],[100,100],[160,134],[220,100],[262,166],[190,32],[118,60],[80,30],[58,132],[244,100]];
+const PATH=[[35,258],[90,270],[150,240],[212,272],[260,262],[260,186],[190,170],[130,198],[70,170],[38,182],[38,118],[100,128],[160,104],[220,128],[262,124],[262,48],[190,56],[130,34],[80,56],[36,46]];
+const GOAL=[36,46],HR=9.5;
+const MAT={steel:{r:6,mu:.0045,e:.42,col:'鋼',f:700},glass:{r:6.5,mu:.006,e:.62,col:'ガラス',f:1100},wood:{r:7,mu:.022,e:.28,col:'木',f:420}};
+const S={x:200,y:186,vx:0,vy:0,tx:0,ty:0,txT:0,tyT:0,ball:'steel',wax:.35,dust:.15,drops:1,cp:7,t:41.2,run:false,fall:0,goal:false,best:null,roll:0,trail:[],hold:false};
+try{const b=localStorage.getItem('kotatsu-maze-best');if(b)S.best=+b}catch(e){}
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
+let px=1,DPR=1,woodTex=null,quiltPat=null;
+function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
+function noise(w,h,cell,seed){const r=rnd(seed),gx=Math.ceil(w/cell)+2,gy=Math.ceil(h/cell)+2,g=[];for(let i=0;i<gx*gy;i++)g.push(r());const o=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const fx=x/cell,fy=y/cell,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+  const a=g[y0*gx+x0],b=g[y0*gx+x0+1],c=g[(y0+1)*gx+x0],d=g[(y0+1)*gx+x0+1];o[y*w+x]=a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}return o}
+function makeWood(n){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);
+ const a=noise(n,n,n/2.5,7),b=noise(n,n,n/30,9),f=noise(n,n,2,11);
+ for(let i=0;i<n*n;i++){const x=i%n,y=i/n|0;const ring=Math.sin((y/n*26+a[i]*9+b[i]*.8)*Math.PI);const v=.84+.07*ring+.025*(f[i]-.5)+.03*(b[i]-.5);
+  im.data[i*4]=232*v;im.data[i*4+1]=196*v;im.data[i*4+2]=140*v;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);return c}
+function makeQuilt(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#7a2a20';g.fillRect(0,0,64,64);
+ g.fillStyle='rgba(30,10,8,.35)';for(let i=0;i<64;i+=8)g.fillRect(i,0,3,64);g.fillStyle='rgba(240,180,120,.10)';for(let i=0;i<64;i+=8)g.fillRect(0,i,64,2);
+ const r=rnd(5);for(let i=0;i<400;i++){g.fillStyle=`rgba(${r()>.5?255:0},${r()>.5?200:0},150,.06)`;g.fillRect(r()*64,r()*64,1,1)}return c}
+function resize(){const s=stage.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);cv.width=s.width*DPR;cv.height=s.height*DPR;px=cv.width/(B+40);
+ woodTex=makeWood(Math.min(900,Math.round(B*px)));quiltPat=cx.createPattern(makeQuilt(),'repeat')}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+/* ---------- audio ---------- */
+let AC=null,on=false,rollG,rollF;
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.3;d[i]=l}
+ const src=AC.createBufferSource();src.buffer=buf;src.loop=true;rollF=AC.createBiquadFilter();rollF.type='bandpass';rollF.Q.value=1.4;rollG=AC.createGain();rollG.gain.value=0;src.connect(rollF).connect(rollG).connect(AC.destination);src.start()}catch(e){AC=null}}
+function click(f,v,dec=.08){if(!on||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dec+.02)}
+function dropSnd(){if(!on||!AC)return;[0,.12,.21,.28,.33,.37].forEach((d,i)=>setTimeout(()=>click(260-i*25,.35/(i+1),.12),d*1000+80));click(90,.5,.3)}
+function chime(){if(!on||!AC)return;[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>click(f,.25,1.2),i*130))}
+$('snd').onclick=()=>{initAudio();on=!on;if(AC&&AC.state==='suspended')AC.resume();$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'音：入':'音：切'};
+/* ---------- physics ---------- */
+function say(t){$('msg').textContent=t}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1600)}
+function reset(){S.x=PATH[0][0];S.y=PATH[0][1];S.vx=S.vy=0;S.fall=0;S.cp=1;S.goal=false;S.trail=[]}
+function step(dt){
+ // knobs: tilt follows target like a geared knob
+ const k=1-Math.exp(-dt*7);S.tx+=(S.txT-S.tx)*k;S.ty+=(S.tyT-S.ty)*k;
+ S.dust=Math.min(1,S.dust+dt/240);
+ if(S.goal)return;
+ if(S.fall>0){S.fall+=dt;if(S.fall>1.1){reset();say('玉は盤の裏を転がって、スタートに戻ってきました。');}return}
+ if(S.run)S.t+=dt;
+ const m=MAT[S.ball],r=m.r;const n=4,h=dt/n;
+ for(let s=0;s<n;s++){
+  let ax=5/7*G*Math.sin(S.tx),ay=5/7*G*Math.sin(S.ty);
+  // holes: rim slope pulls the ball in once its centre is over the hole
+  for(const [hx,hy] of HOLES){const dx=hx-S.x,dy=hy-S.y,d=Math.hypot(dx,dy);if(d<HR){const pull=G*.45*(1-d/HR)+600;ax+=dx/(d||1)*pull;ay+=dy/(d||1)*pull;
+    if(d<HR-r*.62){S.uns=(S.uns||0)+h}else if(S.uns&&d>=HR-r*.62){S.uns=Math.max(0,S.uns-h*.5)}if(d<HR-r*.62&&S.uns>.02){S.uns=0;S.fall=.001;S.fx=hx;S.fy=hy;S.drops++;S.vx=S.vy=0;dropSnd();say(`${HOLES.findIndex(q=>q[0]==hx&&q[1]==hy)+1}番の穴に落ちました。速く通り過ぎれば穴の上でも落ちないことがあります。`);toast('ぽとん…');return}}}
+  // rolling resistance (wax lowers, dust raises)
+  const sp=Math.hypot(S.vx,S.vy);const mu=m.mu*(1-.55*S.wax)*(1+1.4*S.dust);const fr=mu*G;
+  S.vx+=ax*h;S.vy+=ay*h;const sp2=Math.hypot(S.vx,S.vy);
+  if(sp2>0){const dec=Math.min(sp2,fr*h);S.vx-=S.vx/sp2*dec;S.vy-=S.vy/sp2*dec}
+  S.x+=S.vx*h;S.y+=S.vy*h;const dist=Math.hypot(S.vx*h,S.vy*h);S.roll+=dist/r;S.wax=Math.max(0,S.wax-dist/8000);
+  // walls
+  for(const w of WALLS){const qx=Math.max(w[0],Math.min(S.x,w[0]+w[2])),qy=Math.max(w[1],Math.min(S.y,w[1]+w[3]));let dx=S.x-qx,dy=S.y-qy,d=Math.hypot(dx,dy);
+   if(d<r){if(d===0){dx=0;dy=-1;d=1}const nx=dx/d,ny=dy/d;S.x=qx+nx*r;S.y=qy+ny*r;const vn=S.vx*nx+S.vy*ny;if(vn<0){S.vx-=(1+m.e)*vn*nx;S.vy-=(1+m.e)*vn*ny;S.vx*=.97;S.vy*=.97;if(-vn>25)click(m.f+Math.random()*60,Math.min(.6,-vn/900),.06)}}}
+ }
+ // checkpoints along the printed route
+ for(let i=S.cp;i<PATH.length;i++){if(Math.hypot(PATH[i][0]-S.x,PATH[i][1]-S.y)<16){if(i===S.cp||i===S.cp+1)S.cp=i+1;break}}
+ if(Math.hypot(GOAL[0]-S.x,GOAL[1]-S.y)<8&&Math.hypot(S.vx,S.vy)<260){S.goal=true;S.vx=S.vy=0;S.cp=PATH.length;chime();
+  const best=S.best==null||S.t<S.best;if(best){S.best=S.t;try{localStorage.setItem('kotatsu-maze-best',S.t)}catch(e){}}toast(best?'上がり！ベスト更新':'上がり！');say(`上がりです。タイム ${fmt(S.t)}、落ちた回数 ${S.drops}回。「玉を最初に戻す」でもう一度。`)}
+}
+window.sim={S,step,MAT,HOLES,WALLS,reset,setTilt:(x,y)=>{S.txT=x;S.tyT=y}};
+/* ---------- input ---------- */
+function tiltFrom(e){const b=stage.getBoundingClientRect();const nx=((e.clientX-b.left)/b.width-.5)*2,ny=((e.clientY-b.top)/b.height-.5)*2;S.txT=Math.max(-1,Math.min(1,nx*1.15))*MAXT;S.tyT=Math.max(-1,Math.min(1,ny*1.15))*MAXT;S.run=true}
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);S.hold=true;initAudio();tiltFrom(e)});
+stage.addEventListener('pointermove',e=>{if(S.hold)tiltFrom(e)});
+stage.addEventListener('pointerup',()=>{S.hold=false});stage.addEventListener('pointercancel',()=>{S.hold=false});
+addEventListener('keydown',e=>{const d=MAXT/6,k=e.key.toLowerCase();let u=1;if(k==='arrowleft'||k==='a')S.txT=Math.max(-MAXT,S.txT-d);else if(k==='arrowright'||k==='d')S.txT=Math.min(MAXT,S.txT+d);else if(k==='arrowup'||k==='w')S.tyT=Math.max(-MAXT,S.tyT-d);else if(k==='arrowdown'||k==='s')S.tyT=Math.min(MAXT,S.tyT+d);else u=0;if(u){S.run=true;e.preventDefault()}});
+$('balls').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;S.ball=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));click(MAT[S.ball].f,.3,.1);say(`${MAT[S.ball].col}の玉に替えました。`+(S.ball==='glass'?'壁でよく跳ね返ります。':S.ball==='wood'?'転がりが重く、止まりやすい玉です。':'重く、壁に当たってもあまり跳ねません。'))};
+$('wax').onclick=()=>{S.wax=1;S.dust=Math.max(0,S.dust-.3);click(500,.2,.25);say('盤に蝋を塗りました。よく転がるぶん、止めるのが難しくなります。')};
+$('dust').onclick=()=>{S.dust=0;click(1600,.1,.15);say('ほこりを払いました。')};
+$('level').onclick=()=>{S.txT=S.tyT=0;say('盤を水平に戻しています。')};
+$('lift').onclick=()=>{reset();S.t=0;S.run=false;S.drops=0;say('玉をスタートに置きました。盤を押さえると時間が動き出します。')};
+/* ---------- drawing ---------- */
+function fmt(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function draw(){const g=cx,W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);
+ g.fillStyle=quiltPat||'#7a2a20';g.fillRect(0,0,W,H);let gr=g.createRadialGradient(W*.45,H*.3,0,W*.5,H*.5,W*.8);gr.addColorStop(0,'rgba(255,190,120,.25)');gr.addColorStop(1,'rgba(10,5,10,.75)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const sx=Math.sin(S.tx)/Math.sin(MAXT),sy=Math.sin(S.ty)/Math.sin(MAXT);
+ // board transform: subtle perspective from tilt
+ g.save();g.translate(W/2,H/2);g.transform(1-.03*Math.abs(sy),.012*sx*sy,-.02*sx*sy*0,1-.03*Math.abs(sx),0,0);g.scale(px,px);g.translate(-B/2,-B/2);
+ // board drop shadow (light from upper left)
+ g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30*px;g.shadowOffsetX=(8+sx*6)*px;g.shadowOffsetY=(12+sy*6)*px;g.fillStyle='#3b2516';rr(g,-12,-12,B+24,B+24,10);g.fill();g.restore();
+ // walnut frame
+ gr=g.createLinearGradient(-12,-12,B+12,B+12);gr.addColorStop(0,'#6b4426');gr.addColorStop(1,'#2e1c10');g.fillStyle=gr;rr(g,-12,-12,B+24,B+24,10);g.fill();
+ // wood board
+ if(woodTex)g.drawImage(woodTex,FR,FR,B-2*FR,B-2*FR);
+ gr=g.createLinearGradient(0,0,B,B);gr.addColorStop(0,`rgba(255,240,210,${.12-sx*.05-sy*.05})`);gr.addColorStop(1,`rgba(40,20,0,${.18+sx*.06+sy*.06})`);g.fillStyle=gr;g.fillRect(FR,FR,B-2*FR,B-2*FR);
+ // dust film
+ if(S.dust>.02){g.fillStyle=`rgba(210,205,195,${S.dust*.16})`;g.fillRect(FR,FR,B-2*FR,B-2*FR)}
+ // wax sheen
+ if(S.wax>.02){gr=g.createLinearGradient(40,0,260,300);gr.addColorStop(.35,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,250,235,${S.wax*.16})`);gr.addColorStop(.65,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(FR,FR,B-2*FR,B-2*FR)}
+ // printed route
+ g.lineJoin=g.lineCap='round';g.strokeStyle='rgba(25,15,8,.78)';g.lineWidth=2.4;g.beginPath();PATH.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+ g.font='700 7px "Zen Kaku Gothic New",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ PATH.forEach((p,i)=>{if(i===0||i===PATH.length-1)return;g.fillStyle=i<S.cp?'rgba(160,40,20,.9)':'rgba(25,15,8,.75)';g.beginPath();g.arc(p[0],p[1]-8,5,0,7);g.fill();g.fillStyle='#f3e3c4';g.fillText(i,p[0],p[1]-7.6)});
+ g.font='800 9px "Shippori Mincho B1",serif';g.fillStyle='rgba(25,15,8,.85)';g.fillText('出発',PATH[0][0]+2,PATH[0][1]+15);
+ // goal cup
+ gr=g.createRadialGradient(GOAL[0]-2,GOAL[1]-2,1,GOAL[0],GOAL[1],11);gr.addColorStop(0,'#c99a4c');gr.addColorStop(1,'#5a3b16');g.fillStyle=gr;g.beginPath();g.arc(GOAL[0],GOAL[1],11,0,7);g.fill();g.strokeStyle='#e7c27a';g.lineWidth=1.2;g.stroke();g.fillStyle='rgba(25,15,8,.9)';g.fillText('上がり',GOAL[0],GOAL[1]+19);
+ // holes
+ HOLES.forEach(([x,y],i)=>{gr=g.createRadialGradient(x+sx*2,y+sy*2,1,x,y,HR);gr.addColorStop(0,'#000');gr.addColorStop(.75,'#140b05');gr.addColorStop(1,'#3a2210');g.fillStyle=gr;g.beginPath();g.arc(x,y,HR,0,7);g.fill();
+  g.strokeStyle='rgba(255,235,200,.45)';g.lineWidth=1;g.beginPath();g.arc(x,y,HR,.2*Math.PI,.85*Math.PI);g.stroke();g.strokeStyle='rgba(0,0,0,.5)';g.beginPath();g.arc(x,y,HR,1.15*Math.PI,1.85*Math.PI);g.stroke();
+  g.font='700 6px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(40,20,8,.55)';g.fillText(i+1,x+HR+4,y-HR)});
+ // walls: shadow, side, top
+ const ox=2.6-sx*1.2,oy=3.2-sy*1.2;
+ g.fillStyle='rgba(30,15,5,.35)';WALLS.slice(4).forEach(w=>{rr(g,w[0]+ox,w[1]+oy,w[2],w[3],2);g.fill()});
+ WALLS.slice(4).forEach(w=>{gr=g.createLinearGradient(w[0],w[1],w[0]+w[2],w[1]+w[3]);gr.addColorStop(0,'#b8834a');gr.addColorStop(1,'#7a512a');g.fillStyle=gr;rr(g,w[0],w[1],w[2],w[3],2);g.fill();
+  g.fillStyle='rgba(255,236,200,.35)';g.fillRect(w[0]+.6,w[1]+.6,w[2]-1.2,1.2);g.fillStyle='rgba(40,20,5,.35)';g.fillRect(w[0]+.6,w[1]+w[3]-1.4,w[2]-1.2,1)});
+ // inner frame lip
+ g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.strokeRect(FR+1,FR+1,B-2*FR-2,B-2*FR-2);g.strokeStyle='rgba(255,220,170,.25)';g.lineWidth=1;g.strokeRect(FR-1,FR-1,B-2*FR+2,B-2*FR+2);
+ // trail (afterimage)
+ const m=MAT[S.ball];S.trail.push([S.x,S.y]);if(S.trail.length>9)S.trail.shift();
+ if(!S.fall){S.trail.forEach((p,i)=>{g.fillStyle=`rgba(${S.ball==='wood'?'150,100,50':'220,225,235'},${i/9*.12})`;g.beginPath();g.arc(p[0],p[1],m.r*(.6+i/20),0,7);g.fill()})}
+ // ball
+ let bx=S.x,by=S.y,bs=1,dark=0;if(S.fall){const p=Math.min(1,S.fall/.35);bx+=(S.fx-bx)*p;by+=(S.fy-by)*p;bs=1-.45*p;dark=p}
+ if(!S.fall||S.fall<.6){const r=m.r*bs;
+  g.fillStyle=`rgba(0,0,0,${.35*(1-dark)})`;g.beginPath();g.ellipse(bx+r*.45,by+r*.6,r*.95,r*.75,0,0,7);g.fill();
+  g.save();g.beginPath();g.arc(bx,by,r,0,7);g.clip();
+  if(S.ball==='steel'){gr=g.createLinearGradient(bx,by-r,bx,by+r);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(.45,'#9aa3ab');gr.addColorStop(.52,'#3a4048');gr.addColorStop(1,'#c9a37a');g.fillStyle=gr;g.fillRect(bx-r,by-r,2*r,2*r)}
+  else if(S.ball==='glass'){gr=g.createRadialGradient(bx+r*.3,by+r*.35,0,bx,by,r);gr.addColorStop(0,'rgba(255,240,200,.9)');gr.addColorStop(.6,'rgba(120,190,200,.55)');gr.addColorStop(1,'rgba(40,90,110,.85)');g.fillStyle=gr;g.fillRect(bx-r,by-r,2*r,2*r);g.strokeStyle='rgba(30,140,120,.6)';g.lineWidth=1.6;g.beginPath();g.ellipse(bx,by,r*.9,r*.35,S.roll,0,7);g.stroke()}
+  else{g.fillStyle='#a8743c';g.fillRect(bx-r,by-r,2*r,2*r);g.strokeStyle='rgba(70,40,15,.55)';g.lineWidth=.7;for(let k=-3;k<=3;k++){g.beginPath();g.ellipse(bx+Math.sin(S.roll)*r*.5,by,r*1.1,Math.abs(k)*1.6+.6,S.roll*.3,0,7);g.stroke()}}
+  gr=g.createRadialGradient(bx,by,r*.4,bx,by,r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.35+dark*.5})`);g.fillStyle=gr;g.fillRect(bx-r,by-r,2*r,2*r);
+  g.fillStyle=`rgba(255,255,255,${(S.ball==='wood'?.25:.85)*(1-dark)})`;g.beginPath();g.ellipse(bx-r*.35,by-r*.4,r*.28,r*.18,-.6,0,7);g.fill();g.restore()}
+ g.restore();
+ // lamp vignette
+ gr=g.createRadialGradient(W/2,H/2,W*.35,W/2,H/2,W*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ drawLevel(sx,sy)}
+const lv=$('lvl'),lg=lv.getContext('2d');
+function drawLevel(sx,sy){const g=lg,c=112;g.clearRect(0,0,224,224);let gr=g.createRadialGradient(90,80,10,c,c,108);gr.addColorStop(0,'#e9c47a');gr.addColorStop(1,'#6b4a1c');g.fillStyle=gr;g.beginPath();g.arc(c,c,108,0,7);g.fill();
+ gr=g.createRadialGradient(c,c,10,c,c,90);gr.addColorStop(0,'#e6f0c8');gr.addColorStop(1,'#9fb36a');g.fillStyle=gr;g.beginPath();g.arc(c,c,90,0,7);g.fill();
+ g.strokeStyle='rgba(40,30,10,.6)';g.lineWidth=2;[22,50].forEach(r=>{g.beginPath();g.arc(c,c,r,0,7);g.stroke()});g.beginPath();g.moveTo(c-90,c);g.lineTo(c+90,c);g.moveTo(c,c-90);g.lineTo(c,c+90);g.globalAlpha=.3;g.stroke();g.globalAlpha=1;
+ const bx=c-sx*62,by=c-sy*62;gr=g.createRadialGradient(bx-6,by-8,2,bx,by,22);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(255,255,240,.5)');g.fillStyle=gr;g.beginPath();g.arc(bx,by,20,0,7);g.fill();
+ g.font='700 22px "Zen Kaku Gothic New",sans-serif';g.textAlign='center';g.fillStyle='#3a2a10';g.fillText((Math.hypot(S.tx,S.ty)*180/Math.PI).toFixed(1)+'°',c,c+78)}
+function ui(){const sp=S.fall?0:Math.hypot(S.vx,S.vy);$('tm').textContent=fmt(S.t);$('best').textContent=S.best==null?'—':fmt(S.best);$('drops').textContent=S.drops;$('cp').textContent=Math.min(S.cp,PATH.length-1);
+ $('spd').textContent=Math.round(sp)+' mm/s';$('spdb').style.width=Math.min(100,sp/6)+'%';$('wx').textContent=Math.round(S.wax*100)+'%（ほこり '+Math.round(S.dust*100)+'%）';$('wxb').style.width=S.wax*100+'%';
+ if(on&&AC&&rollG){rollG.gain.setTargetAtTime(Math.min(.5,sp/700)*(S.ball==='wood'?.6:1),AC.currentTime,.05);rollF.frequency.setTargetAtTime(MAT[S.ball].f*.3+sp*.6,AC.currentTime,.05)}else if(rollG)rollG.gain.setTargetAtTime(0,AC.currentTime,.05)}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;step(dt);if(woodTex)draw();ui();requestAnimationFrame(loop)}
+resize();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

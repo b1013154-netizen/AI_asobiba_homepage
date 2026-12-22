@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>冷凍肉の解凍プランナー</title>
+<meta name="claude:search" content="冷凍した肉や魚を、食べたい時刻に合わせていつ冷凍庫から出せばよいかを計算する解凍の段取りツールです。食材・重さ・厚み・解凍のしかた（冷蔵庫か冷水）を選ぶと、出す時刻、解凍にかかる時間、冷水なら水を替える時刻、解凍後に調理するまでの期限を表示します。食材の断面図で、外側からとけていく様子も見られます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf3f6,#0f1c22);--card:light-dark(#ffffff,#16262e);--ink:light-dark(#13303b,#e3f1f5);--sub:light-dark(#4d6a75,#9fbcc6);--ice:light-dark(#2f8fbf,#5fb6e0);--acc:light-dark(#d9482f,#ff7a5c);--line:light-dark(#cfe0e6,#24414c);--soft:light-dark(#f3f9fb,#12222a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 32px max(4vw,16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:env(safe-area-inset-top,0px)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.08;margin:0;font-weight:900}
+.lead{color:var(--sub);margin:6px 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px;font-weight:700}
+input,select{width:100%;min-height:44px;font:16px "Zen Maru Gothic",sans-serif;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ice);color:#fff;border-color:transparent}
+.btn.main{background:var(--acc);color:#fff;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.big{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.1;color:var(--acc)}
+.res p{margin:6px 0}
+.res .k{color:var(--sub);font-size:14px}
+canvas{display:block;width:100%;height:auto;border-radius:14px;background:var(--soft)}
+.slider{display:flex;align-items:center;gap:10px;margin-top:8px}.slider span{white-space:nowrap}.slider input{min-height:32px;accent-color:var(--ice);background:none;border:0;padding:0}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bar{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--ice),#9fd7ef)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--acc)}
+.small{font-size:13px;color:var(--sub)}
+.warn{background:light-dark(#fff3ee,#2a1a16);border:1px solid light-dark(#f3c7b8,#5a2e24);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.water{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.water span{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 8px;font-size:14px}
+</style>
+<div class="wrap">
+<header><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+<h1>冷凍肉の解凍プランナー</h1></header>
+<p class="lead">食べたい時刻から逆算して、冷凍庫から出す時刻と、調理するまでの期限を出します。</p>
+<div class="grid">
+ <div class="card">
+  <h2>食材を選ぶ</h2>
+  <label for="kind">食材</label><select id="kind"></select>
+  <div class="two"><div><label for="wt">重さ（g）</label><input id="wt" type="number" min="50" max="8000" step="10" inputmode="numeric"></div>
+  <div><label for="th">いちばん厚い所（cm）</label><input id="th" type="number" min="0.3" max="20" step="0.1" inputmode="decimal"></div></div>
+  <label>解凍のしかた</label><div class="seg" id="how"><button data-v="fridge" aria-pressed="true">冷蔵庫でゆっくり</button><button data-v="water">冷水につける</button></div>
+  <label for="eat">食べたい（調理を始める）日時</label><input id="eat" type="datetime-local">
+  <div class="row"><button class="btn main" id="add">一覧に入れる</button><button class="btn" id="undo">ひとつ戻す</button><button class="btn" id="copy">段取りをコピー</button></div>
+  <p class="small" id="copied" aria-live="polite"></p>
+ </div>
+ <div class="card res">
+  <h2>段取り</h2>
+  <p class="k">冷凍庫から出す時刻</p><p class="big" id="start">—</p>
+  <p id="dur"></p><div class="water" id="wsch"></div>
+  <p id="keep"></p>
+  <canvas id="cv" width="760" height="380" aria-label="食材の断面。外側からとけていく様子"></canvas>
+  <div class="slider"><span class="small">出してから</span><input id="tl" type="range" min="0" max="1" step="0.01" value="0.45" aria-label="経過時間"><span class="small" id="tlv"></span></div>
+  <div class="warn" id="warn"></div>
+ </div>
+</div>
+<div class="card" style="margin-top:16px">
+ <h2>解凍の予定一覧</h2>
+ <ul class="list" id="list"></ul>
+ <p class="small">時間は家庭の冷蔵庫（4℃前後）と、袋に入れて冷水に沈める方法の目安です。米国農務省などの案内（冷蔵庫ではひき肉1パックで丸1日、大きな塊は約2kgごとに丸1日、冷水は30分ごとに水を替えて約450gで1時間以内）をもとに、厚みで調整しています。電子レンジ解凍は機種の説明書に従い、解凍後すぐに調理してください。</p>
+</div>
+</div>
+<script>
+{
+const FOOD=[
+ {id:'mince',n:'ひき肉（平らにした袋）',w:300,t:1.2,keep:'1〜2日',red:false},
+ {id:'thigh',n:'鶏もも肉',w:300,t:2.5,keep:'1〜2日',red:false},
+ {id:'breast',n:'鶏むね肉',w:300,t:3,keep:'1〜2日',red:false},
+ {id:'slice',n:'豚・牛の薄切り',w:250,t:1,keep:'3〜5日',red:true},
+ {id:'steak',n:'ステーキ・厚切り肉',w:250,t:2,keep:'3〜5日',red:true},
+ {id:'block',n:'かたまり肉（ブロック）',w:600,t:6,keep:'3〜5日',red:true},
+ {id:'whole',n:'丸鶏',w:1800,t:11,keep:'1〜2日',red:false},
+ {id:'fish',n:'魚の切り身',w:120,t:2,keep:'1〜2日',red:false},
+ {id:'shrimp',n:'えび（殻つき・ばら凍結）',w:200,t:1.5,keep:'1〜2日',red:false}];
+const $=id=>document.getElementById(id);
+$('kind').innerHTML=FOOD.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+let how='fridge',items=[],hist=[];
+function pad(n){return String(n).padStart(2,'0')}
+function localStr(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+const WD='日月火水木金土';
+function fmt(d){return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${d.getHours()}:${pad(d.getMinutes())}`}
+function hm(h){if(h<1)return Math.round(h*60)+'分';const H=Math.floor(h),M=Math.round((h-H)*60/10)*10;return M?`${H}時間${M}分`:`${H}時間`}
+// thaw time model (hours)
+function hours(f,w,t,mode){
+  const byThick=4.6*Math.pow(Math.max(0.3,t),1.5); // 3cm ≈ 24h
+  const byWeight=w/2000*24;                       // ~2kg per day for big pieces
+  const fridge=Math.max(byWeight,Math.min(byThick,30),2); // 厚くても約30時間で頭打ち、大きな物は重さで決まる
+  if(mode==='fridge')return fridge;
+  const water=Math.max(fridge/24,w/1000*1.1,0.5);   // ~30 min per lb for large
+  return water;
+}
+function defaults(){const f=FOOD.find(x=>x.id===$('kind').value);$('wt').value=f.w;$('th').value=f.t;}
+$('kind').addEventListener('change',()=>{defaults();calc();save();});
+['wt','th','eat'].forEach(id=>$(id).addEventListener('input',()=>{calc();save();}));
+$('how').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;how=b.dataset.v;[...$('how').children].forEach(x=>x.setAttribute('aria-pressed',x===b));calc();save();});
+$('tl').addEventListener('input',draw);
+function cur(){const f=FOOD.find(x=>x.id===$('kind').value);const w=+$('wt').value||f.w,t=+$('th').value||f.t;const eat=new Date($('eat').value);const h=hours(f,w,t,how);const start=new Date(Math.floor((eat.getTime()-h*3600e3)/600e3)*600e3);return {f,w,t,eat,h,start,how};}
+function calc(){const c=cur();if(isNaN(c.eat))return;
+  $('start').textContent=fmt(c.start);
+  $('dur').innerHTML=`解凍にかかる目安：<b>${hm(c.h)}</b>（${c.how==='fridge'?'冷蔵庫':'冷水'}）`;
+  const now=new Date();const late=c.start<now;
+  if(c.how==='water'){const n=Math.max(0,Math.floor(c.h*2-0.01));$('wsch').innerHTML=n?'<span class="small">水を替える：</span>'+Array.from({length:n},(_,i)=>`<span>${(()=>{const d=new Date(c.start.getTime()+(i+1)*30*60e3);return d.getHours()+':'+pad(d.getMinutes())})()}</span>`).join(''):'';
+    $('keep').innerHTML='冷水で解凍したら、<b>すぐに調理</b>してください。';}
+  else{$('wsch').innerHTML='';$('keep').innerHTML=`冷蔵庫で解凍したあとは、<b>${c.f.keep}</b>のうちに調理（${c.f.red?'牛・豚・羊の塊や切り身':'ひき肉・鶏肉・魚介'}の目安）。`;}
+  $('warn').innerHTML=(late?`<b>出す時刻をもう過ぎています。</b>${c.how==='fridge'?'冷水につける方法なら '+hm(hours(c.f,c.w,c.t,'water'))+' ほどです。':'電子レンジの解凍モードを使い、すぐに調理しましょう。'}<br>`:'')+'常温（台所に出しっぱなし）での解凍は、外側が菌の増えやすい温度に長くなるので避けましょう。';
+  draw();
+}
+// cross-section drawing
+const cv=$('cv'),g=cv.getContext('2d');
+function hash(i){const x=Math.sin(i*91.3+7.7)*43758.5;return x-Math.floor(x)}
+function draw(){const c=cur();const p=+$('tl').value;const W=cv.width,H=cv.height;
+  $('tlv').textContent=isNaN(c.eat)?'':hm(c.h*p)+'後';
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  // board
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,dark?'#22333a':'#f7efe2');bg.addColorStop(1,dark?'#1a272d':'#e8d9c0');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle=dark?'rgba(255,255,255,.05)':'rgba(120,90,50,.12)';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,20+i*28);for(let x=0;x<=W;x+=40)g.lineTo(x,20+i*28+Math.sin(x*0.02+i)*4);g.stroke();}
+  // slab shape
+  const red=c.f.red,fish=c.f.id==='fish'||c.f.id==='shrimp';
+  const cx=W/2,cy=H/2+10,rw=Math.min(300,120+Math.sqrt(c.w)*7),rh=Math.min(130,30+c.t*14);
+  g.fillStyle='rgba(40,25,15,.25)';g.beginPath();g.ellipse(cx+10,cy+rh*0.9,rw*1.02,16,0,0,7);g.fill();
+  const path=()=>{g.beginPath();for(let i=0;i<=60;i++){const a=i/60*Math.PI*2;const r=1+0.06*Math.sin(a*3+1)+0.03*Math.sin(a*7);g.lineTo(cx+Math.cos(a)*rw*r,cy+Math.sin(a)*rh*r*(Math.sin(a)>0?1:0.92));}g.closePath();};
+  path();const base=fish?['#f1b59b','#e48f73']:red?['#c9474a','#8e2a2f']:['#f2c4b0','#d99a86'];
+  const mg=g.createLinearGradient(0,cy-rh,0,cy+rh);mg.addColorStop(0,base[0]);mg.addColorStop(1,base[1]);g.fillStyle=mg;g.fill();
+  g.save();path();g.clip();
+  // marbling / fibers
+  g.strokeStyle=fish?'rgba(255,255,255,.55)':red?'rgba(255,230,225,.45)':'rgba(255,245,240,.5)';g.lineWidth=3;
+  for(let i=0;i<16;i++){g.beginPath();const y=cy-rh+hash(i)*rh*2;g.moveTo(cx-rw,y);for(let x=-rw;x<=rw;x+=20)g.lineTo(cx+x,y+Math.sin(x*0.03+i)*8+(fish?x*0.2:0));g.stroke();}
+  // frozen core: shrinks with conduction ~ sqrt progression
+  const f=Math.min(1,Math.sqrt(p));const core=1-f;
+  if(core>0.01){g.globalAlpha=0.92;const cr=g.createRadialGradient(cx,cy,0,cx,cy,rw*core*1.05);cr.addColorStop(0,'rgba(225,242,250,.95)');cr.addColorStop(0.75,'rgba(190,225,242,.85)');cr.addColorStop(1,'rgba(190,225,242,0)');g.fillStyle=cr;g.beginPath();g.ellipse(cx,cy,rw*core*1.05+8,rh*core*1.05+8,0,0,7);g.fill();
+    // ice crystals
+    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;for(let i=0;i<40;i++){const a=hash(i*3)*6.28,r=hash(i*5)*core;const x=cx+Math.cos(a)*rw*r,y=cy+Math.sin(a)*rh*r;const s=4+hash(i)*6;for(let k=0;k<3;k++){const b=k*Math.PI/3;g.beginPath();g.moveTo(x-Math.cos(b)*s,y-Math.sin(b)*s);g.lineTo(x+Math.cos(b)*s,y+Math.sin(b)*s);g.stroke();}}
+    g.globalAlpha=1;}
+  // surface frost at start
+  if(p<0.25){g.fillStyle=`rgba(255,255,255,${0.5*(1-p/0.25)})`;g.fillRect(0,0,W,H);}
+  // drip / moisture as it thaws
+  g.restore();
+  g.lineWidth=3;g.strokeStyle='rgba(60,25,20,.5)';path();g.stroke();
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(cx-rw*0.35,cy-rh*0.55,rw*0.3,rh*0.12,-0.1,0,7);g.fill();
+  if(p>0.3){for(let i=0;i<5;i++){const x=cx-rw*0.7+i*rw*0.35;const y=cy+rh*0.95+((p*300+i*40)%30);g.fillStyle=c.how==='water'?'rgba(120,190,230,.6)':'rgba(190,60,60,.35)';g.beginPath();g.ellipse(x,y,4,6,0,0,7);g.fill();}}
+  // water bath overlay
+  if(c.how==='water'){g.fillStyle='rgba(110,180,220,.22)';g.fillRect(0,H*0.18,W,H);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=10)g.lineTo(x,H*0.18+Math.sin(x*0.05+p*20)*3);g.stroke();
+    for(let i=0;i<14;i++){const x=hash(i)*W,y=H*0.25+hash(i*2)*H*0.7-((p*200+i*25)%60);g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x,y,3+hash(i*3)*4,0,7);g.stroke();}}
+  // label
+  const pct=Math.round(f*100);g.font='700 22px "Zen Maru Gothic",sans-serif';g.fillStyle=dark?'#e3f1f5':'#13303b';g.textAlign='left';g.fillText(core>0.01?`中心にまだ氷 ／ とけた部分 約${pct}%`:'中心までとけた',18,34);
+  g.textAlign='right';g.fillText(`${c.t}cm・${c.w}g`,W-18,34);
+}
+// list
+function render(){$('list').innerHTML=items.length?items.map((it,i)=>{const s=new Date(it.start),e=new Date(it.eat);return `<li><div><b>${esc(it.name)}</b> ${it.w}g・${it.t}cm・${it.how==='fridge'?'冷蔵庫':'冷水'}<br><span class="small">出す ${fmt(s)} → 調理 ${fmt(e)}（${hm(it.h)}）</span></div><button class="btn" data-i="${i}" aria-label="${esc(it.name)}を消す">消す</button><div class="bar" aria-hidden="true">${bar(it)}</div></li>`}).join(''):'<li><span class="small">まだありません。左で「一覧に入れる」を押すと、ここに並びます。</span></li>';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bar(it){const all=items.map(x=>[x.start,x.eat]).flat();const a=Math.min(...all,Date.now()),b=Math.max(...all);const L=(it.start-a)/(b-a||1)*100,Wd=(it.eat-it.start)/(b-a||1)*100;const now=(Date.now()-a)/(b-a||1)*100;return `<i style="left:${L}%;width:${Math.max(2,Wd)}%"></i>${now>=0&&now<=100?`<b style="left:${now}%"></b>`:''}`}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;hist.push(JSON.stringify(items));items.splice(+b.dataset.i,1);render();save();});
+$('add').addEventListener('click',()=>{const c=cur();if(isNaN(c.eat))return;hist.push(JSON.stringify(items));items.push({name:c.f.n,w:c.w,t:c.t,how:c.how,h:c.h,start:c.start.getTime(),eat:c.eat.getTime()});items.sort((a,b)=>a.start-b.start);render();save();});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;items=JSON.parse(hist.pop());render();save();});
+$('copy').addEventListener('click',async()=>{const c=cur();const lines=(items.length?items:[{name:c.f.n,w:c.w,t:c.t,how:c.how,h:c.h,start:c.start.getTime(),eat:c.eat.getTime()}]).map(it=>`・${it.name}（${it.w}g・${it.t}cm）${it.how==='fridge'?'冷蔵庫':'冷水'}：${fmt(new Date(it.start))}に出す → ${fmt(new Date(it.eat))}に調理（目安${hm(it.h)}）`);
+  try{await navigator.clipboard.writeText('解凍の段取り\n'+lines.join('\n'));$('copied').textContent='コピーしました';}catch(e){$('copied').textContent='コピーできませんでした。文字を選んでコピーしてください。';}});
+function save(){try{localStorage.setItem('thaw',JSON.stringify({kind:$('kind').value,wt:$('wt').value,th:$('th').value,how,eat:$('eat').value,items}));}catch(e){}}
+// init: example — whole chicken for Christmas dinner style default: tomorrow 18:00
+let st=null;try{st=JSON.parse(localStorage.getItem('thaw')||'null')}catch(e){}
+const tm=new Date();tm.setDate(tm.getDate()+1);tm.setHours(18,0,0,0);
+if(st){$('kind').value=st.kind;$('wt').value=st.wt;$('th').value=st.th;how=st.how;$('eat').value=st.eat||localStr(tm);items=st.items||[];[...$('how').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===how));}
+else{$('kind').value='thigh';defaults();$('eat').value=localStr(tm);
+  const ex=[['whole',1800,11,'fridge'],['steak',250,2,'water']];items=ex.map(([id,w,t,m])=>{const f=FOOD.find(x=>x.id===id);const h=hours(f,w,t,m);return {name:f.n+'（例）',w,t,how:m,h,start:Math.floor((tm.getTime()-h*3600e3)/600e3)*600e3,eat:tm.getTime()}}).sort((a,b)=>a.start-b.start);}
+render();calc();
+window.thaw={hours,FOOD};
+}
+</script>
+
+</body></html>

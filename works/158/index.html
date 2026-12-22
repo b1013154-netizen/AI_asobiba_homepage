@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>送料無料あと少し計算</title>
+<meta name="claude:search" content="ネット通販で送料無料まであといくら足りないかを計算し、買い足し候補の中から送料無料ラインをいちばん少ない上乗せで超える組み合わせを探すツールです。上乗せ額と送料をくらべて、買い足すか送料を払うかを判定します。カートと候補を並べた一覧と、無料ラインまでの道のりを示すゲージの画面で、送料無料計算機、合わせ買い計算とも言えます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--sub:light-dark(#4a4f58,#9fb3a8);--g:#00a862;--gd:light-dark(#007a47,#3fd18f);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#d7e6dd,#1f3a2c);--warn:#e8590c;--card:light-dark(#ffffff,#0b1c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:var(--card)}
+.home svg{width:18px;height:18px}
+h1{font:700 clamp(26px,4.4vw,40px)/1.05 "Space Grotesk","Zen Kaku Gothic New",sans-serif;margin:0}
+.hero{background:var(--g);color:#fff;padding-block:22px 26px}
+.hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(40px,8vw,72px)/1 "Space Grotesk",sans-serif}
+.verdict{font:700 clamp(20px,3vw,26px)/1.3 "Zen Kaku Gothic New",sans-serif;margin-top:8px}
+.road{position:relative;height:96px}
+.road .track{position:absolute;left:0;right:0;top:58px;height:14px;border-radius:7px;background:rgba(255,255,255,.28)}
+.road .fill{position:absolute;left:0;top:58px;height:14px;border-radius:7px;background:#fff;transition:width .4s}
+.road .add{position:absolute;top:58px;height:14px;background:repeating-linear-gradient(45deg,#ffe066 0 8px,#ffd23a 8px 16px);border-radius:0 7px 7px 0;transition:all .4s}
+.road .flag{position:absolute;top:22px;transform:translateX(-50%);font:700 13px "Zen Kaku Gothic New";white-space:nowrap}
+.road .flag::after{content:"";display:block;width:2px;height:22px;background:#fff;margin:4px auto 0}
+.truck{position:absolute;top:30px;width:56px;height:30px;transform:translateX(-50%);transition:left .4s}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding-block:24px 40px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font:700 19px/1.2 "Zen Kaku Gothic New",sans-serif;margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 4.2em 44px;gap:8px;align-items:center;margin:6px 0}
+.row.c{grid-template-columns:minmax(0,1fr) 7.5em 44px}
+input,select{font:16px Inter,"Zen Kaku Gothic New",sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button{font:600 15px Inter,"Zen Kaku Gothic New",sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--mist);color:var(--ink);cursor:pointer;padding:0 14px}
+button.x{padding:0;font-size:20px;line-height:1}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:480px){.set{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 6em 3.6em 44px}.row.c{grid-template-columns:minmax(0,1fr) 6em 44px}}
+label{font-size:13px;color:var(--sub);display:block;margin-bottom:3px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.combo{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--mist)}
+.combo.best{border:2px solid var(--g)}
+.combo b{font:700 22px "Space Grotesk",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--g);color:#fff;margin-left:6px}
+.bars .br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars .bb{height:16px;border-radius:5px;background:var(--gd)}
+.bars .bb.w{background:var(--warn)}
+.note{font-size:13px;color:var(--sub)}
+.sum{font-size:14px;color:var(--sub);margin-top:6px}
+</style>
+<header class="pad"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a><h1>送料無料あと少し計算</h1></header>
+<div class="hero pad"><div class="in">
+ <div><div style="font-weight:700;opacity:.9">送料無料まで、あと</div><div class="big" id="short">0円</div><div class="verdict" id="verdict"></div></div>
+ <div class="road" id="road" aria-hidden="true"><div class="track"></div><div class="fill" id="fill"></div><div class="add" id="addbar"></div><div class="flag" id="flag">無料ライン</div>
+ <svg class="truck" id="truck" viewBox="0 0 56 30"><rect x="1" y="4" width="34" height="18" rx="2" fill="#fff"/><path d="M35 10h11l8 7v5H35z" fill="#e8fff3"/><rect x="38" y="12" width="7" height="5" fill="#00a862"/><circle cx="12" cy="24" r="5" fill="#0b0b10"/><circle cx="44" cy="24" r="5" fill="#0b0b10"/><circle cx="12" cy="24" r="2" fill="#fff"/><circle cx="44" cy="24" r="2" fill="#fff"/></svg></div>
+</div></div>
+<main class="pad">
+ <section>
+  <h2>お店の条件とカート</h2>
+  <div class="set"><div><label for="th">送料無料になる金額（円）</label><input id="th" type="number" inputmode="numeric" min="0"></div><div><label for="fee">送料（円）</label><input id="fee" type="number" inputmode="numeric" min="0"></div><div><label for="pre">例を読みこむ</label><select id="pre"><option value="">選ぶ…</option><option value="0">本の通販</option><option value="1">日用品の通販</option><option value="2">服の通販</option></select></div></div>
+  <div id="cart"></div>
+  <div class="tools"><button id="addc">＋ カートに追加</button></div>
+  <div class="sum" id="csum"></div>
+  <h2 style="margin-top:18px">買い足し候補（どうせ使うもの）</h2>
+  <div id="cand"></div>
+  <div class="tools"><button id="addd">＋ 候補を追加</button><button id="undo">ひとつ戻す</button></div>
+  <p class="note">候補の「数」は、まとめて買ってもよい上限です。例の品名と金額は見本です。</p>
+ </section>
+ <section>
+  <h2>おすすめの組み合わせ</h2>
+  <div id="combos"></div>
+  <h2 style="margin-top:18px">くらべると</h2>
+  <div class="bars" id="bars"></div>
+  <div class="tools"><button class="pri" id="copy">結果をコピー</button><span class="note" id="copied" aria-live="polite"></span></div>
+ </section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const PRE=[{th:2000,fee:350,cart:[["文庫本",880],["マンガ",594]],cand:[["しおりセット",220,2],["文庫本（読みたい本）",770,1],["ブックカバー",500,1],["雑誌",690,1]]},
+{th:3500,fee:550,cart:[["洗剤 詰め替え",698],["ティッシュ5箱",458],["歯みがき粉",320]],cand:[["食器用スポンジ",198,3],["ゴミ袋 45L",348,2],["トイレットペーパー",598,2],["ハンドソープ",398,2],["ラップ",258,2]]},
+{th:5000,fee:600,cart:[["ニット",3990]],cand:[["靴下",590,3],["インナー",990,2],["手袋",1490,1]]}];
+let st;const hist=[];
+function load(){try{st=JSON.parse(localStorage.getItem('soryo1'))}catch(e){}if(!st||!st.cart)st=JSON.parse(JSON.stringify(PRE[1]));}
+function save(){try{localStorage.setItem('soryo1',JSON.stringify(st))}catch(e){}}
+function snap(){hist.push(JSON.stringify(st));if(hist.length>50)hist.shift()}
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawLists(){
+ $('th').value=st.th;$('fee').value=st.fee;
+ $('cart').innerHTML=st.cart.map((r,i)=>`<div class="row c"><input id="cn${i}" aria-label="品名" value="${esc(r[0])}"><input id="cp${i}" aria-label="金額" type="number" inputmode="numeric" value="${r[1]}"><button class="x" data-dc="${i}" aria-label="削除">×</button></div>`).join('');
+ $('cand').innerHTML=st.cand.map((r,i)=>`<div class="row"><input id="dn${i}" aria-label="品名" value="${esc(r[0])}"><input id="dp${i}" aria-label="金額" type="number" inputmode="numeric" value="${r[1]}"><input id="dq${i}" aria-label="数の上限" type="number" inputmode="numeric" min="0" max="9" value="${r[2]}"><button class="x" data-dd="${i}" aria-label="削除">×</button></div>`).join('');
+}
+// bounded knapsack: smallest sums >= need, up to 3 distinct combos
+function solve(need,cand){const items=[];cand.forEach((c,i)=>{const p=Math.max(0,Math.round(+c[1]||0)),q=Math.max(0,Math.min(9,Math.round(+c[2]||0)));if(p>0)for(let k=0;k<q;k++)items.push([i,p])});
+ if(need<=0)return[];const maxP=items.reduce((m,x)=>Math.max(m,x[1]),0);const lim=need+maxP;if(lim>300000)return null;
+ const from=new Int32Array(lim+1).fill(-2),pi=new Int32Array(lim+1);from[0]=-1;
+ items.forEach((it,k)=>{for(let s=lim;s>=it[1];s--)if(from[s]===-2&&from[s-it[1]]!==-2){from[s]=s-it[1];pi[s]=k}});
+ const res=[];for(let s=need;s<=lim&&res.length<3;s++)if(from[s]!==-2){const cnt={};let x=s;while(x>0){const it=items[pi[x]];cnt[it[0]]=(cnt[it[0]]||0)+1;x=from[x]}res.push({sum:s,cnt})}
+ return res}
+let lastText='';
+function calc(){const total=st.cart.reduce((a,r)=>a+(+r[1]||0),0);const need=Math.max(0,st.th-total);const fee=+st.fee||0;
+ $('csum').textContent=`カートの合計 ${yen(total)}（${st.cart.length}点）`;
+ $('short').textContent=need>0?yen(need):'0円';
+ const res=solve(need,st.cand);let v,best=null;
+ if(need<=0)v='もう送料無料です。このまま注文できます。';
+ else if(res===null)v='金額が大きすぎて計算できません。';
+ else if(!res.length)v=`候補では届きません。送料 ${yen(fee)} を払うことになります。`;
+ else{best=res[0];const over=best.sum-need;v=best.sum<=fee?`買い足し ${yen(best.sum)} は送料 ${yen(fee)} 以下。買い足すほうがお得です。`:`買い足し ${yen(best.sum)} は送料より ${yen(best.sum-fee)} 多いです。必要な物だけなら送料を払う手も。`}
+ $('verdict').textContent=v;
+ // road
+ const max=Math.max(st.th,total+(best?best.sum:0))*1.08||1;const pf=Math.min(total,max)/max*100;$('fill').style.width=pf+'%';
+ $('addbar').style.left=pf+'%';$('addbar').style.width=(best?best.sum/max*100:0)+'%';$('flag').style.left=(st.th/max*100)+'%';$('truck').style.left=Math.min(97,Math.max(3,pf+(best?best.sum/max*100:0)))+'%';
+ // combos
+ const name=i=>st.cand[i]?st.cand[i][0]:'';
+ $('combos').innerHTML=need<=0?'<p>買い足しは不要です。</p>':!res||!res.length?'<p>無料ラインに届く組み合わせがありません。候補を足すか、数の上限を増やしてみてください。</p>':res.map((r,k)=>`<div class="combo${k?'':' best'}"><b>+${yen(r.sum)}</b>${k?'':'<span class="tag">いちばん少ない</span>'}<div>${Object.entries(r.cnt).map(([i,c])=>esc(name(i))+(c>1?` ×${c}`:'')).join('、')}</div><div class="note">合計 ${yen(total+r.sum)}（無料ラインを ${yen(r.sum-need)} 超え）</div></div>`).join('');
+ // bars
+ if(need>0&&best){const m=Math.max(fee,best.sum)||1;$('bars').innerHTML=[["送料を払う",fee,'w'],["買い足す",best.sum,'']].map(b=>`<div class="br"><span>${b[0]}</span><div class="bb ${b[2]}" style="width:${b[1]/m*100}%"></div><span style="text-align:right">${yen(b[1])}</span></div>`).join('')+`<p class="note">買い足した物は手元に残るので、どうせ使う物なら実際の負担はもっと小さくなります。</p>`}else $('bars').innerHTML='<p class="note">くらべる組み合わせがありません。</p>';
+ lastText=`送料無料まで あと${yen(need)}（無料ライン${yen(st.th)}・送料${yen(fee)}）\n`+(best?`おすすめ：${Object.entries(best.cnt).map(([i,c])=>name(i)+(c>1?`×${c}`:'')).join('、')}（+${yen(best.sum)}）\n`:'')+v;
+ save()}
+function readInputs(){st.th=+$('th').value||0;st.fee=+$('fee').value||0;st.cart=st.cart.map((r,i)=>[$('cn'+i).value,+$('cp'+i).value||0]);st.cand=st.cand.map((r,i)=>[$('dn'+i).value,+$('dp'+i).value||0,+$('dq'+i).value||0])}
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='pre')return;if(!tmr)snap();clearTimeout(tmr);tmr=setTimeout(()=>tmr=null,800);readInputs();calc()});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.dc!=null){snap();st.cart.splice(+t.dataset.dc,1);drawLists();calc()}
+ if(t.dataset.dd!=null){snap();st.cand.splice(+t.dataset.dd,1);drawLists();calc()}});
+$('addc').onclick=()=>{snap();st.cart.push(['新しい品',1000]);drawLists();calc();$('cn'+(st.cart.length-1)).select()};
+$('addd').onclick=()=>{snap();st.cand.push(['候補',300,1]);drawLists();calc();$('dn'+(st.cand.length-1)).select()};
+$('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());drawLists();calc()};
+$('pre').onchange=e=>{if(e.target.value==='')return;snap();st=JSON.parse(JSON.stringify(PRE[+e.target.value]));e.target.value='';drawLists();calc()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);$('copied').textContent='コピーしました'}catch(e){$('copied').textContent='コピーできませんでした'}};
+window.soryo={solve,get st(){return st}};
+load();drawLists();calc();
+}
+</script>
+
+</body></html>

@@ -1,0 +1,305 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>日だまりの虫眼鏡</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed winter afternoon toy
+   IDEA a real magnifying glass on a sunlit wooden veranda; focus sunlight until paper scorches and catches
+   PICTURE full-screen canvas: wood boards, a sheet of paper, the lens with its shadow cone and the bright spot
+   COLOUR honey wood #b9824a, paper cream, ink #2a1a10, vermilion #e2552b for heat
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT canvas fills; title+home top-left, gauges top-right, control plate along the bottom (stacks on phone) */
+:root{color-scheme:dark;--ink:#fff6ea;--plate:rgba(34,20,10,.78);--edge:rgba(255,222,170,.28);--hot:#ff7a3d;--muted:#e8d3b6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#3a2414;color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--plate);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;backdrop-filter:blur(6px)}
+.home:hover{background:rgba(60,36,18,.9)}
+.home svg{width:20px;height:20px}
+h1{font:800 clamp(24px,3.4vw,38px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.02em;margin:10px 0 2px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.sub{margin:0;color:var(--muted);font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.7);max-width:30em}
+.gauges{background:var(--plate);border:1px solid var(--edge);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;backdrop-filter:blur(6px);min-width:220px}
+.gauges b{font:700 16px "Zen Kaku Gothic New";text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.state{grid-column:1/-1;margin-top:6px;padding-top:6px;border-top:1px solid var(--edge);font-weight:700;color:#ffd9a6;font-size:14px}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6aa8ff,#ffd06a 45%,#ff5a2a);transition:width .1s}
+.plate{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(980px,calc(100% - 32px));background:var(--plate);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px 18px;align-items:center;backdrop-filter:blur(8px)}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp label,.lab{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#7a4a26,#e7b06a)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#7a4a26,#e7b06a)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;background:radial-gradient(circle at 35% 35%,#fff3d4,#c48a3c 60%,#6b3f17);border:1px solid #3a2210;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3d4,#c48a3c 60%,#6b3f17);border:1px solid #3a2210}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+button{font:700 14px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,236,205,.08);color:var(--ink);cursor:pointer}
+button:hover{background:rgba(255,236,205,.16)}
+button:active,button.on{background:#e2552b;border-color:#ff9b6b;color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd06a;outline-offset:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hint{grid-column:1/-1;font-size:13px;color:var(--muted);margin:0}
+@media(max-width:760px){button{font-size:13px;padding:8px 10px}.plate{grid-template-columns:1fr 1fr;padding:10px 12px;gap:8px 12px}.acts{grid-column:1/-1;justify-content:stretch}.acts button{flex:1}.hint{display:none}.gauges{min-width:0;font-size:12px;padding:8px 10px}.gauges b{font-size:14px}.sub{display:none}.top{flex-direction:column}.gauges{align-self:flex-end}}
+@media(max-width:420px){.plate{grid-template-columns:1fr}.seg button{flex:1;padding:8px}}
+</style>
+<canvas id="cv" aria-label="虫眼鏡で日光を集めて紙を焦がす縁側の情景"></canvas>
+<div class="top">
+ <div>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>日だまりの虫眼鏡</h1>
+  <p class="sub">紙の上で虫眼鏡を動かし、高さを合わせて日の光を一点に集めます。</p>
+ </div>
+ <div class="gauges" aria-live="polite">
+  <span>光の点の直径</span><b id="gSpot">–</b>
+  <span>明るさ（日なた比）</span><b id="gGain">–</b>
+  <span>点の下の紙</span><b id="gTemp">–</b>
+  <span>日差し</span><b id="gSun">–</b>
+  <div class="meter"><i id="gBar"></i></div>
+  <div class="state" id="gState">虫眼鏡を紙の上へ</div>
+ </div>
+</div>
+<div class="plate">
+ <div class="grp">
+  <div class="lab"><span>レンズの高さ（焦点距離 200mm）</span><b id="hVal">260mm</b></div>
+  <input id="h" type="range" min="40" max="380" value="260" aria-label="レンズの高さ">
+ </div>
+ <div class="grp">
+  <div class="lab"><span>雲の多さ</span><b id="cVal">20%</b></div>
+  <input id="cloud" type="range" min="0" max="100" value="20" aria-label="雲の多さ">
+ </div>
+ <div class="acts">
+  <button id="blow" aria-label="息を吹きかける（押している間）">ふーっと吹く</button>
+  <button id="spray">霧吹き</button>
+  <button id="snd" aria-pressed="false">音：オフ</button>
+ </div>
+ <div class="grp" style="grid-column:1/-1">
+  <div class="seg" role="group" aria-label="紙の種類">
+   <button data-p="white">白い半紙</button><button data-p="news" class="on">新聞紙</button><button data-p="black">黒い画用紙</button><button id="fresh">新しい紙にする</button>
+  </div>
+ </div>
+ <p class="hint">ホイールか↑↓キーで高さ、ドラッグで移動。小さな火は吹くと消え、育った火は吹くと勢いづきます。</p>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let DPR=1,VW=0,VH=0;
+// ---------- simulation (units: mm, s, °C) ----------
+const GW=200,GH=140,N=GW*GH; // 1 cell = 1mm
+const T0=12; // winter air
+const S={T:new Float32Array(N),fuel:new Float32Array(N),char:new Float32Array(N),wet:new Float32Array(N),burn:new Uint8Array(N),ink:new Float32Array(N),
+ paper:'news',lens:{x:100,y:70,h:260},f:200,D:75,cloud:0.2,sun:1,blow:0,time:0,ignitions:0,cloudField:[]};
+const PAPER={white:{a:0.145,name:'白い半紙'},news:{a:0.22,name:'新聞紙'},black:{a:0.6,name:'黒い画用紙'}};
+function hash(i,j){let h=(i*374761393+j*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296;}
+function newPaper(kind){S.paper=kind||S.paper;for(let k=0;k<N;k++){const x=k%GW,y=(k/GW)|0;S.T[k]=T0;S.fuel[k]=0.75+0.5*fbm(x*0.15,y*0.15,3)+0.15*hash(x,y);S.char[k]=0;S.wet[k]=0;S.burn[k]=0;S.ink[k]=0;}
+ if(S.paper==='news'){for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const col=Math.floor((x-8)/46);const cx=(x-8)%46;let v=0;
+  if(y>8&&y<20&&x>8&&x<150)v=0.85; // headline
+  else if(y>26&&x>8&&x<192&&cx>1&&cx<43&&y%4<2&&hash(Math.floor(x/3),y)>0.12)v=0.55;
+  if(y>30&&y<70&&x>104&&x<190)v=0.3+0.4*hash(x>>2,y>>2); // photo
+  S.ink[y*GW+x]=v;}}
+ paperTex=null;}
+function absorb(k){const base=PAPER[S.paper].a;const a=base+S.ink[k]*0.5;return Math.min(0.95,a+(0.92-a)*S.char[k]);}
+// optics
+function spotInfo(){const h=S.lens.h,f=S.f;const geo=S.D*Math.abs(1-h/f);const sunMin=f*0.0093*h/f+1.2; // angular size + aberration
+ const d=Math.max(geo,sunMin);const gain=Math.min(4000,(S.D*S.D)/(d*d)*0.92);return{d,gain};}
+function sunAt(x,y){ // cloud shadows drift across the sheet
+ let s=1;for(const c of S.cloudField){const dx=x-c.x,dy=y-c.y;const r=c.r;const q=(dx*dx+dy*dy)/(r*r);if(q<1)s*=1-c.o*(1-q)*(1-q);}return s;}
+function updateClouds(dt){S.cloudField.forEach(c=>{c.x+=c.v*dt;});S.cloudField=S.cloudField.filter(c=>c.x-c.r<GW+80);
+ const rate=S.cloud*0.35;if(Math.random()<rate*dt)S.cloudField.push({x:-120,y:Math.random()*GH,r:60+Math.random()*90,v:8+Math.random()*10,o:0.55+0.4*S.cloud});}
+let flameCount=0;
+function step(dt){S.time+=dt;updateClouds(dt);
+ const {d,gain}=spotInfo();const lx=S.lens.x,ly=S.lens.y;S.sun=sunAt(lx,ly);
+ const T=S.T,nT=step.tmp||(step.tmp=new Float32Array(N));
+ const I0=1000e-6; // W/mm² full sun
+ const sig=d/2.2,R=Math.ceil(d*0.9)+2;const peak=I0*gain*S.sun; // W/mm²
+ const Cp=1.2e-4*6; // J/K per mm² (effective, includes air layer)
+ const hLoss=0.06e-3*(1+S.blow*3); // W/mm²K
+ let burning=0,maxT=T0,hot=0;
+ // diffusion + losses
+ const Dk=1.6; // mm²/s effective
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=y*GW+x;if(S.fuel[k]<=0&&!S.burn[k]){nT[k]=T0;continue;}
+  const l=x>0?T[k-1]:T0,r=x<GW-1?T[k+1]:T0,u=y>0?T[k-GW]:T0,dn=y<GH-1?T[k+GW]:T0;
+  let q=Dk*(l+r+u+dn-4*T[k])*dt;
+  // sunlight on paper (ambient) + focused spot
+  let P=I0*S.sun*absorb(k)*0.25*(Math.abs(x-lx)>R||Math.abs(y-ly)>R?1:0);
+  const dx=x-lx,dy=y-ly;if(Math.abs(dx)<=R&&Math.abs(dy)<=R){const g=Math.exp(-(dx*dx+dy*dy)/(2*sig*sig));P+=peak*g*absorb(k)+I0*S.sun*absorb(k)*0.25*(1-Math.min(1,(dx*dx+dy*dy)/(S.D*S.D*0.25)))*0;}
+  let E=(P-hLoss*(T[k]-T0))*dt;
+  if(S.burn[k]){const ox=1+S.blow*1.6;const rate=0.3*ox*dt*(0.6+0.8*hash(k,7));const used=Math.min(S.fuel[k],rate);S.fuel[k]-=used;E+=used*1.3;S.char[k]=1;burning++;if(S.fuel[k]<=0.001){S.burn[k]=0;S.fuel[k]=0;}}
+  // moisture holds temperature at 100°C
+  let t=T[k]+q+E/Cp;
+  if(S.wet[k]>0&&t>100){const ex=(t-100)*Cp;const ev=Math.min(S.wet[k],ex/2.3e-3);S.wet[k]-=ev;t=100+(ex-ev*2.3e-3)/Cp;}
+  if(S.wet[k]>0)S.wet[k]=Math.max(0,S.wet[k]-0.0004*dt*(1+S.blow));
+  // charring and ignition
+  if(t>170&&S.fuel[k]>0)S.char[k]=Math.min(1,S.char[k]+(t-170)*0.004*dt);
+  if(!S.burn[k]&&S.fuel[k]>0.05&&t>250+40*hash(k,3)&&S.wet[k]<0.01){S.burn[k]=1;if(burning<3)S.ignitions++;}
+  if(S.burn[k]&&t<200)S.burn[k]=0; // went out
+  nT[k]=Math.min(t,900);if(nT[k]>maxT)maxT=nT[k];if(nT[k]>150)hot++;}
+ T.set(nT);
+ // blowing on a small fire puts it out; on a big fire it feeds it
+ if(S.blow>0&&burning>0&&burning<25){for(let k=0;k<N;k++)if(S.burn[k]){S.T[k]-=1400*dt*S.blow;}}
+ flameCount=burning;
+ S.blow=Math.max(0,S.blow-dt*0.0);
+ return{burning,maxT,hot};}
+function spray(){const lx=S.lens.x,ly=S.lens.y;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const dx=x-lx,dy=y-ly;const r2=dx*dx+dy*dy;if(r2<900){const k=y*GW+x;const w=Math.exp(-r2/300)*(0.6+0.4*Math.random());S.wet[k]=Math.min(1.5,S.wet[k]+w*0.8);S.T[k]=S.T[k]+(Math.min(S.T[k],40)-S.T[k])*Math.min(1,w*1.6);if(w>0.15)S.burn[k]=0;}}
+ for(let i=0;i<40;i++)drops.push({x:lx+(Math.random()-.5)*50,y:ly+(Math.random()-.5)*50,z:40+Math.random()*30,vz:-60-Math.random()*40,l:1});snd.hiss();}
+function tempAt(x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=GW||y>=GH)return null;return S.T[y*GW+x];}
+window.sim={S,step,spotInfo,newPaper,spray,tempAt,setLens:(x,y,h)=>{S.lens.x=x;S.lens.y=y;if(h!=null)S.lens.h=h;},setCloud:c=>{S.cloud=c;},setBlow:b=>{S.blow=b;}};
+// ---------- textures ----------
+function noiseCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const im=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=fn(i,j);const k=(j*w+i)*4;im.data[k]=v[0];im.data[k+1]=v[1];im.data[k+2]=v[2];im.data[k+3]=v[3]??255;}x.putImageData(im,0,0);return c;}
+function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm(x,y,o=4){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f);a*=.5;f*=2;}return s;}
+let woodTex=null,paperTex=null;
+function makeWood(){woodTex=noiseCanvas(512,512,(i,j)=>{const board=Math.floor(j/128);const yy=j%128;const ring=Math.sin((i*0.02+fbm(i*0.01+board*7,yy*0.05)*6+yy*0.09)*3.2);const g=fbm(i*0.004+board*3,yy*0.2,3);let c=0.55+0.18*ring+0.25*(g-.5);if(yy<2||yy>125)c*=0.45;const k=c*(0.92+0.1*hash(i>>3,board));return[200*k+30,135*k+12,72*k+4];});}
+function makePaper(){const s=4;paperTex=noiseCanvas(GW*s,GH*s,(i,j)=>{const x=i/s,y=j/s;const fib=fbm(i*0.05,j*0.012,3)*0.5+fbm(i*0.3,j*0.3,2)*0.5;let r,g,b;
+ if(S.paper==='white'){const c=236+fib*18;r=c;g=c-3;b=c-12;}
+ else if(S.paper==='black'){const c=28+fib*14;r=c;g=c-2;b=c-1;}
+ else{const c=222+fib*16;r=c;g=c-6;b=c-20;const ink=S.ink[Math.floor(y)*GW+Math.floor(x)]||0;const t=ink*(0.6+0.4*hash(i,j));r-=t*175;g-=t*170;b-=t*160;}
+ return[r,g,b];});}
+// ---------- view mapping ----------
+let view={ox:0,oy:0,sc:3,rot:-0.06};
+function layout(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;
+ const avail=Math.min(VW*0.86,(VH-(VW<760?300:220))*1.35);view.sc=Math.max(1.4,avail/GW);view.ox=VW/2;view.oy=Math.max(VH*0.5,(VW<760?170:130)+GH*view.sc*0.55);}
+function toPaper(px,py){const c=Math.cos(-view.rot),s=Math.sin(-view.rot);const x=(px-view.ox)/view.sc,y=(py-view.oy)/view.sc;return[x*c-y*s+GW/2,x*s+y*c+GH/2];}
+// ---------- render ----------
+const burnCv=document.createElement('canvas');burnCv.width=GW;burnCv.height=GH;const bctx=burnCv.getContext('2d');const bIm=bctx.createImageData(GW,GH);
+const glowCv=document.createElement('canvas');glowCv.width=GW;glowCv.height=GH;const gctx=glowCv.getContext('2d');const gIm=gctx.createImageData(GW,GH);
+const holeCv=document.createElement('canvas');holeCv.width=GW;holeCv.height=GH;const hctx=holeCv.getContext('2d');const hIm=hctx.createImageData(GW,GH);
+const paperLayer=document.createElement('canvas');const pl=paperLayer.getContext('2d');
+let flames=[],smoke=[],drops=[];
+function heatColor(t){ // °C -> rgb glow
+ const u=Math.min(1,Math.max(0,(t-300)/500));return[255,Math.floor(70+170*u),Math.floor(20+120*u*u)];}
+function draw(dt){const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);
+ // wood floor (sunlit) with board perspective-free top view
+ c.save();c.fillStyle=c.createPattern(woodTex,'repeat');const m=new DOMMatrix();m.rotateSelf(view.rot*57.3);m.scaleSelf(0.9,0.9);c.fillStyle.setTransform(m);c.fillRect(0,0,VW,VH);c.restore();
+ // warm sun wash + window frame shadows (shoji lattice falling diagonally)
+ c.save();const wg=c.createLinearGradient(0,0,VW,VH);wg.addColorStop(0,'rgba(255,225,160,0.35)');wg.addColorStop(1,'rgba(60,30,10,0.35)');c.fillStyle=wg;c.fillRect(0,0,VW,VH);
+ c.globalCompositeOperation='multiply';c.fillStyle='rgba(120,90,70,0.55)';c.translate(VW*0.1,0);c.transform(1,0,-0.45,1,0,0);for(let i=-2;i<8;i++){c.fillRect(i*VW*0.28,0,14,VH);} c.fillRect(-VW,VH*0.86,VW*3,16);c.restore();
+ // cloud shade over the whole scene
+ const sunNow=S.sun;c.save();c.fillStyle=`rgba(20,25,45,${(1-sunAt(GW/2,GH/2))*0.5})`;c.fillRect(0,0,VW,VH);c.restore();
+ // paper layer
+ if(!paperTex)makePaper();
+ for(let k=0;k<N;k++){const i=k*4;const ch=S.char[k];const burnt=S.fuel[k]<=0.02;
+  // scorch: brown -> black
+  const br=ch<0.5?[255-ch*2*120,255-ch*2*170,255-ch*2*220]:[135-(ch-.5)*2*110,85-(ch-.5)*2*70,35-(ch-.5)*2*25];
+  const wet=Math.min(1,S.wet[k]);bIm.data[i]=br[0]*(1-wet*0.25);bIm.data[i+1]=br[1]*(1-wet*0.22);bIm.data[i+2]=br[2]*(1-wet*0.12);bIm.data[i+3]=255;
+  hIm.data[i+3]=burnt?255:0;
+  const t=S.T[k];if(t>260){const col=heatColor(t);const a=Math.min(1,(t-260)/250)*(S.burn[k]?1:0.6);gIm.data[i]=col[0];gIm.data[i+1]=col[1];gIm.data[i+2]=col[2];gIm.data[i+3]=a*255;}else gIm.data[i+3]=0;}
+ bctx.putImageData(bIm,0,0);gctx.putImageData(gIm,0,0);hctx.putImageData(hIm,0,0);
+ const pw=GW*view.sc,ph=GH*view.sc;paperLayer.width=Math.ceil(pw*DPR);paperLayer.height=Math.ceil(ph*DPR);pl.setTransform(DPR,0,0,DPR,0,0);
+ pl.imageSmoothingEnabled=true;pl.drawImage(paperTex,0,0,pw,ph);
+ pl.globalCompositeOperation='multiply';pl.drawImage(burnCv,0,0,pw,ph);
+ // soft page shading (slight curl toward bottom-right)
+ const sg=pl.createLinearGradient(0,0,pw,ph);sg.addColorStop(0,'rgba(255,250,235,1)');sg.addColorStop(0.75,'rgba(245,235,215,1)');sg.addColorStop(1,'rgba(190,170,140,1)');pl.fillStyle=sg;pl.fillRect(0,0,pw,ph);
+ pl.globalCompositeOperation='destination-out';pl.filter=`blur(${view.sc*0.4}px)`;pl.drawImage(holeCv,0,0,pw,ph);pl.filter='none';
+ pl.globalCompositeOperation='source-over';
+ c.save();c.translate(view.ox,view.oy);c.rotate(view.rot);
+ // paper shadow
+ c.fillStyle='rgba(30,15,5,0.35)';c.filter='blur(8px)';c.fillRect(-pw/2+10,-ph/2+12,pw,ph);c.filter='none';
+ c.drawImage(paperLayer,-pw/2,-ph/2,pw,ph);
+ // ember glow
+ c.globalCompositeOperation='lighter';c.filter=`blur(${view.sc*0.8}px)`;c.drawImage(glowCv,-pw/2,-ph/2,pw,ph);c.filter='none';c.drawImage(glowCv,-pw/2,-ph/2,pw,ph);c.globalCompositeOperation='source-over';
+ // light cone: lens shadow disc with bright spot
+ const {d,gain}=spotInfo();const lx=(S.lens.x-GW/2)*view.sc,ly=(S.lens.y-GH/2)*view.sc;const shR=S.D/2*view.sc;
+ c.save();c.globalCompositeOperation='multiply';c.fillStyle=`rgba(90,75,60,${0.55*S.sun})`;c.beginPath();c.ellipse(lx,ly,shR,shR*0.97,0,0,7);c.fill();c.restore();
+ c.save();c.beginPath();c.ellipse(lx,ly,shR,shR*0.97,0,0,7);c.clip();c.globalCompositeOperation='lighter';
+ const sr=Math.max(1.2,d/2*view.sc);const ig=Math.min(1,0.25+Math.log10(gain+1)/3.2)*S.sun;const rg=c.createRadialGradient(lx,ly,0,lx,ly,sr*1.6);rg.addColorStop(0,`rgba(255,255,245,${ig})`);rg.addColorStop(0.55,`rgba(255,240,200,${ig*0.9})`);rg.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=rg;c.fillRect(lx-sr*2,ly-sr*2,sr*4,sr*4);
+ // caustic ring edge
+ c.strokeStyle=`rgba(255,250,230,${0.35*S.sun})`;c.lineWidth=1.2;c.beginPath();c.arc(lx,ly,sr,0,7);c.stroke();
+ if(gain>200){const fl=c.createRadialGradient(lx,ly,0,lx,ly,sr*6);fl.addColorStop(0,`rgba(255,255,255,${0.5*S.sun})`);fl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=fl;c.fillRect(lx-sr*6,ly-sr*6,sr*12,sr*12);}
+ c.restore();
+ // flames & smoke particles (paper coordinates)
+ const toV=(x,y)=>[(x-GW/2)*view.sc,(y-GH/2)*view.sc];
+ if(flameCount>0){const tries=Math.min(40,flameCount);for(let i=0;i<tries;i++){const k=Math.floor(Math.random()*N);if(S.burn[k]){flames.push({x:k%GW,y:Math.floor(k/GW),l:1,s:0.6+Math.random()*0.8+Math.min(2,flameCount/200)});if(Math.random()<0.3)smoke.push({x:k%GW,y:Math.floor(k/GW),l:1,r:3+Math.random()*4});}}}
+ for(let k=0;k<N&&smoke.length<160;k+=37)if(S.char[k]>0.3&&S.T[k]>160&&Math.random()<0.05)smoke.push({x:k%GW,y:Math.floor(k/GW),l:1,r:2+Math.random()*3});
+ c.globalCompositeOperation='lighter';
+ flames=flames.filter(f=>(f.l-=dt*2.4)>0);flames.forEach(f=>{f.y-=dt*(14+8*S.blow);f.x+=dt*(4+20*S.blow)*(Math.random()-.3);const [x,y]=toV(f.x,f.y);const r=view.sc*3.2*f.s*f.l;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,240,190,${0.7*f.l})`);g.addColorStop(0.4,`rgba(255,140,40,${0.45*f.l})`);g.addColorStop(1,'rgba(200,40,10,0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y-r*0.4,r*0.7,r*1.3,0,0,7);c.fill();});
+ c.globalCompositeOperation='source-over';
+ smoke=smoke.filter(s=>(s.l-=dt*0.35)>0);smoke.forEach(s=>{s.y-=dt*(8+6*S.blow);s.x+=dt*(5+30*S.blow);s.r+=dt*5;const [x,y]=toV(s.x,s.y);const r=s.r*view.sc;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(210,205,200,${0.22*s.l})`);g.addColorStop(1,'rgba(210,205,200,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);});
+ drops=drops.filter(p=>(p.z+=p.vz*dt)>0);drops.forEach(p=>{const [x,y]=toV(p.x,p.y-p.z*0.3);c.fillStyle='rgba(220,240,255,0.8)';c.beginPath();c.arc(x,y,1.6,0,7);c.fill();});
+ c.restore();
+ // lens (lifted toward the sun: offset up-left by height)
+ drawLens(c);
+}
+let lastLensView=[0,0];
+function drawLens(c){const h=S.lens.h;const p=paperToView(S.lens.x,S.lens.y);const R=S.D/2*view.sc*(0.82+h/1600);const off=R*0.95+h*0.12*view.sc/3;const cx=p[0]-off*0.75,cy=p[1]-off*0.8;
+ // handle
+ c.save();c.translate(cx,cy);c.rotate(0.75);
+ c.fillStyle='rgba(20,10,0,0.25)';c.filter='blur(6px)';c.fillRect(R*0.9+off*0.5,-R*0.13+off*0.6,R*1.9,R*0.26);c.filter='none';
+ const hg=c.createLinearGradient(0,-R*0.13,0,R*0.13);hg.addColorStop(0,'#6a3a1c');hg.addColorStop(0.45,'#b0683a');hg.addColorStop(1,'#3e1f0c');c.fillStyle=hg;c.beginPath();c.roundRect?c.roundRect(R*0.95,-R*0.12,R*1.8,R*0.24,R*0.12):c.rect(R*0.95,-R*0.12,R*1.8,R*0.24);c.fill();
+ c.strokeStyle='rgba(30,12,4,0.35)';c.lineWidth=1;for(let i=0;i<7;i++){c.beginPath();c.moveTo(R*1.0,-R*0.09+i*R*0.03);c.bezierCurveTo(R*1.6,-R*0.1+i*R*0.03,R*2,-R*0.06+i*R*0.03,R*2.7,-R*0.08+i*R*0.03);c.stroke();}
+ const fg=c.createLinearGradient(0,-R*0.16,0,R*0.16);fg.addColorStop(0,'#f5d58a');fg.addColorStop(0.5,'#a8782c');fg.addColorStop(1,'#5a3c10');c.fillStyle=fg;c.fillRect(R*0.88,-R*0.15,R*0.16,R*0.3);
+ c.restore();
+ // glass: magnified view of what is below
+ c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();
+ const mag=1+0.9*Math.min(1,h/S.f);const sx=(cx-R/mag)*DPR,sy=(cy-R/mag)*DPR,sw=2*R/mag*DPR;
+ try{c.drawImage(cv,sx,sy,sw,sw,cx-R,cy-R,2*R,2*R);}catch(e){}
+ const gl=c.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.05,cx,cy,R);gl.addColorStop(0,'rgba(255,255,255,0.35)');gl.addColorStop(0.3,'rgba(220,240,255,0.06)');gl.addColorStop(0.85,'rgba(120,160,170,0.12)');gl.addColorStop(1,'rgba(40,70,80,0.45)');c.fillStyle=gl;c.fillRect(cx-R,cy-R,2*R,2*R);
+ c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=R*0.05;c.beginPath();c.arc(cx,cy,R*0.8,3.6,4.4);c.stroke();
+ c.restore();
+ // brass rim
+ c.save();c.lineWidth=R*0.12;const rg=c.createLinearGradient(cx-R,cy-R,cx+R,cy+R);rg.addColorStop(0,'#fff0b8');rg.addColorStop(0.35,'#c99a3e');rg.addColorStop(0.7,'#7a5418');rg.addColorStop(1,'#d9b25c');c.strokeStyle=rg;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.lineWidth=1;c.strokeStyle='rgba(40,20,0,0.6)';c.beginPath();c.arc(cx,cy,R-R*0.06,0,7);c.stroke();c.restore();
+ lastLensView=[cx,cy];
+ const {d,gain}=spotInfo();const sr=Math.max(1.5,d/2*view.sc);if(gain>8&&p[0]>0){c.save();c.globalCompositeOperation='lighter';const a=Math.min(1,Math.log10(gain)/2.6)*S.sun;const bl=sr*2.2+18*a;const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],bl);g.addColorStop(0,`rgba(255,255,250,${a})`);g.addColorStop(0.25,`rgba(255,245,200,${a*0.8})`);g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.fillRect(p[0]-bl,p[1]-bl,bl*2,bl*2);
+ if(gain>150){c.translate(p[0],p[1]);c.rotate(performance.now()/2000);for(let i=0;i<4;i++){c.rotate(Math.PI/4);const L=bl*1.8;const lg=c.createLinearGradient(-L,0,L,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,`rgba(255,250,230,${0.7*a})`);lg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lg;c.fillRect(-L,-(i%2?1:2),2*L,i%2?2:4);}}
+ c.restore();}}
+function paperToView(x,y){const c=Math.cos(view.rot),s=Math.sin(view.rot);const X=(x-GW/2)*view.sc,Y=(y-GH/2)*view.sc;return[view.ox+X*c-Y*s,view.oy+X*s+Y*c];}
+// ---------- sound ----------
+const snd={ctx:null,on:false,noise:null,crk:null,init(){if(this.ctx)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();this.ctx=a;const n=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.buf=n;
+ const src=a.createBufferSource();src.buffer=n;src.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2500;bp.Q.value=0.7;const g=a.createGain();g.gain.value=0;src.connect(bp).connect(g).connect(a.destination);src.start();this.sizzle=g;
+ const s2=a.createBufferSource();s2.buffer=n;s2.loop=true;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;const g2=a.createGain();g2.gain.value=0;s2.connect(lp).connect(g2).connect(a.destination);s2.start();this.wind=g2;}catch(e){}},
+ pop(){if(!this.on||!this.ctx)return;const a=this.ctx,t=a.currentTime;const o=a.createBufferSource();o.buffer=this.buf;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1500+Math.random()*3000;const g=a.createGain();g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.03);o.connect(f).connect(g).connect(a.destination);o.start(t,Math.random(),0.05);},
+ hiss(){if(!this.on||!this.ctx)return;const a=this.ctx,t=a.currentTime;const o=a.createBufferSource();o.buffer=this.buf;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=4000;const g=a.createGain();g.gain.setValueAtTime(0.0,t);g.gain.linearRampToValueAtTime(0.3,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+0.6);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+0.7);},
+ ignite(){if(!this.on||!this.ctx)return;const a=this.ctx,t=a.currentTime;const o=a.createBufferSource();o.buffer=this.buf;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2500,t+0.15);const g=a.createGain();g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.5);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+0.6);},
+ update(burn,blow){if(!this.ctx)return;const t=this.ctx.currentTime;this.sizzle.gain.setTargetAtTime(this.on?Math.min(0.12,burn/900):0,t,0.1);this.wind.gain.setTargetAtTime(this.on?blow*0.35:0,t,0.08);if(this.on&&burn>0&&Math.random()<Math.min(0.6,burn/300))this.pop();}};
+// ---------- input ----------
+const hEl=document.getElementById('h'),cEl=document.getElementById('cloud');
+function setH(v){S.lens.h=Math.max(40,Math.min(380,v));hEl.value=S.lens.h;document.getElementById('hVal').textContent=Math.round(S.lens.h)+'mm';}
+hEl.oninput=()=>setH(+hEl.value);
+cEl.oninput=()=>{S.cloud=cEl.value/100;document.getElementById('cVal').textContent=cEl.value+'%';};
+let dragging=false;
+function moveTo(e){const [x,y]=toPaper(e.clientX,e.clientY);S.lens.x=Math.max(-10,Math.min(GW+10,x));S.lens.y=Math.max(-10,Math.min(GH+10,y));}
+cv.addEventListener('pointerdown',e=>{dragging=true;cv.setPointerCapture(e.pointerId);moveTo(e);snd.init();});
+cv.addEventListener('pointermove',e=>{if(dragging||e.pointerType==='mouse')moveTo(e);});
+cv.addEventListener('pointerup',()=>dragging=false);
+cv.addEventListener('wheel',e=>{e.preventDefault();setH(S.lens.h+(e.deltaY>0?6:-6));},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setH(S.lens.h+5);e.preventDefault();}if(e.key==='ArrowDown'){setH(S.lens.h-5);e.preventDefault();}if(e.key===' '){S.blow=1;e.preventDefault();}});
+addEventListener('keyup',e=>{if(e.key===' ')S.blow=0;});
+const blowB=document.getElementById('blow');
+const bOn=e=>{e.preventDefault();S.blow=1;blowB.classList.add('on');snd.init();},bOff=()=>{S.blow=0;blowB.classList.remove('on');};
+blowB.addEventListener('pointerdown',bOn);blowB.addEventListener('pointerup',bOff);blowB.addEventListener('pointerleave',bOff);blowB.addEventListener('pointercancel',bOff);
+document.getElementById('spray').onclick=()=>{snd.init();spray();};
+document.getElementById('snd').onclick=e=>{snd.init();snd.on=!snd.on;e.currentTarget.textContent=snd.on?'音：オン':'音：オフ';e.currentTarget.setAttribute('aria-pressed',snd.on);if(snd.ctx&&snd.ctx.state==='suspended')snd.ctx.resume();};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));newPaper(b.dataset.p);});
+document.getElementById('fresh').onclick=()=>newPaper();
+// ---------- gauges ----------
+const g={spot:document.getElementById('gSpot'),gain:document.getElementById('gGain'),temp:document.getElementById('gTemp'),sun:document.getElementById('gSun'),bar:document.getElementById('gBar'),st:document.getElementById('gState')};
+let gT=0,lastIgn=0;
+function gauges(info){const {d,gain}=spotInfo();const t=tempAt(S.lens.x,S.lens.y);g.spot.textContent=d<10?d.toFixed(1)+'mm':Math.round(d)+'mm';g.gain.textContent=Math.round(gain*S.sun)+'倍';g.temp.textContent=t==null?'紙の外':Math.round(t)+'℃';g.sun.textContent=Math.round(S.sun*100)+'%';g.bar.style.width=Math.min(100,((t??T0)-T0)/2.6)+'%';
+ const k=Math.round(S.lens.y)*GW+Math.round(S.lens.x);let st;
+ if(info.burning>120)st=S.blow?'風を受けて燃え広がっています':'炎が広がっています。霧吹きで消せます';
+ else if(info.burning>0)st=S.blow?'小さな火が吹き消されそうです':'火がつきました！そっと見守るか、吹いて育てる？';
+ else if(t==null)st='虫眼鏡を紙の上へ';
+ else if(S.wet[k]>0.02&&t>=95)st='しめった紙から湯気。水が飛ぶまで熱くなりません';
+ else if(S.sun<0.5)st='雲で日がかげっています';
+ else if(d>20)st=S.lens.h>S.f?'高すぎて光が広がっています。少し下げて':'低すぎます。少し上げて';
+ else if(t>170)st='焦げてきました。黒くなるほど熱を吸います';
+ else if(d<4)st='焦点ぴったり。そのまま動かさずに';
+ else st='もう少しで光が一点に集まります';
+ g.st.textContent=st;}
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;let info;const sub=4;for(let i=0;i<sub;i++)info=step(dt/sub);
+ if(S.ignitions>lastIgn){lastIgn=S.ignitions;snd.ignite();}
+ snd.update(info.burning,S.blow);draw(dt);gT+=dt;if(gT>0.12){gT=0;gauges(info);}requestAnimationFrame(frame);}
+function start(){makeWood();newPaper('news');layout();
+ // opening pose: lens near focus over the headline with a scorch already started
+ S.lens.x=70;S.lens.y=46;setH(212);for(let k=0;k<N;k++){const x=k%GW,y=Math.floor(k/GW);const r=Math.hypot(x-70,y-46);if(r<5)S.char[k]=Math.max(0,0.85-r*0.12);}
+ addEventListener('resize',layout);requestAnimationFrame(frame);}
+start();
+}
+</script>
+
+</body></html>

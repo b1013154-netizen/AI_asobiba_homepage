@@ -1,0 +1,503 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>朝のハンドドリップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* レイアウト：窓辺のカウンターを描いた全面キャンバス。上に計器、下に操作。単一の朝の見た目で固定 */
+:root{
+  --ink:#f3e7d6; --muted:#c6b39b; --glass:rgba(28,18,12,.72); --line:rgba(243,231,214,.16);
+  --accent:#e0a458; --good:#9cc59a; --warn:#e8b45a; --bad:#e07a62; --bg:#1b120c;
+  --f-display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;overflow:hidden}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
+#app{position:relative;height:100%;width:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.pouring{cursor:grabbing}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.btn{font:700 14px/1 var(--f-body);color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:11px 16px;display:inline-flex;gap:8px;align-items:center;text-decoration:none;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-height:44px;box-sizing:border-box;transition:background .2s,transform .1s}
+.btn:hover{background:rgba(60,38,24,.85)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:linear-gradient(#e7b06a,#c98a3d);color:#2a170a;border-color:#f3cf98}
+.btn.hot.on{background:linear-gradient(#e0784e,#b8482a);border-color:#f3a07a}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gauges{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(250px,calc(100% - 32px));display:grid;gap:7px;box-sizing:border-box}
+.gauges h1{font:800 21px/1.2 var(--f-display);margin:0 0 2px;letter-spacing:.06em}
+.row{display:grid;grid-template-columns:5.6em 1fr auto;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.row b{font:500 13px var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;min-width:4.6em}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.bar .zone{position:absolute;top:0;bottom:0;background:rgba(156,197,154,.28)}
+.status{font-size:13px;line-height:1.55;color:var(--ink);border-top:1px solid var(--line);padding-top:8px;min-height:3.1em}
+.status .tag{display:inline-block;font:700 11px var(--f-body);padding:2px 7px;border-radius:99px;margin-right:6px;background:rgba(224,164,88,.2);color:var(--accent)}
+.status .tag.w{background:rgba(224,122,98,.22);color:var(--bad)}
+.status .tag.g{background:rgba(156,197,154,.22);color:var(--good)}
+.dock{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center;pointer-events:none}
+.dock .panel{pointer-events:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;max-width:760px;width:100%;box-sizing:border-box}
+.grind{display:grid;gap:4px;flex:1 1 230px;min-width:0}
+.grind label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.grind label b{color:var(--ink);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--ink);background:rgba(20,12,8,.7);padding:7px 14px;border-radius:14px;width:max-content;max-width:calc(100% - 48px);text-align:center;line-height:1.5;pointer-events:none;transition:opacity .6s}
+.result{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,9,6,.55);padding:16px}
+.result .card{max-width:380px;width:100%;box-sizing:border-box;background:#2a1a10;border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.result h2{font:800 26px/1.3 var(--f-display);margin:0 0 4px;letter-spacing:.04em}
+.result .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.result dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font-size:13px}
+.result dt{color:var(--muted)} .result dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.result p{font-size:14px;line-height:1.7;margin:0 0 14px}
+.result .btns{justify-content:flex-start}
+@media (max-width:560px){
+  .gauges{width:calc(100% - 32px);top:calc(64px + env(safe-area-inset-top,0px));padding:9px 12px;gap:6px}
+  .gauges h1{font-size:16px}
+  .rows{grid-template-columns:1fr 1fr!important;gap:3px 14px!important}
+  .row{grid-template-columns:1fr auto;font-size:11.5px}
+  .row .bar,.row>span{display:none}
+  .row b{min-width:0;font-size:12px}
+  .status{font-size:12px;min-height:3.2em;padding-top:6px}
+  .hint{bottom:calc(178px + env(safe-area-inset-bottom,0px));font-size:12px}
+  .dock .panel{padding:10px 12px;gap:8px}
+  .btn{padding:10px 13px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div class="top">
+    <a class="btn" href="/" target="_blank" rel="noopener" aria-label="AIの遊び場へ戻る">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+    <button class="btn" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10" opacity=".25"/></svg><span id="sndl">音を出す</span></button>
+  </div>
+  <div class="gauges panel" aria-live="polite">
+    <h1>朝のハンドドリップ</h1>
+    <div class="rows" style="display:grid;gap:7px">
+    <div class="row">経過<span></span><b id="g-time">0:00</b></div>
+    <div class="row">ケトルの湯<div class="bar"><span class="zone" style="left:60%;width:25%"></span><i id="b-temp"></i></div><b id="g-temp">93.0℃</b></div>
+    <div class="row">粉の上の湯<div class="bar"><i id="b-bed" style="background:#7fa7c9"></i></div><b id="g-bed">0 ml</b></div>
+    <div class="row">ガス<div class="bar"><i id="b-gas" style="background:#d8c39a"></i></div><b id="g-gas">100%</b></div>
+    <div class="row">サーバー<div class="bar"><span class="zone" style="left:73%;width:9%"></span><i id="b-cup"></i></div><b id="g-cup">0 ml</b></div>
+    <div class="row">濃度 TDS<div class="bar"><span class="zone" style="left:46%;width:12%"></span><i id="b-tds" style="background:#b07a4a"></i></div><b id="g-tds">—</b></div>
+    <div class="row">抽出率<div class="bar"><span class="zone" style="left:60%;width:13.3%"></span><i id="b-ey" style="background:#c9925a"></i></div><b id="g-ey">—</b></div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+  <div class="hint" id="hint">ドリッパーの上を押したまま注ぐ ・ 上へずらすと湯が太く ・ 左右で注ぐ位置</div>
+  <div class="dock"><div class="panel">
+    <div class="grind"><label for="grind">挽き目 <b id="grind-l">中挽き</b></label>
+      <input id="grind" type="range" min="0" max="100" value="50" aria-label="挽き目（左が細挽き、右が粗挽き）"></div>
+    <div class="btns">
+      <button class="btn hot" id="heat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>温める（長押し）</button>
+      <button class="btn primary" id="taste">味をみる</button>
+      <button class="btn" id="reset">新しく淹れる</button>
+    </div>
+  </div></div>
+  <div class="result" id="result" hidden><div class="card">
+    <h2 id="r-title"></h2><div class="sub" id="r-sub"></div>
+    <dl id="r-dl"></dl><p id="r-text"></p>
+    <div class="btns"><button class="btn primary" id="again">もう一杯淹れる</button><button class="btn" id="close">戻る</button></div>
+  </div></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+/* ================= シミュレーション ================= */
+const BEANS=15, RETAIN=2.0*BEANS, EMAX=BEANS*0.30; let K0=0.031; window.__setK=v=>K0=v;
+const S={};
+function reset(){
+  Object.assign(S,{t:0,started:false,kT:S.kT??93,kWater:600,heating:false,grind:S.grind??0.5,
+    wet:0,gas:1,Wb:0,E:0,Sb:0,cupV:0,cupS:0,bypass:0,bins:[0,0,0,0,0],agit:0,
+    q:0,r:0,qout:0,Tb:20,overflow:false,poured:0,done:false,lastMsg:''});
+}
+reset(); S.kT=93; S.grind=.5;
+// 物理の1ステップ（dt秒）。q:注ぐ量 ml/s, r:中心からの距離（1で粉の端、1を超えると紙）
+function step(dt){
+  const q = S.kWater>0 ? S.q : 0;
+  if(S.started) S.t+=dt;
+  // ケトル：加熱と放熱
+  if(S.heating) S.kT=Math.min(100,S.kT+1.35*dt); else S.kT-= (S.kT-22)*0.0026*dt;
+  // ドリッパー内の湯温：注いだ湯へ近づき、注がなければ冷める
+  if(q>0){ S.Tb=lerp(S.Tb,S.kT-5,clamp(q*dt/(S.Wb+RETAIN*S.wet+5))); }
+  else S.Tb-=(S.Tb-22)*0.006*dt;
+  if(q>0){
+    S.started=true; const v=q*dt; S.kWater=Math.max(0,S.kWater-v); S.poured+=v;
+    if(S.r>1.02){ // 紙に当たった湯は粉を通らずに落ちる
+      S.bypass+=v*0.75; S.cupV+=v*0.75; S.Wb+=v*0.25;
+    } else {
+      // まず粉が湯を吸う
+      const need=RETAIN*(1-S.wet), abs=Math.min(v*.85,need); S.wet=clamp(S.wet+abs/RETAIN); S.Wb+=v-abs;
+      // 強く一点に注ぐと粉の層がえぐれる
+      const bi=Math.min(4,Math.floor(S.r*5)); const dig=v*0.0016*Math.pow(q/5,2.2);
+      S.bins[bi]=Math.max(-1,S.bins[bi]-dig);
+      S.agit=Math.min(1.5,S.agit+v*0.004*(q/4));
+    }
+  }
+  // 粉の層は少しずつならされて戻る
+  const mean=S.bins.reduce((a,b)=>a+b,0)/5;
+  for(let i=0;i<5;i++) S.bins[i]+= (mean-S.bins[i])*0.04*dt*(S.Wb>20?1:.3);
+  S.agit*=Math.exp(-0.25*dt);
+  // 蒸らし：湯を吸った粉からガスが抜ける（温度が高いほど速い）
+  S.gas=Math.max(0,S.gas - S.gas*S.wet*0.075*dt*Math.exp((S.Tb-90)/25));
+  // 偏り（チャネリング）
+  let vv=0; for(const b of S.bins) vv+=(b-mean)**2; const chan=clamp(Math.sqrt(vv/5)*3.2);
+  S.chan=chan;
+  // 抜ける速さ：粗いほど速い。細挽きは湯がたまるほど詰まりやすい
+  const kf=lerp(0.022,0.13,Math.pow(S.grind,1.1))*(1+chan*1.1)*(S.grind<.3?1/(1+S.Wb/260):1);
+  S.qout = S.wet>.98 ? kf*S.Wb : 0;
+  // 抽出：温度・挽き目・かき混ぜ・ガス・偏りで変わる
+  const contact=S.wet*(1-0.6*S.gas)*(1-0.5*chan);
+  const k=K0*Math.exp((S.Tb-90)/16)*lerp(1.6,0.7,S.grind)*(1+S.agit*0.35)*((S.Wb+RETAIN*S.wet)>RETAIN*0.6?1:.5);
+  const dE=Math.max(0,k*(EMAX-S.E)*contact*dt); S.E+=dE; S.Sb+=dE;
+  const liq=S.Wb+RETAIN*S.wet;
+  const out=Math.min(S.Wb,S.qout*dt); const conc=liq>0?S.Sb/liq:0;
+  S.Wb-=out; S.Sb-=conc*out; S.cupV+=out; S.cupS+=conc*out;
+  // あふれ
+  S.overflow = S.Wb>320; if(S.Wb>340){ S.Wb=340; }
+}
+function metrics(){
+  const tds=S.cupV>5?S.cupS/S.cupV*100:0, ey=S.cupS/BEANS*100;
+  return {tds,ey,cup:S.cupV,t:S.t,kT:S.kT,Wb:S.Wb,gas:S.gas,bypass:S.bypass,chan:S.chan||0,wet:S.wet,Tb:S.Tb};
+}
+function verdict(){
+  const m=metrics(); let title, text, tone;
+  const under=m.ey<17.5, over=m.ey>23, weak=m.tds<1.1, strong=m.tds>1.5;
+  if(m.cup<120){title='まだ少なすぎます';text='サーバーに120ml以上たまってから味をみましょう。目安は15gの豆で240mlほどです。';tone='w';}
+  else if(!under&&!over&&!weak&&!strong){title='すっきり、甘い一杯';text='酸味と苦味のつり合いが取れています。蒸らしと注ぎ方がうまくいきました。';tone='g';}
+  else{
+    const p=[];
+    if(under) p.push('成分が出きらず、すっぱく物足りない味です。湯を熱くするか、挽き目を細かくすると出やすくなります');
+    if(over) p.push('成分が出すぎて、苦く渋い味です。挽き目を粗くするか、湯温を少し下げましょう');
+    if(weak&&!under) p.push('薄めです。湯の量を減らすと濃くなります');
+    if(strong&&!over) p.push('濃いめです。お湯を少し足すと飲みやすくなります');
+    if(weak&&under) p.push('全体に薄い味です');
+    title = over?'苦くて渋い一杯':under?'すっぱい一杯':weak?'薄い一杯':'濃い一杯';
+    text=p.join('。')+'。'; tone='w';
+  }
+  if(m.bypass>25) text+=' 紙に当たった湯が約'+Math.round(m.bypass)+'ml、粉を通らずに落ちて薄まりました。';
+  if(m.chan>.45) text+=' 一か所に強く注いだので粉に穴があき、湯が素通りしました。';
+  return {title,text,tone,m};
+}
+window.SIM={S,reset,step,metrics,verdict,
+  run(sec,q=0,r=0){S.q=q;S.r=r;const n=Math.round(sec*60);for(let i=0;i<n;i++)step(1/60);S.q=0;return metrics();}};
+
+/* ================= 描画 ================= */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let DPR=1,CW=0,CH=0,SC=1,OX=0,OY=0;
+function rng(s){return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
+function sm(x){return x*x*(3-2*x)}
+function noise(w,h,nx,ny,oct,seed){const R=rng(seed),o=new Float32Array(w*h);let a=1,t=0;for(let k=0;k<oct;k++){const gx=nx<<k,gy=ny<<k,g=new Float32Array(gx*gy);for(let i=0;i<g.length;i++)g[i]=R();for(let y=0;y<h;y++){const fy=y/h*gy,y0=fy|0,ty=sm(fy-y0),y1=(y0+1)%gy;for(let x=0;x<w;x++){const fx=x/w*gx,x0=fx|0,tx=sm(fx-x0),x1=(x0+1)%gx;const A=g[y0*gx+x0],B=g[y0*gx+x1],C=g[y1*gx+x0],D=g[y1*gx+x1];const tp=A+(B-A)*tx,bt=C+(D-C)*tx;o[y*w+x]+=a*(tp+(bt-tp)*ty)}}t+=a;a*=.55}for(let i=0;i<o.length;i++)o[i]/=t;return o}
+function tex(w,h,n,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);for(let i=0;i<w*h;i++){const v=fn(n[i],i%w,(i/w)|0);d.data[i*4]=v[0];d.data[i*4+1]=v[1];d.data[i*4+2]=v[2];d.data[i*4+3]=v[3]??255}x.putImageData(d,0,0);return c}
+const T={};
+function buildTex(){
+  // 木目（くるみ材）
+  let n=noise(512,256,3,24,5,7);
+  T.wood=tex(512,256,n,(v,x,y)=>{const ring=.5+.5*Math.sin((v*18+x*.004)*Math.PI*2);const k=.55+.45*v*ring;return[lerp(52,138,k),lerp(30,82,k),lerp(18,48,k)]});
+  // タイル壁
+  n=noise(256,256,8,8,4,13);
+  T.tile=tex(256,256,n,(v,x,y)=>{const gx=x%128<4, gy=y%64<4; if(gx||gy) return[150,138,120]; const k=.9+.1*v; const edge=Math.min(x%128,128-x%128,y%64,64-y%64); const b=edge<10?.93+.007*edge:1; return[233*k*b,224*k*b,206*k*b]});
+  // 陶器の斑点
+  n=noise(256,256,16,16,4,21);
+  T.cera=tex(256,256,n,(v,x,y)=>{const R=Math.sin(x*12.9898+y*78.233)*43758.5453;const sp=(R-Math.floor(R))>.985;return sp?[110,95,80,200]:[255,255,255,v*60]});
+  // ろ紙の繊維
+  n=noise(256,256,32,4,4,33);
+  T.paper=tex(256,256,n,v=>[245,236,214,lerp(120,255,v)]);
+  // 湯気
+  n=noise(128,128,4,4,4,44);
+  T.steam=tex(128,128,n,(v,x,y)=>{const d=Math.hypot(x-64,y-64)/64;return[255,250,240,clamp(1-d)**2*v*255]});
+  buildGrounds();
+}
+function buildGrounds(){
+  // 挽き目で粒の大きさが変わる
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const R=rng(91);
+  x.fillStyle='#6b4428';x.fillRect(0,0,256,256);
+  const sz=lerp(0.8,3.4,S.grind), cnt=Math.round(lerp(9000,1600,S.grind));
+  for(let i=0;i<cnt;i++){const px=R()*256,py=R()*256,r=sz*(.5+R());const l=R();x.fillStyle=`rgb(${lerp(55,160,l)},${lerp(32,100,l)},${lerp(18,55,l)})`;x.beginPath();x.ellipse(px,py,r,r*(.6+R()*.4),R()*3,0,7);x.fill()}
+  T.grounds=c;
+}
+const SPR={drops:[],bubbles:[],splash:[],steam:[]};
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*DPR;cv.height=CH*DPR;
+  const gr=document.querySelector('.gauges').getBoundingClientRect(), dr=document.querySelector('.dock .panel').getBoundingClientRect();
+  let L,R,Tp,B; if(CW>=760){L=gr.right+8;R=CW-12;Tp=56;B=dr.top-6}else{L=0;R=CW;Tp=gr.bottom+2;B=dr.top-2}
+  const aw=Math.max(100,R-L), ah=Math.max(100,B-Tp);
+  SC=Math.min(aw/730,ah/770); OX=L+(aw-730*SC)/2-230*SC; OY=Tp+(ah-770*SC)/2-115*SC;}
+window.addEventListener('resize',resize);
+// 仮想座標
+const G={cx:450,rimY:330,rimW:300,tipY:540,tipW:70,baseY:545,srvTop:600,srvBot:860,srvW:250,counter:860};
+function coneW(y){return lerp(G.rimW-30,G.tipW-20,(y-G.rimY-12)/(G.tipY-G.rimY-12))}
+const BED0=478; // 乾いた粉の表面
+function bedSurface(){return BED0 + (1-S.wet)*0 + S.wet*8 - S.gas*S.wet*34*(1-Math.min(1,S.Wb/180)*.4)}
+function waterLevel(bs){let v=S.Wb,y=bs;while(v>0&&y>G.rimY+4){const w=coneW(y);v-=w*w*0.0039;y-=1}return y}
+
+const K={x:700,y:200,ang:0,tx:700,ty:200,ta:0}; // ケトル
+let pointer=null;
+function draw(now){
+  const x=ctx; x.setTransform(DPR,0,0,DPR,0,0);
+  // 背景：タイル壁と窓の光
+  const tp=x.createPattern(T.tile,'repeat'); x.save(); x.scale(.6,.6); x.fillStyle=tp; x.fillRect(0,0,CW/.6,CH/.6); x.restore();
+  let g=x.createLinearGradient(0,0,CW,0); g.addColorStop(0,'rgba(255,214,150,.18)'); g.addColorStop(.5,'rgba(60,40,30,.25)'); g.addColorStop(1,'rgba(20,12,8,.7)'); x.fillStyle=g; x.fillRect(0,0,CW,CH);
+  // 窓から差す光の帯
+  x.save(); x.globalCompositeOperation='screen';
+  for(let k=0;k<4;k++){const a=.06+.03*Math.sin(now*.0003+k);x.fillStyle=`rgba(255,226,170,${a})`;x.beginPath();const sx=-CW*.2+k*CW*.16;x.moveTo(sx,0);x.lineTo(sx+CW*.09,0);x.lineTo(sx+CW*.55,CH);x.lineTo(sx+CW*.38,CH);x.fill()}
+  x.restore();
+  // カウンター
+  const cy=OY+G.counter*SC;
+  x.save(); x.fillStyle=x.createPattern(T.wood,'repeat'); x.translate(0,cy); x.fillRect(0,0,CW,CH-cy); x.restore();
+  g=x.createLinearGradient(0,cy,0,CH); g.addColorStop(0,'rgba(255,220,170,.22)'); g.addColorStop(.06,'rgba(0,0,0,.05)'); g.addColorStop(1,'rgba(10,5,3,.65)'); x.fillStyle=g; x.fillRect(0,cy,CW,CH-cy);
+  x.fillStyle='rgba(255,230,190,.35)'; x.fillRect(0,cy,CW,2);
+  g=x.createRadialGradient(CW*.5,CH*.45,CH*.2,CW*.5,CH*.5,CH*.85); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(10,5,2,.55)'); x.fillStyle=g; x.fillRect(0,0,CW,CH);
+  // 仮想座標へ
+  x.setTransform(DPR*SC,0,0,DPR*SC,DPR*OX,DPR*OY);
+  // 接地影
+  shadow(x,G.cx+40,G.counter,170,22); shadow(x,K.x+70,G.counter,120,16);
+  drawServer(x,now); drawDripper(x,now); drawKettle(x,now); drawStream(x,now); drawSteam(x,now);
+}
+function shadow(x,px,py,w,h){const g=x.createRadialGradient(px,py,0,px,py,w);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(px,py);x.scale(1,h/w);x.translate(-px,-py);x.fillStyle=g;x.beginPath();x.arc(px,py,w,0,7);x.fill();x.restore()}
+function coffeeColor(tds,a=1){const k=clamp(tds/1.6);return`rgba(${lerp(196,52,k)|0},${lerp(122,24,k)|0},${lerp(52,10,k)|0},${a})`}
+function drawServer(x,now){
+  const L=G.cx-G.srvW/2,R=G.cx+G.srvW/2,T0=G.srvTop,B=G.srvBot;
+  const body=new Path2D(); body.moveTo(L+20,T0); body.bezierCurveTo(L-10,T0+60,L-6,B-40,L+30,B); body.lineTo(R-30,B); body.bezierCurveTo(R+6,B-40,R+10,T0+60,R-20,T0); body.closePath();
+  // 液体
+  const m=metrics(); const lv=clamp(S.cupV/360); const ly=B-6-lv*(B-T0-40);
+  if(S.cupV>1){x.save();x.clip(body);
+    let g=x.createLinearGradient(L,0,R,0);g.addColorStop(0,coffeeColor(m.tds*1.3,.98));g.addColorStop(.4,coffeeColor(m.tds,.92));g.addColorStop(1,coffeeColor(m.tds*1.4,.98));
+    x.fillStyle=g;x.fillRect(L-20,ly,R-L+40,B-ly+10);
+    // 液面
+    const wob=Math.sin(now*.006)*1.2;x.beginPath();x.ellipse(G.cx,ly+wob,(R-L)/2-8,12,0,0,7);
+    g=x.createLinearGradient(0,ly-12,0,ly+12);g.addColorStop(0,'rgba(220,170,110,.5)');g.addColorStop(1,coffeeColor(m.tds*1.2,1));x.fillStyle=g;x.fill();
+    // 波紋
+    for(const d of SPR.drops) if(d.hit){const a=1-d.hit/30;x.strokeStyle=`rgba(255,220,170,${a*.5})`;x.lineWidth=1.5;x.beginPath();x.ellipse(G.cx,ly,d.hit*2.2,d.hit*.45,0,0,7);x.stroke()}
+    x.restore();}
+  // ガラス
+  x.save(); let g=x.createLinearGradient(L,0,R,0);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.12,'rgba(255,255,255,.04)');g.addColorStop(.8,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(255,255,255,.14)');
+  x.fillStyle=g;x.fill(body);x.strokeStyle='rgba(255,250,240,.45)';x.lineWidth=2.5;x.stroke(body);
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(L+18,T0+50);x.bezierCurveTo(L+4,T0+110,L+6,B-90,L+24,B-50);x.stroke();
+  // 目盛り
+  x.fillStyle='rgba(255,250,240,.6)';x.font='500 11px "DM Mono",monospace';for(let v=100;v<=300;v+=100){const yy=B-6-v/360*(B-T0-40);x.fillRect(R-58,yy,16,1.5);x.fillText(v,R-38,yy+4)}
+  // 取っ手
+  x.beginPath();x.moveTo(R-14,T0+40);x.bezierCurveTo(R+70,T0+30,R+70,B-80,R-4,B-70);x.lineWidth=14;x.strokeStyle='rgba(255,250,240,.22)';x.stroke();x.lineWidth=3;x.strokeStyle='rgba(255,250,240,.5)';x.stroke();
+  // 口
+  x.beginPath();x.ellipse(G.cx,T0,(R-L)/2-18,10,0,0,7);x.strokeStyle='rgba(255,250,240,.6)';x.lineWidth=2.5;x.stroke();
+  x.restore();
+}
+function drawDripper(x,now){
+  const cx=G.cx;
+  // 台座リング
+  x.save();
+  let g=x.createLinearGradient(cx-120,0,cx+120,0);g.addColorStop(0,'#c9c2b4');g.addColorStop(.35,'#f6f1e6');g.addColorStop(1,'#8f877a');
+  x.beginPath();x.ellipse(cx,G.baseY+18,120,16,0,0,7);x.fillStyle=g;x.fill();x.strokeStyle='rgba(60,50,40,.5)';x.lineWidth=1.5;x.stroke();
+  x.fillRect(cx-28,G.baseY-6,56,24);
+  // 円すいの外側
+  const outer=new Path2D(); outer.moveTo(cx-G.rimW/2,G.rimY); outer.lineTo(cx-G.tipW/2,G.tipY); outer.lineTo(cx+G.tipW/2,G.tipY); outer.lineTo(cx+G.rimW/2,G.rimY); outer.closePath();
+  g=x.createLinearGradient(cx-G.rimW/2,0,cx+G.rimW/2,0);g.addColorStop(0,'#b9b2a4');g.addColorStop(.28,'#fbf8f1');g.addColorStop(.5,'#ece6d9');g.addColorStop(1,'#7f776b');
+  x.fillStyle=g;x.fill(outer);x.save();x.clip(outer);x.globalAlpha=.9;x.drawImage(T.cera,cx-160,G.rimY,320,230);x.globalAlpha=1;
+  // 縦のリブ
+  for(let k=-5;k<=5;k++){const t=k/5;x.strokeStyle=`rgba(80,70,60,${.12+.1*Math.abs(t)})`;x.lineWidth=3;x.beginPath();x.moveTo(cx+t*G.rimW/2*.92,G.rimY+14);x.lineTo(cx+t*G.tipW/2*.9,G.tipY-4);x.stroke();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.beginPath();x.moveTo(cx+t*G.rimW/2*.92+3,G.rimY+14);x.lineTo(cx+t*G.tipW/2*.9+1,G.tipY-4);x.stroke()}
+  // 中が透けて見える：粉と湯（断面窓）
+  x.restore();
+  // 縁の内側（上から見えるろ紙と中身）
+  const rimH=34;
+  x.beginPath();x.ellipse(cx,G.rimY,G.rimW/2,rimH,0,0,7);x.fillStyle='#fbf7ee';x.fill();
+  x.save();x.beginPath();x.ellipse(cx,G.rimY,G.rimW/2-10,rimH-6,0,0,7);x.clip();
+  // ろ紙
+  x.fillStyle=x.createPattern(T.paper,'repeat');x.fillRect(cx-160,G.rimY-40,320,90);
+  // 中身の表面（遠近：上面は楕円）
+  const bs=bedSurface(), wl=waterLevel(bs);
+  const surfY=G.rimY+ (S.Wb>2? clamp((wl-G.rimY)/(BED0-G.rimY))*0+ (wl-G.rimY)*.18 : (bs-G.rimY)*.18)+4;
+  const lvY=S.Wb>2?wl:bs, surfR=(G.rimW/2-14)*(1-0.42*clamp((lvY-G.rimY)/(BED0-G.rimY+40))), sh=(rimH-6)*surfR/(G.rimW/2-10);
+  // 粉
+  x.save();x.beginPath();x.ellipse(cx,surfY,surfR,sh,0,0,7);x.clip();
+  x.fillStyle=x.createPattern(T.grounds,'repeat');x.fillRect(cx-170,surfY-60,340,120);
+  // ぬれ・泡（蒸らし）
+  if(S.wet>0){x.fillStyle=`rgba(40,22,10,${S.wet*.55})`;x.fillRect(cx-170,surfY-60,340,120);
+    const foam=S.gas*S.wet;const fg=x.createRadialGradient(cx,surfY,0,cx,surfY,surfR);fg.addColorStop(0,`rgba(205,150,90,${foam*.85})`);fg.addColorStop(1,`rgba(150,95,50,${foam*.5})`);x.fillStyle=fg;x.fillRect(cx-170,surfY-60,340,120)}
+  // えぐれ（粉の穴）
+  for(let i=0;i<5;i++){const d=-S.bins[i];if(d<.05)continue;const rr=(i+.5)/5*surfR;for(let a=0;a<6;a++){const an=a/6*6.283+i;const g2=x.createRadialGradient(cx+Math.cos(an)*rr,surfY+Math.sin(an)*rr*sh/surfR,0,cx+Math.cos(an)*rr,surfY+Math.sin(an)*rr*sh/surfR,22);g2.addColorStop(0,`rgba(20,10,5,${clamp(d)*.6})`);g2.addColorStop(1,'rgba(20,10,5,0)');x.fillStyle=g2;x.fillRect(cx-170,surfY-60,340,120)}}
+  // 湯の層
+  if(S.Wb>2){const m=metrics();const a=clamp(S.Wb/60)*.85;x.fillStyle=`rgba(${lerp(60,30,clamp(S.Sb/2))|0},${lerp(34,16,clamp(S.Sb/2))|0},18,${a})`;x.fillRect(cx-170,surfY-60,340,120);
+    const hg=x.createLinearGradient(cx-surfR,surfY-sh,cx+surfR*.3,surfY);hg.addColorStop(0,'rgba(255,235,200,.35)');hg.addColorStop(1,'rgba(255,235,200,0)');x.fillStyle=hg;x.fillRect(cx-170,surfY-60,340,120)}
+  // 泡粒
+  for(const b of SPR.bubbles){x.beginPath();x.arc(b.x,surfY+b.y*sh/surfR,b.r,0,7);x.fillStyle=`rgba(235,200,150,${b.a*.8})`;x.fill();x.strokeStyle=`rgba(255,240,210,${b.a})`;x.lineWidth=.8;x.stroke()}
+  x.restore();
+  // 縁の内壁の陰
+  g=x.createLinearGradient(0,G.rimY-rimH,0,G.rimY+rimH);g.addColorStop(0,'rgba(60,45,30,.35)');g.addColorStop(.5,'rgba(60,45,30,0)');x.fillStyle=g;x.fillRect(cx-160,G.rimY-rimH,320,rimH*2);
+  x.restore();
+  x.beginPath();x.ellipse(cx,G.rimY,G.rimW/2,rimH,0,0,7);x.strokeStyle='rgba(90,75,60,.55)';x.lineWidth=2;x.stroke();
+  x.beginPath();x.ellipse(cx,G.rimY-1,G.rimW/2-2,rimH-2,0,Math.PI*1.05,Math.PI*1.6);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=3;x.stroke();
+  // ろ紙の縁が少しのぞく
+  x.beginPath();x.moveTo(cx-G.rimW/2+14,G.rimY-6);for(let k=0;k<=20;k++){const t=k/20;x.lineTo(cx-G.rimW/2+14+t*(G.rimW-28),G.rimY-6-Math.sin(t*Math.PI)*(rimH-8)-6-(k%2)*2)}
+  x.strokeStyle='rgba(250,244,230,.9)';x.lineWidth=2;x.stroke();
+  // 取っ手
+  x.beginPath();x.moveTo(cx+G.rimW/2-20,G.rimY+30);x.bezierCurveTo(cx+G.rimW/2+50,G.rimY+20,cx+G.rimW/2+40,G.rimY+110,cx+G.rimW/2-50,G.rimY+120);x.lineWidth=18;x.strokeStyle='#d8d1c3';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.6)';x.stroke();
+  x.restore();
+  // しずく
+  for(const d of SPR.drops){if(d.hit)continue;x.beginPath();x.ellipse(d.x,d.y,3.2,5.5,0,0,7);const m=metrics();x.fillStyle=coffeeColor(Math.max(.8,m.tds),.95);x.fill();x.fillStyle='rgba(255,230,190,.6)';x.beginPath();x.arc(d.x-1,d.y-2,1.2,0,7);x.fill()}
+  if(S.qout>2.5){const w=clamp((S.qout-2.5)/4)*4+1.5;const m=metrics();const g3=x.createLinearGradient(cx-w,0,cx+w,0);g3.addColorStop(0,coffeeColor(m.tds*1.3,.9));g3.addColorStop(.5,coffeeColor(m.tds*.7,.9));g3.addColorStop(1,coffeeColor(m.tds*1.3,.9));x.fillStyle=g3;x.fillRect(cx-w/2,G.baseY+20,w,G.srvBot-G.baseY-30-clamp(S.cupV/360)*(G.srvBot-G.srvTop-40))}
+}
+function drawKettle(x,now){
+  x.save(); x.translate(K.x,K.y); x.rotate(K.ang);
+  // 胴（銅）
+  const body=new Path2D(); body.moveTo(-10,0); body.bezierCurveTo(-20,40,-14,120,0,150); body.lineTo(170,150); body.bezierCurveTo(186,120,190,40,178,0); body.closePath();
+  let g=x.createLinearGradient(-15,0,190,0);g.addColorStop(0,'#5a2c16');g.addColorStop(.18,'#d88a54');g.addColorStop(.3,'#ffd2a6');g.addColorStop(.45,'#b8653a');g.addColorStop(.8,'#7a3a1e');g.addColorStop(1,'#3a1a0c');
+  x.fillStyle=g;x.fill(body);x.strokeStyle='rgba(40,18,8,.7)';x.lineWidth=2;x.stroke(body);
+  // 窓の映り込み
+  x.save();x.clip(body);x.fillStyle='rgba(255,240,220,.35)';x.fillRect(28,10,10,130);x.fillRect(44,10,4,130);x.restore();
+  // ふた
+  x.beginPath();x.ellipse(84,0,92,14,0,0,7);g=x.createLinearGradient(-8,0,176,0);g.addColorStop(0,'#6d3a1e');g.addColorStop(.35,'#f0b384');g.addColorStop(1,'#4a2210');x.fillStyle=g;x.fill();
+  x.beginPath();x.ellipse(84,-12,22,9,0,0,7);x.fillStyle='#2a1a12';x.fill();
+  // 取っ手（木）
+  x.beginPath();x.moveTo(170,20);x.bezierCurveTo(250,10,250,140,172,130);x.lineWidth=16;x.strokeStyle='#3b2416';x.lineCap='round';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(255,210,170,.25)';x.stroke();
+  // 細口
+  x.beginPath();x.moveTo(2,130);x.bezierCurveTo(-60,120,-80,40,-120,-18);x.lineWidth=13;g=x.createLinearGradient(-120,0,0,0);g.addColorStop(0,'#8a4524');g.addColorStop(.5,'#e8a06c');g.addColorStop(1,'#7a3a1e');x.strokeStyle=g;x.stroke();
+  x.beginPath();x.moveTo(-122,-20);x.lineTo(-132,-26);x.lineWidth=9;x.stroke();
+  x.restore();
+}
+function spoutTip(){const a=K.ang,px=-131,py=-25;return[K.x+px*Math.cos(a)-py*Math.sin(a),K.y+px*Math.sin(a)+py*Math.cos(a)]}
+let impact=null;
+function drawStream(x,now){
+  impact=null; if(S.q<=0||S.kWater<=0) return;
+  const [sx,sy]=spoutTip(); const bs=bedSurface(), wl=S.Wb>2?waterLevel(bs):bs;
+  const tx=sx-6, ty=G.rimY+(wl-G.rimY)*.18+4; impact=[tx,ty];
+  const w=1.6+Math.sqrt(S.q)*1.6;
+  x.save();x.beginPath();x.moveTo(sx-w/2,sy);x.quadraticCurveTo(sx-8,sy+(ty-sy)*.3,tx-w*.35+Math.sin(now*.03)*.6,ty);x.lineTo(tx+w*.35,ty);x.quadraticCurveTo(sx-6+w,sy+(ty-sy)*.3,sx+w/2,sy);x.closePath();
+  const g=x.createLinearGradient(tx-w,0,tx+w,0);g.addColorStop(0,'rgba(200,225,240,.55)');g.addColorStop(.45,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(160,190,210,.5)');x.fillStyle=g;x.fill();
+  // 残像のきらめき
+  for(let k=0;k<5;k++){const t=((now*.004+k*.2)%1);x.fillStyle=`rgba(255,255,255,${.7*(1-t)})`;x.fillRect(lerp(sx,tx,t)-1,lerp(sy,ty,t),2,6)}
+  x.restore();
+  // しぶき
+  for(const p of SPR.splash){x.fillStyle=`rgba(230,240,250,${p.a})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+}
+function drawSteam(x,now){
+  x.save();x.globalCompositeOperation='screen';
+  for(const s of SPR.steam){x.globalAlpha=s.a;x.save();x.translate(s.x,s.y);x.rotate(s.rot);x.drawImage(T.steam,-s.r,-s.r,s.r*2,s.r*2);x.restore()}
+  x.restore();
+}
+function updateSprites(dt,now){
+  const bs=bedSurface(), cx=G.cx;
+  // しずく
+  if(S.qout>0.05&&S.qout<=2.5){S._dripAcc=(S._dripAcc||0)+S.qout*dt*.9;while(S._dripAcc>1){S._dripAcc-=1;SPR.drops.push({x:cx+(Math.random()-.5)*2,y:G.baseY+22,v:40})}}
+  const ly=G.srvBot-6-clamp(S.cupV/360)*(G.srvBot-G.srvTop-40);
+  for(const d of SPR.drops){if(d.hit){d.hit+=dt*60;continue}d.v+=900*dt;d.y+=d.v*dt;if(d.y>=ly){d.hit=1;AU.drip(S.cupV)}}
+  SPR.drops=SPR.drops.filter(d=>!d.hit||d.hit<30);
+  // 蒸らしの泡
+  const foam=S.gas*S.wet; if(foam>.05&&Math.random()<foam*dt*40){const r=(G.rimW/2-14)*.6;const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*r;SPR.bubbles.push({x:cx+Math.cos(a)*rr,y:Math.sin(a)*rr,r:1.5+Math.random()*3.5,a:1,life:.6+Math.random()*1.4});if(Math.random()<.3)AU.fizz()}
+  for(const b of SPR.bubbles){b.life-=dt;b.r+=dt*1.2;if(b.life<.15)b.a=b.life/.15}
+  SPR.bubbles=SPR.bubbles.filter(b=>b.life>0);
+  // しぶき
+  if(impact&&S.q>0){const n=S.q*dt*3;for(let i=0;i<n;i++)SPR.splash.push({x:impact[0],y:impact[1],vx:(Math.random()-.5)*90,vy:-40-Math.random()*70*Math.sqrt(S.q/5),r:.8+Math.random()*1.6,a:.8})}
+  for(const p of SPR.splash){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=dt*2.4}
+  SPR.splash=SPR.splash.filter(p=>p.a>0).slice(-200);
+  // 湯気
+  const add=(px,py,amt)=>{if(Math.random()<amt*dt)SPR.steam.push({x:px+(Math.random()-.5)*30,y:py,vx:(Math.random()-.5)*8,vy:-18-Math.random()*14,r:20+Math.random()*16,a:0,life:0,max:2.5+Math.random()*2,rot:Math.random()*6})};
+  add(cx,G.rimY-10,clamp((S.Tb-55)/35)*(S.Wb>5||S.q>0?6:2.5));
+  add(cx,G.srvTop+10,clamp(S.cupV/80)*2);
+  const [tx,ty]=spoutTip(); add(tx+6,ty-4,clamp((S.kT-75)/25)*5);
+  for(const s of SPR.steam){s.life+=dt;s.x+=s.vx*dt+Math.sin(now*.001+s.rot)*.3;s.y+=s.vy*dt;s.r+=dt*14;s.rot+=dt*.3;const k=s.life/s.max;s.a=Math.sin(Math.PI*clamp(k))*.22}
+  SPR.steam=SPR.steam.filter(s=>s.life<s.max).slice(-120);
+  // ケトルの位置
+  if(pointer&&S.kWater>0){K.tx=clamp(pointer.vx,G.cx-210,G.cx+230)+128;K.ty=clamp(pointer.vy,120,300)-0;K.ta=-0.28-S.q/14*.55}
+  else {K.tx=720;K.ty=230;K.ta=0}
+  K.x+= (K.tx-K.x)*clamp(dt*9);K.y+=(K.ty-K.y)*clamp(dt*9);K.ang+=(K.ta-K.ang)*clamp(dt*7);
+}
+/* ================= 入力 ================= */
+function toV(e){const r=cv.getBoundingClientRect();return{vx:(e.clientX-r.left-OX)/SC,vy:(e.clientY-r.top-OY)/SC}}
+function updatePour(){
+  if(!pointer){S.q=0;return}
+  // 上へ動かすほど注ぐ量が増える（2〜12 ml/s）
+  const k=clamp((pointer.startY-pointer.vy+40)/220); S.q=lerp(2,12,k);
+  const [tx]=spoutTip(); const half=coneW(BED0)/2+6; S.r=Math.abs(tx-6-G.cx)/half;
+}
+cv.addEventListener('pointerdown',e=>{if(document.getElementById('result').hidden===false)return;AU.init();const v=toV(e);pointer={...v,startY:v.vy};cv.setPointerCapture(e.pointerId);cv.classList.add('pouring');hideHint()});
+cv.addEventListener('pointermove',e=>{if(!pointer)return;Object.assign(pointer,toV(e))});
+const up=()=>{pointer=null;cv.classList.remove('pouring')};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function hideHint(){document.getElementById('hint').style.opacity=0}
+const grind=document.getElementById('grind'), gl=document.getElementById('grind-l');
+const gName=v=>v<.18?'極細挽き':v<.38?'細挽き':v<.62?'中挽き':v<.82?'中粗挽き':'粗挽き';
+grind.addEventListener('input',()=>{if(S.started){grind.value=S.grind*100;flash('一度注ぎはじめたら、挽き目は変えられません');return}S.grind=grind.value/100;gl.textContent=gName(S.grind);buildGrounds();AU.grind()});
+const heat=document.getElementById('heat');
+const hOn=e=>{e.preventDefault();AU.init();S.heating=true;heat.classList.add('on')},hOff=()=>{S.heating=false;heat.classList.remove('on')};
+heat.addEventListener('pointerdown',hOn);heat.addEventListener('pointerup',hOff);heat.addEventListener('pointerleave',hOff);heat.addEventListener('pointercancel',hOff);
+heat.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')hOn(e)});heat.addEventListener('keyup',hOff);
+let flashMsg='',flashT=0;function flash(m){flashMsg=m;flashT=3}
+document.getElementById('reset').onclick=()=>{const kt=S.kT,gr=S.grind;reset();S.kT=Math.max(kt,88);S.grind=gr;SPR.drops=[];SPR.bubbles=[];document.getElementById('result').hidden=true;AU.chime(.4)};
+const showResult=()=>{const v=verdict();const r=document.getElementById('result');
+  document.getElementById('r-title').textContent=v.title;
+  document.getElementById('r-sub').textContent=`豆15g・${gName(S.grind)}・注いだ湯 ${Math.round(S.poured)}ml`;
+  document.getElementById('r-dl').innerHTML=`<dt>抽出率</dt><dd>${v.m.ey.toFixed(1)}%（目安18〜22）</dd><dt>濃度 TDS</dt><dd>${v.m.tds.toFixed(2)}%（目安1.15〜1.45）</dd><dt>量</dt><dd>${Math.round(v.m.cup)}ml</dd><dt>時間</dt><dd>${fmt(v.m.t)}</dd>`;
+  document.getElementById('r-text').textContent=v.text; r.hidden=false; AU.chime(v.tone==='g'?1:.6)};
+document.getElementById('taste').onclick=showResult;
+document.getElementById('again').onclick=()=>document.getElementById('reset').click();
+document.getElementById('close').onclick=()=>document.getElementById('result').hidden=true;
+/* ================= 表示 ================= */
+const $=id=>document.getElementById(id);
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function hud(dt){
+  const m=metrics();
+  $('g-time').textContent=fmt(m.t);
+  $('g-temp').textContent=m.kT.toFixed(1)+'℃'; $('b-temp').style.width=clamp((m.kT-60)/40)*100+'%'; $('b-temp').style.background=m.kT>=99.5?'#e07a62':m.kT<82?'#7fa7c9':'#e0a458';
+  $('g-bed').textContent=Math.round(m.Wb)+' ml'; $('b-bed').style.width=clamp(m.Wb/320)*100+'%';
+  $('g-gas').textContent=Math.round(m.gas*100)+'%'; $('b-gas').style.width=m.gas*100+'%';
+  $('g-cup').textContent=Math.round(m.cup)+' ml'; $('b-cup').style.width=clamp(m.cup/330)*100+'%';
+  $('g-tds').textContent=m.cup>5?m.tds.toFixed(2)+'%':'—'; $('b-tds').style.width=clamp(m.tds/2.5)*100+'%';
+  $('g-ey').textContent=m.cup>5?m.ey.toFixed(1)+'%':'—'; $('b-ey').style.width=clamp(m.ey/30)*100+'%';
+  // 状態の文言
+  let tag='',cls='',msg='';
+  if(flashT>0){flashT-=dt;tag='注意';cls='w';msg=flashMsg}
+  else if(S.kWater<=0){tag='湯切れ';cls='w';msg='ケトルが空です。味をみるか、新しく淹れましょう。'}
+  else if(S.overflow){tag='あふれそう';cls='w';msg='ドリッパーの縁まで湯が来ています。注ぐのを止めて、落ちるのを待ちましょう。'}
+  else if(S.q>0&&S.r>1.02){tag='バイパス';cls='w';msg='フィルターの紙に湯が当たり、粉を通らずに落ちています。中心寄りに注ぎましょう。'}
+  else if(S.q>0&&S.chan>.35){tag='穴あき';cls='w';msg='一か所に強く注いで粉に穴があきました。湯が素通りしています。の字を描くように細く注ぎましょう。'}
+  else if(S.q>0&&S.wet<.9){tag='注湯';msg='粉が湯を吸っています。乾いたところが残らないよう全体にかけましょう。'}
+  else if(!S.started){tag='準備';msg=S.kT<85?'湯がぬるめです。「温める」を長押しして90℃前後にしましょう。':'まず粉全体が湿る程度（30〜40ml）注いで、蒸らしてみましょう。'}
+  else if(S.gas>.35&&S.wet>.9){tag='蒸らし中';msg='粉がふくらみ、炭酸ガスが抜けています。ガスが残ると湯が粉に触れにくくなります。'}
+  else if(S.wet<.9&&S.q===0){tag='ムラ';cls='w';msg='乾いた粉が残っています。全体に湯を回しましょう。'}
+  else if(S.grind<.3&&S.Wb>150){tag='詰まり気味';cls='w';msg='細挽きで湯が抜けにくくなっています。抽出が進みすぎて苦くなりがちです。'}
+  else if(S.Tb<80&&S.Wb>20){tag='ぬるい';cls='w';msg='ドリッパーの湯が冷めて、成分が出にくくなっています。'}
+  else if(m.cup>=230&&m.cup<=270){tag='ちょうどいい量';cls='g';msg='サーバーが240ml前後。ドリッパーを外すつもりで「味をみる」を押しましょう。'}
+  else if(m.cup>300){tag='多め';cls='w';msg='240mlを大きく超えました。薄まっていきます。'}
+  else {tag='抽出中';cls='g';msg='落ちる速さを見ながら、湯面を保つように少しずつ注ぎます。'}
+  const key=tag+msg; if(key!==S.lastMsg){$('status').innerHTML=`<span class="tag ${cls}">${tag}</span>${msg}`;S.lastMsg=key}
+}
+/* ================= 音 ================= */
+const AU={ctx:null,on:false,
+  init(){if(this.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();const c=this.ctx;
+    this.master=c.createGain();this.master.gain.value=this.on?.8:0;this.master.connect(c.destination);
+    const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=nb;
+    // 注ぐ音
+    const src=c.createBufferSource();src.buffer=nb;src.loop=true;this.pf=c.createBiquadFilter();this.pf.type='bandpass';this.pf.Q.value=1.2;this.pg=c.createGain();this.pg.gain.value=0;src.connect(this.pf).connect(this.pg).connect(this.master);src.start();
+    // 加熱のゴーッ
+    const s2=c.createBufferSource();s2.buffer=nb;s2.loop=true;this.hf=c.createBiquadFilter();this.hf.type='lowpass';this.hf.frequency.value=260;this.hg=c.createGain();this.hg.gain.value=0;s2.connect(this.hf).connect(this.hg).connect(this.master);s2.start();
+  }catch(e){}},
+  tick(){if(!this.ctx)return;const t=this.ctx.currentTime;const q=S.kWater>0?S.q:0;
+    this.pg.gain.setTargetAtTime(q>0?.05+q*.012:0,t,.05);this.pf.frequency.setTargetAtTime(700+q*90-S.Wb*1.2+Math.random()*120,t,.05);
+    this.hg.gain.setTargetAtTime(S.heating?.18+(S.kT>98?.12*Math.random():0):0,t,.1)},
+  blip(f,dur,v,type='sine'){if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+dur);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(this.master);o.start(t);o.stop(t+dur)},
+  drip(v){this.blip(lerp(520,1200,clamp(v/320)),.09,.12)},
+  fizz(){if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource();s.buffer=this.nb;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=4000;const g=c.createGain();g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f).connect(g).connect(this.master);s.start(t,Math.random());s.stop(t+.05)},
+  grind(){if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime;for(let k=0;k<6;k++){const s=c.createBufferSource();s.buffer=this.nb;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=lerp(3500,900,S.grind);f.Q.value=3;const g=c.createGain();g.gain.setValueAtTime(.12,t+k*.035);g.gain.exponentialRampToValueAtTime(.0001,t+k*.035+.03);s.connect(f).connect(g).connect(this.master);s.start(t+k*.035,Math.random());s.stop(t+k*.035+.04)}},
+  chime(v){if(!this.ctx||!this.on)return;[659,880,1319].forEach((f,i)=>setTimeout(()=>this.blip(f,.9,.12*v,'triangle'),i*110))}
+};
+const snd=$('snd');snd.onclick=()=>{AU.init();AU.on=!AU.on;snd.setAttribute('aria-pressed',AU.on);$('sndl').textContent=AU.on?'音を消す':'音を出す';$('sndw').setAttribute('opacity',AU.on?1:.25);if(AU.ctx){AU.ctx.resume();AU.master.gain.value=AU.on?.8:0}};
+/* ================= ループ ================= */
+let last=performance.now(), acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  updatePour(); acc+=dt; while(acc>=1/60){step(1/60);acc-=1/60}
+  updateSprites(dt,now); draw(now); hud(dt); AU.tick();
+  requestAnimationFrame(loop)}
+buildTex(); hud(0); resize(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
+window.__frame=(n=1)=>{for(let i=0;i<n;i++){updatePour();step(1/60);updateSprites(1/60,performance.now())}draw(performance.now());hud(0)};
+window.__pointer=p=>{pointer=p};
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

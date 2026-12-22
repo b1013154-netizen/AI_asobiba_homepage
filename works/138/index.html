@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>学年と入学の早見黒板</title>
+<meta name="claude:search" content="誕生日を入れると、いまの年齢と学年、早生まれかどうか、小学校・中学校・高校・大学の入学と卒業の年月、干支、18歳になる日、二十歳の集いの年を出す早見ツール。家族を何人でも並べられ、基準日を変えて来年度の学年も確かめられます。黒板に色チョークで描いた年表で、学校の時期を横の帯で見比べます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b2a23;--board:#24402f;--ink:#f3f1e7;--mut:#bcc8bd;--y:#f6d86b;--p:#f4a6b8;--b:#8fd0f0;--g:#b8e08a;--o:#f5b26b;--wood:#7a5232}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:14px 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#2f4a3b;color:var(--ink);text-decoration:none;border:1px solid #4f7a60;font-weight:700}
+.home svg{width:20px;height:20px}
+h1{font:600 clamp(28px,4.6vw,46px)/1.05 "Klee One",serif;margin:0;flex:1 1 auto}
+.board{position:relative;border-radius:14px;border-image:none;padding:clamp(14px,3vw,28px);background-color:var(--board);border:14px solid var(--wood);outline:3px solid #4a3020;box-shadow:0 0 0 1px #a7774b inset,inset 0 0 60px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.4);background-size:256px 256px}
+.board::after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:10px;background:#5a3b22;border-radius:0 0 6px 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl label{display:flex;align-items:center;gap:8px;font-weight:700}
+input{font:16px "Zen Maru Gothic",sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid #6f9a80;background:#16271e;color:var(--ink)}
+input[type=date]{min-width:10.5em}
+button{font:700 15px "Zen Maru Gothic",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #6f9a80;background:#2f4a3b;color:var(--ink);cursor:pointer}
+button.pri{background:var(--y);color:#2a2a1a;border-color:var(--y)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.people{display:grid;gap:14px}
+.p{border-top:2px dashed rgba(243,241,231,.25);padding-top:12px}
+.p:first-child{border-top:0;padding-top:0}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ph input.nm{width:9em;font-family:"Klee One",serif;font-size:20px}
+.big{font:600 clamp(22px,3.4vw,30px)/1.2 "Klee One",serif;color:var(--y);margin:8px 0 4px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:15px}
+.facts b{color:var(--ink)}
+.tl{position:relative;height:62px;margin:30px 0 4px;border-bottom:2px solid rgba(243,241,231,.5)}
+.seg{position:absolute;top:8px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 14px "Klee One",serif;color:#1d2a22;white-space:nowrap;overflow:hidden;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px),repeating-linear-gradient(80deg,rgba(0,0,0,.08) 0 1px,transparent 1px 5px)!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 2px 6px rgba(0,0,0,.3)}
+.now{position:absolute;top:-4px;bottom:-10px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+.now span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#fff}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;font-size:15px;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid rgba(243,241,231,.15);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:500}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.toast{min-height:1.5em;color:var(--g);font-weight:700}
+@media(max-width:600px){.seg{font-size:11px}.board{border-width:10px}}
+</style>
+<svg width="0" height="0" style="position:absolute"><filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div class="band">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <h1>学年と入学の早見黒板</h1>
+ </div>
+ <div class="board" id="board">
+  <div class="ctl">
+   <label for="ref">基準日<input type="date" id="ref"></label>
+   <button id="today">今日にする</button>
+   <button id="nextApr">次の4月1日</button>
+   <button id="add" class="pri">人を足す</button>
+   <button id="undo">ひとつ戻す</button>
+   <button id="copy">結果をコピー</button>
+   <button id="sample">例に戻す</button>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <div class="people" id="people"></div>
+  <p class="note">日本の学校の学年は4月2日〜翌年4月1日生まれで1つです（法律では誕生日の前日に年をとるため、4月1日生まれは早生まれ）。入学・卒業はまっすぐ進んだ場合の目安で、二十歳の集いは多くの自治体が行う「その年度に20歳になる人を翌年1月に」の場合です。干支は生まれた年（1月1日区切り）で出しています。最初に入っている3人は例です。</p>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ETO=['子（ね）','丑（うし）','寅（とら）','卯（う）','辰（たつ）','巳（み）','午（うま）','未（ひつじ）','申（さる）','酉（とり）','戌（いぬ）','亥（い）'];
+const SAMPLE=[{n:'はると',b:'2016-04-01'},{n:'ゆい',b:'2019-11-23'},{n:'おばあちゃん',b:'1954-03-08'}];
+let people,hist=[];
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function load(){try{const v=JSON.parse(localStorage.getItem('gakunen-people'));if(Array.isArray(v)&&v.length)return v}catch(e){}return SAMPLE.map(o=>({...o}))}
+function save(){try{localStorage.setItem('gakunen-people',JSON.stringify(people))}catch(e){}}
+function snap(){hist.push(JSON.stringify(people));if(hist.length>50)hist.shift()}
+function calc(p,R){const B=parse(p.b);if(isNaN(B))return null;const y=B.getFullYear(),m=B.getMonth()+1,d=B.getDate();
+ const g=(m>4||(m===4&&d>=2))?y:y-1; // grade base year
+ const hayau=!(m>4||(m===4&&d>=2));
+ let age=R.getFullYear()-y;if(R.getMonth()+1<m||(R.getMonth()+1===m&&R.getDate()<d))age--;
+ const sy=(R.getMonth()+1>=4)?R.getFullYear():R.getFullYear()-1;const gi=sy-(g+7)+1;
+ let grade;if(R<B)grade='まだ生まれていません';else if(gi<=-3)grade='未就学（保育園・家庭など）';else if(gi===-2)grade='幼稚園なら年少';else if(gi===-1)grade='幼稚園なら年中';else if(gi===0)grade='幼稚園なら年長';else if(gi<=6)grade=`小学${gi}年生`;else if(gi<=9)grade=`中学${gi-6}年生`;else if(gi<=12)grade=`高校${gi-9}年生`;else if(gi<=16)grade=`大学${gi-12}年生の学年`;else grade='大学卒業後の学年';
+ const adult=new Date(y+18,m-1,d);if(adult.getMonth()!==m-1)adult.setDate(0);
+ return{B,g,hayau,age,grade,gi,eto:ETO[((y-4)%12+12)%12],
+  st:[['小学校',g+7,g+13,'var(--p)'],['中学校',g+13,g+16,'var(--b)'],['高校',g+16,g+19,'var(--g)'],['大学（4年）',g+19,g+23,'var(--o)']],
+  adult,hatachi:g+21}}
+function render(){const R=parse($('ref').value);const el=$('people');
+ el.innerHTML=people.map((p,i)=>{const c=calc(p,R);
+  const head=`<div class="ph"><input class="nm" aria-label="名前" data-i="${i}" data-f="n" value="${esc(p.n)}"><input type="date" aria-label="誕生日" data-i="${i}" data-f="b" value="${esc(p.b)}"><button data-del="${i}" aria-label="${esc(p.n)}を消す">消す</button></div>`;
+  if(!c)return `<div class="p">${head}<p>誕生日を入れてください</p></div>`;
+  const y0=c.g+3,y1=c.g+25,span=y1-y0,pos=y=>(y-y0)/span*100;
+  const rpos=Math.max(0,Math.min(100,pos(R.getFullYear()+(R.getMonth()+(R.getDate()-1)/31)/12-0.25)));
+  const ticks=[];for(let yy=Math.ceil(y0/5)*5;yy<=y1;yy+=5)ticks.push(`<span style="left:${pos(yy-.25)}%">${yy}</span>`);
+  return `<div class="p">${head}
+   <div class="big">${c.age<0?'まだ生まれていません':`${c.age}歳・${c.grade}`}</div>
+   <div class="facts"><span>干支 <b>${c.eto}</b></span><span>${c.hayau?'<b>早生まれ</b>（1〜4月1日）':'早生まれではない'}</span><span>同じ学年：<b>${c.g}年4月2日〜${c.g+1}年4月1日</b>生まれ</span></div>
+   <div class="tl">${c.st.map(([n,a,b,col])=>`<div class="seg" style="left:${pos(a)}%;width:${pos(b)-pos(a)}%;background-color:${col}">${n}</div>`).join('')}<div class="now" style="left:${rpos}%"><span>基準日</span></div></div>
+   <div class="ticks">${ticks.join('')}</div>
+   <div class="tbl"><table><tr><th>できごと</th><th>入学</th><th>卒業</th></tr>${c.st.map(([n,a,b])=>`<tr><td>${n}</td><td>${a}年4月</td><td>${b}年3月</td></tr>`).join('')}
+   <tr><td>18歳（成年）</td><td colspan="2">${fmt(c.adult)}</td></tr><tr><td>二十歳の集い</td><td colspan="2">${c.hatachi}年1月ごろ</td></tr></table></div></div>`}).join('');
+ save()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){$('toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').textContent='',2600)}
+$('people').addEventListener('change',e=>{const t=e.target;if(t.dataset.i==null)return;snap();people[+t.dataset.i][t.dataset.f]=t.value;render()});
+$('people').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;snap();const n=people[+b.dataset.del].n;people.splice(+b.dataset.del,1);render();toast(`${n}を消しました（ひとつ戻すで元に戻せます）`)});
+$('add').onclick=()=>{snap();people.push({n:`家族${people.length+1}`,b:iso(new Date(today().getFullYear()-8,5,15))});render();toast('1人足しました。名前と誕生日を直してください')};
+$('undo').onclick=()=>{if(!hist.length){toast('戻せる操作はありません');return}people=JSON.parse(hist.pop());render();toast('ひとつ戻しました')};
+$('sample').onclick=()=>{snap();people=SAMPLE.map(o=>({...o}));render();toast('例に戻しました')};
+$('today').onclick=()=>{$('ref').value=iso(today());render()};
+$('nextApr').onclick=()=>{const t=today();const y=(t.getMonth()+1>4||(t.getMonth()===3&&t.getDate()>1))?t.getFullYear()+1:t.getFullYear();$('ref').value=`${y}-04-01`;render();toast(`${y}年4月1日の時点で見ています（新学年は4月から）`)};
+$('ref').onchange=render;
+$('copy').onclick=async()=>{const R=parse($('ref').value);const txt=[`基準日：${fmt(R)}`].concat(people.map(p=>{const c=calc(p,R);if(!c)return`${p.n}：誕生日未入力`;return`${p.n}（${fmt(c.B)}生まれ・${c.eto}${c.hayau?'・早生まれ':''}）：${c.age}歳／${c.grade}\n  `+c.st.map(([n,a,b])=>`${n} ${a}年4月〜${b}年3月`).join('／')+`\n  18歳 ${fmt(c.adult)}／二十歳の集い ${c.hatachi}年1月ごろ`})).join('\n');
+ try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){toast('コピーできませんでした')}};
+// chalkboard texture
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#24402f';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const a=Math.random()*.06;x.fillStyle=`rgba(255,255,255,${a})`;x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1)}for(let i=0;i<14;i++){x.strokeStyle=`rgba(255,255,255,${.02+Math.random()*.03})`;x.lineWidth=8+Math.random()*20;x.beginPath();const y=Math.random()*256;x.moveTo(-20,y);x.bezierCurveTo(80,y+30*Math.random(),160,y-30*Math.random(),280,y+10);x.stroke()}$('board').style.backgroundImage=`url(${c.toDataURL()})`}
+people=load();$('ref').value=iso(today());render();
+window.tool={calc,parse};
+}
+</script>
+
+</body></html>

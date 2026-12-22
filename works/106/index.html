@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>家電の電気代メーター</title>
+<meta name="claude:search" content="家電ごとの消費電力と使う時間から、1日・1か月・1年の電気代を計算する道具。電力量計の円盤が合計の電力に合わせて回り、家電別の電気代を横棒で比べられます。単価の変更、プリセット、ひとつ戻す、結果のコピーつき。電気料金計算、節電チェック。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;700;900&family=M+PLUS+1+Code:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, clear and calm
+   IDEA the household electricity meter by the front door
+   PICTURE a live meter: spinning aluminium disk, odometer digits showing yen per month
+   COLOUR meter grey #e6e8e4 face, ink #16201c, meter green #1f6b4f, amber accent #e39b17
+   TYPE M PLUS 1 heavy + M PLUS 1 text, code face for digits
+   LAYOUT laptop: meter left, totals+bars right, table below; phone: title, meter, totals, rows */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3ee,#121815);--card:light-dark(#ffffff,#1b2420);--ink:light-dark(#16201c,#e8efe9);--mute:light-dark(#56635d,#9fb0a7);--line:light-dark(#d5dad3,#2f3b35);--green:light-dark(#1f6b4f,#4fbf8f);--amber:#e39b17}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{border-color:var(--green)}.home svg{width:20px;height:20px}
+h1{font-weight:900;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;flex:1}
+.snd{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;cursor:pointer}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.meter{position:relative;min-height:360px;padding:0;overflow:hidden;background:linear-gradient(160deg,#cfd4cf,#a9b0aa);border:0}
+.meter canvas{position:absolute;inset:0;width:100%;height:100%}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tot div{border-left:3px solid var(--green);padding-left:10px}
+.tot span{font-size:13px;color:var(--mute)}
+.tot b{display:block;font:900 clamp(22px,3vw,32px)/1.1 "M PLUS 1";white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot .big b{color:var(--green)}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) max-content;gap:8px;align-items:center;font-size:14px}
+.br .t{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}.br .t i{display:block;height:100%;background:var(--green);border-radius:7px;transition:width .3s}
+.br:first-child .t i{background:var(--amber)}
+.br .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-size:20px;margin:0 0 10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+.ctrl label{font-weight:700}
+input,select{font:16px "M PLUS 1",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+input[type=number]{width:6.2em}
+button.b{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+button.b:hover{border-color:var(--green)}button.b.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);text-align:left;font-weight:700;padding:6px}
+td{padding:6px;border-top:1px solid var(--line);vertical-align:middle}
+td.c{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:700}
+td input.nm{width:100%;min-width:8em}
+.x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;min-width:40px;min-height:40px}
+.note{font-size:13px;color:var(--mute)}
+.toast{min-height:1.5em;font-size:14px;color:var(--green);font-weight:700}
+@media(max-width:600px){h1{order:3;flex-basis:100%;font-size:30px}}
+@media(max-width:820px){.first{grid-template-columns:minmax(0,1fr)}.meter{min-height:300px}}
+@media(max-width:600px){.tot{grid-template-columns:repeat(3,minmax(0,1fr))}.tot b{font-size:20px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px}.stack td:first-child{grid-column:1/-1}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.stack td.c{text-align:left}}
+</style>
+<div class="wrap">
+<div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>家電の電気代メーター</h1>
+  <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</div>
+<div class="first">
+  <div class="card meter" id="meterBox"><canvas id="cv"></canvas></div>
+  <div class="card">
+    <div class="tot"><div><span>1日</span><b id="tDay">–</b></div><div class="big"><span>1か月</span><b id="tMon">–</b></div><div><span>1年</span><b id="tYear">–</b></div></div>
+    <h2 id="barTitle">家電別の1か月の電気代</h2>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="sum"></p>
+  </div>
+</div>
+<div class="ctrl">
+  <label for="price">電気の単価</label><input id="price" type="number" step="0.1" min="1" value="31"><span>円/kWh</span>
+  <label for="days" style="margin-left:8px">1か月の日数</label><input id="days" type="number" min="1" max="31" value="30">
+  <select id="preset" aria-label="プリセット"><option value="">プリセットを選ぶ</option><option value="one">一人暮らしの冬</option><option value="family">4人家族の夏</option><option value="wfh">在宅ワークの日</option></select>
+</div>
+<div class="card">
+  <div class="scroll"><table class="stack"><thead><tr><th>家電</th><th>消費電力(W)</th><th>1日の時間</th><th>月の日数</th><th>1か月</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="ctrl"><button class="b pri" id="add">＋ 家電を足す</button><button class="b" id="undo">ひとつ戻す</button><button class="b" id="copy">結果をコピー</button><button class="b" id="clear">すべて消す</button></div>
+  <div class="toast" id="toast" role="status"></div>
+  <p class="note">計算は 消費電力(W) × 時間 ÷ 1000 × 単価。単価31円/kWhは全国家庭電気製品公正取引協議会の目安単価（2022年改定）です。実際の料金は基本料金や燃料費調整額などで変わります。消費電力は家電の銘板や取扱説明書の値に直すと正確になります。最初の一覧は見本です。</p>
+</div>
+</div>
+<script>
+{
+const PRE={
+ one:[['エアコン（暖房）',600,8,30],['冷蔵庫',40,24,30],['照明（LED）',30,6,30],['テレビ',100,3,30],['電気ケトル',1200,0.2,30],['ドライヤー',1200,0.15,30],['ノートPC',40,3,30]],
+ family:[['エアコン（冷房）2台',1000,10,30],['冷蔵庫',50,24,30],['洗濯乾燥機',1000,1.5,20],['テレビ',120,5,30],['照明（LED）',60,7,30],['電子レンジ',1000,0.3,30],['炊飯器',300,1,30]],
+ wfh:[['デスクトップPC',150,9,22],['モニター',30,9,22],['エアコン',500,9,22],['電気ケトル',1200,0.2,22],['照明（LED）',20,9,22]]};
+let rows=PRE.one.map(r=>[...r]);let hist=[];
+const $=id=>document.getElementById(id);
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const s=JSON.parse(localStorage.getItem('denki')||'null');if(s&&Array.isArray(s.rows)){rows=s.rows;$('price').value=s.price;$('days').value=s.days}}catch(e){}}
+function save(){try{localStorage.setItem('denki',JSON.stringify({rows,price:$('price').value,days:$('days').value}))}catch(e){}}
+function push(){hist.push(JSON.stringify(rows));if(hist.length>40)hist.shift()}
+const price=()=>Math.max(0,+$('price').value||0);
+const mon=r=>r[1]*r[2]/1000*r[3]*price();
+function totals(){const p=price();const m=rows.reduce((a,r)=>a+mon(r),0);const day=rows.reduce((a,r)=>a+r[1]*r[2]/1000,0)*p;const kwhM=rows.reduce((a,r)=>a+r[1]*r[2]/1000*r[3],0);const avgW=rows.reduce((a,r)=>a+r[1]*r[2]/24,0);return{m,day,year:m*12,kwhM,avgW}}
+function renderRows(){$('rows').innerHTML=rows.map((r,i)=>`<tr><td data-l="家電"><input class="nm" data-i="${i}" data-k="0" value="${esc(r[0])}" aria-label="家電名"></td><td data-l="消費電力(W)"><input type="number" min="0" data-i="${i}" data-k="1" value="${r[1]}"></td><td data-l="1日の時間"><input type="number" min="0" max="24" step="0.05" data-i="${i}" data-k="2" value="${r[2]}"></td><td data-l="月の日数"><input type="number" min="0" max="31" data-i="${i}" data-k="3" value="${r[3]}"></td><td class="c" data-l="1か月" id="m${i}">${yen(mon(r))}</td><td><button class="x" data-del="${i}" aria-label="${esc(r[0])}を消す">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">家電がありません。「＋ 家電を足す」かプリセットから始めましょう。</td></tr>'}
+function renderOut(){const t=totals();$('tDay').textContent=yen(t.day);$('tMon').textContent=yen(t.m);$('tYear').textContent=yen(t.year);
+  rows.forEach((r,i)=>{const e=$('m'+i);if(e)e.textContent=yen(mon(r))});
+  const sorted=rows.map(r=>[r[0],mon(r)]).sort((a,b)=>b[1]-a[1]);const mx=sorted[0]?sorted[0][1]:1;
+  $('bars').innerHTML=sorted.map(([n,v])=>`<div class="br"><span class="n">${esc(n)}</span><span class="t"><i style="width:${mx?v/mx*100:0}%"></i></span><span class="v">${yen(v)}</span></div>`).join('');
+  $('sum').textContent=sorted.length?`いちばん多いのは「${sorted[0][0]}」で、全体の${t.m?Math.round(sorted[0][1]/t.m*100):0}%。1か月の使用量は約${t.kwhM.toFixed(1)}kWh、平均すると常に約${Math.round(t.avgW)}W使っている計算です。`:'';
+  meter.w=t.avgW;meter.yen=t.m;save()}
+function all(){renderRows();renderOut()}
+$('rows').addEventListener('focusin',e=>{if(e.target.dataset.k)push()});
+$('rows').addEventListener('input',e=>{const i=+e.target.dataset.i,k=+e.target.dataset.k;if(isNaN(i))return;rows[i][k]=k?Math.max(0,+e.target.value||0):e.target.value;renderOut()});
+$('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){push();rows.splice(+d,1);all();toast('消しました（ひとつ戻すで元に戻せます）')}});
+$('add').onclick=()=>{push();rows.push(['新しい家電',100,1,+$('days').value||30]);all();const ins=$('rows').querySelectorAll('input.nm');ins[ins.length-1].select()};
+$('undo').onclick=()=>{if(!hist.length){toast('戻せる操作はありません');return}rows=JSON.parse(hist.pop());all();toast('ひとつ戻しました')};
+$('clear').onclick=()=>{push();rows=[];all();toast('すべて消しました（ひとつ戻すで元に戻せます）')};
+$('price').oninput=renderOut;
+$('days').onchange=()=>{push();const d=Math.min(31,Math.max(1,+$('days').value||30));rows.forEach(r=>r[3]=d);all()};
+$('preset').onchange=e=>{const v=e.target.value;if(!PRE[v])return;push();rows=PRE[v].map(r=>[...r]);$('days').value=30;all();e.target.value='';toast('プリセットを読み込みました')};
+$('copy').onclick=async()=>{const t=totals();const txt=['家電の電気代（単価'+price()+'円/kWh）',...rows.map(r=>`${r[0]}：${r[1]}W×${r[2]}時間×${r[3]}日＝${yen(mon(r))}/月`),`合計：1日${yen(t.day)}／1か月${yen(t.m)}／1年${yen(t.year)}`].join('\n');try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){toast('コピーできませんでした')}};
+let tt;function toast(s){$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)}
+// sound: meter tick
+let ac=null,sound=false;$('snd').onclick=()=>{sound=!sound;$('snd').textContent='音：'+(sound?'オン':'オフ');$('snd').setAttribute('aria-pressed',sound);if(sound&&!ac){try{ac=new AudioContext()}catch(e){}}};
+function tick(){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=2400;g.gain.setValueAtTime(0.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.04);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.05)}
+// meter drawing
+const cv=$('cv'),ctx=cv.getContext('2d'),box=$('meterBox');const meter={w:0,yen:0,ang:0,shown:0,marks:0};
+function size(){const r=box.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d}
+new ResizeObserver(size).observe(box);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+let last=performance.now();
+function draw(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const W=cv.width,H=cv.height;if(!W){requestAnimationFrame(draw);return}
+  const s=Math.min(W/520,H/400);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.translate(W/2,H/2);ctx.scale(s,s);
+  // housing
+  ctx.fillStyle='rgba(0,0,0,.18)';rr(-218,-168,448,350,40);ctx.fill();
+  let g=ctx.createLinearGradient(0,-180,0,180);g.addColorStop(0,'#f4f5f2');g.addColorStop(1,'#c9cec8');ctx.fillStyle=g;rr(-225,-178,450,350,38);ctx.fill();
+  ctx.strokeStyle='#9aa39b';ctx.lineWidth=2;ctx.stroke();
+  // glass window
+  g=ctx.createLinearGradient(-190,-150,190,140);g.addColorStop(0,'#2c3a34');g.addColorStop(1,'#141c18');ctx.fillStyle=g;rr(-190,-148,380,286,26);ctx.fill();
+  // name plate
+  ctx.fillStyle='#e9ebe6';rr(-170,-130,340,64,10);ctx.fill();ctx.fillStyle='#1f6b4f';ctx.font='900 18px "M PLUS 1",sans-serif';ctx.textAlign='left';ctx.fillText('電力量計',-156,-104);ctx.fillStyle='#56635d';ctx.font='500 13px "M PLUS 1",sans-serif';ctx.fillText('1か月の電気代の目安',-156,-82);
+  // odometer
+  meter.shown+=(meter.yen-meter.shown)*Math.min(1,dt*6);const digits=String(Math.max(0,Math.round(meter.shown))).padStart(6,'0').slice(-6);
+  for(let i=0;i<6;i++){const x=-30+i*28;ctx.fillStyle=i<6?'#111':'#111';rr(x,-126,24,40,4);ctx.fill();ctx.fillStyle='#f6f2e4';ctx.font='500 26px "M PLUS 1 Code",monospace';ctx.textAlign='center';ctx.fillText(digits[i],x+12,-96)}
+  ctx.fillStyle='#16201c';ctx.font='900 18px "M PLUS 1",sans-serif';ctx.fillText('円',150,-98);
+  // disk (seen edge-on): ellipse with moving mark
+  const rps=meter.w/600; meter.ang+=rps*dt*Math.PI*2; const turns=Math.floor(meter.ang/(Math.PI*2)); if(turns>meter.marks){meter.marks=turns;tick()}
+  ctx.save();ctx.translate(0,40);
+  g=ctx.createLinearGradient(-150,-20,150,20);g.addColorStop(0,'#8e979a');g.addColorStop(.5,'#eef2f3');g.addColorStop(1,'#7d878a');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,150,22,0,0,7);ctx.fill();
+  ctx.fillStyle='#5d676a';ctx.beginPath();ctx.ellipse(0,4,150,22,0,0,Math.PI);ctx.fill();ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,150,22,0,0,7);ctx.fill();
+  for(let k=0;k<2;k++){const a=meter.ang+k*Math.PI;const x=Math.sin(a)*150;const front=Math.cos(a)>0;if(front){ctx.fillStyle='#c0392b';ctx.fillRect(x-5,-8,10,24)}}
+  ctx.restore();
+  // magnets
+  ctx.fillStyle='#3b4642';rr(-40,60,80,34,6);ctx.fill();ctx.fillStyle='#e39b17';ctx.font='700 13px "M PLUS 1",sans-serif';ctx.textAlign='center';ctx.fillText(`いま平均 ${Math.round(meter.w)} W`,0,118);
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='500 12px "M PLUS 1",sans-serif';ctx.fillText('円盤は使う電力が大きいほど速く回ります',0,-18);
+  // glass sheen
+  ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(-190,-148);ctx.lineTo(-40,-148);ctx.lineTo(-170,138);ctx.lineTo(-190,138);ctx.fill();
+  requestAnimationFrame(draw)}
+load();all();size();requestAnimationFrame(draw);
+window.calc=()=>totals();
+}
+</script>
+
+</body></html>

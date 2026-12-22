@@ -1,0 +1,186 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>灯油の残り日数計算</title>
+<meta name="claude:search" content="石油ストーブや石油ファンヒーターの燃費と使う時間から、灯油があと何日もつか、いつ買い足せばよいか、春までに何本のポリタンクが要るかを計算するツール。ストーブを何台でも並べられ、ポリタンクの絵に残りの量が出ます。灯油計算、灯油の減り方、燃料計算、暖房費の目安とも呼ばれます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#141a2c);--card:light-dark(#fffdf8,#1d2540);--ink:light-dark(#1d2236,#f2ecdf);--mute:light-dark(#5e6178,#b7b5c6);--red:#d8362b;--blue:#2a63c9;--oil:#f2d36b;--line:light-dark(#e1d8c8,#33406a);--hero:#1d2a4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:linear-gradient(#1a2443,#26365f);color:#f6efe0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.25)}
+.home:hover,.home:focus-visible{background:rgba(255,255,255,.2);outline:2px solid var(--oil);outline-offset:2px}
+.home svg{width:20px;height:20px}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.05;margin:14px 0 6px;font-weight:900}
+.lead{margin:0;color:#cfd6ea;max-width:60ch}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+#scene{width:100%;height:auto;display:block}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.k{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px}
+.k span{display:block;font-size:13px;color:#c5cde4}
+.k b{font:400 clamp(24px,4vw,34px)/1.1 "Dela Gothic One",sans-serif;color:#fff}
+.k b small{font:700 15px "Zen Maru Gothic";margin-left:4px;color:#dfe5f5}
+.k.big{grid-column:1/-1;background:var(--red);border-color:#ff8a7e}
+.k.big b{font-size:clamp(30px,5vw,44px)}
+.note{font-size:14px;color:#cfd6ea;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-size:20px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select{font:16px "Zen Maru Gothic",sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#141a2c);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stove{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
+.sh{display:flex;gap:8px;align-items:center}
+.sh input{font-weight:700}
+button{font:700 15px "Zen Maru Gothic",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#24305a);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+button.x{min-width:44px;padding:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--oil)}
+.bar .t{background:light-dark(#eee6d6,#2a3456);border-radius:8px}
+.bar b{text-align:right}
+.tips{margin:0;padding-left:1.2em;color:var(--mute);font-size:15px}
+.small{font-size:13px;color:var(--mute)}
+#cp{min-width:8em}
+</style>
+<section class="band hero"><div class="in">
+ <div class="top"><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a></div>
+ <h1>灯油の残り日数計算</h1>
+ <p class="lead">ストーブの燃費と使う時間から、手持ちの灯油があと何日もつか、いつ買い足すか、使い切りたい日までに何本要るかを出します。</p>
+ <div class="res">
+  <svg id="scene" viewBox="0 0 560 330" role="img" aria-label="ストーブのタンクとポリタンクの残り"></svg>
+  <div class="kpis">
+   <div class="k big"><span>手持ちの灯油がもつのは</span><b id="kDays">–</b></div>
+   <div class="k"><span>買い足しの目安日</span><b id="kBuy">–</b></div>
+   <div class="k"><span>1日に使う量</span><b id="kDay">–</b></div>
+   <div class="k"><span>使い切りの日まで あと</span><b id="kNeed">–</b></div>
+   <div class="k"><span>1か月の灯油代</span><b id="kCost">–</b></div>
+  </div>
+ </div>
+ <p class="note" id="nStove"></p>
+</div></section>
+<section class="band"><div class="in grid">
+ <div class="card">
+  <h2>ストーブ</h2>
+  <div id="stoves"></div>
+  <div class="row"><button id="add">＋ ストーブを足す</button><button id="undo">ひとつ戻す</button></div>
+  <p class="small">燃費（L/時）は取扱説明書や本体の表示の「燃料消費量」です。最小〜最大の間で、運転の強さに合わせて計算します。</p>
+ </div>
+ <div class="card">
+  <h2>手持ちの灯油と買い方</h2>
+  <div class="f2">
+   <div><label for="tankL">ストーブに入っている量（全台の合計 L）</label><input id="tankL" type="number" min="0" step="0.5" inputmode="decimal"></div>
+   <div><label for="polyCap">ポリタンク1本の容量（L）</label><select id="polyCap"><option>18</option><option>20</option><option>10</option></select></div>
+   <div><label for="polyFull">満タンのポリタンク（本）</label><input id="polyFull" type="number" min="0" step="1" inputmode="numeric"></div>
+   <div><label for="polyPart">使いかけのポリタンクの残り（L）</label><input id="polyPart" type="number" min="0" step="0.5" inputmode="decimal"></div>
+   <div><label for="price">灯油の値段（円/L）</label><input id="price" type="number" min="0" step="1" inputmode="numeric"></div>
+   <div><label for="lead">買い足しの余裕（日前）</label><input id="lead" type="number" min="0" step="1" inputmode="numeric"></div>
+   <div><label for="until">使い切りたい日</label><input id="until" type="date"></div>
+   <div><label for="preset">例から始める</label><select id="preset"><option value="">選ぶ…</option><option value="solo">一人暮らし・夜だけ</option><option value="family">家族のリビング・朝と夜</option><option value="cold">寒い地域・一日じゅう2台</option></select></div>
+  </div>
+  <h2 style="margin-top:18px">ストーブごとの1日の量</h2>
+  <div id="bars"></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="cp">結果をコピー</button></div>
+ </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in card">
+ <h2>計算のしかたと注意</h2>
+ <ul class="tips">
+  <li>1時間の量＝最小燃費＋（最大燃費−最小燃費）×運転の強さ。1日の量はこれに使う時間をかけたものです。外の寒さや部屋の広さで実際の減り方は変わります。</li>
+  <li>買い足しの目安日は、手持ちがなくなる日から「余裕」の日数を引いた日です。</li>
+  <li>灯油はシーズン中に使い切るのが安心です。持ち越した灯油は傷んで、ストーブの不調の原因になることがあります。保管は直射日光の当たらない涼しい場所で。</li>
+  <li>値段・燃費の初期値は例です。お使いの機種と購入店の値段に直してください。</li>
+ </ul>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRE={
+ solo:{stoves:[{n:'石油ファンヒーター',min:.1,max:.35,pow:50,hrs:5}],tankL:4,polyCap:18,polyFull:1,polyPart:6,price:120,lead:3},
+ family:{stoves:[{n:'リビングのファンヒーター',min:.12,max:.45,pow:60,hrs:9},{n:'寝室のストーブ',min:.1,max:.3,pow:40,hrs:2}],tankL:7,polyCap:18,polyFull:2,polyPart:9,price:120,lead:3},
+ cold:{stoves:[{n:'居間の大型ストーブ',min:.2,max:.7,pow:70,hrs:16},{n:'台所のファンヒーター',min:.12,max:.45,pow:50,hrs:6}],tankL:12,polyCap:20,polyFull:3,polyPart:10,price:120,lead:4}};
+const ds=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function defUntil(){const t=today();let y=t.getFullYear();if(t.getMonth()>=3)y++;return ds(new Date(y,2,31))}
+let S;const hist=[];
+try{S=JSON.parse(localStorage.getItem('kero_v1'))}catch(e){}
+if(!S||!S.stoves){S={...JSON.parse(JSON.stringify(PRE.family)),until:defUntil()}}
+const save=()=>{try{localStorage.setItem('kero_v1',JSON.stringify(S))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>50)hist.shift()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const perH=s=>(+s.min||0)+((+s.max||0)-(+s.min||0))*(cl(+s.pow,0,100)/100);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,isFinite(v)?v:0));
+function renderStoves(){$('stoves').innerHTML=S.stoves.map((s,i)=>`<div class="stove">
+ <div class="sh"><input id="sn${i}" value="${esc(s.n)}" aria-label="ストーブの名前" data-i="${i}" data-k="n"><button class="x" data-del="${i}" aria-label="このストーブを消す">✕</button></div>
+ <div class="f3">
+  <div><label for="smin${i}">燃費 最小（L/時）</label><input id="smin${i}" type="number" step="0.01" min="0" value="${s.min}" data-i="${i}" data-k="min" inputmode="decimal"></div>
+  <div><label for="smax${i}">燃費 最大（L/時）</label><input id="smax${i}" type="number" step="0.01" min="0" value="${s.max}" data-i="${i}" data-k="max" inputmode="decimal"></div>
+  <div><label for="shrs${i}">1日に使う時間</label><input id="shrs${i}" type="number" step="0.5" min="0" max="24" value="${s.hrs}" data-i="${i}" data-k="hrs" inputmode="decimal"></div>
+ </div>
+ <div><label for="spow${i}">運転の強さ <b id="spv${i}">${s.pow}%</b>（0%＝弱・100%＝強）</label><input id="spow${i}" type="range" min="0" max="100" step="5" value="${s.pow}" data-i="${i}" data-k="pow"></div>
+</div>`).join('')}
+function fillForm(){['tankL','polyFull','polyPart','price','lead','until'].forEach(k=>$(k).value=S[k]);$('polyCap').value=S.polyCap;renderStoves()}
+function calc(){const day=S.stoves.reduce((a,s)=>a+perH(s)*cl(+s.hrs,0,24),0);const have=(+S.tankL||0)+(+S.polyFull||0)*(+S.polyCap||18)+(+S.polyPart||0);
+ const days=day>0?have/day:Infinity;const t=today();const end=new Date(t);end.setDate(end.getDate()+Math.floor(days));const buy=new Date(end);buy.setDate(buy.getDate()-(+S.lead||0));
+ const u=new Date((S.until||defUntil())+'T00:00:00');const left=Math.max(0,Math.round((u-t)/864e5));const need=Math.max(0,day*left-have);const cans=Math.ceil(need/(+S.polyCap||18)-1e-9);
+ const hoursTank=S.stoves.length&&perH(S.stoves[0])>0?(+S.tankL||0)/S.stoves.reduce((a,s)=>a+perH(s),0):0;
+ return{day,have,days,end,buy,left,need,cans,cost:day*30*(+S.price||0),hoursTank}}
+const md=d=>`${d.getMonth()+1}月${d.getDate()}日`;const wd=d=>'日月火水木金土'[d.getDay()];
+function render(){const r=calc();
+ $('kDays').innerHTML=isFinite(r.days)?`${Math.floor(r.days)}<small>日（${r.have.toFixed(1)} L）</small>`:'—<small>使う量が0です</small>';
+ $('kBuy').innerHTML=isFinite(r.days)?(r.buy<=today()?'今日<small>すぐ</small>':`${md(r.buy)}<small>（${wd(r.buy)}）</small>`):'—';
+ $('kDay').innerHTML=`${r.day.toFixed(2)}<small>L/日</small>`;
+ $('kNeed').innerHTML=r.need>0?`${r.cans}<small>本（${r.need.toFixed(0)} L 不足）</small>`:`0<small>本で足ります</small>`;
+ $('kCost').innerHTML=`${Math.round(r.cost).toLocaleString()}<small>円</small>`;
+ $('nStove').textContent=`使い切りたい日（${md(new Date(S.until+'T00:00:00'))}）まで${r.left}日。全部のストーブを同時につけると、ストーブに入っている${(+S.tankL||0)} Lは約${r.hoursTank.toFixed(1)}時間でなくなります。`;
+ const mx=Math.max(...S.stoves.map(s=>perH(s)*s.hrs),.01);
+ $('bars').innerHTML=S.stoves.map(s=>{const v=perH(s)*cl(+s.hrs,0,24);return `<div class="bar"><span>${esc(s.n)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><b>${v.toFixed(2)} L</b></div>`}).join('');
+ scene(r);save()}
+function can(x,y,fill,cap,col,lbl){const h=150,w=110,lv=cap>0?cl(fill/cap,0,1):0;const id='c'+Math.round(x);
+ return `<g transform="translate(${x},${y})"><ellipse cx="${w/2+8}" cy="${h+6}" rx="${w*.6}" ry="10" fill="rgba(0,0,0,.35)"/>
+ <clipPath id="${id}"><path d="M8 18h${w-16}q8 0 8 8v${h-26}q0 8-8 8H8q-8 0-8-8V26q0-8 8-8z"/></clipPath>
+ <path d="M8 18h${w-16}q8 0 8 8v${h-26}q0 8-8 8H8q-8 0-8-8V26q0-8 8-8z" fill="${col}"/>
+ <g clip-path="url(#${id})"><rect x="0" y="${18+(h-18)*(1-lv)}" width="${w}" height="${h}" fill="rgba(242,211,107,.55)"/><rect x="0" y="${18+(h-18)*(1-lv)}" width="${w}" height="3" fill="#fff6c4"/><rect x="${w-26}" y="18" width="18" height="${h}" fill="rgba(0,0,0,.18)"/><rect x="8" y="18" width="7" height="${h}" fill="rgba(255,255,255,.25)"/>
+ ${[1,2,3].map(k=>`<rect x="0" y="${18+k*(h-18)/4}" width="${w}" height="4" fill="rgba(0,0,0,.12)"/>`).join('')}</g>
+ <rect x="18" y="0" width="34" height="22" rx="6" fill="${col}" stroke="rgba(0,0,0,.25)"/><rect x="${w-40}" y="4" width="26" height="16" rx="5" fill="#f6efe0"/>
+ <path d="M28 8h18" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/>
+ <text x="${w/2}" y="${h+34}" text-anchor="middle" fill="#e9eefb" font-size="14" font-family="Zen Maru Gothic" font-weight="700">${lbl}</text></g>`}
+function scene(r){const cap=+S.polyCap||18;const cans=[];cans.push(can(220,70,+S.polyPart||0,cap,'#2a63c9','使いかけ '+(+S.polyPart||0)+'L'));
+ const nf=Math.min(3,+S.polyFull||0);for(let i=0;i<nf;i++)cans.push(can(350+i*42,70-i*14,cap,cap,'#d8362b',i===nf-1?`満タン ×${S.polyFull}`:''));
+ const lv=cl((+S.tankL||0)/9,0,1);const on=r.day>0;
+ $('scene').innerHTML=`<defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#c9c4b8"/></linearGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,140,60,.55)"/><stop offset="1" stop-color="rgba(255,140,60,0)"/></radialGradient></defs>
+ <rect x="0" y="250" width="560" height="80" fill="#2e3c66"/><rect x="0" y="250" width="560" height="3" fill="#3f4f80"/>
+ ${on?'<ellipse cx="100" cy="200" rx="120" ry="90" fill="url(#gl)"/>':''}
+ <ellipse cx="102" cy="258" rx="90" ry="10" fill="rgba(0,0,0,.35)"/>
+ <rect x="20" y="100" width="165" height="155" rx="14" fill="url(#st)"/><rect x="20" y="100" width="165" height="22" rx="10" fill="#8a8f9c"/>
+ <rect x="36" y="140" width="96" height="70" rx="8" fill="#2a2018"/>${[0,1,2,3,4].map(k=>`<rect x="40" y="${146+k*13}" width="88" height="6" rx="3" fill="${on?'#ff7a2a':'#4a3a30'}" opacity="${on?.6+.08*k:1}"/>`).join('')}
+ <rect x="144" y="140" width="28" height="90" rx="6" fill="#3a3f4a"/><rect x="148" y="${144+82*(1-lv)}" width="20" height="${82*lv}" rx="4" fill="#f2d36b"/>
+ <text x="158" y="246" text-anchor="middle" fill="#3a3f4a" font-size="11" font-family="Zen Maru Gothic" font-weight="700">タンク</text>
+ <circle cx="60" cy="230" r="7" fill="${on?'#3bd16f':'#555'}"/>
+ <text x="102" y="292" text-anchor="middle" fill="#e9eefb" font-size="14" font-family="Zen Maru Gothic" font-weight="700">ストーブ ${(+S.tankL||0)}L</text>
+ ${cans.join('')}`}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined){push();const s=S.stoves[+t.dataset.i];s[t.dataset.k]=t.dataset.k==='n'?t.value:+t.value;if(t.dataset.k==='pow')$('spv'+t.dataset.i).textContent=t.value+'%';render();return}
+ if(['tankL','polyFull','polyPart','price','lead','until','polyCap'].includes(t.id)){push();S[t.id]=t.id==='until'?t.value:+t.value;render()}});
+$('preset').onchange=e=>{const v=e.target.value;if(!v)return;push();const u=S.until;S={...JSON.parse(JSON.stringify(PRE[v])),until:u};fillForm();render();e.target.value=''};
+$('stoves').onclick=e=>{const d=e.target.closest('[data-del]');if(!d)return;push();S.stoves.splice(+d.dataset.del,1);renderStoves();render()};
+$('add').onclick=()=>{push();S.stoves.push({n:'ストーブ'+(S.stoves.length+1),min:.1,max:.3,pow:50,hrs:3});renderStoves();render()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;S=JSON.parse(h);fillForm();render()};
+$('cp').onclick=async()=>{const r=calc();const txt=`灯油の残り：${r.have.toFixed(1)} L（1日 ${r.day.toFixed(2)} L）\nもつ日数：${Math.floor(r.days)}日（${md(r.end)}ごろまで）\n買い足しの目安：${md(r.buy)}\n${md(new Date(S.until+'T00:00:00'))}まで：${r.need>0?r.cans+'本（'+r.need.toFixed(0)+' L）不足':'足ります'}\n1か月の灯油代：約${Math.round(r.cost).toLocaleString()}円`;
+ try{await navigator.clipboard.writeText(txt);$('cp').textContent='コピーしました'}catch(err){$('cp').textContent='コピーできませんでした'}setTimeout(()=>$('cp').textContent='結果をコピー',1800)};
+fillForm();render();
+window.kero={calc,S:()=>S};
+}
+</script>
+
+</body></html>

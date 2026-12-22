@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>砂の振り子</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Kaku+Gothic+Antique:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: overhead camera looking straight down into a sand tray; a slim brass-and-slate instrument rail on the right (bottom sheet on phones). One committed dark studio look. */
+:root{
+ --slate:#15171b; --slate2:#1f2228; --sand:#e6d2ad; --brass:#c59a4e; --brass-hi:#f3d793; --ink:#f1ebdf; --mute:#a59c8c; --line:rgba(241,235,223,.16); --warn:#e5866a;
+ --f-disp:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
+ --f-body:"Zen Kaku Gothic Antique","Hiragino Sans","Noto Sans JP",sans-serif;
+ --f-mono:"JetBrains Mono",ui-monospace,monospace;
+ color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--slate);color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{touch-action:none;cursor:grab}
+#ov.drag{cursor:grabbing}
+.home{position:fixed;z-index:20;top:calc(14px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:10px 16px 10px 12px;border-radius:999px;
+ background:rgba(21,23,27,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(197,154,78,.45);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.home:hover{border-color:var(--brass-hi)}
+.home svg{width:20px;height:20px;color:var(--brass-hi)}
+:focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+.ttl{position:fixed;z-index:5;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.ttl h1{margin:0;font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,3.4vw,40px);letter-spacing:.18em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+.ttl p{margin:4px 0 0;font-size:12.5px;color:var(--mute);letter-spacing:.08em;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.rail{position:fixed;z-index:10;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:290px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;
+ border-radius:20px;background:linear-gradient(170deg,rgba(40,43,50,.86),rgba(21,23,27,.9));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.state{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);letter-spacing:.05em}
+.chip[data-s="run"]{background:rgba(197,154,78,.22);border-color:rgba(243,215,147,.5);color:var(--brass-hi)}
+.chip[data-s="stop"]{color:var(--mute)}
+.chip[data-s="warn"]{background:rgba(229,134,106,.2);border-color:rgba(229,134,106,.5);color:#ffc7b6}
+.msg{font-size:12.5px;line-height:1.65;color:var(--mute);min-height:42px;margin:0}
+.dial{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cell{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.cell span{display:block;font-size:10.5px;color:var(--mute);letter-spacing:.08em}
+.cell b{font-family:var(--f-mono);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}
+.cell small{font-size:11px;color:var(--mute);margin-left:2px}
+.hopper{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.hopper .row{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);letter-spacing:.06em}
+.bar{height:10px;border-radius:5px;background:#0d0e11;margin-top:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.bar i{display:block;height:100%;width:60%;background:repeating-linear-gradient(115deg,#e9d4ab 0 3px,#d8bf92 3px 5px);transition:width .3s}
+.knot label{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.knot b{font-family:var(--f-mono);color:var(--ink);font-weight:500}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:30px;margin:4px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#4a4235,var(--brass))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#4a4235,var(--brass))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c8,var(--brass) 55%,#6e521f);border:1px solid rgba(0,0,0,.5);box-shadow:0 3px 8px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c8,var(--brass) 55%,#6e521f);border:1px solid rgba(0,0,0,.5)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font-family:var(--f-body);font-weight:700;font-size:13.5px;color:var(--ink);min-height:44px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));cursor:pointer;letter-spacing:.04em}
+button:hover{border-color:rgba(243,215,147,.5)}
+button.on{background:linear-gradient(180deg,#e2bd70,#9c7432);color:#1b1307;border-color:rgba(0,0,0,.35)}
+.note{font-size:11px;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:fixed;z-index:6;top:calc(22px + env(safe-area-inset-top,0px));left:50%;transform:translateX(calc(-50% - 150px));font-size:13px;color:var(--ink);opacity:.8;letter-spacing:.06em;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.9);transition:opacity .6s}
+@media (max-width:760px){
+ .rail{top:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-height:44%;padding:12px;gap:10px}
+ .ttl{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
+ .ttl p{display:none}
+ .hint{transform:translateX(-50%);top:calc(120px + env(safe-area-inset-top,0px));font-size:12px}
+ .state{order:0}.btns{order:1}.msg{order:2}.dial{order:3}.knot{order:4}.hopper{order:5}.note{order:6}
+ .hint{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<canvas id="gl"></canvas><canvas id="ov" aria-label="砂の振り子。振り子をドラッグして放すと揺れます"></canvas>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>AIの遊び場へ戻る</a>
+<div class="ttl"><h1>砂の振り子</h1><p>Y字に吊った振り子が、砂にリサージュ図形を描く</p></div>
+<div class="hint" id="hint">真鍮の漏斗をつかんで、引いて放す</div>
+
+<aside class="rail" aria-label="振り子の操作">
+ <div class="state"><span class="chip" id="chip" data-s="run">揺れている</span><span class="chip" id="ratioChip">3 : 2</span></div>
+ <p class="msg" id="msg"></p>
+ <div class="btns">
+  <button id="valve" class="on" aria-pressed="true">砂を落とす</button><button id="push">そっと押す</button>
+  <button id="refill">砂を補充</button><button id="rake">砂をならす</button>
+  <button id="snd" aria-pressed="false">音：オフ</button><button id="stop">振り子を止める</button>
+ </div>
+ <div class="dial">
+  <div class="cell"><span>振れ幅</span><b id="amp">0</b><small>cm</small></div>
+  <div class="cell"><span>周期 左右／前後</span><b id="per">0</b><small>秒</small></div>
+  <div class="cell"><span>砂の流量</span><b id="flow">0</b><small>g/秒</small></div>
+  <div class="cell"><span>描いた線</span><b id="len">0</b><small>m</small></div>
+ </div>
+ <div class="knot"><label for="knot"><span>結び目の高さ（前後の糸の長さ）</span><b id="kv">67%</b></label>
+  <input type="range" id="knot" min="20" max="100" step="1" value="44"></div>
+ <div class="hopper"><div class="row"><span>漏斗の砂</span><span id="sandv">600 g</span></div><div class="bar"><i id="sandbar"></i></div></div>
+ <p class="note">漏斗から落ちる砂の量は、残りの量が多くても少なくてもほぼ同じです（粒体の流出は水と違い、高さにほとんど左右されません）。結び目を上下させると前後方向の振り子だけが短くなり、周期の比で図形が変わります。</p>
+</aside>
+
+<script>
+(()=>{
+/* ================= physical model ================= */
+// tray 0.6 m square, pendulum full length 1.2 m. Y-pendulum: left-right swings on the full length,
+// front-back swings only on the part below the knot.
+const G=9.81,LX=1.2,TRAY=0.6,GN=320; // GN = height grid resolution
+const P={x:0.16,y:0.0,vx:0,vy:0.42,ky:0.44,valve:true,sand:600,flowRate:9,drag:null,rake:-1,traveled:0,lastSandMsg:0};
+window.SAND=P;
+const hgt=new Float32Array(GN*GN);
+function wx(){return Math.sqrt(G/LX);}function wy(){return Math.sqrt(G/(LX*P.ky));}
+function cellOf(x,y){return[(x/TRAY+0.5)*GN,(y/TRAY+0.5)*GN];}
+// base bed: gentle undulation so grooves read as sand
+for(let j=0;j<GN;j++)for(let i=0;i<GN;i++)hgt[j*GN+i]=0.5+0.02*Math.sin(i*0.05)*Math.sin(j*0.043);
+function deposit(x,y,mass){const [cx,cy]=cellOf(x,y);const R=2;const ix=Math.floor(cx),iy=Math.floor(cy);
+ let wsum=0;const ws=[];for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const d2=((ix+dx+0.5-cx)**2+(iy+dy+0.5-cy)**2);const w=Math.exp(-d2/1.3);ws.push(w);wsum+=w;}
+ let k=0;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const w=ws[k++];const xi=ix+dx,yi=iy+dy;if(xi<1||yi<1||xi>=GN-1||yi>=GN-1)continue;hgt[yi*GN+xi]+=mass*w/wsum;}}
+// angle of repose relaxation in a window
+const REPOSE=0.042; // max height step between neighbouring cells (~34° at this scale)
+function relax(cx,cy,R,passes){const x0=Math.max(1,Math.floor(cx-R)),x1=Math.min(GN-2,Math.ceil(cx+R)),y0=Math.max(1,Math.floor(cy-R)),y1=Math.min(GN-2,Math.ceil(cy+R));
+ for(let p=0;p<passes;p++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*GN+x;const h=hgt[i];
+  for(const n of[1,-1,GN,-GN]){const d=h-hgt[i+n];if(d>REPOSE){const m=(d-REPOSE)*0.25;hgt[i]-=m;hgt[i+n]+=m;}}}}
+function stepPhys(dt){if(P.drag)return;const a=wx()**2,b=wy()**2;
+ const v=Math.hypot(P.vx,P.vy);const c=0.012+0.25*v*0.06; // linear + quadratic air drag
+ P.vx+=(-a*P.x-c*P.vx)*dt;P.vy+=(-b*P.y-c*P.vy)*dt;const ox=P.x,oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;
+ const lim=TRAY*0.48;if(Math.abs(P.x)>lim){P.x=Math.sign(P.x)*lim;P.vx*=-0.3;}if(Math.abs(P.y)>lim){P.y=Math.sign(P.y)*lim;P.vy*=-0.3;}
+ if(P.valve&&P.sand>0){const g=P.flowRate*dt;P.sand=Math.max(0,P.sand-g);deposit(P.x,P.y,g*1.5);P.traveled+=Math.hypot(P.x-ox,P.y-oy);}}
+function rakeStep(dt){if(P.rake<0)return;const row=Math.floor(P.rake*GN);for(let r=Math.max(1,row-3);r<Math.min(GN-1,row+3);r++)for(let i=1;i<GN-1;i++){const k=r*GN+i;const target=0.5+0.012*Math.sin(i*0.45+r*0.02);hgt[k]+= (target-hgt[k])*0.5;}
+ P.rake+=dt*0.45;if(P.rake>1){P.rake=-1;P.traveled=0;}}
+/* ================= WebGL sand ================= */
+const glc=document.getElementById('gl');const gl=glc.getContext('webgl',{antialias:false,preserveDrawingBuffer:false});
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;uniform sampler2D H;uniform vec2 R;uniform vec4 tray;uniform float t;
+float h21(vec2 p){p=fract(p*vec2(233.34,851.73));p+=dot(p,p+23.45);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(5.1,1.7);a*=.5;}return s;}
+float hs(vec2 uv){vec4 c=texture2D(H,uv);return (c.r*255.*256.+c.g*255.)/65535.*4.;}
+void main(){vec2 px=gl_FragCoord.xy;px.y=R.y-px.y;vec2 uv=(px-tray.xy)/tray.zw;
+ vec3 col;vec3 L=normalize(vec3(-.75,-.55,.42));
+ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){
+  // walnut frame + slate table
+  vec2 q=(px-tray.xy)/tray.zw;float fw=.075;vec2 dq=max(vec2(0.),max(-q,q-1.));float d=max(dq.x,dq.y);
+  if(d<fw){float along=(dq.x>dq.y)?q.y:q.x;float g=fbm(vec2(along*60.,d*400.))*.6+fbm(vec2(along*6.,d*30.))*.4;vec3 w=mix(vec3(.18,.10,.05),vec3(.42,.25,.12),g);
+   float bev=smoothstep(fw,fw*.75,d)*smoothstep(0.,fw*.2,d);float side=(q.x<0.||q.y<0.)?1.:-.6;w*=.75+.35*bev*side+.2*smoothstep(fw*.3,0.,d);col=w;}
+  else{float n=fbm(px*.004)*.5+fbm(px*.03)*.15;col=vec3(.075,.08,.09)+n*.06;float sh=smoothstep(fw+.06,fw,d)*.6;col*=1.-sh;}
+ }else{
+  float e=1./320.;float h=hs(uv);float hx=hs(uv+vec2(e,0.))-hs(uv-vec2(e,0.));float hy=hs(uv+vec2(0.,e))-hs(uv-vec2(0.,e));
+  vec3 n=normalize(vec3(-hx*9.,-hy*9.,1.));
+  // groove shadow by short ray march toward light
+  float sh=1.;vec2 st=-L.xy*e*1.6;float lh=h;for(int i=1;i<12;i++){float hh=hs(uv+st*float(i));float rise=float(i)*1.6*e*L.z/length(L.xy)*2.6;if(hh>h+rise*.9){sh-= .09;}}
+  sh=clamp(sh,.35,1.);
+  float grain=fbm(px*.9)*.5+fbm(px*.25)*.5;float spark=step(.985,h21(floor(px*.7)))*pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),6.);
+  vec3 alb=mix(vec3(.80,.68,.50),vec3(.93,.84,.68),grain);alb=mix(alb*vec3(.92,.88,.84),alb,smoothstep(.4,.9,h));
+  float dif=max(dot(n,L),0.);col=alb*(.30+.95*dif*sh)+vec3(1.,.95,.85)*spark*1.4;
+  // tray inner edge shadow
+  vec2 ed=min(uv,1.-uv);col*=.65+.35*smoothstep(0.,.05,min(ed.x,ed.y));col*=1.-.25*smoothstep(.03,0.,uv.x)-.25*smoothstep(.03,0.,uv.y);
+  // warm lamp falloff
+  col*=1.05-.35*length(uv-vec2(.35,.3));
+ }
+ float vig=1.-.5*smoothstep(.45,1.3,length((px-R*.5)/max(R.x,R.y)*1.7));col*=vig;
+ gl_FragColor=vec4(pow(col,vec3(.95)),1.);}`;
+function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+const U={H:gl.getUniformLocation(pr,'H'),R:gl.getUniformLocation(pr,'R'),tray:gl.getUniformLocation(pr,'tray'),t:gl.getUniformLocation(pr,'t')};
+const pix=new Uint8Array(GN*GN*4);
+function upload(){for(let i=0;i<GN*GN;i++){const v=Math.max(0,Math.min(65535,Math.round(hgt[i]/4*65535)));pix[i*4]=v>>8;pix[i*4+1]=v&255;pix[i*4+3]=255;}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GN,GN,0,gl.RGBA,gl.UNSIGNED_BYTE,pix);}
+/* ================= layout ================= */
+const ov=document.getElementById('ov'),oc=ov.getContext('2d');let W,Hh,DPR,tx,ty,ts;
+function layout(){DPR=Math.min(devicePixelRatio||1,1.6);W=innerWidth;Hh=innerHeight;for(const c of[glc,ov]){c.width=Math.round(W*DPR);c.height=Math.round(Hh*DPR);}
+ const mobile=W<=760;const aw=mobile?W:W-320,ah=mobile?Hh*0.5:Hh;ts=Math.min(aw,ah)*0.78;tx=(aw-ts)/2;ty=mobile?Math.max(150,(ah-ts)/2+70):(ah-ts)/2;gl.viewport(0,0,glc.width,glc.height);}
+addEventListener('resize',layout);layout();
+const toScreen=(x,y)=>[tx+(x/TRAY+0.5)*ts,ty+(y/TRAY+0.5)*ts];const toWorld=(sx,sy)=>[((sx-tx)/ts-0.5)*TRAY,((sy-ty)/ts-0.5)*TRAY];
+/* ================= audio ================= */
+let AC=null,master,hiss,hissG,creakT=0,soundOn=false;
+function initAudio(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+ const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ hiss=AC.createBufferSource();hiss.buffer=b;hiss.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=5200;f.Q.value=0.7;hissG=AC.createGain();hissG.gain.value=0;hiss.connect(f).connect(hissG).connect(master);hiss.start();
+ const room=AC.createBufferSource();room.buffer=b;room.loop=true;const rf=AC.createBiquadFilter();rf.type='lowpass';rf.frequency.value=220;const rg=AC.createGain();rg.gain.value=0.03;room.connect(rf).connect(rg).connect(master);room.start();}
+function blip(kind){if(!AC||!soundOn)return;const t=AC.currentTime;
+ if(kind==='valve'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(1300,t);o.frequency.exponentialRampToValueAtTime(700,t+0.05);g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);o.connect(g).connect(master);o.start(t);o.stop(t+0.15);}
+ if(kind==='creak'){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(140+Math.random()*40,t);o.frequency.linearRampToValueAtTime(110,t+0.25);f.type='bandpass';f.frequency.value=600;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.025,t+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+0.32);}
+ if(kind==='pour'||kind==='rake'){const n=AC.createBufferSource();n.buffer=hiss.buffer;const f=AC.createBiquadFilter();f.type=kind==='pour'?'bandpass':'lowpass';f.frequency.value=kind==='pour'?2500:1200;const g=AC.createGain();const d=kind==='pour'?1.4:2.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.1);g.gain.linearRampToValueAtTime(0,t+d);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+d);}}
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+function setValve(on){P.valve=on;$('valve').classList.toggle('on',on);$('valve').setAttribute('aria-pressed',on);$('valve').textContent=on?'砂を落とす':'砂を止めている';blip('valve');}
+$('valve').onclick=()=>{initAudio();setValve(!P.valve);};
+$('push').onclick=()=>{initAudio();const a=Math.random()*Math.PI*2;P.vx+=Math.cos(a)*0.12;P.vy+=Math.sin(a)*0.12;};
+$('refill').onclick=()=>{initAudio();P.sand=600;blip('pour');};
+$('rake').onclick=()=>{initAudio();if(P.rake<0){P.rake=0;blip('rake');}};
+$('stop').onclick=()=>{P.vx*=0.1;P.vy*=0.1;P.x*=0.2;P.y*=0.2;};
+$('snd').onclick=()=>{initAudio();soundOn=!soundOn;if(AC.state==='suspended')AC.resume();master.gain.value=soundOn?0.8:0;$('snd').textContent=soundOn?'音：オン':'音：オフ';$('snd').setAttribute('aria-pressed',soundOn);};
+const knot=$('knot');function syncKnot(){P.ky=(+knot.value)/100;$('kv').textContent=knot.value+'%';}knot.addEventListener('input',syncKnot);syncKnot();
+function ratioText(){const r=wy()/wx();const cand=[[1,1],[2,1],[3,2],[4,3],[5,3],[5,4],[3,1],[5,2],[7,4]];let best=null,bd=9;for(const [a,b] of cand){const d=Math.abs(a/b-r);if(d<bd){bd=d;best=[a,b];}}return bd<0.035?`${best[0]} : ${best[1]}`:`${r.toFixed(2)} : 1`;}
+// drag
+let drag=null;const hist=[];
+ov.addEventListener('pointerdown',e=>{initAudio();const [bx,by]=toScreen(P.x,P.y);const d=Math.hypot(e.clientX-bx,e.clientY-by);if(d>Math.max(60,ts*0.08)){/* grab anywhere: move bob toward pointer */}
+ drag=true;P.drag=true;ov.classList.add('drag');ov.setPointerCapture(e.pointerId);$('hint').style.opacity=0;hist.length=0;moveTo(e);});
+function moveTo(e){const [x,y]=toWorld(e.clientX,e.clientY);const lim=TRAY*0.47;const nx=Math.max(-lim,Math.min(lim,x)),ny=Math.max(-lim,Math.min(lim,y));hist.push({x:nx,y:ny,t:performance.now()});if(hist.length>6)hist.shift();P.x=nx;P.y=ny;P.vx=0;P.vy=0;}
+ov.addEventListener('pointermove',e=>{if(drag)moveTo(e);});
+const release=()=>{if(!drag)return;drag=null;P.drag=null;ov.classList.remove('drag');if(hist.length>1){const a=hist[0],b=hist[hist.length-1];const dt=(b.t-a.t)/1000;if(dt>0){P.vx=Math.max(-1.2,Math.min(1.2,(b.x-a.x)/dt));P.vy=Math.max(-1.2,Math.min(1.2,(b.y-a.y)/dt));}}};
+ov.addEventListener('pointerup',release);ov.addEventListener('pointercancel',release);
+/* ================= overlay drawing (bob, strings, shadow, sand stream) ================= */
+const trail=[];
+function drawOverlay(t){oc.setTransform(DPR,0,0,DPR,0,0);oc.clearRect(0,0,W,Hh);
+ const [bx,by]=toScreen(P.x,P.y);const r=ts*0.045;
+ // knot projected position & strings (view from above: strings rise toward the knot over the tray centre)
+ const [kx,ky]=toScreen(P.x*0.25*(1-P.ky),P.y*0);
+ oc.strokeStyle='rgba(236,226,205,.35)';oc.lineWidth=1.4;oc.beginPath();oc.moveTo(bx,by);oc.lineTo(lerp(bx,kx,0.9),lerp(by,ky,0.9));oc.stroke();
+ const [ax1,ay1]=toScreen(-TRAY*0.62,0),[ax2,ay2]=toScreen(TRAY*0.62,0);
+ // shadow on sand (light from upper-left, bob hangs ~6 cm above)
+ oc.save();oc.filter='blur(6px)';oc.fillStyle='rgba(20,12,4,.38)';oc.beginPath();oc.ellipse(bx+r*0.9,by+r*0.7,r*1.05,r*0.95,0,0,7);oc.fill();oc.restore();
+ // falling sand stream sparkle
+ if(P.valve&&P.sand>0&&!P.drag){for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,rr=Math.random()*r*0.25;oc.fillStyle=`rgba(240,222,184,${0.4+Math.random()*0.5})`;oc.fillRect(bx+Math.cos(a)*rr,by+Math.sin(a)*rr,1.6,1.6);}}
+ // afterimages (motion trail)
+ trail.push([bx,by]);if(trail.length>7)trail.shift();
+ trail.forEach(([x,y],i)=>{if(i===trail.length-1)return;oc.globalAlpha=0.03*(i+1);brass(x,y,r,t);});oc.globalAlpha=1;
+ brass(bx,by,r,t);
+ // rake
+ if(P.rake>=0){const yy=ty+P.rake*ts;oc.save();oc.fillStyle='rgba(0,0,0,.35)';oc.filter='blur(5px)';oc.fillRect(tx+10,yy+8,ts-4,16);oc.restore();
+  const g=oc.createLinearGradient(0,yy-10,0,yy+10);g.addColorStop(0,'#8a5a2c');g.addColorStop(0.5,'#c88d50');g.addColorStop(1,'#4d2f14');oc.fillStyle=g;oc.beginPath();oc.roundRect(tx-6,yy-9,ts+12,18,6);oc.fill();
+  oc.fillStyle='#5a3818';for(let x=tx+8;x<tx+ts;x+=ts/24){oc.fillRect(x,yy+6,4,10);}oc.strokeStyle='rgba(255,230,190,.35)';oc.lineWidth=1.5;oc.beginPath();oc.moveTo(tx,yy-6);oc.lineTo(tx+ts,yy-6);oc.stroke();}
+}
+function lerp(a,b,p){return a+(b-a)*p;}
+function brass(x,y,r,t){// top view of a brass funnel: outer rim, inner cone with sand, hole
+ const g=oc.createRadialGradient(x-r*0.4,y-r*0.45,r*0.1,x,y,r*1.05);g.addColorStop(0,'#fff0c2');g.addColorStop(0.35,'#d7a955');g.addColorStop(0.75,'#8a6224');g.addColorStop(1,'#3d2a0c');oc.fillStyle=g;oc.beginPath();oc.arc(x,y,r,0,7);oc.fill();
+ const cone=oc.createRadialGradient(x+r*0.15,y+r*0.15,r*0.05,x,y,r*0.78);cone.addColorStop(0,'#2a1d0a');cone.addColorStop(0.5,'#7d5a22');cone.addColorStop(1,'#c99a48');oc.fillStyle=cone;oc.beginPath();oc.arc(x,y,r*0.78,0,7);oc.fill();
+ if(P.sand>0){const fr=Math.min(1,P.sand/600);const sg=oc.createRadialGradient(x-r*0.2,y-r*0.2,1,x,y,r*0.7*Math.sqrt(fr)+1);sg.addColorStop(0,'#f3e3c2');sg.addColorStop(1,'#b89a6c');oc.fillStyle=sg;oc.beginPath();oc.arc(x,y,r*0.7*Math.sqrt(fr)+1,0,7);oc.fill();
+  oc.fillStyle='rgba(90,70,40,.5)';for(let i=0;i<20;i++){const a=i*2.4,rr=Math.sqrt(i/20)*r*0.6*Math.sqrt(fr);oc.fillRect(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.2,1.2);}}
+ oc.fillStyle='#120c04';oc.beginPath();oc.arc(x,y,r*0.09,0,7);oc.fill();
+ oc.strokeStyle='rgba(255,240,200,.75)';oc.lineWidth=1.6;oc.beginPath();oc.arc(x,y,r*0.95,Math.PI*1.05,Math.PI*1.6);oc.stroke();
+ // three hanging rings
+ for(let k=0;k<3;k++){const a=k*2.094+0.3;oc.fillStyle='#e3c27a';oc.beginPath();oc.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,r*0.1,0,7);oc.fill();}}
+/* ================= status ================= */
+function status(){const amp=Math.hypot(P.x,P.y)+Math.hypot(P.vx/wx(),P.vy/wy())*0.5;const ampcm=Math.round(Math.max(Math.abs(P.x)+Math.abs(P.vx)/wx(),Math.abs(P.y)+Math.abs(P.vy)/wy())*100);
+ $('amp').textContent=Math.min(30,ampcm);$('per').textContent=`${(2*Math.PI/wx()).toFixed(1)}／${(2*Math.PI/wy()).toFixed(1)}`;$('flow').textContent=(P.valve&&P.sand>0&&!P.drag)?P.flowRate.toFixed(0):'0';$('len').textContent=P.traveled.toFixed(1);
+ $('sandv').textContent=Math.round(P.sand)+' g';$('sandbar').style.width=(P.sand/600*100)+'%';$('ratioChip').textContent='周期比 '+ratioText();
+ let s,txt,msg;const moving=ampcm>=1;
+ if(P.drag){s='run';txt='手で持っている';msg='放した瞬間の手の速さが、そのまま振り子の勢いになります。まっすぐ引いて静かに放すと直線、少しひねると楕円から始まります。';}
+ else if(P.rake>=0){s='run';txt='ならし中';msg='木のレーキで砂を平らにしています。';}
+ else if(P.sand<=0){s='warn';txt='砂切れ';msg='漏斗が空になりました。「砂を補充」で600 g入れ直せます。';}
+ else if(!moving){s='stop';txt='静止';msg='空気の抵抗で揺れが収まりました。漏斗を引いて放すか「そっと押す」で再開。止まった場所に砂が山になっていきます。';}
+ else if(!P.valve){s='stop';txt='砂を止めている';msg='振り子は揺れていますが、砂は落ちていません。線を残したい所でバルブを開けてください。';}
+ else{s='run';txt='揺れている';msg=`左右と前後の周期の比が ${ratioText()} なので、その比のリサージュ図形を描きます。揺れが少しずつ小さくなるので、線は内側へ渦を巻いていきます。`;}
+ const c=$('chip');c.dataset.s=s;c.textContent=txt;$('msg').textContent=msg;
+ // creak at turnaround
+ if(moving&&Math.abs(P.vx)<0.02&&performance.now()-creakT>900){creakT=performance.now();blip('creak');}}
+/* ================= loop ================= */
+let last=performance.now(),acc=0;
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const t=now/1000;
+ const sub=8;for(let k=0;k<sub;k++)stepPhys(dt/sub);
+ const [cx,cy]=cellOf(P.x,P.y);relax(cx,cy,8,2);rakeStep(dt);
+ if(hissG&&AC)hissG.gain.setTargetAtTime((P.valve&&P.sand>0&&!P.drag)?0.05+Math.min(0.08,Math.hypot(P.vx,P.vy)*0.12):0,AC.currentTime,0.05);
+ upload();gl.uniform1i(U.H,0);gl.uniform2f(U.R,glc.width,glc.height);gl.uniform4f(U.tray,tx*DPR,ty*DPR,ts*DPR,ts*DPR);gl.uniform1f(U.t,t);gl.drawArrays(gl.TRIANGLES,0,3);
+ drawOverlay(t);acc+=dt;if(acc>0.2){status();acc=0;}requestAnimationFrame(frame);}
+// warm start: let it draw for a while so the first view already shows a figure
+for(let i=0;i<60*28;i++){for(let k=0;k<8;k++)stepPhys(1/60/8);const [cx,cy]=cellOf(P.x,P.y);relax(cx,cy,6,1);}
+P.sand=Math.max(P.sand,380);status();requestAnimationFrame(frame);
+window.SANDAPI={sim:(sec)=>{for(let i=0;i<Math.round(sec*60);i++){for(let k=0;k<8;k++)stepPhys(1/60/8);const [cx,cy]=cellOf(P.x,P.y);relax(cx,cy,6,1);rakeStep(1/60);}status();return{x:P.x,y:P.y,amp:$('amp').textContent,sand:P.sand,status:$('chip').textContent,ratio:ratioText(),maxH:Math.max(...hgt.subarray(0,GN*GN))};},
+ click:id=>$(id).click(),knot:v=>{knot.value=v;syncKnot();},pull:(x,y)=>{P.x=x;P.y=y;P.vx=0;P.vy=0;},kick:(vx,vy)=>{P.vx=vx;P.vy=vy;},flatten:()=>{for(let i=0;i<GN*GN;i++)hgt[i]=0.5;P.traveled=0;}};
+})();
+</script>
+
+</body></html>

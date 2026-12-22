@@ -1,0 +1,283 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>春霜の果樹園</title>
+<meta name="claude:search" content="夜明けまでりんごの花を霜から守る果樹園シミュレーション。防霜ファンで上空の暖かい空気を下ろし、燃焼資材に火をつけ、散水で花を氷で包んで温度を保つ。放射冷却や逆転層、氷の重みで枝が折れる様子まで再現した、星空の果樹園を描いた遊べるページ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed night craft
+   IDEA a spring night of frost watch in an apple orchard, with the grower's thermometers and switches
+   PICTURE the moonlit orchard in bloom: fans, smudge pots, sprinklers, frost on grass, live
+   COLOUR deep indigo night, frost white, blossom pink, flame amber
+   TYPE Shippori Mincho B1 + Zen Kaku Gothic New
+   LAYOUT scene fills the screen, readings card top-right, controls bar along the bottom; phone: scene, then readings, then controls */
+:root{color-scheme:dark;--bg:#0b1024;--ink:#eef1fb;--dim:#a9b2d6;--pink:#f4b9cc;--amber:#ffb057;--ice:#a9dcff;--bad:#ff7a6b;--line:rgba(200,210,255,.18);--glass:rgba(12,18,44,.72)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
+.stage{position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.home{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;backdrop-filter:blur(6px);z-index:3}
+.home:hover{border-color:var(--pink)}
+.home svg{width:18px;height:18px}
+.ttl{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));font:800 clamp(26px,3.4vw,42px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.6);pointer-events:none}
+.ttl small{display:block;font:500 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--dim);margin-top:8px;letter-spacing:0}
+.hud{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:min(330px,44vw);background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+.clock{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.clock b{font:800 34px/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+.clock span{color:var(--dim);font-size:13px}
+.rows{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px;font-size:14px}
+.rows i{font-style:normal;color:var(--dim)}
+.rows b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar>div{height:100%;border-radius:4px;transition:width .3s}
+.msg{margin-top:10px;font-size:14px;line-height:1.5;min-height:3em;color:#dfe4ff}
+.msg.warn{color:#ffd0c8}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#0e1430,#090d20);border-top:1px solid var(--line)}
+.ctrl button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#141c42;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctrl button:hover{border-color:#8f9cdb}
+.ctrl button:active{transform:translateY(1px)}
+.ctrl button.on{background:#2a3a86;border-color:#9fb2ff;box-shadow:inset 0 0 0 1px #9fb2ff}
+.ctrl button.fire.on{background:#5a3112;border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.ctrl button.water.on{background:#123a5a;border-color:var(--ice);box-shadow:inset 0 0 0 1px var(--ice)}
+.dot{width:9px;height:9px;border-radius:50%;background:#4a527a}
+.on .dot{background:#9fffb0;box-shadow:0 0 8px #9fffb0}
+.result{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,20,.55);z-index:4}
+.card{width:min(420px,88vw);background:#10173a;border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{margin:0 0 6px;font:800 30px/1.1 "Shippori Mincho B1",serif}
+.card p{margin:8px 0;color:#d7dcf6}
+.card .big{font:800 56px/1 "Shippori Mincho B1",serif;color:var(--pink)}
+.card button{margin-top:12px;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #9fb2ff;background:#2a3a86;color:#fff;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none}
+@media(max-width:700px){
+ .app{grid-template-rows:minmax(0,1fr) auto auto}
+ .hud{position:static;width:auto;border-radius:0;border-width:1px 0 0;padding:10px 16px;backdrop-filter:none;background:#0d1332}
+ .hud .rows{grid-template-columns:auto 1fr auto auto 1fr auto}
+ .ttl{top:calc(62px + env(safe-area-inset-top,0px))}
+ .ttl small{display:none}
+ .tip{display:none}
+ .ctrl button{padding:8px 10px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.bar>div{transition:none}}
+</style>
+<div class="app">
+ <div class="stage" id="stage">
+  <canvas id="cv" aria-label="夜の果樹園。タップで燃焼資材に火をつけ、木を選んで花の温度を見られます"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <div class="ttl">春霜の果樹園<small>夜明けまで、りんごの花を霜から守る</small></div>
+  <div class="tip" id="tip">燃焼資材をタップで点火・木をタップで花の温度</div>
+  <div class="result" id="result" hidden><div class="card"><h2 id="rh">夜が明けました</h2><div class="big" id="rbig">--%</div><p id="rp"></p><button id="again">もう一晩やってみる</button></div></div>
+ </div>
+ <div class="hud" id="hud">
+  <div class="clock"><b id="clk">22:00</b><span id="sky">快晴・無風</span></div>
+  <div class="rows">
+   <i>上空12m</i><div class="bar"><div id="bH" style="background:#ffb057"></div></div><b id="tH">5.0℃</b>
+   <i>花の高さ</i><div class="bar"><div id="bL" style="background:#a9dcff"></div></div><b id="tL">3.5℃</b>
+   <i id="selName">選んだ木</i><div class="bar"><div id="bB" style="background:#f4b9cc"></div></div><b id="tB">--</b>
+   <i>花の被害</i><div class="bar"><div id="bD" style="background:#ff7a6b"></div></div><b id="tD">0%</b>
+   <i>着氷</i><div class="bar"><div id="bI" style="background:#d8f0ff"></div></div><b id="tI">0mm</b>
+   <i>ため池</i><div class="bar"><div id="bW" style="background:#6fb6ff"></div></div><b id="tW">100%</b>
+   <i>燃料</i><div class="bar"><div id="bF" style="background:#ffcf8a"></div></div><b id="tF">缶×4</b>
+  </div>
+  <div class="msg" id="msg">晴れて風のない夜です。放射冷却で地面近くから冷えていきます。</div>
+ </div>
+ <div class="ctrl">
+  <button id="bFan"><span class="dot"></span>防霜ファン</button>
+  <button id="bFire" class="fire"><span class="dot"></span>燃焼資材をすべて点火</button>
+  <button id="bFuel">給油</button>
+  <button id="bWater" class="water"><span class="dot"></span>散水氷結</button>
+  <button id="bFast">早送り ×1</button>
+  <button id="bSnd">音 オフ</button>
+  <button id="bReset">最初から</button>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,DPR=1;
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// ---------- textures (tileable value noise)
+function noise(size,oct,seed,fn){const r=rnd(seed),c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),im=x.createImageData(size,size),L=[];
+ for(let o=0;o<oct;o++){const n=4<<o,a=[];for(let i=0;i<n*n;i++)a.push(r());L.push([n,a])}
+ for(let y=0;y<size;y++)for(let X=0;X<size;X++){let v=0,am=1,t=0;for(const[n,a]of L){const fx=X/size*n,fy=y/size*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),q=(i,j)=>a[((y0+j)%n)*n+((x0+i)%n)];
+  v+=am*((q(0,0)*(1-sx)+q(1,0)*sx)*(1-sy)+(q(0,1)*(1-sx)+q(1,1)*sx)*sy);t+=am;am*=.5}
+  const k=(y*size+X)*4,c4=fn(v/t,X,y);im.data[k]=c4[0];im.data[k+1]=c4[1];im.data[k+2]=c4[2];im.data[k+3]=c4[3]}
+ x.putImageData(im,0,0);return c}
+const TX={};
+TX.bark=noise(128,5,7,(v,x)=>{const s=Math.sin(x/128*Math.PI*2*10+v*8)*.5+.5,k=v*.6+s*.4;return[58+k*50,40+k*36,32+k*26,255]});
+TX.grass=noise(256,6,11,v=>{const k=Math.pow(v,1.3);return[18+k*30,34+k*46,40+k*44,255]});
+TX.frost=noise(256,6,13,v=>{const a=Math.max(0,(v-.45)*3);return[235,245,255,Math.min(255,a*255)]});
+TX.hill=noise(256,5,17,v=>[20+v*24,28+v*30,58+v*40,255]);
+TX.metal=noise(64,4,19,v=>[120+v*80,124+v*80,130+v*80,255]);
+function sprite(r,f){const c=document.createElement('canvas');c.width=c.height=r*2;f(c.getContext('2d'),r);return c}
+const soft=sprite(64,(x,r)=>{const gr=x.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,2*r,2*r)});
+function flower(col,cen){return sprite(16,(x,r)=>{x.translate(r,r);for(let i=0;i<5;i++){x.save();x.rotate(i*Math.PI*2/5);const gr=x.createRadialGradient(0,-7,1,0,-7,8);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);x.fillStyle=gr;x.beginPath();x.ellipse(0,-7,5,7.5,0,0,7);x.fill();x.restore()}x.fillStyle=cen;x.beginPath();x.arc(0,0,2.6,0,7);x.fill()})}
+const FL={ok:flower(['#fff8fb','#f2a9c0'],'#f1d36a'),bad:flower(['#a98a6a','#5e4330'],'#3a2a1a'),ice:flower(['#f4fbff','#b9dcf2'],'#e6eecc')};
+// ---------- world layout (unit coords: x 0..1, y ground baseline)
+const TREES=[{x:.16,row:0},{x:.42,row:0},{x:.70,row:0},{x:.28,row:1},{x:.56,row:1},{x:.86,row:1}];
+const POTS=[{x:.08,row:1},{x:.30,row:0},{x:.43,row:1},{x:.57,row:0},{x:.71,row:1},{x:.93,row:0}];
+const FAN={x:.50};
+TREES.forEach((t,i)=>{t.seed=31+i*17;t.low=t.x>.62?-.9:t.x<.2?-.2:0});// hollow on the right pools cold air
+function buildTree(t){const r=rnd(t.seed),br=[],bl=[];
+ function grow(x,y,a,len,w,d){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;br.push({x,y,x2,y2,w,d});
+  if(d>=5||len<10){for(let i=0;i<7;i++)bl.push({x:x2+(r()-.5)*22,y:y2+(r()-.5)*18,s:.7+r()*.6,rot:r()*6});return}
+  const n=d<1?3:2;for(let i=0;i<n;i++)grow(x2,y2,a+(r()-.5)*1.1+(i-(n-1)/2)*.5,len*(.68+r()*.16),w*.66,d+1);
+  if(d>=3)for(let i=0;i<4;i++){const k=r();bl.push({x:x+(x2-x)*k+(r()-.5)*16,y:y+(y2-y)*k+(r()-.5)*14,s:.6+r()*.5,rot:r()*6})}}
+ grow(0,0,-Math.PI/2+(r()-.5)*.15,62,16,0);t.br=br;t.bl=bl;t.broken=0;t.d=0}
+TREES.forEach(buildTree);
+// ---------- simulation
+let S;
+function reset(){S={min:0,Th:5.0,Tl:3.5,wind:.08,cloud:0,cloudT:0,fan:false,water:false,ice:0,cans:4,tank:1,fuel:POTS.map(()=>.55),lit:POTS.map(()=>false),speed:1,sel:4,over:false,log:[],snapped:0,msgT:0,lastMsg:''};
+ TREES.forEach(t=>{t.d=0;t.broken=0});$('result').hidden=true;syncButtons()}
+const crit=Tb=>Tb>=-2.2?0:Tb<=-3.9?.9+Math.min(.1,(-3.9-Tb)*.1):.1+(-2.2-Tb)/1.7*.8;// full bloom apple, 10% kill -2.2, 90% kill -3.9 (approx.)
+function potHeat(x,row){let h=0;POTS.forEach((p,i)=>{if(!S.lit[i])return;const dx=(p.x-x)*(1+.3*Math.abs(p.row-row));h+=1.25*Math.exp(-dx*dx/.012)});return h}
+function budTemp(t){const fanMix=S.fan?Math.max(0,S.Th-S.Tl)*.3*Math.exp(-((t.x-FAN.x)**2)/.05):0;
+ let Tb=S.Tl+t.low+potHeat(t.x,t.row)*(S.fan?1.25:1)+fanMix-.35*(1-S.cloud);// leaves & petals radiate below air
+ if(S.ice>0.01||S.water){const wet=S.water?1:Math.min(1,S.ice*3);
+  if(S.water&&Tb<0.4)Tb=Math.max(Tb,-.4-S.wind*1.2);// latent heat of freezing keeps the blossom near 0℃
+  else if(!S.water&&S.ice>0.01&&S.Tl<1)Tb-=1.6*wet*(.6+S.wind);}// evaporative cooling of the wet ice
+ return Tb}
+function step(dm){if(S.over)return;S.min+=dm;const hr=S.min/60;
+ // weather random walk
+ const r=Math.random;S.wind=clamp(S.wind+(.08-S.wind)*.02*dm+(r()-.5)*.03*dm,0,.6);if(r()<.0007*dm&&S.cloudT<=0)S.cloudT=30+r()*50;
+ S.cloudT-=dm;S.cloud=clamp(S.cloud+(S.cloudT>0?.02:-.015)*dm,0,1);
+ const sun=hr>7.5?(hr-7.5)*2:0;// sunrise ~5:30
+ const rad=(.0178+.0075*(1-S.wind*2))*(1-.8*S.cloud)*(S.Tl>-7?1:.2);
+ S.Tl+=(-rad+sun*.06)*dm;S.Th+=(-rad*.5+sun*.05)*dm;
+ const mix=(S.wind*.06+(S.fan?.018:0))*dm;S.Tl+=mix*(S.Th-S.Tl);S.Th-=mix*(S.Th-S.Tl)*.15;
+ let heat=0;POTS.forEach((p,i)=>{if(S.lit[i]){S.fuel[i]-=dm/170;if(S.fuel[i]<=0){S.fuel[i]=0;S.lit[i]=false;say('燃料が切れて火が消えました。給油して点け直しましょう。',1)}heat+=1}});
+ S.Tl+=heat*.0016*dm;S.Th+=heat*.0011*dm;
+ if(S.water){S.tank-=dm/330;if(S.tank<=0){S.tank=0;S.water=false;syncButtons();say('ため池の水が尽きて散水が止まりました！ 氷が蒸発して花が冷えます。',1)}}
+ if(S.water){if(S.Tl<.6)S.ice+=.0021*dm*(1+S.wind)}else if(S.Tl>0.5||sun>0)S.ice=Math.max(0,S.ice-.006*dm*(1+sun));else S.ice=Math.max(0,S.ice-.0006*dm);
+ if(S.ice>1.15&&r()<.02*dm){const live=TREES.filter(t=>t.broken<3);if(live.length){const t=live[(r()*live.length)|0];t.broken++;S.snapped++;sfx('snap');say('氷の重みで枝が折れました！ 着氷が厚くなりすぎています。',1)}}
+ TREES.forEach(t=>{const tb=budTemp(t),k=crit(tb);if(k>t.d)t.d+=(k-t.d)*Math.min(1,dm/18)});
+ if(S.min%10<dm)S.log.push([S.min,S.Th,S.Tl]);
+ narrate();if(S.min>=480)finish()}
+function say(s,w){if(s===S.lastMsg)return;S.lastMsg=s;const m=$('msg');m.textContent=s;m.className='msg'+(w?' warn':'');S.msgT=performance.now()}
+function narrate(){if(performance.now()-S.msgT<5000)return;const inv=S.Th-S.Tl,t=TREES[S.sel],tb=budTemp(t);
+ if(!S.water&&S.ice>.05&&S.Tl<0.5)return say('散水を止めると、ぬれた氷が蒸発して花を冷やします。日が昇って氷がとけるまで続けましょう。',1);
+ if(tb<-2.2)return say(`花の温度が${tb.toFixed(1)}℃。満開の花は−2.2℃あたりから傷みはじめます。`,1);
+ if(S.cloud>.4)return say('雲が出てきました。雲が毛布になり、冷え込みがゆるみます。');
+ if(S.fan&&inv<.8)return say('上空との温度差が小さく、ファンで混ぜても暖かい空気があまりありません。');
+ if(inv>1.5&&!S.fan)return say(`上空のほうが${inv.toFixed(1)}℃暖かい「逆転層」です。防霜ファンで下ろせます。`);
+ if(S.Tl<0)return say('地面に霜が降りはじめました。くぼ地の右側がいちばん冷えます。');
+ say('晴れて風のない夜です。放射冷却で地面近くから冷えていきます。')}
+function finish(){S.over=true;const avg=TREES.reduce((a,t)=>a+(1-t.d)*(1-t.broken*.12),0)/TREES.length;const p=Math.round(avg*100);
+ $('rbig').textContent=p+'%';$('rh').textContent=p>=85?'花を守りきりました':p>=55?'夜明けです。半分ほど無事でした':'霜に負けました';
+ const used=4-S.cans;$('rp').textContent=`結実が見込める花の割合です。いちばん冷えた花：${Math.min(...TREES.map(budTemp)).toFixed(1)}℃。給油${used}回、折れた枝${S.snapped}本。`;$('result').hidden=false;sfx('bell')}
+// ---------- sound (Web Audio)
+let AC=null,snd=false,N={};
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;N.buf=b;
+ const loop=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=AC.createGain();gn.gain.value=0;s.connect(fl).connect(gn).connect(AC.destination);s.start();return gn};
+ N.wind=loop('bandpass',400,.6);N.fire=loop('lowpass',380,.7);N.water=loop('highpass',2600,.5);N.fan=loop('lowpass',160,1.2);
+ const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=48;const of=AC.createBiquadFilter();of.type='lowpass';of.frequency.value=200;N.hum=AC.createGain();N.hum.gain.value=0;o.connect(of).connect(N.hum).connect(AC.destination);o.start()}catch(e){AC=null}}
+function sfx(k){if(!AC||!snd)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=N.buf;const f=AC.createBiquadFilter(),gn=AC.createGain();s.connect(f).connect(gn).connect(AC.destination);
+ if(k==='ignite'){f.type='bandpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(2400,t+.3);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.5,t+.05);gn.gain.exponentialRampToValueAtTime(.001,t+.6)}
+ else if(k==='snap'){f.type='highpass';f.frequency.value=1500;gn.gain.setValueAtTime(.9,t);gn.gain.exponentialRampToValueAtTime(.001,t+.25)}
+ else if(k==='tick'){f.type='bandpass';f.frequency.value=3200;f.Q.value=4;gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.001,t+.05)}
+ else if(k==='bell'){const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=880;o.connect(og).connect(AC.destination);og.gain.setValueAtTime(.25,t);og.gain.exponentialRampToValueAtTime(.001,t+2.5);o.start(t);o.stop(t+2.6);gn.gain.value=0}
+ else{f.type='lowpass';f.frequency.value=900;gn.gain.setValueAtTime(.2,t);gn.gain.exponentialRampToValueAtTime(.001,t+.2)}
+ s.start(t);s.stop(t+.7)}
+function soundLevels(){if(!AC)return;const t=AC.currentTime,set=(n,v)=>n.gain.setTargetAtTime(snd?v:0,t,.2);const lit=S.lit.filter(Boolean).length;
+ set(N.wind,.03+S.wind*.25);set(N.fire,lit*.05);set(N.water,S.water?.06:0);set(N.fan,S.fan?.35:0);set(N.hum,S.fan?.05:0)}
+// ---------- render
+let parts=[],T0=performance.now(),last=T0,stars=[];
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;const rr=rnd(5);stars=[];for(let i=0;i<220;i++)stars.push([rr()*W,rr()*H*.6,rr()*1.4+.3,rr()*6])}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+function groundY(x){return H*.80-Math.sin(x/W*Math.PI)*H*.02+(x/W>.62?Math.sin((x/W-.62)/.38*Math.PI)*H*.035:0)}
+function layout(o){const sc=Math.min(W/1100,H/700)*(o.row?1.15:.82);const x=o.x*W,y=groundY(x)+(o.row?H*.06:-H*.015);return{x,y,sc}}
+function drawSky(t){const hr=S.min/60,dawn=clamp((hr-6.6)/1.4,0,1);const gr=g.createLinearGradient(0,0,0,H*.8);
+ gr.addColorStop(0,mixc('#060a1e','#3a4f8a',dawn));gr.addColorStop(.7,mixc('#151d46','#d79a8a',dawn));gr.addColorStop(1,mixc('#26305c','#f6c48f',dawn));g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='#fff';for(const s of stars){const a=(1-dawn)*(1-S.cloud*.8)*(.5+.5*Math.sin(t*1.7+s[3]));g.globalAlpha=a;g.beginPath();g.arc(s[0],s[1],s[2],0,7);g.fill()}g.globalAlpha=1;
+ const mx=W*.78,my=H*.17;g.globalCompositeOperation='screen';g.globalAlpha=.5*(1-dawn);g.drawImage(soft,mx-110,my-110,220,220);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ g.fillStyle=mixc('#f3f1e4','#f7efe0',dawn);g.beginPath();g.arc(mx,my,22,0,7);g.fill();g.fillStyle='rgba(150,150,170,.25)';g.beginPath();g.arc(mx-6,my-4,5,0,7);g.arc(mx+7,my+6,4,0,7);g.fill();
+ if(S.cloud>0.02){for(let i=0;i<10;i++){const x=((i*W*.17+t*12)%(W*1.4))-W*.2,y=H*(.08+(i%4)*.06);g.globalAlpha=S.cloud*.55;g.drawImage(soft,x,y,W*.5,H*.12)}g.globalAlpha=1;g.fillStyle=`rgba(40,48,80,${S.cloud*.35})`;g.fillRect(0,0,W,H*.6)}}
+function mixc(a,b,k){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`}
+function hills(){for(let l=0;l<2;l++){g.save();g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,H*(.52+l*.08)-Math.sin(x*.004+l*2)*H*.05-Math.sin(x*.013+l)*H*.015);g.lineTo(W,H);g.closePath();g.clip();
+ g.fillStyle=l?'#17204a':'#1f2a5a';g.fillRect(0,0,W,H);g.globalAlpha=.5;g.fillStyle=g.createPattern(TX.hill,'repeat');g.fillRect(0,0,W,H);g.globalAlpha=1;g.fillStyle=`rgba(120,140,200,${l?.05:.12})`;g.fillRect(0,0,W,H);g.restore()}}
+function ground(){g.save();g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=6)g.lineTo(x,groundY(x));g.lineTo(W,H);g.closePath();g.clip();
+ g.fillStyle='#14232a';g.fillRect(0,0,W,H);const p=g.createPattern(TX.grass,'repeat');g.fillStyle=p;g.fillRect(0,0,W,H);
+ const fr=clamp(-S.Tl/2.5,0,1);if(fr>0){g.globalAlpha=fr*.85;g.fillStyle=g.createPattern(TX.frost,'repeat');g.fillRect(0,0,W,H);g.globalAlpha=1}
+ const gr=g.createLinearGradient(0,H*.75,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,8,.55)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ // glow of lit pots on the grass
+ g.globalCompositeOperation='lighter';POTS.forEach((pt,i)=>{if(!S.lit[i])return;const L=layout(pt),f=.8+.2*Math.sin(performance.now()/90+i);const rg=g.createRadialGradient(L.x,L.y,0,L.x,L.y,170*L.sc);rg.addColorStop(0,`rgba(255,140,50,${.35*f})`);rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(L.x-200,L.y-200,400,400)});
+ g.globalCompositeOperation='source-over';g.restore();
+ // frost sparkles
+ if(fr>0){const r=rnd(9);for(let i=0;i<140;i++){const x=r()*W,y=groundY(x)+r()*(H-groundY(x));const tw=Math.sin(performance.now()/300+i*3);if(tw>.6){g.fillStyle=`rgba(230,245,255,${fr*(tw-.6)*2})`;g.fillRect(x,y,2,2)}}}}
+function tree(t,time){const L=layout(t);g.save();g.translate(L.x,L.y);g.scale(L.sc,L.sc);const sway=Math.sin(time*.8+t.seed)*S.wind*.04;
+ g.fillStyle='rgba(0,0,10,.45)';g.beginPath();g.ellipse(10,4,95,14,0,0,7);g.fill();
+ const bp=g.createPattern(TX.bark,'repeat');const ice=Math.min(1,S.ice);
+ t.br.forEach((b,i)=>{if(t.broken&&b.d===2&&i%7<t.broken)return;const s=b.d*sway;g.strokeStyle=bp;g.lineWidth=b.w;g.lineCap='round';g.beginPath();g.moveTo(b.x+s*b.y*0,b.y);g.lineTo(b.x2-s*b.y2,b.y2);g.stroke();
+  g.strokeStyle='rgba(255,220,190,.12)';g.lineWidth=b.w*.3;g.beginPath();g.moveTo(b.x-b.w*.2,b.y);g.lineTo(b.x2-s*b.y2-b.w*.2,b.y2);g.stroke();
+  if(ice>.05){g.strokeStyle=`rgba(200,235,255,${ice*.55})`;g.lineWidth=b.w*.5+ice*3;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x2-s*b.y2,b.y2);g.stroke()}});
+ const nbad=t.d;t.bl.forEach((f,i)=>{const bad=((i*37)%100)/100<nbad;const sp=bad?FL.bad:ice>.15?FL.ice:FL.ok;const s=f.s*16;g.save();g.translate(f.x-sway*f.y,f.y);g.rotate(f.rot);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()});
+ if(ice>.3){g.fillStyle=`rgba(220,245,255,${ice*.7})`;t.bl.forEach((f,i)=>{if(i%9)return;g.beginPath();g.moveTo(f.x-2,f.y+4);g.lineTo(f.x+2,f.y+4);g.lineTo(f.x,f.y+4+ice*14);g.fill()})}
+ if(S.sel===TREES.indexOf(t)){g.strokeStyle='rgba(244,185,204,.8)';g.setLineDash([6,6]);g.lineWidth=2/L.sc*1.5;g.beginPath();g.ellipse(0,4,100,18,0,0,7);g.stroke();g.setLineDash([])}
+ g.restore();t.hit={x:L.x,y:L.y-120*L.sc,r:110*L.sc}}
+function pot(p,i,time){const L=layout(p);g.save();g.translate(L.x,L.y);g.scale(L.sc,L.sc);
+ g.fillStyle='rgba(0,0,10,.5)';g.beginPath();g.ellipse(4,2,26,6,0,0,7);g.fill();
+ const mg=g.createLinearGradient(-20,0,20,0);mg.addColorStop(0,'#2b2d33');mg.addColorStop(.35,'#7b7f88');mg.addColorStop(1,'#1d1f24');g.fillStyle=mg;
+ g.beginPath();g.moveTo(-20,0);g.lineTo(-16,-24);g.lineTo(16,-24);g.lineTo(20,0);g.fill();g.fillRect(-5,-70,10,48);g.fillRect(-8,-72,16,5);
+ g.globalAlpha=.35;g.fillStyle=g.createPattern(TX.metal,'repeat');g.fillRect(-20,-72,40,72);g.globalAlpha=1;
+ g.fillStyle='#ffcf8a';g.fillRect(-14,-6,28*S.fuel[i],3);
+ if(S.lit[i]){const f=time*9+i*5;g.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const h=22+Math.sin(f+k*1.7)*6-k*4;g.globalAlpha=.55-k*.1;const fg=g.createRadialGradient(0,-72-h*.4,0,0,-72-h*.4,h);fg.addColorStop(0,'#fff3c4');fg.addColorStop(.4,'#ffae45');fg.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=fg;g.beginPath();g.ellipse(Math.sin(f+k)*2,-72-h*.45,7+k*2,h*.7,0,0,7);g.fill()}
+  g.globalAlpha=.4;g.drawImage(soft,-70,-140,140,140);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(Math.random()<.5)parts.push({k:'smoke',x:L.x,y:L.y-72*L.sc,vx:(S.wind*30+10)*(Math.random()+.5),vy:-30-Math.random()*20,life:4,age:0,s:10*L.sc})}
+ g.restore();p.hit={x:L.x,y:L.y-40*L.sc,r:45*L.sc}}
+function fan(time){const x=FAN.x*W,y=groundY(x)-H*.01,sc=Math.min(W/1100,H/700);g.save();g.translate(x,y);g.scale(sc,sc);
+ const mg=g.createLinearGradient(-6,0,6,0);mg.addColorStop(0,'#3a3d46');mg.addColorStop(.5,'#9aa0ab');mg.addColorStop(1,'#2a2c33');g.fillStyle=mg;g.beginPath();g.moveTo(-7,0);g.lineTo(-4,-330);g.lineTo(4,-330);g.lineTo(7,0);g.fill();
+ const head=Math.sin(time*.25)*.5*(S.fan?1:0);g.translate(0,-335);g.fillStyle='#565b66';g.beginPath();g.ellipse(0,0,22,13,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(-5,-4,12,5,0,0,7);g.fill();
+ g.save();g.translate(26*Math.cos(head),0);g.scale(Math.max(.25,Math.abs(Math.cos(head))),1);
+ if(S.fan){g.fillStyle='rgba(190,200,220,.18)';g.beginPath();g.ellipse(0,0,10,86,0,0,7);g.fill();g.strokeStyle='rgba(220,230,250,.35)';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.ellipse(0,0,6,86-k*20,0,0,7);g.stroke()}}
+ else{g.fillStyle='#8a8f9a';g.rotate(.4);g.fillRect(-4,-86,8,172)}g.restore();g.restore();
+ if(S.fan&&Math.random()<.6){const inv=Math.max(0,S.Th-S.Tl);parts.push({k:'warm',x:x+(Math.random()-.5)*W*.5,y:H*.25,vx:0,vy:40+inv*15,life:3,age:0,s:3,a:Math.min(1,inv/2)})}}
+function sprinklers(time){if(!S.water)return;TREES.forEach(t=>{const L=layout(t);const hx=L.x,hy=L.y-190*L.sc;g.strokeStyle='#666b75';g.lineWidth=2;g.beginPath();g.moveTo(hx,L.y);g.lineTo(hx,hy);g.stroke();
+ for(let k=0;k<3;k++){const ang=Math.sin(time*1.6+t.seed)*1.3;parts.push({k:'drop',x:hx,y:hy,vx:Math.cos(ang-Math.PI/2+(Math.random()-.5)*.3)*150*L.sc*(1+Math.random()),vy:-80*L.sc-Math.random()*60,life:1.4,age:0,s:1.6})}});if(Math.random()<.15)sfx('tick')}
+function particles(dt){g.save();for(const p of parts){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='drop')p.vy+=260*dt;if(p.k==='smoke'){p.s+=dt*14;p.vx+=S.wind*20*dt}
+ const a=1-p.age/p.life;if(p.k==='smoke'){g.globalAlpha=a*.22;g.filter='none';g.drawImage(soft,p.x-p.s,p.y-p.s,p.s*2,p.s*2)}
+ else if(p.k==='drop'){g.globalAlpha=a*.8;g.fillStyle='#cfeaff';g.fillRect(p.x,p.y,p.s,p.s*2.2)}
+ else{g.globalAlpha=a*p.a*.7;g.fillStyle='#ffb057';g.fillRect(p.x,p.y,2,9)}}
+ g.restore();parts=parts.filter(p=>p.age<p.life);if(parts.length>1400)parts.splice(0,parts.length-1400)}
+function coldHaze(){const inv=clamp((S.Th-S.Tl)/4,0,1);const gr=g.createLinearGradient(0,H*.6,0,H);gr.addColorStop(0,'rgba(120,170,255,0)');gr.addColorStop(1,`rgba(120,170,255,${inv*.22})`);g.fillStyle=gr;g.fillRect(0,H*.6,W,H*.4)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const time=(now-T0)/1000;
+ for(let i=0;i<S.speed;i++)step(dt*4);
+ g.setTransform(DPR,0,0,DPR,0,0);drawSky(time);hills();ground();
+ const order=[...TREES.filter(t=>!t.row),...POTS.filter(p=>!p.row)];
+ TREES.filter(t=>!t.row).forEach(t=>tree(t,time));POTS.forEach((p,i)=>{if(!p.row)pot(p,i,time)});fan(time);
+ TREES.filter(t=>t.row).forEach(t=>tree(t,time));POTS.forEach((p,i)=>{if(p.row)pot(p,i,time)});
+ sprinklers(time);particles(dt);coldHaze();
+ const vg=g.createRadialGradient(W/2,H*.5,Math.min(W,H)*.3,W/2,H*.5,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,10,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ hud();soundLevels();requestAnimationFrame(frame)}
+function hud(){const m=S.min+22*60,h=Math.floor(m/60)%24,mm=Math.floor(m%60);$('clk').textContent=`${h}:${String(mm).padStart(2,'0')}`;
+ $('sky').textContent=(S.cloud>.4?'くもり':S.cloud>.1?'薄雲':'快晴')+'・'+(S.wind>.3?'風あり':S.wind>.12?'そよ風':'無風');
+ const bar=(id,v)=>$(id).style.width=clamp(v,0,1)*100+'%';const tp=v=>(v>=0?'+':'')+v.toFixed(1)+'℃';
+ $('tH').textContent=tp(S.Th);bar('bH',(S.Th+6)/14);$('tL').textContent=tp(S.Tl);bar('bL',(S.Tl+6)/14);
+ const t=TREES[S.sel],tb=budTemp(t);$('selName').textContent=['左奥の木','中奥の木','右奥の木','左手前の木','中手前の木','右手前の木'][S.sel];$('tB').textContent=tp(tb);bar('bB',(tb+6)/14);$('tB').style.color=tb<-2.2?'var(--bad)':'';
+ const dmg=TREES.reduce((a,t)=>a+t.d,0)/TREES.length;$('tD').textContent=Math.round(dmg*100)+'%';bar('bD',dmg);
+ $('tI').textContent=(S.ice*12).toFixed(1)+'mm';bar('bI',S.ice/1.3);$('bI').style.background=S.ice>1.05?'var(--bad)':'#d8f0ff';
+ $('tW').textContent=Math.round(S.tank*100)+'%';bar('bW',S.tank);const fuel=S.fuel.reduce((a,b)=>a+b,0)/POTS.length;$('tF').textContent='缶×'+S.cans;bar('bF',fuel)}
+function syncButtons(){$('bFan').classList.toggle('on',S.fan);$('bWater').classList.toggle('on',S.water);const lit=S.lit.some(Boolean);$('bFire').classList.toggle('on',lit);$('bFire').lastChild.textContent=lit?'燃焼資材をすべて消す':'燃焼資材をすべて点火';$('bFast').textContent='早送り ×'+S.speed;$('bSnd').textContent=snd?'音 オン':'音 オフ'}
+function light(i){if(S.fuel[i]<=.02){say('この燃焼資材は燃料がありません。「給油」を押しましょう。',1);return false}S.lit[i]=true;sfx('ignite');return true}
+$('bFan').onclick=()=>{S.fan=!S.fan;syncButtons()};
+$('bWater').onclick=()=>{if(!S.water&&S.tank<=0){say('ため池が空です。',1);return}S.water=!S.water;if(!S.water&&S.ice>.05&&S.Tl<0)say('氷がとける前に散水を止めました。蒸発で花が急に冷えます！',1);syncButtons()};
+$('bFire').onclick=()=>{if(S.lit.some(Boolean))S.lit=S.lit.map(()=>false);else POTS.forEach((p,i)=>light(i));syncButtons()};
+$('bFuel').onclick=()=>{if(S.cans<=0){say('燃料の缶がもうありません。火の数を減らして長持ちさせましょう。',1);return}S.cans--;S.fuel=S.fuel.map(f=>Math.min(1,f+.5));sfx('pour');syncButtons()};
+$('bFast').onclick=()=>{S.speed=S.speed===1?4:S.speed===4?10:1;syncButtons()};
+$('bSnd').onclick=()=>{initAudio();snd=!snd;if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});syncButtons()};
+$('bReset').onclick=()=>{reset()};$('again').onclick=()=>reset();
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ for(let i=0;i<POTS.length;i++){const h=POTS[i].hit;if(h&&Math.hypot(x-h.x,y-h.y)<h.r+10){if(S.lit[i])S.lit[i]=false;else light(i);syncButtons();return}}
+ let best=-1,bd=1e9;TREES.forEach((t,i)=>{if(!t.hit)return;const d=Math.hypot(x-t.hit.x,y-t.hit.y);if(d<t.hit.r*1.4&&d<bd){bd=d;best=i}});if(best>=0)S.sel=best});
+window.SIM={get state(){return S},step,budTemp,TREES,POTS,reset,setFan:v=>{S.fan=v;syncButtons()},setWater:v=>{S.water=v;syncButtons()},lightAll:()=>POTS.forEach((p,i)=>light(i)),refuel:()=>$('bFuel').onclick()};
+reset();resize();
+// open mid-night so the scene shows the frost watch already under way
+for(let i=0;i<90;i++)step(1);S.fan=true;light(1);light(3);syncButtons();
+requestAnimationFrame(t=>{last=t;frame(t)});
+}
+</script>
+
+</body></html>

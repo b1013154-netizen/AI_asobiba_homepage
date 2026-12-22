@@ -1,0 +1,471 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜店のかき氷</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* layout: night-stall stage (canvas) + a lacquer-tray control panel; stacks on phones */
+:root{
+  --night:#0d1424; --tray:#16213a; --tray-2:#1e2c4a; --ink:#f3ecdf; --mute:#a9b3c7;
+  --kori:#d8262e; --wave:#2f7fd0; --ice:#bfe9ff; --gold:#f2b84b; --good:#5fd3a0; --warn:#ffb347; --bad:#ff6b6b;
+  --f-display:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 24px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto 10px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 12px;border-radius:999px;
+  background:var(--tray-2);color:var(--ink);text-decoration:none;font-weight:700;border:1px solid #ffffff22;box-shadow:0 2px 0 #0006}
+.home:hover{background:#273a60}.home:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.home svg{width:20px;height:20px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,4.5vw,40px);margin:0;letter-spacing:.08em;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-size:13px;color:var(--mute);letter-spacing:.04em;font-weight:500;line-height:1.3}
+.snd{margin-left:auto}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0008;border:1px solid #ffffff14;background:#060a14}
+canvas{display:block;width:100%;height:auto;aspect-ratio:10/11;touch-action:none;cursor:grab}
+.msg{margin:0;padding:10px 14px;background:#0b1222;border-top:1px solid #ffffff1a;
+  font-weight:700;font-size:14px;border:1px solid #ffffff1a;min-height:44px;display:flex;align-items:center}
+.panel{display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,var(--tray),#111a2e);border-radius:18px;padding:16px;border:1px solid #ffffff14}
+.sec{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:12px;letter-spacing:.12em;color:var(--mute);font-weight:700}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{background:#0b1222;border-radius:12px;padding:8px 10px;border:1px solid #ffffff12;min-width:0}
+.g b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.3}
+.g span{font-size:11px;color:var(--mute);letter-spacing:.08em}
+.bar{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ice);width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:var(--f-body);font-weight:700;font-size:14px;color:var(--ink);background:var(--tray-2);border:1px solid #ffffff22;border-radius:12px;
+  min-height:44px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 0 #0007;touch-action:manipulation}
+button:hover{background:#28395c}button:active{transform:translateY(1px);box-shadow:none}
+.crank{flex:1;background:linear-gradient(180deg,#2f7fd0,#235f9c);font-size:16px;user-select:none;-webkit-user-select:none}
+.syr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.syr button{padding:6px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.syr button i{width:22px;height:22px;border-radius:50%;border:2px solid #fff6;display:block}
+.syr button[aria-pressed="true"]{outline:2px solid var(--gold);background:#2a3a5e}
+.pour{width:100%;background:linear-gradient(180deg,#d8262e,#a71c22)}
+input[type=range]{width:100%;accent-color:var(--wave);height:28px}
+.dial{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener" aria-label="AIの遊び場へ戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>夜店のかき氷<small>手回し機で、ふわふわの山をつくる</small></h1>
+  <button class="snd" id="snd" aria-pressed="false">🔇 音を出す</button>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv" width="1000" height="1100" aria-label="かき氷機と器"></canvas>
+    <div class="msg" id="msg" role="status">右のハンドルを指でぐるぐる回すと、氷が削れて器に積もります。</div>
+  </div>
+  <div class="panel">
+    <div class="sec">
+      <div class="lab">いまの具合</div>
+      <div class="gauges">
+        <div class="g"><span>氷の温度</span><b id="gT">−18.0℃</b><div class="bar"><i id="bT"></i></div></div>
+        <div class="g"><span>削れ方</span><b id="gQ">—</b><div class="bar"><i id="bQ"></i></div></div>
+        <div class="g"><span>山の高さ（縁から）</span><b id="gH">0.0 cm</b><div class="bar"><i id="bH"></i></div></div>
+        <div class="g"><span>器の底の水</span><b id="gW">0 ml</b><div class="bar"><i id="bW"></i></div></div>
+        <div class="g"><span>シロップ</span><b id="gS">0 ml</b><div class="bar"><i id="bS"></i></div></div>
+        <div class="g"><span>こぼれた氷</span><b id="gP">0 g</b><div class="bar"><i id="bP"></i></div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lab">削る</div>
+      <div class="row"><button class="crank" id="crank">押している間ハンドルを回す</button></div>
+      <label class="lab" for="blade">刃の出し（厚み）<span id="bladeV" style="float:right;color:var(--ink)">0.6 mm</span></label>
+      <input type="range" id="blade" min="0.2" max="2" step="0.1" value="0.6">
+      <div class="dial"><span>うすい・ふわふわ</span><span>あつい・ジャリジャリ</span></div>
+    </div>
+    <div class="sec">
+      <div class="lab">シロップ（器の上を押すとそこにかかります）</div>
+      <div class="syr" id="syr">
+        <button data-f="ichigo" aria-pressed="true"><i style="background:#e8243c"></i>いちご</button>
+        <button data-f="melon" aria-pressed="false"><i style="background:#3ccf5a"></i>メロン</button>
+        <button data-f="blue" aria-pressed="false"><i style="background:#2aa8ff"></i>ブルーハワイ</button>
+        <button data-f="milk" aria-pressed="false"><i style="background:#fff6e6"></i>練乳</button>
+      </div>
+      <button class="pour" id="pour">押している間、真ん中にかける</button>
+    </div>
+    <div class="sec">
+      <div class="lab">段取り</div>
+      <div class="row">
+        <button id="wait">15秒待つ</button>
+        <button id="newice">氷を替える</button>
+        <button id="newbowl">器を替える</button>
+      </div>
+      <p class="hint">冷凍庫から出したての氷（−18℃）はかたく、粒がジャリジャリになります。少し置いて−4〜−1℃くらいになると、薄く削れてふわふわに。0℃に近づくと水っぽくなります。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');
+const W=1000,H=1100;
+let DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0)}
+fit();addEventListener('resize',fit);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function h2(x,y,s){const v=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return v-Math.floor(v)}
+// periodic fractal value noise -> canvas
+function noiseTex(size,cell,seed,col){
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const im=g.createImageData(size,size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,a=.5,f=1;
+    for(let o=0;o<4;o++){const n=size/cell*f,cx=x/size*n,cy=y/size*n,i=Math.floor(cx),j=Math.floor(cy),fx=cx-i,fy=cy-j;
+      const q=(a1,b1)=>h2(((a1%n)+n)%n,((b1%n)+n)%n,seed+o);const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+      v+=a*lerp(lerp(q(i,j),q(i+1,j),sx),lerp(q(i,j+1),q(i+1,j+1),sx),sy);a*=.5;f*=2}
+    const k=(y*size+x)*4;const m=col?col(v,x,y):[v*255,v*255,v*255,255];im.data[k]=m[0];im.data[k+1]=m[1];im.data[k+2]=m[2];im.data[k+3]=m[3]}
+  g.putImageData(im,0,0);return c}
+const NZ=noiseTex(256,8,1);
+const WOOD=noiseTex(256,4,3,(v,x,y)=>{const g=Math.sin((y/256*18+v*6)*Math.PI)*.5+.5;const b=110+g*50+v*30;return[b*1.05,b*.7,b*.42,255]});
+const IRON=noiseTex(128,8,5,(v)=>{const c=v>.62?[60,58,55]:[47+v*30,120+v*40,150+v*40];return[...c,255]});
+const ICEN=noiseTex(256,6,9,(v)=>[255,255,255,Math.max(0,(v-.42))*420]);
+const WOODP=X.createPattern(WOOD,'repeat'),IRONP=X.createPattern(IRON,'repeat');
+// ---------------- simulation ----------------
+const BX=500,RIM=760,RW=168,DEPTH=120,NC=68,CW=RW*2/NC;
+const FL={ichigo:[232,36,60],melon:[60,207,90],blue:[42,168,255],milk:[255,246,230]};
+const S={T:-18,ice:1200,ang:0,omega:0,blade:.6,col:[],water:0,waterCol:[200,230,255],syrup:0,spill:0,spillPiles:[],flakes:[],chunks:[],drops:[],
+  q:0,cat:'—',time:0,shaved:0,flavor:'ichigo',pouring:null,msgT:0,flag:0};
+function newBowl(){S.col=[];for(let i=0;i<NC;i++)S.col.push({s:0,f:0,wet:0,c:[0,0,0],ca:0});S.water=0;S.syrup=0;S.waterCol=[210,235,255];S.spill=0;S.spillPiles=[];S.chunks=[];S.drops=[]}
+newBowl();
+function colX(i){return BX-RW+(i+.5)*CW}
+function floorY(x){const d=(x-BX)/RW;return RIM+DEPTH*Math.max(0,1-d*d)}
+function surfY(i){return floorY(colX(i))-S.col[i].s}
+const BOWLCAP=(()=>{let a=0;for(let i=0;i<NC;i++)a+=(floorY(colX(i))-RIM)*CW;return a})(); // px^2 below rim
+function quality(T,blade,om){
+  if(T>-0.8)return{q:.15,cat:'シャバシャバ',vg:.45};
+  const tq=Math.exp(-Math.pow((T+2.6)/3.4,2)),bq=Math.exp(-Math.pow((blade-.45)/.55,2)),sq=Math.exp(-Math.pow((om-1.1)/1.4,2));
+  const q=tq*Math.pow(bq,.7)*Math.pow(sq,.4);
+  const cat=q>.6?'ふわふわ':q>.33?'サラサラ':'ジャリジャリ';return{q,cat,vg:lerp(.55,1,clamp((q-.2)/.6,0,1))}}
+const PXG=290; // px^2 per gram at best fluff
+let say=(t,k)=>{};
+function step(dt){
+  S.time+=dt;S.flag+=dt;
+  // ice warms toward room 30C; shaving friction adds a little
+  S.T+=(0.0045*(30-S.T)+0.05*S.omega)*dt;S.T=Math.min(S.T,0);
+  S.ang+=S.omega*dt*Math.PI*2;
+  const Q=quality(S.T,S.blade,S.omega);S.q=Q.q;S.cat=S.omega>.05?Q.cat:S.cat;
+  // shaving
+  let jam=S.T<-10&&S.blade>=1.5&&S.omega>.2;
+  if(S.omega>.05&&S.ice>60){
+    let rate=8.5*S.omega*S.blade*(jam?.35:1);const dm=Math.min(S.ice-60,rate*dt);S.ice-=dm;S.shaved+=dm;
+    const n=Math.ceil(dm*3);for(let k=0;k<n;k++){const sig=30+S.omega*S.omega*14+(1-Q.q)*14;
+      let r=0;for(let u=0;u<3;u++)r+=Math.random()-.5;
+      S.flakes.push({x:BX+(Math.random()-.5)*150,y:598,vx:r*sig*1.8,vy:30+Math.random()*60,m:dm/n,q:Q.q,vg:Q.vg,wet:S.T>-.8?.6:0,size:lerp(2.5,6,1-Q.q)})}
+    if(jam&&Math.random()<dt*3)say('刃が厚すぎて、かたい氷に引っかかっています。少し置くか、刃をうすく。','warn');
+  }
+  if(S.ice<=60&&S.omega>.05)say('氷がもう残っていません。「氷を替える」で新しい氷に。','warn');
+  // flakes fall
+  for(let i=S.flakes.length-1;i>=0;i--){const f=S.flakes[i];f.vy+=900*dt*(.4+.6*(1-f.q*.6));f.vy*=1-dt*(f.q*2.5);f.x+=f.vx*dt;f.y+=f.vy*dt;
+    const ci=Math.floor((f.x-(BX-RW))/CW);
+    if(ci>=0&&ci<NC){if(f.y>=surfY(ci)){deposit(ci,f.m*PXG*f.vg,f.q,f.wet);S.flakes.splice(i,1)}}
+    else if(f.y>=900){S.spill+=f.m;addSpill(f.x,f.m);S.flakes.splice(i,1)}}
+  // syrup pour
+  if(S.pouring){const x=S.pouring.x;const ml=11*dt;S.syrup+=ml;
+    for(let k=0;k<2;k++)S.drops.push({x:x+(Math.random()-.5)*8,y:300,vy:200,ml:ml/2,c:FL[S.flavor]});}
+  for(let i=S.drops.length-1;i>=0;i--){const d=S.drops[i];d.vy+=1400*dt;d.y+=d.vy*dt;const ci=Math.floor((d.x-(BX-RW))/CW);
+    if(ci>=0&&ci<NC&&d.y>=surfY(ci)){soak(ci,d.ml,d.c);S.drops.splice(i,1)}else if(d.y>900){S.drops.splice(i,1);S.spill+=d.ml*.2}}
+  // melting
+  let melt=0;for(const c of S.col){if(c.s<=0)continue;const r=(0.9+1.4*c.f+3.5*c.wet)*0.16*dt; // px^2 per column-px per s
+    const d=Math.min(c.s,r);c.s-=d;melt+=d*CW;}
+  S.water+=melt/PXG*0.92; // ml ~ g
+  // drainage of syrup-soaked liquid toward bottom (wet slowly drains, adds tint to water)
+  for(const c of S.col){if(c.wet>0){const d=c.wet*.05*dt;c.wet-=d;S.water+=d*4;if(c.ca>0)S.waterCol=S.waterCol.map((v,k)=>lerp(v,c.c[k],d*.4))}}
+  // repose / avalanches
+  for(let it=0;it<3;it++){for(let i=0;i<NC;i++){const a=S.col[i];
+    for(const j of[i-1,i+1]){const ya=surfY(i);
+      if(j<0||j>=NC){ // edge: overhang falls out if above rim and steep
+        const over=RIM-ya;const lim=CW*Math.tan(angleOf(a));if(over>lim*.9&&a.s>0){const d=Math.min(a.s,(over-lim*.9)*.5+.3);a.s-=d;const g=d*CW/PXG;S.spill+=g;S.chunks.push({x:colX(i)+(j<0?-10:10),y:ya,vx:(j<0?-1:1)*(60+Math.random()*80),vy:-20,r:4+Math.min(10,d),c:a.ca>.1?a.c:null})}
+        continue}
+      const yb=surfY(j);const lim=CW*Math.tan(angleOf(a));const diff=yb-ya; // a higher by diff
+      if(diff>lim){const mv=Math.min(a.s,(diff-lim)*.5);a.s-=mv;S.col[j].s+=mv;S.col[j].f=lerp(S.col[j].f,a.f,.3);
+        if(mv>2&&Math.random()<.04)S.chunks.push({x:colX(i),y:ya,vx:(j>i?1:-1)*40,vy:0,r:3+mv*.5,c:a.ca>.1?a.c:null,soft:1})}}}}
+  for(let i=S.chunks.length-1;i>=0;i--){const c=S.chunks[i];c.vy+=900*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;
+    const ci=Math.floor((c.x-(BX-RW))/CW);if(c.soft&&ci>=0&&ci<NC&&c.y>=surfY(ci)){S.chunks.splice(i,1);continue}
+    if(c.y>=900){addSpill(c.x,c.r*.6);S.chunks.splice(i,1);sfx('thud',.3)}}
+  // overflow
+  const below=snowBelowRim()*.3;if(S.water*PXG*.35+below>BOWLCAP*1.02&&S.water>20){const ov=(S.water*PXG*.35+below-BOWLCAP)/PXG/.35;S.water-=Math.min(ov,S.water);S.spill+=ov;
+    if(Math.random()<dt*2){say('器の水があふれています。シロップのかけすぎか、溶けすぎです。','bad');addSpill(BX+(Math.random()<.5?-1:1)*(RW+8),0,1)}}
+  for(const p of S.spillPiles)p.age+=dt;
+}
+function angleOf(c){ // repose angle (rad): fluffy holds steep, wet slumps
+  const deg=(28+34*c.f)*(1-.55*clamp(c.wet,0,1));return deg*Math.PI/180}
+function deposit(i,area,q,wet){const c=S.col[i];const tot=c.s+area/CW;c.f=c.s>0?(c.f*c.s+q*area/CW)/tot:q;c.wet=clamp(c.wet+wet*.1,0,1);c.s=tot}
+const SW=[...Array(11)].map((_,k)=>Math.exp(-Math.pow((k-5)/2.6,2)));const SWS=SW.reduce((a,b)=>a+b,0);
+function soak(i,ml,col){for(let k=-5;k<=5;k++){const j=i+k;if(j<0||j>=NC)continue;const w=SW[k+5]/SWS;const c=S.col[j];
+    if(c.s<=0){S.water+=ml*w;S.waterCol=S.waterCol.map((v,m)=>lerp(v,col[m],.1*w));continue}
+    // syrup collapses fluffy snow most: each ml compacts ~ (35+60*fluff) px^2
+    const comp=ml*w*(14+30*c.f);c.s=Math.max(0,c.s-comp/CW);c.wet=clamp(c.wet+ml*w*.06,0,1.4);
+    const a=clamp(ml*w*1.2,0,1);c.c=c.ca>0?c.c.map((v,m)=>lerp(v,col[m],a/(c.ca+a))):col.slice();c.ca=Math.min(1,c.ca+a*.6);S.water+=ml*w*(c.wet>1?.9:.35);S.waterCol=S.waterCol.map((v,m)=>lerp(v,col[m],.05*w))}}
+function snowBelowRim(){let a=0;for(let i=0;i<NC;i++){const fy=floorY(colX(i));a+=Math.min(S.col[i].s,fy-RIM)*CW}return a}
+function addSpill(x,m,water){let p=S.spillPiles.find(p=>Math.abs(p.x-x)<24&&!!p.water===!!water);if(!p){p={x,m:0,age:0,water:water?1:0};S.spillPiles.push(p)}p.m+=m||2}
+function heightCm(){let top=RIM;for(let i=0;i<NC;i++)top=Math.min(top,surfY(i));return (RIM-top)/40} // 40px = 1cm
+// ---------------- drawing ----------------
+const LANT=[...Array(9)].map((_,i)=>({x:60+i*115+(i%2)*20,y:70+(i%3)*28,h:h2(i,2,3)}));
+function bg(t){
+  const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1020');g.addColorStop(.6,'#141d36');g.addColorStop(1,'#1c1a24');X.fillStyle=g;X.fillRect(0,0,W,H);
+  // far stalls bokeh
+  for(let i=0;i<26;i++){const x=(h2(i,1,1)*1100-50),y=180+h2(i,4,1)*420,r=20+h2(i,5,1)*45,fl=.75+.25*Math.sin(t*2+i*3);
+    const rg=X.createRadialGradient(x,y,0,x,y,r);const c=i%3?'255,170,80':'255,90,80';rg.addColorStop(0,`rgba(${c},${.32*fl})`);rg.addColorStop(.7,`rgba(${c},${.12*fl})`);rg.addColorStop(1,`rgba(${c},0)`);X.fillStyle=rg;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
+  // stall beam + lanterns
+  X.fillStyle=WOODP;X.save();X.translate(0,0);X.fillRect(0,0,W,46);X.restore();X.fillStyle='rgba(20,8,0,.55)';X.fillRect(0,0,W,46);X.fillStyle='rgba(0,0,0,.4)';X.fillRect(0,44,W,6);
+  X.strokeStyle='#2a1a10';X.lineWidth=2;X.beginPath();X.moveTo(0,52);for(let x=0;x<=W;x+=20)X.lineTo(x,52+Math.sin(x*.02)*6);X.stroke();
+  for(const L of LANT){const sw=Math.sin(t*1.3+L.h*6)*.05;X.save();X.translate(L.x,L.y);X.rotate(sw);lantern(t,L)}
+  flag(t);
+}
+function lantern(t,L){const fl=.85+.15*Math.sin(t*9+L.h*20)*Math.sin(t*3.1+L.h);
+  X.strokeStyle='#1a120c';X.lineWidth=2;X.beginPath();X.moveTo(0,-30);X.lineTo(0,0);X.stroke();
+  const rg=X.createRadialGradient(0,40,0,0,40,140);rg.addColorStop(0,`rgba(255,160,60,${.35*fl})`);rg.addColorStop(1,'rgba(255,160,60,0)');X.fillStyle=rg;X.fillRect(-140,-100,280,280);
+  X.fillStyle='#1b1410';X.fillRect(-18,0,36,8);X.fillRect(-18,70,36,8);
+  const lg=X.createRadialGradient(-6,34,4,0,40,40);lg.addColorStop(0,`rgb(255,${230*fl|0},170)`);lg.addColorStop(.6,`rgb(${240*fl|0},90,50)`);lg.addColorStop(1,'#8a1e14');
+  X.beginPath();X.ellipse(0,39,30,32,0,0,7);X.fillStyle=lg;X.fill();
+  X.strokeStyle='rgba(90,20,10,.5)';X.lineWidth=1.2;for(let k=-3;k<=3;k++){X.beginPath();X.ellipse(0,39,30,32-Math.abs(k)*0,0,0,7);} for(let k=1;k<7;k++){X.beginPath();const y=8+k*9.5;const w=Math.sqrt(Math.max(0,1-Math.pow((y-39)/32,2)))*30;X.moveTo(-w,y);X.lineTo(w,y);X.stroke()}
+  X.restore()}
+function flag(t){ // 氷旗 hanging from beam, fluttering
+  const x0=34,y0=52,w=200,h=240;X.save();
+  const pts=(u,v)=>[x0+u*w+Math.sin(t*2.2+v*3+u*2)*8*v,y0+v*h+Math.sin(t*1.7+u*5)*4*v];
+  X.beginPath();for(let k=0;k<=10;k++){const p=pts(k/10,0);k?X.lineTo(...p):X.moveTo(...p)}for(let k=0;k<=10;k++){const p=pts(1,k/10);X.lineTo(...p)}for(let k=10;k>=0;k--){const p=pts(k/10,1);X.lineTo(...p)}for(let k=10;k>=0;k--){const p=pts(0,k/10);X.lineTo(...p)}X.closePath();
+  X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=18;X.shadowOffsetY=8;X.fillStyle='#f4f1e8';X.fill();X.shadowColor='transparent';
+  X.save();X.clip();
+  X.globalCompositeOperation='multiply';X.globalAlpha=.25;X.drawImage(NZ,x0-20,y0,300,300);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+  // waves
+  const wy=y0+h*.74;X.fillStyle='#2f7fd0';X.beginPath();X.moveTo(x0-20,y0+h+20);for(let x=0;x<=w+40;x+=4){const X0=x0-20+x;X.lineTo(X0,wy+Math.sin(x*.08+t*2)*8+Math.sin(x*.21)*4)}X.lineTo(x0+w+20,y0+h+20);X.fill();
+  X.strokeStyle='#fff';X.lineWidth=3;for(let k=0;k<4;k++){X.beginPath();const cx=x0+20+k*58,cy=wy+10;X.arc(cx,cy,14,Math.PI,Math.PI*1.9);X.stroke()}
+  // plovers
+  X.strokeStyle='#2f7fd0';X.lineWidth=3;for(let k=0;k<3;k++){const cx=x0+40+k*70,cy=y0+h*.62+(k%2)*10;X.beginPath();X.moveTo(cx-12,cy);X.quadraticCurveTo(cx-5,cy-8,cx,cy);X.quadraticCurveTo(cx+5,cy-8,cx+12,cy);X.stroke()}
+  X.fillStyle='#d8262e';X.font=`120px ${getComputedStyle(document.documentElement).getPropertyValue('--f-display')}`;X.textAlign='center';X.textBaseline='middle';
+  const p=pts(.5,.36);X.save();X.translate(p[0],p[1]);X.rotate(Math.sin(t*2)*.03);X.fillText('氷',0,0);X.restore();
+  X.restore();X.restore()}
+function counter(){X.save();X.fillStyle=WOODP;X.translate(0,0);X.fillRect(0,900,W,H-900);X.restore();
+  const g=X.createLinearGradient(0,900,0,H);g.addColorStop(0,'rgba(255,190,120,.18)');g.addColorStop(.1,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=g;X.fillRect(0,900,W,H-900);
+  X.fillStyle='rgba(255,220,170,.25)';X.fillRect(0,900,W,3);
+  // warm reflection from lanterns
+  const rg=X.createRadialGradient(BX,960,0,BX,960,420);rg.addColorStop(0,'rgba(255,150,70,.12)');rg.addColorStop(1,'rgba(255,150,70,0)');X.fillStyle=rg;X.fillRect(0,900,W,200)}
+function machine(t){
+  X.save();X.lineJoin='round';
+  // contact shadow
+  X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.ellipse(BX,906,330,22,0,0,7);X.fill();
+  // base plate
+  ironShape(()=>{rrect(BX-310,870,620,34,10)},'#1f5b78');
+  // legs (arch)
+  const leg=(s)=>{X.beginPath();X.moveTo(BX+s*300,872);X.bezierCurveTo(BX+s*300,700,BX+s*260,420,BX+s*200,300);X.lineTo(BX+s*160,300);X.bezierCurveTo(BX+s*220,420,BX+s*262,700,BX+s*262,872);X.closePath()};
+  ironShape(()=>leg(-1),'#2a7397');ironShape(()=>leg(1),'#2a7397');
+  // top yoke
+  ironShape(()=>{X.beginPath();X.moveTo(BX-220,320);X.quadraticCurveTo(BX,230,BX+220,320);X.lineTo(BX+200,340);X.quadraticCurveTo(BX,268,BX-200,340);X.closePath()},'#2a7397');
+  // gear box
+  ironShape(()=>rrect(BX-70,250,140,90,18),'#2a7397');
+  // screw shaft (threads move with rotation)
+  const top=380,bot=430-iceH()*0;X.fillStyle='#8c939c';X.fillRect(BX-12,330,24,60);
+  X.strokeStyle='#4a4f56';X.lineWidth=2;for(let k=0;k<7;k++){const y=332+((k*9+S.ang*6)%60);X.beginPath();X.moveTo(BX-12,y);X.lineTo(BX+12,y+4);X.stroke()}
+  // ice clamp plate (spiked)
+  const ih=iceH(),iy=570-ih;
+  ironShape(()=>rrect(BX-130,iy-26,260,26,6),'#2a7397');
+  // ice block
+  ice(BX,iy,ih,t);
+  // blade plate
+  ironShape(()=>rrect(BX-170,572,340,20,6),'#1f5b78');
+  X.fillStyle='#d8dde4';X.fillRect(BX-60,586,120,6);X.fillStyle='rgba(255,255,255,.8)';X.fillRect(BX-60,586,120,1.5);
+  // side drive shaft to wheel
+  X.fillStyle='#8c939c';X.fillRect(BX+60,284,170,14);
+  wheel(800,290,t);
+  X.restore();
+}
+function iceH(){return 40+Math.max(0,S.ice-60)/1200*150}
+function ironShape(path,base){X.save();path();X.fillStyle=base;X.fill();X.save();X.clip();X.globalCompositeOperation='multiply';X.fillStyle=IRONP;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over';
+  const g=X.createLinearGradient(0,200,0,900);g.addColorStop(0,'rgba(255,210,150,.25)');g.addColorStop(1,'rgba(0,0,0,.25)');X.fillStyle=g;X.fillRect(0,0,W,H);X.restore();
+  X.lineWidth=2;X.strokeStyle='rgba(0,0,0,.55)';X.stroke();X.lineWidth=1.5;X.strokeStyle='rgba(255,230,190,.35)';X.translate(-1,-1);X.stroke();X.restore()}
+function rrect(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
+function ice(cx,y,h,t){
+  const w=230;X.save();
+  const p=new Path2D();p.moveTo(cx-w/2+8,y);p.lineTo(cx+w/2-6,y+2);p.quadraticCurveTo(cx+w/2+4,y+h*.5,cx+w/2-2,y+h);p.lineTo(cx-w/2+4,y+h);p.quadraticCurveTo(cx-w/2-6,y+h*.5,cx-w/2+8,y);
+  X.clip(p);
+  const g=X.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'rgba(170,215,240,.75)');g.addColorStop(.35,'rgba(225,245,255,.85)');g.addColorStop(.7,'rgba(160,205,235,.8)');g.addColorStop(1,'rgba(110,160,200,.85)');X.fillStyle=g;X.fillRect(cx-w,y,w*2,h);
+  // rotating cloudy core (offset by rotation angle)
+  const off=(S.ang*40)%256;X.globalAlpha=.55;X.drawImage(ICEN,cx-w/2-off,y-20,256,256);X.drawImage(ICEN,cx-w/2-off+256,y-20,256,256);X.globalAlpha=1;
+  // bubbles
+  for(let k=0;k<26;k++){const bx=cx-w/2+((h2(k,1,9)*w+S.ang*40*(.5+h2(k,3,9)))%w),by=y+8+h2(k,2,9)*(h-12);X.beginPath();X.arc(bx,by,1+h2(k,5,9)*2.4,0,7);X.fillStyle='rgba(255,255,255,.7)';X.fill()}
+  // frost when very cold
+  const fr=clamp((-S.T-6)/12,0,1);X.fillStyle=`rgba(255,255,255,${.35*fr})`;X.fillRect(cx-w,y,w*2,h);
+  // wet sheen when warm
+  const wt=clamp((S.T+3)/3,0,1);if(wt>0){X.fillStyle=`rgba(120,190,255,${.2*wt})`;X.fillRect(cx-w,y,w*2,h)}
+  X.fillStyle='rgba(255,255,255,.55)';X.fillRect(cx-w/2+22,y,7,h);X.fillRect(cx-w/2+36,y,2,h);
+  X.restore();
+  X.strokeStyle='rgba(220,245,255,.7)';X.lineWidth=2;X.stroke(p);
+  // cold mist
+  if(S.T<-4)for(let k=0;k<6;k++){const ph=(t*.25+k/6)%1;const mx=cx-120+k*45+Math.sin(t+k)*10,my=y+h+10+ph*70;X.beginPath();X.arc(mx,my,18+ph*30,0,7);X.fillStyle=`rgba(220,240,255,${.10*(1-ph)*clamp((-S.T-4)/8,0,1)})`;X.fill()}
+}
+function wheel(cx,cy,t){
+  const R=104;X.save();X.translate(cx,cy);
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(8,10,R+8,R+8,0,0,7);X.fill();
+  X.lineWidth=16;X.strokeStyle='#2a7397';X.beginPath();X.arc(0,0,R,0,7);X.stroke();
+  X.save();X.rotate(S.ang);
+  for(let k=0;k<5;k++){X.save();X.rotate(k*Math.PI*2/5);X.beginPath();X.moveTo(-6,0);X.quadraticCurveTo(-10,-R*.5,-4,-R);X.lineTo(4,-R);X.quadraticCurveTo(10,-R*.5,6,0);X.fillStyle='#2a7397';X.fill();X.restore()}
+  // handle knob
+  X.fillStyle='#c98b4a';X.beginPath();rrect(R-14,-14,28,28,8);X.fill();X.fillStyle='#e9b27a';X.beginPath();X.arc(R,0,16,0,7);X.fill();X.strokeStyle='#5a3410';X.lineWidth=2;X.stroke();
+  X.fillStyle='rgba(255,255,255,.5)';X.beginPath();X.arc(R-5,-5,5,0,7);X.fill();
+  X.restore();
+  X.lineWidth=3;X.strokeStyle='rgba(255,230,190,.35)';X.beginPath();X.arc(0,0,R-6,Math.PI*1.1,Math.PI*1.6);X.stroke();
+  X.fillStyle='#1f5b78';X.beginPath();X.arc(0,0,20,0,7);X.fill();X.fillStyle='#8c939c';X.beginPath();X.arc(0,0,8,0,7);X.fill();
+  // motion blur ring
+  if(Math.abs(S.omega)>.6){X.strokeStyle=`rgba(255,220,170,${clamp((S.omega-.6)*.15,0,.35)})`;X.lineWidth=26;X.beginPath();X.arc(0,0,R,S.ang-1.2,S.ang);X.stroke()}
+  X.restore()}
+function bowl(t,front){
+  X.save();
+  if(!front){
+    // contact shadow + foot
+    X.fillStyle='rgba(0,0,0,.5)';X.beginPath();X.ellipse(BX,902,120,12,0,0,7);X.fill();
+    glass(()=>{X.beginPath();X.moveTo(BX-90,900);X.lineTo(BX+90,900);X.lineTo(BX+70,884);X.lineTo(BX+24,878);X.lineTo(BX+20,RIM+DEPTH+2);X.lineTo(BX-20,RIM+DEPTH+2);X.lineTo(BX-24,878);X.lineTo(BX-70,884);X.closePath()});
+    // back inner rim
+    X.beginPath();X.ellipse(BX,RIM,RW+6,24,0,Math.PI,0);X.strokeStyle='rgba(200,230,255,.35)';X.lineWidth=3;X.stroke();
+    // water pool
+    if(S.water>.5){const lvl=Math.min(DEPTH-2,Math.sqrt(S.water*PXG*.35/(RW*2))*3.4);const y=RIM+DEPTH-lvl;
+      X.save();bowlPath();X.clip();const c=S.waterCol;X.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},.55)`;X.fillRect(BX-RW-10,y,RW*2+20,lvl+10);
+      X.fillStyle='rgba(255,255,255,.35)';X.fillRect(BX-RW,y,RW*2,2);X.restore()}
+  }else{
+    glass(()=>bowlPath());
+    // rim ellipse front
+    X.beginPath();X.ellipse(BX,RIM,RW+6,24,0,0,Math.PI);X.strokeStyle='rgba(225,245,255,.7)';X.lineWidth=4;X.stroke();
+    // highlights
+    X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=7;X.beginPath();X.moveTo(BX-RW+18,RIM+16);X.quadraticCurveTo(BX-RW+30,RIM+80,BX-90,RIM+108);X.stroke();
+    X.lineWidth=3;X.beginPath();X.moveTo(BX+RW-26,RIM+20);X.quadraticCurveTo(BX+RW-40,RIM+60,BX+RW-70,RIM+86);X.stroke();
+    // lantern glow reflection
+    X.fillStyle='rgba(255,170,90,.18)';X.beginPath();X.ellipse(BX+90,RIM+50,18,40,-.5,0,7);X.fill();
+  }
+  X.restore()}
+function bowlPath(){X.beginPath();X.moveTo(BX-RW-6,RIM);X.bezierCurveTo(BX-RW,RIM+DEPTH*.9,BX-70,RIM+DEPTH+6,BX,RIM+DEPTH+6);X.bezierCurveTo(BX+70,RIM+DEPTH+6,BX+RW,RIM+DEPTH*.9,BX+RW+6,RIM);X.closePath()}
+function glass(path){X.save();path();const g=X.createLinearGradient(BX-RW,0,BX+RW,0);g.addColorStop(0,'rgba(170,215,255,.28)');g.addColorStop(.5,'rgba(220,240,255,.08)');g.addColorStop(1,'rgba(150,200,255,.3)');X.fillStyle=g;X.fill();X.strokeStyle='rgba(210,235,255,.55)';X.lineWidth=2.5;X.stroke();X.restore()}
+function sY(i){let a=0,n=0;for(let k=-2;k<=2;k++){const j=clamp(i+k,0,NC-1);a+=surfY(j)*(3-Math.abs(k));n+=3-Math.abs(k)}const c=S.col[i];return a/n-(c.s>6?(1.2+2.5*c.f)*(Math.sin(i*1.9)*.5+h2(i,9,9)*.8):0)}
+function snow(t){
+  // build path of surface
+  let any=false;for(const c of S.col)if(c.s>.5){any=true;break}
+  if(!any)return;
+  const p=new Path2D();p.moveTo(BX-RW,floorY(BX-RW));
+  for(let i=0;i<NC;i++){p.lineTo(colX(i),sY(i))}p.lineTo(BX+RW,floorY(BX+RW));
+  for(let i=NC-1;i>=0;i--)p.lineTo(colX(i),floorY(colX(i))+1);p.closePath();
+  X.save();
+  // clip inside bowl below rim + free above rim
+  X.clip(p);
+  let top=RIM;for(let i=0;i<NC;i++)top=Math.min(top,surfY(i));
+  const g=X.createLinearGradient(0,top,0,RIM+DEPTH);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#eef6ff');g.addColorStop(1,'#c9dcf0');X.fillStyle=g;X.fillRect(BX-RW-20,top-10,RW*2+40,RIM+DEPTH-top+20);
+  // per-column texture: fluffy = soft, coarse = grainy
+  for(let i=0;i<NC;i++){const c=S.col[i];if(c.s<=.5)continue;const x=colX(i)-CW/2,y=surfY(i);
+    // syrup tint from top down
+    if(c.ca>.02){const sg=X.createLinearGradient(0,y,0,y+60+c.wet*120);sg.addColorStop(0,`rgba(${c.c[0]},${c.c[1]},${c.c[2]},${.85*c.ca})`);sg.addColorStop(1,`rgba(${c.c[0]},${c.c[1]},${c.c[2]},0)`);X.fillStyle=sg;X.fillRect(x,y,CW+.6,200)}
+    // wet translucency
+    if(c.wet>.05){X.fillStyle=`rgba(150,190,230,${.25*Math.min(1,c.wet)})`;X.fillRect(x,y,CW+.6,c.s)}
+    // grains
+    const gr=(1-c.f);for(let k=0;k<3;k++){const yy=y+h2(i,k,7)*Math.min(c.s,140);X.fillStyle=`rgba(140,170,210,${.25*gr})`;X.fillRect(x+h2(i,k,8)*CW,yy,2+gr*3,2+gr*3)}}
+  // shading: left lit, right shadow
+  const sh=X.createLinearGradient(BX-RW,0,BX+RW,0);sh.addColorStop(0,'rgba(255,230,200,.18)');sh.addColorStop(.55,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(40,60,110,.28)');X.fillStyle=sh;X.fillRect(BX-RW-20,top-10,RW*2+40,400);
+  X.globalCompositeOperation='multiply';X.globalAlpha=.18;X.drawImage(NZ,BX-RW,top,RW*2,RW*2);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+  // sparkles
+  for(let k=0;k<18;k++){const i=Math.floor(h2(k,1,4)*NC);const c=S.col[i];if(c.s<4)continue;const x=colX(i),y=surfY(i)+h2(k,2,4)*Math.min(30,c.s);const tw=Math.max(0,Math.sin(t*3+k*2));X.fillStyle=`rgba(255,255,255,${.9*tw*(.4+c.f*.6)})`;X.fillRect(x-1,y-1,2.5,2.5)}
+  X.restore();
+  // soft outline
+  X.save();X.beginPath();for(let i=0;i<NC;i++){const y=sY(i);i?X.lineTo(colX(i),y):X.moveTo(colX(i),y)}X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=2;X.stroke();X.restore()}
+function flakes(){X.save();for(const f of S.flakes){const a=.85;X.strokeStyle=`rgba(240,250,255,${a})`;X.lineWidth=f.size;X.lineCap='round';X.beginPath();X.moveTo(f.x,f.y);X.lineTo(f.x-f.vx*.02,f.y-f.vy*.025);X.stroke()}
+  for(const d of S.drops){X.strokeStyle=`rgba(${d.c[0]},${d.c[1]},${d.c[2]},.95)`;X.lineWidth=5;X.lineCap='round';X.beginPath();X.moveTo(d.x,d.y);X.lineTo(d.x,d.y-d.vy*.03);X.stroke()}
+  for(const c of S.chunks){X.beginPath();X.arc(c.x,c.y,c.r,0,7);X.fillStyle=c.c?`rgb(${c.c[0]},${c.c[1]},${c.c[2]})`:'#f2f8ff';X.fill();X.strokeStyle='rgba(120,150,190,.5)';X.lineWidth=1;X.stroke()}
+  X.restore()}
+function spills(){for(const p of S.spillPiles){const r=Math.min(46,6+Math.sqrt(p.m)*4);const melt=clamp(p.age/40,0,1);
+  X.beginPath();X.ellipse(p.x,902,r*(1+melt*.6),r*.25*(1-melt*.5)+2,0,0,7);X.fillStyle=p.water?'rgba(170,210,255,.35)':`rgba(235,245,255,${.85-melt*.5})`;X.fill()}}
+function bottle(t){ // syrup bottle follows pour point
+  if(!S.pouring)return;const x=S.pouring.x;X.save();X.translate(x+40,250);X.rotate(-2.2);
+  const c=FL[S.flavor];rrect(-26,-90,52,140,12);X.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.85)`;X.fill();X.strokeStyle='rgba(255,255,255,.6)';X.lineWidth=2;X.stroke();
+  X.fillStyle='#ddd';X.fillRect(-10,-118,20,30);X.fillStyle='rgba(255,255,255,.4)';X.fillRect(-18,-80,6,110);X.restore()}
+function draw(t){
+  bg(t);counter();spills();
+  bowl(t,false);snow(t);machine(t);flakes();bowl(t,true);bottle(t);
+  // dragging hint ring
+  if(drag.on){X.strokeStyle='rgba(242,184,75,.5)';X.lineWidth=4;X.setLineDash([8,8]);X.beginPath();X.arc(800,290,140,0,7);X.stroke();X.setLineDash([])}
+}
+// ---------------- UI ----------------
+const msgEl=document.getElementById('msg');let lastMsg='',msgHold=0;
+say=(t,k)=>{if(t===lastMsg&&msgHold>0)return;if(msgHold>0&&k!=='bad')return;lastMsg=t;msgHold=2.2;msgEl.textContent=t;msgEl.style.borderColor=k==='bad'?'var(--bad)':k==='warn'?'var(--warn)':k==='good'?'var(--good)':'#ffffff1a'};
+const $=id=>document.getElementById(id);
+function gauges(){
+  $('gT').textContent=(S.T<0?'−':'')+Math.abs(S.T).toFixed(1)+'℃';$('bT').style.width=clamp((S.T+18)/18*100,0,100)+'%';$('bT').style.background=S.T>-1?'var(--warn)':S.T>-5?'var(--good)':'var(--ice)';
+  $('gQ').textContent=S.cat;$('bQ').style.width=(S.q*100)+'%';$('bQ').style.background=S.cat==='ふわふわ'?'var(--good)':S.cat==='サラサラ'?'var(--ice)':'var(--warn)';
+  const hc=heightCm();$('gH').textContent=hc.toFixed(1)+' cm';$('bH').style.width=clamp(hc/7*100,0,100)+'%';
+  $('gW').textContent=Math.round(S.water)+' ml';$('bW').style.width=clamp(S.water/120*100,0,100)+'%';$('bW').style.background=S.water>90?'var(--bad)':'var(--ice)';
+  $('gS').textContent=Math.round(S.syrup)+' ml';$('bS').style.width=clamp(S.syrup/80*100,0,100)+'%';$('bS').style.background=S.syrup>60?'var(--bad)':'var(--gold)';
+  $('gP').textContent=Math.round(S.spill)+' g';$('bP').style.width=clamp(S.spill/100*100,0,100)+'%';
+}
+// crank drag
+const drag={on:false,a:0,last:0,vel:0};
+function toLocal(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+let holdCrank=false;
+cv.addEventListener('pointerdown',e=>{audioInit();const[x,y]=toLocal(e);
+  if(Math.hypot(x-800,y-290)<170){drag.on=true;drag.a=Math.atan2(y-290,x-800);drag.last=performance.now();cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}
+  else if(Math.abs(x-BX)<RW+30&&y>300&&y<900){S.pouring={x:clamp(x,BX-RW+10,BX+RW-10)};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{const[x,y]=toLocal(e);
+  if(drag.on){const a=Math.atan2(y-290,x-800);let d=a-drag.a;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;drag.a=a;const now=performance.now();const dt=Math.max(8,now-drag.last)/1000;drag.last=now;
+    const om=Math.max(0,d)/(Math.PI*2)/dt;drag.vel=lerp(drag.vel,om,.35)}
+  else if(S.pouring)S.pouring.x=clamp(x,BX-RW+10,BX+RW-10)});
+const end=()=>{drag.on=false;S.pouring=null;cv.style.cursor='grab'};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const cb=$('crank');const hs=v=>e=>{e.preventDefault();audioInit();holdCrank=v};
+cb.addEventListener('pointerdown',hs(true));cb.addEventListener('pointerup',hs(false));cb.addEventListener('pointerleave',hs(false));cb.addEventListener('pointercancel',hs(false));
+cb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();holdCrank=true}});cb.addEventListener('keyup',()=>holdCrank=false);
+const pb=$('pour');const ps=v=>e=>{e.preventDefault();audioInit();S.pouring=v?{x:BX}:null};
+pb.addEventListener('pointerdown',ps(true));pb.addEventListener('pointerup',ps(false));pb.addEventListener('pointerleave',ps(false));pb.addEventListener('pointercancel',ps(false));
+pb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();S.pouring={x:BX}}});pb.addEventListener('keyup',()=>S.pouring=null);
+$('blade').addEventListener('input',e=>{S.blade=+e.target.value;$('bladeV').textContent=S.blade.toFixed(1)+' mm'});
+document.querySelectorAll('#syr button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#syr button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');S.flavor=b.dataset.f}));
+$('newice').addEventListener('click',()=>{audioInit();S.ice=1200;S.T=-18;sfx('clunk',.6);say('冷凍庫から新しい氷を出しました（−18℃）。かたいので、少し置くとふわふわに削れます。')});
+$('newbowl').addEventListener('click',()=>{newBowl();S.flakes=[];sfx('clink',.4);say('新しい器に替えました。')});
+$('wait').addEventListener('click',()=>{for(let i=0;i<15*60;i++)step(1/60);say('15秒待ちました。氷は'+((S.T<0?'−':'')+Math.abs(S.T).toFixed(1))+'℃、器の山も少し溶けています。')});
+// ---------------- audio ----------------
+let AC=null,soundOn=false,shaveG,shaveF,master;
+function audioInit(){if(AC||!soundOn)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;shaveF=AC.createBiquadFilter();shaveF.type='bandpass';shaveF.frequency.value=3000;shaveF.Q.value=1.2;shaveG=AC.createGain();shaveG.gain.value=0;
+  src.connect(shaveF);shaveF.connect(shaveG);shaveG.connect(master);src.start();
+  // night ambience: distant crowd hum
+  const amb=AC.createBufferSource();amb.buffer=buf;amb.loop=true;const lf=AC.createBiquadFilter();lf.type='lowpass';lf.frequency.value=380;const ag=AC.createGain();ag.gain.value=.035;amb.connect(lf);lf.connect(ag);ag.connect(master);amb.start()}catch(e){AC=null}}
+function sfx(k,v=.5){if(!AC||!soundOn)return;const t=AC.currentTime;const g=AC.createGain();g.connect(master);
+  if(k==='click'){const o=AC.createOscillator();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(v*.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(g);o.start(t);o.stop(t+.04)}
+  else if(k==='clunk'||k==='thud'){const o=AC.createOscillator();o.frequency.setValueAtTime(k==='clunk'?180:120,t);o.frequency.exponentialRampToValueAtTime(50,t+.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);o.start(t);o.stop(t+.3)}
+  else if(k==='clink'){[2400,3600].forEach(f=>{const o=AC.createOscillator();o.frequency.value=f;const gg=AC.createGain();gg.gain.setValueAtTime(v*.2,t);gg.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+.7)})}
+  else if(k==='pour'){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(300+Math.random()*200,t);o.frequency.exponentialRampToValueAtTime(700,t+.06);g.gain.setValueAtTime(v*.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);o.start(t);o.stop(t+.1)}
+  else if(k==='chime'){[1320,1760,2640].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const gg=AC.createGain();gg.gain.setValueAtTime(0,t+i*.08);gg.gain.linearRampToValueAtTime(v*.12,t+i*.08+.01);gg.gain.exponentialRampToValueAtTime(.001,t+i*.08+.9);o.connect(gg);gg.connect(master);o.start(t+i*.08);o.stop(t+i*.08+1)})}}
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);$('snd').textContent=soundOn?'🔊 音：オン':'🔇 音を出す';if(soundOn){audioInit();AC&&AC.resume()}else if(AC)AC.suspend()});
+// ---------------- loop ----------------
+let lastT=performance.now(),acc=0,clickAcc=0,pourAcc=0,praised=false,lastCat='';
+function frame(now){let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  // crank target
+  let target=drag.on?drag.vel:holdCrank?1.15:0;if(drag.on&&now-drag.last>120)drag.vel*=.85;
+  S.omega=lerp(S.omega,target,drag.on?.5:.12);if(S.omega<.02)S.omega=0;
+  acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}
+  msgHold-=dt;
+  // sounds
+  if(AC&&soundOn){const on=S.omega>.05&&S.ice>60;const cold=clamp((-S.T)/18,0,1);
+    shaveG.gain.setTargetAtTime(on?.05+S.omega*.06*(.5+S.blade):0,AC.currentTime,.05);shaveF.frequency.setTargetAtTime(1800+cold*3500+(1-S.q)*1500,AC.currentTime,.1);
+    clickAcc+=S.omega*dt*5;if(clickAcc>1){clickAcc=0;sfx('click',.5)}
+    if(S.pouring){pourAcc+=dt;if(pourAcc>.09){pourAcc=0;sfx('pour',.5)}}}
+  // guidance messages
+  if(S.omega>.05&&S.cat!==lastCat){lastCat=S.cat;
+    if(S.cat==='ジャリジャリ')say(S.T<-8?'氷が冷えすぎていて、粒がジャリジャリです。少し待つか、刃をうすくしてみて。':S.blade>1.1?'刃が厚いので、粗い粒になっています。':'回すのが速すぎて、粒が粗く飛び散っています。','warn');
+    else if(S.cat==='サラサラ')say('サラサラの細かい氷です。あと少しでふわふわ。');
+    else if(S.cat==='ふわふわ')say('ふわふわに削れています。山が高く積もります。','good');
+    else if(S.cat==='シャバシャバ')say('氷が0℃近くまでとけて、水っぽいシャバシャバ氷です。新しい氷に替えましょう。','bad')}
+  if(!praised&&heightCm()>4&&S.syrup>15&&S.syrup<55&&S.water<40){praised=true;say('高く積もったふわふわの山にシロップがしみました。食べごろです！','good');sfx('chime',.6)}
+  if(S.syrup>60&&S.syrup<61)say('シロップをかけすぎて、山がしぼんでいます。','bad');
+  draw(now/1000);gauges();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// expose for testing
+window.KAKI={S,step,quality,heightCm,newBowl,setCrank:v=>{holdCrank=false;drag.on=false;S.omega=v},pour:(x,on)=>{S.pouring=on?{x}:null},snowBelowRim,BOWLCAP,draw};
+})();
+</script>
+
+</body></html>

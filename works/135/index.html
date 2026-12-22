@@ -1,0 +1,228 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ニュートンの山の大砲</title>
+<meta name="claude:search" content="高い山の頂上から砲弾を撃ち、速さと角度で落下・周回・脱出が変わる軌道の物理シミュレーション。噴射と逆噴射で軌道を変え、大気の濃さや弾の種類で空気抵抗と熱の上がり方が変わります。宇宙から見た惑星の断面図に軌跡が光る、ニュートンの大砲の思考実験を遊べるページです。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060f;--ink:#eef0ff;--sub:#a9b0d6;--acc:#ffb347;--hot:#ff5a3c;--ok:#7fe0c2;--panel:rgba(14,17,40,.86);--line:rgba(150,170,255,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.home{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(10,12,30,.72);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;backdrop-filter:blur(4px)}
+.home svg{width:20px;height:20px}
+h1{font:800 30px/1.1 "Shippori Mincho B1",serif;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 14px;font-size:14px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;padding-right:max(18px,env(safe-area-inset-right,0px))}
+.row{margin:12px 0}
+label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:4px}
+label b{color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button,.btns button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#161a3a;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1a1020;border-color:var(--acc)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.btns .fire{grid-column:1/-1;background:linear-gradient(#ff8a3c,#e2452a);border:0;font-size:18px;min-height:54px;color:#fff}
+.btns button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.hud div{background:#0f1230;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.hud small{display:block;color:var(--sub);font-size:12px}
+.hud span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.gauge{height:10px;border-radius:5px;background:#1d2148;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd35a,#ff5a3c)}
+#state{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700;background:#1a1f4a;min-height:44px}
+.note{color:var(--sub);font-size:13px;margin-top:10px}
+#toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:20px;background:rgba(10,12,30,.85);border:1px solid var(--line);font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.snd{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));min-height:44px;min-width:44px;border-radius:22px;background:rgba(10,12,30,.72);border:1px solid var(--line);color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;padding:0 14px;cursor:pointer}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,55%) minmax(0,45%)}aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<div id="app">
+ <div id="stage"><canvas id="cv"></canvas>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>AIの遊び場へ戻る</a>
+  <button class="snd" id="snd" aria-pressed="true">音 ON</button>
+  <div id="toast"></div>
+ </div>
+ <aside>
+  <h1>ニュートンの山の大砲</h1>
+  <p class="lead">高さ150kmの山の上から砲弾を撃ちます。遅いと地面へ落ち、秒速7.8kmほどで落ちながら地球を回り続け、さらに速いと帰ってきません。</p>
+  <div class="row"><label for="spd">発射の速さ <b id="spdv"></b></label><input id="spd" type="range" min="2" max="12" step="0.05" value="7.85"></div>
+  <div class="row"><label for="ang">発射の角度 <b id="angv"></b></label><input id="ang" type="range" min="-10" max="40" step="1" value="0"></div>
+  <div class="row"><label>大気の濃さ</label><div class="seg" id="atm"><button data-v="0.3">薄い</button><button data-v="1" aria-pressed="true">ふつう</button><button data-v="4">濃い</button></div></div>
+  <div class="row"><label>弾の種類</label><div class="seg" id="kind"><button data-v="iron" aria-pressed="true">鉄の砲弾</button><button data-v="cap">耐熱カプセル</button><button data-v="foam">発泡の球</button></div></div>
+  <div class="btns">
+   <button class="fire" id="fire">発射する</button>
+   <button id="pro">前へ噴射（長押し）</button>
+   <button id="retro">逆噴射（長押し）</button>
+   <button id="warp">早送り ×300</button>
+   <button id="clear">軌跡を片づける</button>
+  </div>
+  <div class="hud">
+   <div><small>高さ</small><span id="alt">—</span></div>
+   <div><small>速さ</small><span id="vel">—</span></div>
+   <div><small>周回</small><span id="rev">0</span></div>
+   <div><small>経過</small><span id="tim">—</span></div>
+   <div><small>熱</small><div class="gauge"><i id="heat"></i></div></div>
+   <div><small>燃料</small><div class="gauge"><i id="fuel" style="background:linear-gradient(90deg,#5ad1ff,#7fe0c2)"></i></div></div>
+  </div>
+  <div id="state">速さと角度を決めて「発射する」を押してください。</div>
+  <p class="note">地表に近い高さ（約300kmまで）は見やすいよう4倍に描いています。重力は距離の2乗に反比例、空気抵抗と熱は高さ100kmあたりから下で急に強くなる近似です。ドラッグで画面を動かし、ホイールやピンチで拡大できます。</p>
+ </aside>
+</div>
+<script>
+{
+const GM=398600,R=6371,H0=150,SCALE_H=8.5,REV_ALT=100;
+const KINDS={iron:{cd:.02,heatMax:18,name:'鉄の砲弾',col:'#cfd6e6'},cap:{cd:.03,heatMax:70,name:'耐熱カプセル',col:'#f2c38a'},foam:{cd:.25,heatMax:5,name:'発泡の球',col:'#ffffff'}};
+const S={atm:1,kind:'iron',warp:300,shots:[],active:null,marks:[],cam:{x:0,y:0,z:1,tz:1,manual:false},t:0,sound:true,thrust:0};
+try{const s=JSON.parse(localStorage.getItem('cannon')||'{}');if(s.spd)spd.value=s.spd;if(s.ang!=null)ang.value=s.ang;}catch(e){}
+const cv=document.getElementById('cv'),g=cv.getContext('2d');let DPR=1,CW=0,CH=0;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*DPR;cv.height=CH*DPR;}
+new ResizeObserver(resize).observe(cv);resize();
+// ---------- textures ----------
+function rnd(s){const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function noiseCanvas(w,h,oct,seed,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);
+ const gr=[];for(let o=0;o<oct;o++){const n=4<<o;const a=new Float32Array((n+1)*(n+1));for(let i=0;i<a.length;i++)a[i]=rnd(seed+i*1.31+o*77);gr.push({n,a})}
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){let v=0,amp=1,t=0;for(const q of gr){const n=q.n,fx=X/w*n,fy=y/h*n,x0=fx|0,y0=fy|0,sx=fx-x0,sy=fy-y0,u=sx*sx*(3-2*sx),vv=sy*sy*(3-2*sy),m=n+1;
+  const A=q.a[y0*m+(x0%n)],B=q.a[y0*m+((x0+1)%n)],C=q.a[(y0+1)*m+(x0%n)],D=q.a[(y0+1)*m+((x0+1)%n)];v+=amp*((A+(B-A)*u)*(1-vv)+(C+(D-C)*u)*vv);t+=amp;amp*=.52}
+  v/=t;const p=(y*w+X)*4;const c4=fn(v,X,y);im.data[p]=c4[0];im.data[p+1]=c4[1];im.data[p+2]=c4[2];im.data[p+3]=c4[3]}
+ x.putImageData(im,0,0);return c}
+const SURF=noiseCanvas(1024,512,6,4.2,(v)=>{if(v<.5){const k=v/.5;return[14+k*20,40+k*50,90+k*70,255]}if(v<.53)return[196,180,130,255];
+ const k=(v-.53)/.47;if(k>.7)return[150+k*60,140+k*60,130+k*60,255];return[60+k*90,110-k*20,50+k*10,255]});
+const CLOUD=noiseCanvas(512,256,5,9.7,(v)=>{const a=Math.max(0,(v-.52)*4.2);return[255,255,255,Math.min(230,a*255)]});
+const STARS=[];for(let i=0;i<420;i++)STARS.push([rnd(i)*2-1,rnd(i*3.3)*2-1,rnd(i*7.1)*1.6+.3,rnd(i*1.7)]);
+// ---------- audio ----------
+let AC=null;function ac(){if(!S.sound)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null}return AC}
+function noiseBuf(a,d){const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;return b}
+function boom(vol=1,f=80){const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator(),gn=a.createGain();o.frequency.setValueAtTime(f*1.8,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.6);gn.gain.setValueAtTime(.6*vol,t);gn.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+1);
+ const n=a.createBufferSource();n.buffer=noiseBuf(a,.6);const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=900;const g2=a.createGain();g2.gain.setValueAtTime(.5*vol,t);g2.gain.exponentialRampToValueAtTime(.001,t+.5);n.connect(fl).connect(g2).connect(a.destination);n.start(t)}
+function chime(f=880){const a=ac();if(!a)return;const t=a.currentTime;[1,2.01,3.02].forEach((h,i)=>{const o=a.createOscillator(),gn=a.createGain();o.frequency.value=f*h;gn.gain.setValueAtTime(.12/(i+1),t);gn.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+1.5)})}
+let hissNode=null;function hiss(on){const a=ac();if(!a){return}if(on&&!hissNode){const n=a.createBufferSource();n.buffer=noiseBuf(a,2);n.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;const gn=a.createGain();gn.gain.value=.12;n.connect(f).connect(gn).connect(a.destination);n.start();hissNode=n}if(!on&&hissNode){hissNode.stop();hissNode=null}}
+// ---------- physics ----------
+const vis=alt=>alt<=300?alt*4:1200+(alt-300);
+function density(alt){return alt>220?0:S.atm*Math.exp(-alt/SCALE_H)}
+function launch(){const v=+spd.value,a=+ang.value*Math.PI/180,k=KINDS[S.kind];
+ const sh={x:0,y:R+H0,vx:v*Math.cos(a),vy:v*Math.sin(a),trail:[[0,R+H0]],heat:0,fuel:1,state:'fly',theta:0,lastAng:Math.PI/2,rev:0,t:0,kind:S.kind,col:k.col,peakAlt:H0,v0:v};
+ S.shots.push(sh);S.active=sh;S.cam.manual=false;boom(1,70);flash=1;msg(`発射！ 秒速${v.toFixed(2)}km`);
+ try{localStorage.setItem('cannon',JSON.stringify({spd:spd.value,ang:ang.value}))}catch(e){}}
+function accel(sh){const r=Math.hypot(sh.x,sh.y),alt=r-R,v=Math.hypot(sh.vx,sh.vy);let ax=-GM*sh.x/r**3,ay=-GM*sh.y/r**3;const rho=density(alt),k=KINDS[sh.kind];
+ // drag (relative to still air) – exaggerated coefficient for play
+ const dr=k.cd*rho*v;ax-=dr*sh.vx;ay-=dr*sh.vy;return{ax,ay,rho,v,alt}}
+function step(sh,dt){
+ if(sh.state!=='fly')return;
+ // thrust
+ if(S.thrust&&sh===S.active&&sh.fuel>0){const v=Math.hypot(sh.vx,sh.vy)||1;const th=S.thrust*0.012;sh.vx+=th*sh.vx/v*dt;sh.vy+=th*sh.vy/v*dt;sh.fuel=Math.max(0,sh.fuel-dt*0.0016);sh.burn=1}else sh.burn=0;
+ const a1=accel(sh);sh.vx+=a1.ax*dt/2;sh.vy+=a1.ay*dt/2;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;const a2=accel(sh);sh.vx+=a2.ax*dt/2;sh.vy+=a2.ay*dt/2;
+ sh.t+=dt;const k=KINDS[sh.kind];
+ // heating ~ rho * v^3
+ const q=k.cd*a2.rho*a2.v**3;sh.heat=Math.max(0,sh.heat+(q-sh.heat*0.002)*dt);sh.glow=Math.min(1,q*4);
+ sh.peakAlt=Math.max(sh.peakAlt,a2.alt);
+ const an=Math.atan2(sh.y,sh.x);let d=an-sh.lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;sh.theta+=d;sh.lastAng=an;
+ const nr=Math.floor(Math.abs(sh.theta)/(2*Math.PI));if(nr>sh.rev){sh.rev=nr;chime(660+nr*60);msg(`${nr}周しました`)}
+ if(a2.alt<=0){sh.state='land';const r=Math.hypot(sh.x,sh.y);sh.x*=R/r;sh.y*=R/r;S.marks.push({x:sh.x,y:sh.y,t:performance.now(),col:sh.col});boom(.7,50);msg(`地面に落ちました（${Math.round(Math.abs(sh.theta)*R).toLocaleString()}km先）`)}
+ else if(sh.heat>k.heatMax){sh.state='burn';boom(.5,140);msg(`${k.name}が熱で燃えつきました`)}
+ else if(a2.alt>60000){sh.state='gone';msg('地球の重力をふり切って、飛び去りました')}
+ const last=sh.trail[sh.trail.length-1];if(Math.hypot(sh.x-last[0],sh.y-last[1])>25)sh.trail.push([sh.x,sh.y]);
+}
+function classify(sh){const r=Math.hypot(sh.x,sh.y),v=Math.hypot(sh.vx,sh.vy),E=v*v/2-GM/r;if(E>=0)return{c:'脱出',txt:'このままだと地球に戻りません（脱出速度をこえています）'};
+ const h=sh.x*sh.vy-sh.y*sh.vx,a=-GM/(2*E),e=Math.sqrt(Math.max(0,1+2*E*h*h/GM**2)),rp=a*(1-e),ra=a*(1+e);
+ if(rp-R>REV_ALT)return{c:'周回',txt:`周回軌道：近いところ ${Math.round(rp-R)}km／遠いところ ${Math.round(ra-R)}km`,rp,ra};
+ if(rp-R>0)return{c:'空気',txt:`いちばん低いところが ${Math.round(rp-R)}km。空気にこすれて少しずつ落ちていきます`,rp,ra};
+ return{c:'落下',txt:`このままだと地面に落ちます（最高 ${Math.round(sh.peakAlt)}km）`,rp,ra}}
+// ---------- render ----------
+let flash=0,toastT=0;const toast=document.getElementById('toast');
+function msg(s){toast.textContent=s;toast.style.opacity=1;toastT=performance.now()}
+function W2S(x,y){const r=Math.hypot(x,y),alt=r-R,vr=R+vis(alt);const k=r?vr/r:1;return[(x*k-S.cam.x)*S.cam.z*pxPerKm()+CW/2,-(y*k-S.cam.y)*S.cam.z*pxPerKm()+CH/2]}
+function pxPerKm(){return Math.min(CW,CH)*0.30/R}
+function drawPlanet(now){const P=W2S(0,0),rp=R*S.cam.z*pxPerKm();
+ // atmosphere glow
+ const atmR=(R+vis(100)*1.0)*S.cam.z*pxPerKm();const ag=g.createRadialGradient(P[0],P[1],rp*.98,P[0],P[1],atmR*1.08);ag.addColorStop(0,`rgba(110,180,255,${.55*Math.min(1.5,S.atm)})`);ag.addColorStop(.55,`rgba(80,140,255,${.18*Math.min(1.5,S.atm)})`);ag.addColorStop(1,'rgba(40,80,200,0)');
+ g.fillStyle=ag;g.beginPath();g.arc(P[0],P[1],atmR*1.08,0,7);g.fill();
+ g.save();g.beginPath();g.arc(P[0],P[1],rp,0,7);g.clip();
+ const rot=(now*0.00001)%1;const w=rp*2*2;
+ g.drawImage(SURF,P[0]-rp-rot*w,P[1]-rp,w,rp*2);g.drawImage(SURF,P[0]-rp-rot*w+w,P[1]-rp,w,rp*2);
+ const crot=(now*0.000017)%1;g.globalAlpha=.75;g.drawImage(CLOUD,P[0]-rp-crot*w,P[1]-rp,w,rp*2);g.drawImage(CLOUD,P[0]-rp-crot*w+w,P[1]-rp,w,rp*2);g.globalAlpha=1;
+ // sphere shading (sun upper-left)
+ const sg=g.createRadialGradient(P[0]-rp*.45,P[1]-rp*.45,rp*.1,P[0],P[1],rp*1.05);sg.addColorStop(0,'rgba(255,250,230,.18)');sg.addColorStop(.55,'rgba(0,0,0,0)');sg.addColorStop(.85,'rgba(0,0,20,.55)');sg.addColorStop(1,'rgba(0,0,20,.85)');g.fillStyle=sg;g.fillRect(P[0]-rp,P[1]-rp,rp*2,rp*2);
+ // night side lights
+ g.restore();
+ // rim light
+ g.strokeStyle='rgba(170,220,255,.55)';g.lineWidth=2;g.beginPath();g.arc(P[0],P[1],rp,Math.PI*.9,Math.PI*1.6);g.stroke();
+ // mountain + cannon at top
+ const top=W2S(0,R+H0),base=W2S(0,R);const mh=base[1]-top[1];const mw=Math.max(30,mh*2.2);
+ g.save();g.beginPath();g.moveTo(base[0]-mw,base[1]+4);g.quadraticCurveTo(base[0]-mw*.4,base[1]-mh*.3,top[0]-mw*.08,top[1]+mh*.06);g.lineTo(top[0]+mw*.08,top[1]+mh*.04);g.quadraticCurveTo(base[0]+mw*.45,base[1]-mh*.35,base[0]+mw,base[1]+4);g.closePath();
+ const mg=g.createLinearGradient(base[0]-mw,0,base[0]+mw,0);mg.addColorStop(0,'#8b8fa8');mg.addColorStop(.48,'#5a5e78');mg.addColorStop(.52,'#34364a');mg.addColorStop(1,'#1e2030');g.fillStyle=mg;g.fill();
+ g.clip();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(top[0]-mw*.3,top[1]+mh*.35);g.lineTo(top[0],top[1]-2);g.lineTo(top[0]+mw*.3,top[1]+mh*.38);g.quadraticCurveTo(top[0],top[1]+mh*.25,top[0]-mw*.3,top[1]+mh*.35);g.fill();g.restore();
+ // cannon barrel
+ const a=-(+ang.value)*Math.PI/180,bl=Math.max(14,mh*.32);g.save();g.translate(top[0],top[1]-2);g.rotate(a);
+ const bg=g.createLinearGradient(0,-bl*.18,0,bl*.18);bg.addColorStop(0,'#c9ccd8');bg.addColorStop(.4,'#5b5f72');bg.addColorStop(1,'#20222e');g.fillStyle=bg;g.beginPath();g.roundRect(-bl*.2,-bl*.14,bl*1.1,bl*.28,bl*.1);g.fill();
+ g.fillStyle='#14151c';g.beginPath();g.arc(bl*.9,0,bl*.08,0,7);g.fill();g.restore();
+ g.fillStyle='#3b2a20';g.beginPath();g.arc(top[0],top[1],bl*.18,0,7);g.fill();
+}
+function drawShots(now){
+ for(const sh of S.shots){const act=sh===S.active&&sh.state==='fly';
+  if(sh.trail.length>1){g.save();g.lineCap='round';g.lineJoin='round';
+   g.strokeStyle=act?'rgba(255,190,90,.95)':'rgba(255,190,90,.35)';g.lineWidth=act?3:2;g.beginPath();sh.trail.forEach((p,i)=>{const s=W2S(p[0],p[1]);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});if(sh.state==='fly'){const s=W2S(sh.x,sh.y);g.lineTo(s[0],s[1])}g.stroke();
+   if(act){g.strokeStyle='rgba(255,140,60,.25)';g.lineWidth=10;g.stroke()}g.restore()}
+  if(sh.state==='fly'){const s=W2S(sh.x,sh.y);const r=act?6:4;
+   if(sh.glow>.05){const gg=g.createRadialGradient(s[0],s[1],0,s[0],s[1],30*sh.glow+8);gg.addColorStop(0,'rgba(255,240,200,.95)');gg.addColorStop(.3,'rgba(255,120,40,.7)');gg.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gg;g.beginPath();g.arc(s[0],s[1],30*sh.glow+8,0,7);g.fill()}
+   if(sh.burn){const v=Math.hypot(sh.vx,sh.vy);const dir=S.thrust>0?-1:1;const ex=s[0]+dir*sh.vx/v*18,ey=s[1]-dir*sh.vy/v*18;const fg=g.createRadialGradient(ex,ey,0,ex,ey,16);fg.addColorStop(0,'rgba(160,220,255,1)');fg.addColorStop(1,'rgba(80,140,255,0)');g.fillStyle=fg;g.beginPath();g.arc(ex,ey,16,0,7);g.fill()}
+   const bg=g.createRadialGradient(s[0]-r*.4,s[1]-r*.4,1,s[0],s[1],r);bg.addColorStop(0,'#fff');bg.addColorStop(1,sh.col==='#ffffff'?'#c9d2e6':'#59607a');g.fillStyle=bg;g.beginPath();g.arc(s[0],s[1],r,0,7);g.fill()}
+  if(sh.state==='burn'){const s=W2S(sh.x,sh.y);g.fillStyle='rgba(255,150,80,.6)';for(let i=0;i<6;i++){g.beginPath();g.arc(s[0]+rnd(i+sh.t)*10-5,s[1]+rnd(i*2+sh.t)*10-5,1.5,0,7);g.fill()}}}
+ for(const m of S.marks){const s=W2S(m.x,m.y),age=(now-m.t)/1000;g.fillStyle='rgba(40,25,15,.85)';g.beginPath();g.arc(s[0],s[1],4,0,7);g.fill();
+  if(age<1.5){const k=age/1.5;g.strokeStyle=`rgba(255,200,120,${1-k})`;g.lineWidth=3;g.beginPath();g.arc(s[0],s[1],6+k*40,0,7);g.stroke()}}
+}
+function draw(now){
+ g.setTransform(DPR,0,0,DPR,0,0);const bg=g.createRadialGradient(CW*.3,CH*.2,10,CW/2,CH/2,Math.max(CW,CH));bg.addColorStop(0,'#141a40');bg.addColorStop(1,'#03040a');g.fillStyle=bg;g.fillRect(0,0,CW,CH);
+ for(const s of STARS){const x=(s[0]*.5+.5)*CW-S.cam.x*S.cam.z*0.002,y=(s[1]*.5+.5)*CH+S.cam.y*S.cam.z*0.002;g.fillStyle=`rgba(255,250,235,${.3+.5*Math.abs(Math.sin(now*.001+s[3]*9))})`;g.fillRect(((x%CW)+CW)%CW,((y%CH)+CH)%CH,s[2],s[2])}
+ const sun=g.createRadialGradient(CW*.08,CH*.06,0,CW*.08,CH*.06,CW*.5);sun.addColorStop(0,'rgba(255,230,190,.22)');sun.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sun;g.fillRect(0,0,CW,CH);
+ drawPlanet(now);drawShots(now);
+ if(flash>0){const t=W2S(0,R+H0);const fg=g.createRadialGradient(t[0],t[1],0,t[0],t[1],80);fg.addColorStop(0,`rgba(255,230,180,${flash})`);fg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=fg;g.fillRect(t[0]-80,t[1]-80,160,160);flash*=.9}
+}
+// ---------- camera ----------
+function autoCam(){if(S.cam.manual)return;const sh=S.active;let need=R+vis(H0)+400,cx=0,cy=0;
+ if(sh){for(const p of sh.trail){const r=Math.hypot(p[0],p[1]);need=Math.max(need,R+vis(r-R)+300)}const r=Math.hypot(sh.x,sh.y);need=Math.max(need,R+vis(r-R)+300);
+  if(need>R*2.5){cx=sh.x*.35;cy=sh.y*.35}}
+ S.cam.tz=Math.max(.06,Math.min(2.2,R*1.25/need));S.cam.z+=(S.cam.tz-S.cam.z)*.06;S.cam.x+=(cx-S.cam.x)*.05;S.cam.y+=(cy-S.cam.y)*.05}
+let drag=null,pinch=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;S.cam.manual=true;const k=1/(S.cam.z*pxPerKm());S.cam.x=drag.cx-(e.clientX-drag.x)*k;S.cam.y=drag.cy+(e.clientY-drag.y)*k});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('wheel',e=>{e.preventDefault();S.cam.manual=true;S.cam.z=Math.max(.05,Math.min(6,S.cam.z*Math.exp(-e.deltaY*.0015)))},{passive:false});
+cv.addEventListener('dblclick',()=>{S.cam.manual=false});
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function ui(){$('spdv').textContent=`秒速 ${(+spd.value).toFixed(2)} km`;$('angv').textContent=`${ang.value}°`;
+ const sh=S.active;if(!sh)return;const r=Math.hypot(sh.x,sh.y),v=Math.hypot(sh.vx,sh.vy);
+ $('alt').textContent=`${Math.round(r-R).toLocaleString()} km`;$('vel').textContent=`${v.toFixed(2)} km/s`;$('rev').textContent=sh.rev;
+ const m=Math.floor(sh.t/60);$('tim').textContent=m>=60?`${Math.floor(m/60)}時間${m%60}分`:`${m}分`;
+ $('heat').style.width=Math.min(100,sh.heat/KINDS[sh.kind].heatMax*100)+'%';$('fuel').style.width=sh.fuel*100+'%';
+ const st=$('state');if(sh.state==='fly'){const c=classify(sh);st.textContent=c.txt;st.style.background=c.c==='周回'?'#123a35':c.c==='脱出'?'#3a2a12':c.c==='落下'?'#3a1620':'#2a2350'}
+ else st.textContent=sh.state==='land'?`着地：${Math.round(Math.abs(sh.theta)*R).toLocaleString()}km先に落ちました（${sh.rev}周）`:sh.state==='burn'?'空気との摩擦で熱くなりすぎ、燃えつきました。耐熱カプセルか、空気の薄い高さを試してください':'地球の重力をふり切りました'}
+spd.oninput=ui;ang.oninput=ui;
+function segInit(id,key,cb){const el=$(id);el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S[key]=key==='atm'?+b.dataset.v:b.dataset.v;cb&&cb()}}
+segInit('atm','atm',()=>msg(S.atm<1?'大気を薄くしました':S.atm>1?'大気を濃くしました':'大気をふつうにしました'));segInit('kind','kind');
+$('fire').onclick=launch;
+const hold=(el,v)=>{const on=e=>{e.preventDefault();if(!S.active||S.active.state!=='fly'){msg('飛んでいる弾がありません');return}if(S.active.fuel<=0){msg('燃料がありません');return}S.thrust=v;hiss(true)};const off=()=>{if(S.thrust===v){S.thrust=0;hiss(false)}};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);
+ el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')on(e)});el.addEventListener('keyup',off)};
+hold($('pro'),1);hold($('retro'),-1);
+const WARPS=[60,300,900];$('warp').onclick=()=>{S.warp=WARPS[(WARPS.indexOf(S.warp)+1)%3];$('warp').textContent=`早送り ×${S.warp}`};
+$('clear').onclick=()=>{S.shots=S.shots.filter(s=>s===S.active&&s.state==='fly');S.marks=[];msg('軌跡を片づけました')};
+$('snd').onclick=()=>{S.sound=!S.sound;$('snd').textContent=S.sound?'音 ON':'音 OFF';$('snd').setAttribute('aria-pressed',S.sound);if(!S.sound)hiss(false)};
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const simDt=dt*S.warp,n=Math.ceil(simDt/2);for(const sh of S.shots)for(let i=0;i<n;i++)step(sh,simDt/n);
+ if(S.active&&S.active.fuel<=0&&S.thrust){S.thrust=0;hiss(false)}
+ autoCam();draw(now);ui();if(now-toastT>2200)toast.style.opacity=0;requestAnimationFrame(frame)}
+ui();requestAnimationFrame(frame);
+// test hooks
+window.sim={S,launch,step,classify,setKind:k=>S.kind=k,setAtm:a=>S.atm=a,run:(sh,sec)=>{for(let t=0;t<sec;t+=2)step(sh,2);return sh}};
+// opening: one shot already in flight
+launch();
+}
+</script>
+
+</body></html>

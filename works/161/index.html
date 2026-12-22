@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>冬晴れのグライダー</title>
+<meta name="claude:search" content="冬晴れの山あいでグライダーを飛ばす滑空シミュレーション。ウインチで発航し、積雲の下の上昇気流（サーマル）や尾根に当たる風の上昇を探して高度を稼ぎ、15km先の滑空場へ向かってエアブレーキで着陸します。昇降計の音、速度ポーラーによる沈下率、失速や雲中飛行も再現。ソアリング、滑空機、飛行ゲーム。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0f2238;--sky:#cfe6f7;--acc:#e8452c;--panel:rgba(255,255,255,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#9fc8ea;color:var(--ink);font:15px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 4px 14px rgba(15,34,56,.25)}
+.home svg{width:20px;height:20px}
+h1{margin:0;font-size:clamp(18px,3.4vw,26px);font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(15,34,56,.45);flex:1;text-align:center}
+.tb{display:flex;gap:8px}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 14px;cursor:pointer;box-shadow:0 3px 0 rgba(15,34,56,.25)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff}
+.inst{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 66px);display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:6px 14px;background:var(--panel);backdrop-filter:blur(6px);padding:10px 14px;border-radius:16px;font-variant-numeric:tabular-nums}
+.inst b{font-size:20px;font-weight:900}
+.inst span{font-size:12px;opacity:.75;align-self:end}
+#msg{position:absolute;left:50%;bottom:calc(var(--ctlh,90px) + 12px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:14px;font-weight:700;max-width:min(92vw,520px);text-align:center}
+#vario{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 66px);width:132px;height:132px}
+.ctl{background:#0f2238;color:#fff;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-weight:700}
+.ctl input[type=range]{width:min(42vw,190px);accent-color:var(--acc);height:44px}
+.ctl output{min-width:5.2em;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.inst{grid-template-columns:repeat(2,auto);font-size:13px}.inst b{font-size:17px}#vario{width:104px;height:104px}h1{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id="wrap">
+ <canvas id="cv"></canvas>
+ <div class="ctl">
+  <label for="spd">速度 <input id="spd" type="range" min="60" max="170" value="90"><output id="spdo">90 km/h</output></label>
+  <label for="wnd">西風 <input id="wnd" type="range" min="0" max="14" value="7"><output id="wndo">7 m/s</output></label>
+  <label for="sun">日差し <input id="sun" type="range" min="0" max="100" value="70"><output id="suno">強め</output></label>
+  <button id="circ" aria-pressed="false">旋回（C）</button>
+  <button id="brk" aria-pressed="false">エアブレーキ（B）</button>
+  <button id="ff">早送り ×1</button>
+ </div>
+</div>
+<div class="top">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>冬晴れのグライダー</h1>
+ <div class="tb"><button id="snd" aria-pressed="false">音 オフ</button><button id="rst">やり直す</button></div>
+</div>
+<div class="inst" id="inst">
+ <b id="alt">0 m</b><span>高度</span>
+ <b id="as">0</b><span>対気速度 km/h</span>
+ <b id="dst">15.0 km</b><span>ゴールまで</span>
+ <b id="ld">—</b><span>必要な滑空比</span>
+</div>
+<canvas id="vario" width="264" height="264"></canvas>
+<div id="msg">ウインチ発航の準備ができました。画面をタップするか Space で発航します。</div>
+<script>
+{
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const vc=document.getElementById('vario'),vg=vc.getContext('2d');
+const $=id=>document.getElementById(id);
+const GOAL=15000,FIELD0=[-300,500],FIELD1=[GOAL-400,GOAL+500];
+let DPR=1,CW=0,CH=0;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=CW*DPR;cv.height=CH*DPR}
+new ResizeObserver(size).observe(cv);
+// --- seeded noise
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function vnoise(x,seed){const i=Math.floor(x),f=x-i,h=n=>{const s=Math.sin((n+seed*131)*127.1)*43758.5453;return s-Math.floor(s)};const u=f*f*(3-2*f);return h(i)*(1-u)+h(i+1)*u}
+function fbm(x,s){let v=0,a=.5,f=1;for(let k=0;k<5;k++){v+=a*vnoise(x*f,s+k);f*=2.03;a*=.5}return v}
+// terrain: ground elevation (m) along x
+function ground(x){let h=120+fbm(x/2600,3)*260;
+  // ridge between 4.5km and 9km, facing west (wind from west -> lift on west slope)
+  const rc=6800,rw=2200;const d=(x-rc)/rw;h+=Math.max(0,1-d*d)*620*(x<rc?1:1.15-.15*d);
+  if(x<FIELD0[1]+400)h=lerp(130,h,clamp((x-FIELD0[1])/400));
+  if(x>FIELD1[0]-400)h=lerp(h,140,clamp((x-(FIELD1[0]-400))/400));
+  return h}
+function slope(x){return (ground(x+10)-ground(x-10))/20}
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+// --- textures
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function tex(w,h,seed,f){const c=mk(w,h),x=c.getContext('2d'),im=x.createImageData(w,h),r=rnd(seed);for(let i=0;i<w*h;i++){const px=i%w,py=(i/w)|0;const [R,G,B]=f(px,py,r);im.data[i*4]=R;im.data[i*4+1]=G;im.data[i*4+2]=B;im.data[i*4+3]=255}x.putImageData(im,0,0);return c}
+const SNOW=tex(256,256,4,(x,y,r)=>{const n=fbm(x/40+y/90,2)*.5+fbm(y/23+x/71,9)*.5;const v=228+n*27-r()*6;return[v-6,v-2,v+4]});
+const FOREST=tex(256,256,7,(x,y,r)=>{const n=fbm(x/9+y/31,5);const k=r()<.18?-30:0;return[30+n*30+k,62+n*40+k,56+n*28+k]});
+const snowP=g.createPattern(SNOW,'repeat'),forP=g.createPattern(FOREST,'repeat');
+// cloud sprite
+function cloudSprite(seed,w,h){const c=mk(w,h),x=c.getContext('2d'),r=rnd(seed);
+  for(let i=0;i<46;i++){const cx=w*(.12+r()*.76),cy=h*(.35+r()*.45)-(Math.abs(cx-w/2)<w*.25?h*.12*r():0),rad=h*(.14+r()*.22);
+    const gr=x.createRadialGradient(cx-rad*.3,cy-rad*.4,rad*.1,cx,cy,rad);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.7,'rgba(240,246,252,.95)');gr.addColorStop(1,'rgba(210,224,240,0)');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,rad,0,7);x.fill()}
+  // flat grey base
+  x.globalCompositeOperation='source-atop';const b=x.createLinearGradient(0,h*.45,0,h);b.addColorStop(0,'rgba(150,170,195,0)');b.addColorStop(1,'rgba(120,140,170,.75)');x.fillStyle=b;x.fillRect(0,0,w,h);return c}
+const CS=[1,2,3,4,5,6].map(s=>cloudSprite(s*17,420,220));
+// --- world state
+const S={};let thermals=[],birds=[],trail=[];
+function reset(){Object.assign(S,{x:0,h:ground(0)+1.2,v:0,vs:0,phase:'ready',t:0,circ:false,brk:false,best:0,msg:'',stallT:0,inCloud:0});
+  thermals=[];const r=rnd(11);for(let x=1500;x<GOAL-800;x+=900+r()*1300)thermals.push(mkTherm(x,r()*600,r));
+  birds=[];trail=[];camX=null;setMsg('ウインチ発航の準備ができました。画面をタップするか Space で発航します。');sync()}
+function mkTherm(x,age,r){return{x,age,life:420+r()*420,str:.7+r()*.6,rad:170+r()*110,spr:(r()*6)|0,drift:0}}
+const base=()=>1300+ +$('sun').value*6; // cloud base m
+function thermLift(T){const a=T.age/T.life;const prof=a<.15?a/.15:a>.75?Math.max(0,(1-a)/.25):1;return T.str*prof*(+$('sun').value/100)*4.2}
+function liftAt(x,h){let w=0;const wind=+$('wnd').value;
+  for(const T of thermals){const d=(x-T.x)/T.rad;if(Math.abs(d)<2.2&&h<base()){w+=thermLift(T)*Math.exp(-d*d*1.6)*(1-.6*d*d>0?1:-.25)}}
+  // ridge lift: wind from west hitting slope (positive slope = rising eastward = facing west)
+  const gx=ground(x),s=slope(x);const agl=h-gx;if(s>0&&agl<520){w+=wind*s*clamp(1-agl/520)*.8}
+  // lee sink on east side
+  if(s<-.05&&agl<700)w+=wind*s*.9*clamp(1-agl/700);
+  // general weak sink
+  return w-.25}
+// glider polar: sink rate (m/s, positive down) for airspeed km/h
+function polar(vk){const v=vk/3.6;return 0.62+0.0016*(v-22)*(v-22)+ (v<20?(20-v)*.35:0)} // min sink .62 @ 79km/h, LD ~ 40
+// --- audio
+let AC=null,osc=null,gain=null,soundOn=false;
+function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();osc.type='sine';gain=AC.createGain();gain.gain.value=0;osc.connect(gain).connect(AC.destination);osc.start()}catch(e){AC=null}}
+function wind(){if(!AC)return;const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const gg=AC.createGain();gg.gain.value=.03;n.connect(f).connect(gg).connect(AC.destination);n.start();S._wind=gg}
+function thud(f=90,dur=.4,vol=.4){if(!AC||!soundOn)return;const o=AC.createOscillator(),gg=AC.createGain();o.frequency.setValueAtTime(f*2,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*.5,AC.currentTime+dur);gg.gain.setValueAtTime(vol,AC.currentTime);gg.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(gg).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+let beepPh=0;
+function varioSound(vs,dt){if(!AC||!soundOn){if(gain)gain.gain.value=0;return}const now=AC.currentTime;
+  if(S.phase!=='fly'){gain.gain.setTargetAtTime(0,now,.05);return}
+  if(vs>.2){osc.frequency.setTargetAtTime(600+vs*120,now,.03);beepPh+=dt*(2+vs*1.4);gain.gain.setTargetAtTime((beepPh%1)<.55?.06:0,now,.01)}
+  else if(vs<-2){osc.frequency.setTargetAtTime(260+vs*10,now,.05);gain.gain.setTargetAtTime(.03,now,.05)}
+  else gain.gain.setTargetAtTime(0,now,.05);
+  if(S._wind)S._wind.gain.setTargetAtTime(.01+S.v/3000,now,.2)}
+// --- sim step
+let ff=1;
+function step(dt){S.t+=dt;const wnd=+$('wnd').value;
+  for(const T of thermals){T.age+=dt;T.x+=wnd*dt*.6;if(T.age>T.life){const r=rnd((S.t*1000)|0);Object.assign(T,mkTherm(T.x+(r()-.5)*1500,0,r))}}
+  if(S.phase==='ready'||S.phase==='done')return;
+  if(S.phase==='tow'){S.v=lerp(S.v,110,dt*1.2);S.x+=S.v/3.6*dt*.35;S.h+=dt*24*clamp(1-(S.h-ground(S.x))/560,.2);S.vs=22;
+    if(S.h-ground(S.x)>400){S.phase='fly';setMsg('ケーブルを離脱しました。積雲の下や、風を受ける尾根の斜面で上昇気流を探しましょう。');thud(400,.2,.2)}return}
+  const tgt=+$('spd').value;S.v=lerp(S.v,tgt,dt*.8);
+  let sk=polar(S.v);if(S.circ)sk*=1.35;if(S.brk)sk+=3.2;
+  // stall
+  if(S.v<70){S.stallT+=dt;sk+=(70-S.v)*.25;if(S.stallT>1.2){sk+=4;if(!S._stw){setMsg('失速しています。速度を上げて機首を下げてください。');S._stw=1}}}else{S.stallT=0;S._stw=0}
+  const lift=liftAt(S.x,S.h);
+  // cloud
+  if(S.h>base()-30){S.inCloud+=dt;if(S.inCloud>1&&!S._cw){setMsg('雲の中に入りました。前が見えません。速度を上げて雲から出ましょう。');S._cw=1}}else{S.inCloud=0;S._cw=0}
+  S.vs=lift-sk;const agl0=S.h-ground(S.x);if(agl0<12&&S.v<=100&&S.vs<0)S.vs*=.3;S.h+=S.vs*dt;
+  const gs=S.circ?wnd*.6:(S.v/3.6+(-wnd*.4));S.x+=gs*dt;
+  S.best=Math.max(S.best,S.h);
+  const agl=S.h-ground(S.x);
+  if(agl<=0){S.h=ground(S.x);land();}
+  trail.push([S.x,S.h]);if(trail.length>400)trail.shift();
+  if(Math.random()<dt*.05&&birds.length<3){const T=thermals.find(T=>Math.abs(T.x-S.x)<1600&&thermLift(T)>1.2);if(T)birds.push({T,a:Math.random()*6,h:Math.min(base()-200,S.h+(Math.random()-.5)*300),r:60+Math.random()*60})}
+  birds=birds.filter(b=>{b.h+=thermLift(b.T)*.6*dt;b.a+=dt*.9;return b.h<base()-50&&b.T.age<b.T.life})}
+function land(){S.phase='done';const onField=(S.x>FIELD0[0]&&S.x<FIELD0[1])||(S.x>FIELD1[0]&&S.x<FIELD1[1]);const hard=S.v>105||S.vs<-2.5;
+  thud(hard?60:110,hard?.7:.4,hard?.6:.3);
+  if(S.x>FIELD1[0]&&S.x<FIELD1[1])setMsg(hard?`ゴールの滑空場に着きましたが、着地が荒すぎました（${S.v|0} km/h）。エアブレーキで速度を落としてから降りましょう。`:`ゴール！ 15km を飛びきって滑空場に着陸しました。最高高度 ${S.best|0} m。`);
+  else if(onField)setMsg(hard?'出発した滑空場に戻りましたが、着地が荒すぎました。':'出発した滑空場に戻って着陸しました。');
+  else setMsg(`場外着陸です。${((GOAL-S.x)/1000).toFixed(1)} km 手前の畑に降りました。${hard?'着地も荒くなりました。':''}`);
+  S.v=0;sync()}
+function setMsg(m){$('msg').textContent=m}
+// --- render
+let camX=0,camY=0;
+function draw(){const W=CW,H=CH;if(!W)return;g.setTransform(DPR,0,0,DPR,0,0);
+  const sc=Math.max(.11,Math.min(.22,W/4200)); // px per m horizontal
+  const vsc=(H-150)/2100; // px per m vertical
+  camX=camX==null?S.x-W*.38/sc:lerp(camX,S.x-W*.38/sc,.08);camY=0;
+  const X=x=>(x-camX)*sc,Y=h=>H-40-h*vsc;
+  // sky
+  const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#2f78c6');sk.addColorStop(.55,'#8cc2ec');sk.addColorStop(1,'#e6f1fa');g.fillStyle=sk;g.fillRect(0,0,W,H);
+  // sun
+  const sx=W*.82,sy=H*.16;const sg=g.createRadialGradient(sx,sy,4,sx,sy,W*.25);sg.addColorStop(0,'rgba(255,252,235,.95)');sg.addColorStop(.1,'rgba(255,248,220,.6)');sg.addColorStop(1,'rgba(255,248,220,0)');g.fillStyle=sg;g.fillRect(0,0,W,H);
+  // far alps (parallax .2)
+  for(const [pf,col,amp,base0,sd] of [[.12,'#a9c3de',900,1300,21],[.3,'#7f9fc4',650,900,33]]){g.beginPath();g.moveTo(0,H);for(let px=0;px<=W;px+=6){const wx=camX*pf+px/sc;const hh=base0+fbm(wx/1800,sd)*amp-amp*.5+Math.max(0,Math.sin(wx/1300+sd))*amp*.4;g.lineTo(px,Y(hh*.9))}g.lineTo(W,H);g.closePath();g.fillStyle=col;g.fill();
+    // snow caps
+    g.save();g.clip();g.globalAlpha=.65;g.fillStyle='#f4f8fd';g.beginPath();g.moveTo(0,0);for(let px=0;px<=W;px+=6){const wx=camX*pf+px/sc;const hh=base0+fbm(wx/1800,sd)*amp-amp*.5+Math.max(0,Math.sin(wx/1300+sd))*amp*.4;g.lineTo(px,Y(hh*.9)+30+fbm(wx/300,sd)*40)}g.lineTo(W,0);g.fill();g.restore()}
+  // thermals visual (faint shimmer columns) + clouds
+  const cb=base();
+  for(const T of thermals){const px=X(T.x),L=thermLift(T);if(px<-400||px>W+400)continue;
+    const a=clamp(L/3);// cloud size by strength & age
+    const cs=CS[T.spr];const cw=(T.rad*2.8)*sc*(.5+a*.8),ch=cw*.52;g.globalAlpha=clamp(.15+a*1.1);g.drawImage(cs,px-cw/2,Y(cb)-ch*.85,cw,ch);g.globalAlpha=1;
+    // cloud shadow on ground
+    g.fillStyle=`rgba(40,60,90,${.12*a})`;g.beginPath();g.ellipse(px+30,Y(ground(T.x))+4,cw*.4,8,0,0,7);g.fill();
+    // rising motes
+    g.fillStyle=`rgba(255,255,255,${.35*a})`;for(let k=0;k<10;k++){const hh=(S.t*L*12+k*180+T.x)%Math.max(1,cb-ground(T.x));const xx=px+Math.sin(k*2.3+S.t*.7)*T.rad*sc*.7;g.beginPath();g.arc(xx,Y(ground(T.x)+hh),1.6,0,7);g.fill()}}
+  // ground: forest + snow layers
+  const pts=[];for(let px=-10;px<=W+10;px+=4){const wx=camX+px/sc;pts.push([px,Y(ground(wx)),wx])}
+  g.beginPath();g.moveTo(-10,H);for(const p of pts)g.lineTo(p[0],p[1]);g.lineTo(W+10,H);g.closePath();
+  g.fillStyle=snowP;g.save();g.translate(-camX*sc%256,0);g.fill();g.restore();
+  // forest band shading (darker below snowline on slopes facing east)
+  g.save();g.clip();for(const p of pts){const s=slope(p[2]);const sh=s<0?clamp(-s*2.5)*.35:0;if(sh>0){g.fillStyle=`rgba(60,80,120,${sh})`;g.fillRect(p[0],p[1],4,H-p[1])}}
+  g.globalAlpha=.85;g.fillStyle=forP;g.beginPath();for(let i=0;i<pts.length;i++){const p=pts[i];const fy=p[1]+18+fbm(p[2]/120,4)*26;i?g.lineTo(p[0],fy):g.moveTo(p[0],fy)}g.lineTo(W+10,H);g.lineTo(-10,H);g.fill();g.globalAlpha=1;
+  // trees silhouettes on ridge
+  g.fillStyle='#24443f';for(let i=0;i<pts.length;i+=3){const p=pts[i];if(fbm(p[2]/40,8)>.55){const th=8+fbm(p[2]/13,2)*12;g.beginPath();g.moveTo(p[0],p[1]+3-th);g.lineTo(p[0]-th*.35,p[1]+4);g.lineTo(p[0]+th*.35,p[1]+4);g.fill()}}
+  g.restore();
+  // ridge rim light
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  // fields
+  for(const [a,b,lab] of [[FIELD0[0],FIELD0[1],'出発の滑空場'],[FIELD1[0],FIELD1[1],'ゴールの滑空場']]){const x0=X(a),x1=X(b);if(x1<0||x0>W)continue;const y=Y(ground((a+b)/2));
+    g.fillStyle='#c9b98d';g.fillRect(x0,y-2,x1-x0,6);g.fillStyle='#fff';for(let k=x0;k<x1;k+=24)g.fillRect(k,y,12,2);
+    // windsock & hangar
+    g.fillStyle='#5b6a7d';g.fillRect(x0+20,y-26,46,24);g.fillStyle='#3e4b5c';g.beginPath();g.moveTo(x0+16,y-26);g.lineTo(x0+43,y-40);g.lineTo(x0+70,y-26);g.fill();
+    g.strokeStyle='#333';g.beginPath();g.moveTo(x1-30,y);g.lineTo(x1-30,y-30);g.stroke();const wv=+$('wnd').value;g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(x1-30,y-30);g.lineTo(x1-30+6+wv*1.6,y-27+Math.sin(S.t*6)*1.5);g.lineTo(x1-30,y-23);g.fill();
+    g.font='700 12px "Zen Kaku Gothic New",sans-serif';g.fillStyle='#0f2238';g.textAlign='center';g.fillText(lab,(x0+x1)/2,y+22)}
+  // birds (hawks circling in thermals)
+  for(const b of birds){const bx=X(b.T.x)+Math.cos(b.a)*b.r*sc*4,by=Y(b.h)+Math.sin(b.a)*6;g.strokeStyle='#2b2b33';g.lineWidth=2;g.beginPath();g.moveTo(bx-9,by-2);g.quadraticCurveTo(bx-4,by-6,bx,by);g.quadraticCurveTo(bx+4,by-6,bx+9,by-2);g.stroke()}
+  // trail
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();trail.forEach((p,i)=>{const px=X(p[0]),py=Y(p[1]);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
+  // tow cable
+  const gx=X(S.x),gy=Y(S.h);
+  if(S.phase==='tow'){g.strokeStyle='rgba(30,30,30,.7)';g.lineWidth=1;g.beginPath();g.moveTo(gx,gy+3);g.quadraticCurveTo((gx+X(1200))/2,Y(ground(1200))-10,X(1200),Y(ground(1200)));g.stroke()}
+  // glider
+  drawGlider(gx,gy);
+  // cloud whiteout
+  if(S.inCloud>0){g.fillStyle=`rgba(236,242,248,${clamp(S.inCloud/1.5)*.85})`;g.fillRect(0,0,W,H)}
+  // altitude scale
+  g.fillStyle='rgba(15,34,56,.55)';g.font='600 11px system-ui';g.textAlign='left';for(let h=500;h<2300;h+=500){g.fillRect(W-28,Y(h),12,1);g.fillText(h+'m',W-64,Y(h)+4)}
+  g.strokeStyle='rgba(255,255,255,.7)';g.setLineDash([6,6]);g.beginPath();g.moveTo(0,Y(cb));g.lineTo(W,Y(cb));g.stroke();g.setLineDash([]);g.fillStyle='#fff';g.fillText('雲底 '+(cb|0)+'m',10,Y(cb)-6);
+  drawVario()}
+function drawGlider(x,y){const pitch=S.phase==='done'?0:clamp(-S.vs/30-(S.v-90)/600,-.35,.35)+(S.stallT>1.2?.3:0);
+  g.save();g.translate(x,y);g.rotate(pitch);const s=1.25;g.scale(s,s);
+  // shadow
+  // fuselage
+  const body=new Path2D();body.moveTo(-34,0);body.quadraticCurveTo(-30,-7,-12,-6);body.lineTo(22,-3);body.lineTo(30,-14);body.lineTo(34,-14);body.lineTo(33,-1);body.quadraticCurveTo(10,4,-20,5);body.quadraticCurveTo(-32,5,-34,0);
+  const gr=g.createLinearGradient(0,-8,0,6);gr.addColorStop(0,'#ffffff');gr.addColorStop(.6,'#e6ebf1');gr.addColorStop(1,'#9aa6b6');g.fillStyle=gr;g.fill(body);g.strokeStyle='#6c7a8c';g.lineWidth=.8;g.stroke(body);
+  // canopy
+  const cp=new Path2D();cp.moveTo(-26,-3);cp.quadraticCurveTo(-20,-11,-8,-6);cp.lineTo(-26,-3);const cg=g.createLinearGradient(-26,-10,-8,-3);cg.addColorStop(0,'#bfe6ff');cg.addColorStop(1,'#2b4f76');g.fillStyle=cg;g.fill(cp);
+  // wing (edge-on with slight perspective)
+  g.fillStyle='#f4f7fb';g.beginPath();g.ellipse(-6,-5,24,2.2,-.02,0,7);g.fill();g.strokeStyle='#7d8a9b';g.stroke();
+  // red tips & tail
+  g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#e8452c';g.fillRect(30,-14,4,5);g.fillRect(-30,-6.4,5,2.4);
+  g.fillStyle='#e6ebf1';g.fillRect(26,-15,12,2);
+  // airbrakes
+  if(S.brk){g.fillStyle='#4a5566';g.fillRect(-8,-10,3,5);g.fillRect(-2,-10,3,5)}
+  g.restore();
+  // drop shadow on ground
+  const gy=(CH-40-ground(S.x)*((CH-150)/2100));g.fillStyle=`rgba(20,40,70,${clamp(.35-(y>gy?0:(gy-y)/900))})`;g.beginPath();g.ellipse(x,gy+2,18,3,0,0,7);g.fill()}
+function drawVario(){const c=vg,R=132;c.clearRect(0,0,264,264);c.save();c.translate(132,132);
+  c.fillStyle='#0f2238';c.beginPath();c.arc(0,0,124,0,7);c.fill();c.strokeStyle='#c7d3e0';c.lineWidth=5;c.stroke();
+  c.fillStyle='#fff';c.font='700 18px system-ui';c.textAlign='center';c.textBaseline='middle';
+  for(let v=-5;v<=5;v++){const a=Math.PI+v/5*Math.PI*.9*-1;const r1=104,r2=v%5?94:86;c.strokeStyle=v>0?'#5be38a':v<0?'#ff8a75':'#fff';c.lineWidth=3;c.beginPath();c.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);c.stroke();if(v%5===0||Math.abs(v)===0)c.fillText(Math.abs(v),Math.cos(a)*72,Math.sin(a)*72)}
+  const vs=S.phase==='fly'?clamp(S.vs,-5,5):0;const a=Math.PI-vs/5*Math.PI*.9;c.strokeStyle='#ffd54a';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-Math.cos(a)*16,-Math.sin(a)*16);c.lineTo(Math.cos(a)*96,Math.sin(a)*96);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(0,0,9,0,7);c.fill();c.font='700 20px system-ui';c.fillText((vs>=0?'+':'')+vs.toFixed(1),0,44);c.font='600 13px system-ui';c.fillText('m/s 昇降計',0,68);c.restore()}
+function sync(){$('alt').textContent=Math.round(S.h)+' m';$('as').textContent=Math.round(S.v);const rem=Math.max(0,GOAL-S.x);$('dst').textContent=(rem/1000).toFixed(1)+' km';
+  const agl=S.h-140;$('ld').textContent=S.phase==='fly'?(agl>0?(rem/agl).toFixed(0)+' : 1':'—'):'—';
+  $('spdo').textContent=$('spd').value+' km/h';$('wndo').textContent=$('wnd').value+' m/s';const s=+$('sun').value;$('suno').textContent=s<25?'弱い':s<55?'ふつう':s<80?'強め':'とても強い';
+  $('circ').classList.toggle('on',S.circ);$('circ').setAttribute('aria-pressed',S.circ);$('brk').classList.toggle('on',S.brk);$('brk').setAttribute('aria-pressed',S.brk)}
+// --- input
+function launch(){audioInit();if(S.phase==='ready'){S.phase='tow';S.v=10;setMsg('ウインチで引き上げ中…');thud(200,.5,.2)}}
+cv.addEventListener('pointerdown',launch);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();launch()}if(e.key==='c'||e.key==='C')toggle('circ');if(e.key==='b'||e.key==='B')toggle('brk');
+  if(e.key==='ArrowUp'){$('spd').value=+$('spd').value-5;sync()}if(e.key==='ArrowDown'){$('spd').value=+$('spd').value+5;sync()}});
+function toggle(k){S[k]=!S[k];sync();thud(k==='brk'?160:300,.15,.12)}
+$('circ').onclick=()=>toggle('circ');$('brk').onclick=()=>toggle('brk');
+$('ff').onclick=()=>{ff=ff===1?3:ff===3?6:1;$('ff').textContent='早送り ×'+ff};
+$('rst').onclick=()=>reset();
+$('snd').onclick=()=>{audioInit();soundOn=!soundOn;if(soundOn&&AC){AC.resume?.();if(!S._wind)wind()}if(!soundOn&&S._wind)S._wind.gain.value=0;$('snd').textContent=soundOn?'音 オン':'音 オフ';$('snd').classList.toggle('on',soundOn);$('snd').setAttribute('aria-pressed',soundOn)};
+for(const id of['spd','wnd','sun'])$(id).addEventListener('input',sync);
+// --- loop
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(let k=0;k<ff;k++)step(dt);varioSound(S.vs,dt);if(((now/200)|0)!==((last-1)/200|0)||true)sync();draw();requestAnimationFrame(loop)}
+size();reset();new ResizeObserver(()=>document.documentElement.style.setProperty('--ctlh',document.querySelector('.ctl').offsetHeight+'px')).observe(document.querySelector('.ctl'));requestAnimationFrame(loop);
+window.sim={S,step,liftAt,polar,reset,launch,toggle,thermals:()=>thermals,ground,set:(id,v)=>{$(id).value=v;sync()}};
+}
+</script>
+
+</body></html>

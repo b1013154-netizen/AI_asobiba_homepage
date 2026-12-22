@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ゴミ出しカレンダー</title>
+<meta name="claude:search" content="ごみの種類ごとに収集の曜日（毎週・第何週）を登録すると、今日と明日に出すごみ、次の収集日、月のカレンダーを表示する道具。色分けしたごみ袋の絵入りのカレンダーで、出す時刻の目安や一覧のコピーもできる。ごみ収集日の早見表、分別カレンダーとも呼ばれる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--card:light-dark(#fff,#1f2226);--ink:light-dark(#1d2321,#eef0ec);--dim:light-dark(#5d6661,#a6aea9);--line:light-dark(#e2ddd2,#33373c);--acc:#1f8a5b;--accBg:light-dark(#e3f3ea,#17352a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home svg{width:20px;height:20px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;flex:1;font-weight:800}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.day{border-radius:20px;padding:20px;color:#fff;position:relative;overflow:hidden;min-height:180px}
+.day small{font-size:15px;opacity:.9;font-weight:700}
+.day h2{font-size:clamp(26px,4vw,36px);margin:6px 0 4px;line-height:1.15}
+.day p{margin:0;font-size:15px;opacity:.95}
+.day svg{position:absolute;right:12px;bottom:-6px;width:120px;height:130px;opacity:.95}
+.none{background:light-dark(#8a948f,#3b4240)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 10px;font-size:18px}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.nx{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--bg)}
+.nx i{width:14px;height:40px;border-radius:6px;flex:none}.nx b{display:block}.nx span{font-size:14px;color:var(--dim)}
+.calh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.calh h3{margin:0;flex:1}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button.n{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;padding:0 12px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .w{font-size:13px;text-align:center;color:var(--dim);font-weight:700}
+.c{min-height:74px;border-radius:10px;background:var(--bg);padding:5px;display:flex;flex-direction:column;gap:3px}
+.c .d{font-size:14px;font-weight:700}.c.o{opacity:.35}.c.t{outline:3px solid var(--acc)}
+.c .g{font-size:12px;line-height:1.2;color:#fff;border-radius:6px;padding:2px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:520px){.c{min-height:58px}.c .g{font-size:0;height:8px;padding:0}}
+.sun{color:#c0392b}.sat{color:#2c6fb7}
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border-radius:14px;background:var(--bg)}
+.rule input[type=color]{width:44px;height:44px;border:0;background:none;padding:0}
+.rule .f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rule input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;width:12em;max-width:100%}
+.rule select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{min-height:40px;min-width:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rm{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.msg{font-size:14px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+<div class="wrap">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>ゴミ出しカレンダー</h1>
+ </div>
+ <div class="hero"><div id="today"></div><div id="tomorrow"></div></div>
+ <div class="card"><h3>次に出す日</h3><div class="next" id="next"></div></div>
+ <div class="card">
+  <div class="calh"><button class="n" id="prev" aria-label="前の月">‹</button><h3 id="ym"></h3><button class="n" id="nextm" aria-label="次の月">›</button><button class="n" id="tod">今月</button><button class="n" id="copy">一覧をコピー</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="msg" id="cmsg"></div>
+ </div>
+ <div class="card">
+  <h3>ごみの種類と収集日</h3>
+  <div class="rules" id="rules"></div>
+  <div class="row"><button class="n p" id="add">＋ 種類を追加</button><button class="n" id="undo">ひとつ戻す</button>
+   <label class="msg">出す時刻の目安 <select id="time"><option>朝7時まで</option><option>朝8時まで</option><option selected>朝8時30分まで</option><option>朝9時まで</option><option>前の晩から可</option></select></label>
+   <label class="msg">例 <select id="preset"><option value="">選ぶ…</option><option value="a">一般的な例（週2回＋第何週）</option><option value="b">資源ごみ細かめの例</option></select></label></div>
+  <p class="note">最初に入っているのは例です。お住まいの自治体の収集日に合わせて直してください。祝日や年末年始の変更は反映していません。設定はこのブラウザに保存されます。</p>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const WD=['日','月','火','水','木','金','土'];
+const PRE={a:[{n:'燃やすごみ',c:'#e0562b',type:'week',days:[1,4],nth:[]},{n:'プラスチック',c:'#2c7fb8',type:'week',days:[3],nth:[]},{n:'びん・缶・ペットボトル',c:'#1f8a5b',type:'nth',days:[5],nth:[2,4]},{n:'燃やさないごみ',c:'#7a5c9e',type:'nth',days:[2],nth:[1]},{n:'古紙・布',c:'#b08900',type:'nth',days:[5],nth:[1,3]}],
+ b:[{n:'燃やすごみ',c:'#e0562b',type:'week',days:[2,5],nth:[]},{n:'プラ容器',c:'#2c7fb8',type:'week',days:[1],nth:[]},{n:'ペットボトル',c:'#16a3a3',type:'nth',days:[3],nth:[1,3]},{n:'びん・缶',c:'#1f8a5b',type:'nth',days:[3],nth:[2,4]},{n:'古紙',c:'#b08900',type:'week',days:[4],nth:[]},{n:'粗大ごみ（予約制）',c:'#666b70',type:'nth',days:[6],nth:[2]}]};
+let R,time,hist=[],view;
+try{const s=JSON.parse(localStorage.getItem('gomi-cal')||'null');if(s){R=s.R;time=s.time}}catch(e){}
+if(!R)R=JSON.parse(JSON.stringify(PRE.a));if(time)$('time').value=time;
+const save=()=>{try{localStorage.setItem('gomi-cal',JSON.stringify({R,time:$('time').value}))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(R));if(hist.length>40)hist.shift()};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+view=new Date(today().getFullYear(),today().getMonth(),1);
+const hits=(r,d)=>{if(!r.days.includes(d.getDay()))return false;if(r.type==='week')return true;return r.nth.includes(Math.ceil(d.getDate()/7))};
+const on=d=>R.filter(r=>r.n.trim()&&hits(r,d));
+const fmt=d=>`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bag=c=>`<svg viewBox="0 0 120 130" aria-hidden="true"><ellipse cx="62" cy="122" rx="44" ry="7" fill="rgba(0,0,0,.18)"/><path d="M40 30 Q30 10 48 14 Q60 22 72 14 Q90 10 80 30 Z" fill="#fff" opacity=".85"/><path d="M28 40 Q60 22 92 40 Q104 80 90 112 Q60 126 30 112 Q16 80 28 40Z" fill="#fff" opacity=".92"/><path d="M28 40 Q60 22 92 40 Q104 80 90 112 Q60 126 30 112 Q16 80 28 40Z" fill="${c}" opacity=".35"/><path d="M78 44 Q92 70 84 104" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><path d="M36 50 Q30 80 38 104" stroke="rgba(0,0,0,.15)" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`;
+function dayCard(el,label,d){const L=on(d);if(!L.length){el.innerHTML=`<div class="day none"><small>${label}・${fmt(d)}</small><h2>収集はありません</h2><p>次は ${nextAny(d)}</p></div>`;return}
+ const c=L[0].c;const bg=L.length>1?`linear-gradient(135deg,${L.map(r=>r.c).join(',')})`:c;
+ el.innerHTML=`<div class="day" style="background:${bg}"><small>${label}・${fmt(d)}</small><h2>${L.map(r=>esc(r.n)).join('<br>')}</h2><p>${esc($('time').value)}に出しましょう</p>${bag(c)}</div>`}
+function nextAny(d){for(let i=1;i<60;i++){const x=new Date(d);x.setDate(d.getDate()+i);const L=on(x);if(L.length)return `${fmt(x)}・${L.map(r=>r.n).join('、')}`}return '—'}
+function nextOf(r){const t=today();for(let i=0;i<70;i++){const x=new Date(t);x.setDate(t.getDate()+i);if(hits(r,x))return [x,i]}return null}
+function render(){const t=today(),tm=new Date(t);tm.setDate(t.getDate()+1);
+ dayCard($('today'),'今日',t);dayCard($('tomorrow'),'明日',tm);
+ $('next').innerHTML=R.filter(r=>r.n.trim()).map(r=>{const n=nextOf(r);const desc=r.type==='week'?`毎週 ${r.days.map(d=>WD[d]).join('・')}`:`第${r.nth.join('・')} ${r.days.map(d=>WD[d]).join('・')}曜`;return `<div class="nx"><i style="background:${r.c}"></i><div><b>${esc(r.n)}</b><span>${n?(n[1]===0?'今日 ':n[1]===1?'明日 ':`${n[1]}日後 `)+fmt(n[0]):'日が決まっていません'}<br>${esc(desc)}</span></div></div>`}).join('');
+ // calendar
+ const y=view.getFullYear(),m=view.getMonth();$('ym').textContent=`${y}年${m+1}月`;
+ let h=WD.map((w,i)=>`<div class="w ${i==0?'sun':i==6?'sat':''}">${w}</div>`).join('');
+ const st=new Date(y,m,1-new Date(y,m,1).getDay());
+ for(let i=0;i<42;i++){const d=new Date(st);d.setDate(st.getDate()+i);if(i>=35&&d.getMonth()!==m)break;const L=on(d);
+  h+=`<div class="c ${d.getMonth()!==m?'o':''} ${+d===+t?'t':''}"><span class="d ${d.getDay()==0?'sun':d.getDay()==6?'sat':''}">${d.getDate()}</span>${L.map(r=>`<span class="g" style="background:${r.c}" title="${esc(r.n)}">${esc(r.n)}</span>`).join('')}</div>`}
+ $('cal').innerHTML=h;
+ // rules
+ $('rules').innerHTML=R.map((r,i)=>`<div class="rule"><input type="color" id="c${i}" value="${r.c}" aria-label="色"><div class="f"><input type="text" id="n${i}" value="${esc(r.n)}" aria-label="ごみの種類"><select id="t${i}" aria-label="くり返し"><option value="week" ${r.type=='week'?'selected':''}>毎週</option><option value="nth" ${r.type=='nth'?'selected':''}>第何週</option></select>
+  ${r.type=='nth'?`<div class="chips" aria-label="第何週">${[1,2,3,4,5].map(n=>`<button data-i="${i}" data-nth="${n}" aria-pressed="${r.nth.includes(n)}">第${n}</button>`).join('')}</div>`:''}
+  <div class="chips" aria-label="曜日">${WD.map((w,d)=>`<button data-i="${i}" data-day="${d}" aria-pressed="${r.days.includes(d)}">${w}</button>`).join('')}</div></div><button class="rm" data-rm="${i}" aria-label="削除">✕</button></div>`).join('');
+ save()}
+$('rules').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rm!=null){push();R.splice(+b.dataset.rm,1);render();return}
+ const r=R[+b.dataset.i];push();
+ if(b.dataset.day!=null){const d=+b.dataset.day;r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d].sort()}
+ if(b.dataset.nth!=null){const n=+b.dataset.nth;r.nth=r.nth.includes(n)?r.nth.filter(x=>x!==n):[...r.nth,n].sort()}
+ render()});
+$('rules').addEventListener('change',e=>{const id=e.target.id,i=+id.slice(1);push();
+ if(id[0]=='n')R[i].n=e.target.value;if(id[0]=='c')R[i].c=e.target.value;if(id[0]=='t'){R[i].type=e.target.value;if(R[i].type=='nth'&&!R[i].nth.length)R[i].nth=[1,3]}render()});
+$('add').onclick=()=>{push();R.push({n:'新しい種類',c:'#c0392b',type:'week',days:[],nth:[]});render();$('n'+(R.length-1)).focus();$('n'+(R.length-1)).select()};
+$('undo').onclick=()=>{if(!hist.length)return;R=JSON.parse(hist.pop());render()};
+$('time').onchange=render;
+$('preset').onchange=e=>{const v=e.target.value;if(!v)return;push();R=JSON.parse(JSON.stringify(PRE[v]));e.target.value='';render()};
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('nextm').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$('tod').onclick=()=>{view=new Date(today().getFullYear(),today().getMonth(),1);render()};
+$('copy').onclick=async()=>{const y=view.getFullYear(),m=view.getMonth();const n=new Date(y,m+1,0).getDate();let s=`${y}年${m+1}月のごみ出し（${$('time').value}）\n`;
+ for(let i=1;i<=n;i++){const d=new Date(y,m,i);const L=on(d);if(L.length)s+=`${fmt(d)} ${L.map(r=>r.n).join('、')}\n`}
+ try{await navigator.clipboard.writeText(s);$('cmsg').textContent='この月の一覧をコピーしました。'}catch(e){$('cmsg').textContent='コピーできませんでした。'}};
+render();
+window.gomiTest={hits,on,R:()=>R};
+}
+</script>
+
+</body></html>

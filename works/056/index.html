@@ -1,0 +1,442 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ちゃぶ台の紙相撲</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* layout: one warm lamp-lit table scene; the board canvas is the hero, the banzuke-style control sheet sits beside it (stacks under it on phones) */
+:root{
+  --night:#1a130d;      /* room in the dark */
+  --lamp:#ffcf8a;       /* pendant lamp light */
+  --paper:#f3ead8;      /* washi */
+  --ink:#1f2433;        /* sumi ink */
+  --shu:#c8402b;        /* vermilion (west / alerts) */
+  --ai:#2c4a7a;         /* indigo (east) */
+  --tatami:#7d7346;
+  --muted:#b9a98a;
+  --f-brush:'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif;
+  --f-ui:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--paper);font-family:var(--f-ui);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;
+  background-image:radial-gradient(ellipse at 40% -10%,rgba(255,190,110,.16),transparent 60%)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1260px;margin:0 auto 12px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;text-decoration:none;
+  color:var(--ink);background:var(--paper);font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(31,36,51,.15)}
+.home:hover{background:#fff7e6}.home:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.home svg{width:20px;height:20px}
+h1{font-family:var(--f-brush);font-weight:400;font-size:clamp(26px,4.2vw,40px);margin:0;letter-spacing:.06em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.title{display:flex;flex-direction:column;min-width:0;flex:1}
+.snd{margin-left:auto;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid rgba(243,234,216,.35);background:rgba(0,0,0,.25);color:var(--paper);font:700 14px var(--f-ui);cursor:pointer}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;max-width:1260px;margin:0 auto;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;min-width:0;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55);background:#2a2015}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.drums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.drum{min-height:64px;border-radius:12px;border:0;cursor:pointer;font:900 18px var(--f-ui);color:#fff;letter-spacing:.08em;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:none}
+.drum small{display:block;font-weight:500;font-size:12px;opacity:.85;letter-spacing:0}
+.drum.e{background:linear-gradient(#3a5c92,var(--ai))}.drum.w{background:linear-gradient(#d65a40,var(--shu))}
+.drum:active,.drum.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.sheet{background:var(--paper);color:var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;
+  background-image:linear-gradient(rgba(255,255,255,.0),rgba(120,90,40,.06));box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.sheet h2{font-family:var(--f-brush);font-weight:400;font-size:22px;margin:0;display:flex;align-items:baseline;gap:8px}
+.sheet h2 .side{font-family:var(--f-ui);font-size:12px;font-weight:900;color:#fff;border-radius:6px;padding:1px 8px}
+.e .side{background:var(--ai)}.w .side{background:var(--shu)}
+.rk{display:flex;flex-direction:column;gap:8px;border-top:1px dashed rgba(31,36,51,.3);padding-top:10px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) 54px;align-items:center;gap:8px;font-size:13px}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+select{font:500 14px var(--f-ui);min-height:36px;border-radius:8px;border:1px solid rgba(31,36,51,.35);background:#fffaf0;color:var(--ink);padding:2px 6px;width:100%}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.meter{height:12px;border-radius:6px;background:rgba(31,36,51,.12);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 50%;background:var(--ink);transition:none}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--shu)}
+.state{font-size:13px;font-weight:700;min-height:1.6em}
+.state.warn{color:var(--shu)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-height:44px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font:700 15px var(--f-ui);cursor:pointer;padding:8px 12px}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-family:var(--f-brush);font-size:20px;gap:8px}
+.score b{font-family:var(--f-ui);font-size:28px;font-variant-numeric:tabular-nums}
+.log{font-size:12px;color:#4a4f60;max-height:120px;overflow:auto;margin:0;padding-left:18px}
+.how{font-size:12.5px;color:#4a4f60;margin:0}
+@media (prefers-reduced-motion:reduce){.drum:active{transform:none}}
+@media (max-width:600px){.title{order:3;flex-basis:100%}}
+</style>
+
+<div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener" aria-label="AIの遊び場へ戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <div class="title"><h1>ちゃぶ台の紙相撲</h1><p class="sub">菓子箱の土俵をとんとん叩いて、紙の力士を戦わせる</p></div>
+  <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</div>
+
+<div class="wrap">
+  <div>
+    <div class="stage"><canvas id="cv" width="1200" height="860" aria-label="紙相撲の土俵。左右の端をタップすると叩けます"></canvas></div>
+    <div class="drums">
+      <button class="drum e" id="tapE">東を叩く<small>押し続けると連打</small></button>
+      <button class="drum w" id="tapW">西を叩く<small>押し続けると連打</small></button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="score"><span>紙ノ海</span><span><b id="sE">0</b> ― <b id="sW">0</b></span><span>折鶴山</span></div>
+    <div class="state" id="msg">見合って…「はっけよい」で取組開始</div>
+    <div class="ctrl"><button class="btn" id="go">はっけよい</button><button class="btn alt" id="again">仕切り直し</button></div>
+
+    <div class="rk e">
+      <h2><span class="side">東</span>紙ノ海</h2>
+      <div class="row"><label for="legE">足の開き</label><input type="range" id="legE" min="20" max="55" value="36"><output id="legEo">36°</output></div>
+      <div class="row"><label for="papE">紙</label><select id="papE"><option value="0">半紙（軽くてしなる）</option><option value="1" selected>画用紙</option><option value="2">ボール紙（重くて硬い）</option></select><span></span></div>
+      <div class="row"><label for="wtE">おもり</label><select id="wtE"><option value="0" selected>なし</option><option value="1">頭にクリップ</option><option value="2">腰にクリップ</option></select><span></span></div>
+      <div class="row"><span>傾き</span><div class="meter" id="mE"><i></i><b></b><b></b></div><output id="tE">0°</output></div>
+    </div>
+    <div class="rk w">
+      <h2><span class="side">西</span>折鶴山</h2>
+      <div class="row"><label for="legW">足の開き</label><input type="range" id="legW" min="20" max="55" value="36"><output id="legWo">36°</output></div>
+      <div class="row"><label for="papW">紙</label><select id="papW"><option value="0">半紙（軽くてしなる）</option><option value="1" selected>画用紙</option><option value="2">ボール紙（重くて硬い）</option></select><span></span></div>
+      <div class="row"><label for="wtW">おもり</label><select id="wtW"><option value="0" selected>なし</option><option value="1">頭にクリップ</option><option value="2">腰にクリップ</option></select><span></span></div>
+      <div class="row"><span>傾き</span><div class="meter" id="mW"><i></i><b></b><b></b></div><output id="tW">0°</output></div>
+    </div>
+    <div class="rk"><div class="row"><span>盤のゆれ</span><div class="meter" id="mB"><i style="left:0"></i></div><output id="vB">0</output></div></div>
+    <p class="how">叩いた側ほど強くゆれます。速く連打するとゆれが重なって力士が跳ね、前へ進みます。足を広げると倒れにくいかわりに前へ出る力が落ち、頭のおもりは押しが強いぶん転びやすく、腰のおもりは低く重く粘ります。傾きの赤い線は倒れる限界の角度です。</p>
+    <ol class="log" id="log" aria-label="取組の記録"></ol>
+  </div>
+</div>
+
+<script>
+(()=>{
+// ================= simulation (units: cm, s) =================
+const G=981, R_RING=10, BOARD=14;
+const PAPER=[{name:'半紙',m:1.0,stiff:.55},{name:'画用紙',m:1.6,stiff:.8},{name:'ボール紙',m:2.6,stiff:1}];
+function mkW(side){return{side,face:side<0?1:-1,x:side*4.3,z:(side<0?-.25:.25),vx:0,vz:0,y:0,vy:0,air:false,th:0,om:0,fallen:false,out:false,lastHop:0,trail:[],leg:36,pap:1,wt:0}}
+const S={t:0,taps:[],w:[mkW(-1),mkW(1)],live:false,result:null,score:[0,0],contact:false,contactT:0,rng:1234567,events:[],bouts:0};
+function rand(){S.rng=(S.rng*16807)%2147483647;return S.rng/2147483647}
+function params(w){const p=PAPER[w.pap];const b=1.05+ (w.leg-20)/35*1.35;            // half base (foot to centre), cm
+  let h=3.6, m=p.m; if(w.wt===1){h+=1.7;m+=.9} if(w.wt===2){h-=.5;m+=.6}
+  const soft=1-p.stiff; const crit=Math.atan(b/h)*(1-soft*.35);              // soft paper legs fold before the edge
+  return{b,h,m,crit,soft,p2:.75*G/h, reach:2.75+ (w.wt===1?.15:0)}}
+function boardY(x,t){let y=0,v=0;for(const k of S.taps){const dt=t-k.t;if(dt<0||dt>1.2)continue;const w=2*Math.PI*k.f;const e=Math.exp(-dt/.2);
+    const loc=.55+.45*k.side*(x/BOARD); // tapping the east (left,-1) edge shakes the left more
+    const a=k.a*Math.max(.15,loc);y+=a*e*Math.sin(w*dt);v+=a*e*(w*Math.cos(w*dt)-Math.sin(w*dt)/.2)}
+  return[y,v]}
+function tap(side,a=.40){S.taps.push({t:S.t,side,a,f:12.5+3.5*rand()});if(S.taps.length>40)S.taps.shift();S.events.push(['tap',side])}
+function amp(){let s=0;for(const k of S.taps){const dt=S.t-k.t;if(dt>=0&&dt<1.2)s+=k.a*Math.exp(-dt/.2)}return s}
+function step(dt){
+  S.t+=dt;const[A,B]=S.w;
+  for(const w of S.w){const P=params(w);
+    if(w.fallen){w.om*=Math.exp(-dt*6);w.th+=w.om*dt;w.th=Math.max(-1.57,Math.min(1.57,w.th));
+      if(Math.abs(w.th)<1.5){w.om+=Math.sign(w.th)*30*dt} w.vx*=Math.exp(-dt*8);w.x+=w.vx*dt;continue}
+    const[yb,vb]=boardY(w.x,S.t);
+    if(!w.air){ w.y=yb; w.vy=vb;
+      // separation when board decelerates faster than gravity
+      const[yb2,vb2]=boardY(w.x,S.t+dt);const acc=(vb2-vb)/dt;
+      if(S.live&&acc<-G&&vb>2){w.air=true;w.vy=vb*(1.05-P.soft*.25)}
+    } else { w.vy-=G*dt;w.y+=w.vy*dt;
+      if(w.y<=yb){ const imp=Math.min(22,Math.max(0,vb-w.vy)); w.air=false;w.y=yb;
+        // a bounce: the angled legs turn part of the impact into a forward step
+        const lean=Math.sin(w.th);
+        w.vx+=w.face*imp*(.38-.002*(w.leg-20))*(1+lean*.8)*(.3+1.4*rand())/Math.pow(P.m/1.6,.35);
+        if(S.contact)w.om+=(rand()-.5)*imp*.14*(P.h/3.6)**2*(1+P.soft);
+        w.vz+=(rand()-.5)*imp*.05;
+        w.om+=((rand()-.5)*.055+w.face*0)*imp*(1+P.soft) + .006*imp;   // jostle + a little forward lean when walking
+        if(imp>6)S.events.push(['hop',w.side,imp]);
+      }}
+    // rocking about the foot edge (rigid block rocking)
+    if(!w.air){const s=w.th>=0?1:-1;const crit=P.crit;
+      w.om+=-P.p2*Math.sin(crit*s-w.th)*dt;
+      if(Math.abs(w.th)<.02&&Math.abs(w.om)>.3)w.om*=.93;
+      w.om*=Math.exp(-dt*(1.2+P.soft*2.2));
+      if(Math.abs(w.th)>Math.min(1.25,crit+.9)){w.fallen=true}
+    }
+    w.th+=w.om*dt;
+    if(Math.abs(w.th)>Math.PI/2.2&&!w.fallen)w.fallen=true;
+    // sliding friction on the board
+    const fr=w.air?.3:9;w.vx*=Math.exp(-dt*fr);w.vz*=Math.exp(-dt*fr);
+    w.x+=w.vx*dt;w.z+=w.vz*dt;
+    // drift back toward centre line slightly (box lid is a bit concave)
+    w.vz-=w.z*.4*dt;
+    const footR=Math.hypot(w.x+(w.th>0?w.face:-w.face)*P.b*.6,w.z);
+    if(footR>R_RING+.35)w.out=true;
+  }
+  // contact between wrestlers (heads/chests meet)
+  const PA=params(A),PB=params(B);
+  const ra=PA.reach+Math.max(0,Math.sin(A.th))*PA.h*1.05, rb=PB.reach+Math.max(0,Math.sin(B.th))*PB.h*1.05;
+  const d=B.x-A.x; const ov=ra+rb-d;
+  S.contact=ov>0&&!A.fallen&&!B.fallen&&Math.abs(A.z-B.z)<2.2;
+  if(S.contact){S.contactT+=dt;const k=900*ov;const F=k*dt;
+    // force acts at chest height: pushes bodies apart and tips each one back
+    const fa=F/PA.m, fb=F/PB.m;
+    A.vx-=fa*.55;B.vx+=fb*.55;
+    A.om-=F*.02/(PA.m*PA.h)*(1+PA.soft)*(PA.h/3.6)**2;B.om-=F*.02/(PB.m*PB.h)*(1+PB.soft)*(PB.h/3.6)**2;
+    A.om+=(rand()-.5)*ov*dt*60;B.om+=(rand()-.5)*ov*dt*60;
+    // the leaning, heavier one drives through
+    const pushA=Math.sqrt(PA.m)*(1+Math.max(0,Math.sin(A.th))*2.2),pushB=Math.sqrt(PB.m)*(1+Math.max(0,Math.sin(B.th))*2.2);
+    const net=(pushA-pushB)/(pushA+pushB);A.vx+=net*40*dt;B.vx+=net*40*dt;
+    if(rand()<dt*6)S.events.push(['clash',0,ov]);
+  }
+  // decide
+  if(S.live&&!S.result){
+    const lose=[A.fallen||A.out,B.fallen||B.out];
+    if(lose[0]&&lose[1])decide(-1,'同体');
+    else if(lose[0])decide(1,kimarite(A,B));
+    else if(lose[1])decide(0,kimarite(B,A));
+  }
+  if(S.taps.length&&S.t-S.taps[0].t>1.4)S.taps.shift();
+}
+function kimarite(L,Wn){const touched=S.contactT>.15;
+  if(L.out&&!L.fallen)return touched?(Math.abs(L.vx)>4?'押し出し':'寄り切り'):'勇み足';
+  if(L.fallen){const back=L.th*L.face<0? (L.th<0):(L.th>0);const fellBack=(L.th<0);
+    if(!touched)return fellBack?'腰砕け':'つき手';
+    if(L.out)return fellBack?'寄り倒し':'突き落とし';
+    return fellBack?'押し倒し':'はたき込み';}
+  return '寄り切り'}
+function decide(winner,kim){S.result={winner,kim,t:S.t};S.live=false;
+  if(winner>=0)S.score[winner]++;S.bouts++;S.events.push(['end',winner,kim])}
+function reset(){const keep=S.w.map(w=>({leg:w.leg,pap:w.pap,wt:w.wt}));S.w=[mkW(-1),mkW(1)];S.w.forEach((w,i)=>Object.assign(w,keep[i]));
+  S.taps=[];S.result=null;S.contact=false;S.contactT=0;S.live=false}
+function start(){if(S.result||S.live)reset();S.live=true;S.startT=S.t;S.events.push(['start'])}
+window.sim={S,step,tap,reset,start,params,amp,
+  setParam(i,k,v){S.w[i][k]=v},
+  // fast-forward a bout with an automatic drummer; returns the result
+  autoBout(opt={}){reset();start();const t0=S.t;const rate=opt.rate||6;const max=opt.max||40;let next=t0,i=0;
+    while(!S.result&&S.t-t0<max){if(S.t>=next){tap(i%2?1:-1);i++;next=S.t+1/rate*(0.85+rand()*.3)}step(1/240)}
+    return S.result?{...S.result,time:+(S.t-t0).toFixed(2)}:{winner:-2,kim:'時間切れ',time:max}}};
+
+// ================= textures =================
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=cv.width,H=cv.height;
+function R(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function noiseTile(size,cells,oct,seed){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const id=g.createImageData(size,size);const r=R(seed);
+  const grids=[];for(let o=0;o<oct;o++){const n=cells<<o;const a=new Float32Array(n*n);for(let i=0;i<a.length;i++)a[i]=r();grids.push([n,a])}
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let v=0,amp=1,t=0;for(const[n,a]of grids){const fx=x/size*n,fy=y/size*n,x0=fx|0,y0=fy|0,tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+      const q=(i,j)=>a[((y0+j)%n)*n+(x0+i)%n];v+=amp*((q(0,0)*(1-sx)+q(1,0)*sx)*(1-sy)+(q(0,1)*(1-sx)+q(1,1)*sx)*sy);t+=amp;amp*=.5}
+    v/=t;const k=(y*size+x)*4;id.data[k]=id.data[k+1]=id.data[k+2]=v*255;id.data[k+3]=255}g.putImageData(id,0,0);return c}
+function tint(tile,fn){const c=document.createElement('canvas');c.width=tile.width;c.height=tile.height;const g=c.getContext('2d');g.drawImage(tile,0,0);const id=g.getImageData(0,0,c.width,c.height);
+  for(let i=0;i<id.data.length;i+=4){const[r,gg,b]=fn(id.data[i]/255,i/4%c.width,(i/4/c.width)|0);id.data[i]=r;id.data[i+1]=gg;id.data[i+2]=b}g.putImageData(id,0,0);return c}
+const N1=noiseTile(256,4,5,11),N2=noiseTile(256,16,3,23),N3=noiseTile(256,8,4,37);
+// tatami: woven rush, periodic stripes plus noise
+const TATAMI=tint(N2,(v,x,y)=>{const weave=.55+.45*Math.sin(y*Math.PI/4)**2;const s=(.78+.22*v)*weave;return[128*s+20,118*s+16,70*s+8]});
+// wood grain: stretched noise turned into rings
+const WOOD=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');const id=g.createImageData(512,128);const d=N1.getContext('2d').getImageData(0,0,256,256).data;
+  for(let y=0;y<128;y++)for(let x=0;x<512;x++){const n=d[((y*2)%256*256+(x>>1))*4]/255;const ring=Math.sin((y*.35+n*14)*1.3);const v=.62+.18*ring+.2*n;const k=(y*512+x)*4;
+    id.data[k]=150*v+40;id.data[k+1]=92*v+22;id.data[k+2]=52*v+10;id.data[k+3]=255}g.putImageData(id,0,0);return c})();
+const KRAFT=tint(N3,(v)=>{const s=.85+.15*v;return[196*s,160*s,112*s]});
+const CLAY=tint(N1,(v,x,y)=>{const s=.82+.25*v;return[178*s,128*s,84*s]});
+const WASHI=(()=>{const c=tint(N2,(v)=>{const s=.93+.07*v;return[246*s,240*s,226*s]});const g=c.getContext('2d');const r=R(5);g.strokeStyle='rgba(190,170,130,.35)';g.lineWidth=.7;
+  for(let i=0;i<160;i++){const x=r()*256,y=r()*256,a=r()*6.28,l=6+r()*18;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a+1)*l*.5,y+Math.sin(a+1)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}return c})();
+function pat(img,sc=1,rot=0,ox=0,oy=0){const p=ctx.createPattern(img,'repeat');const m=new DOMMatrix();m.translateSelf(ox,oy);m.rotateSelf(rot);m.scaleSelf(sc,sc);p.setTransform(m);return p}
+
+// ================= projection =================
+const CX=W/2, CY=H*.6, SC=30; // px per cm
+const P=(x,z,y=0)=>[CX+x*SC, CY+z*SC*.5 - y*SC*.92];
+const SPR=.8; // sprite px -> screen px
+
+// wrestler sprites (paper cut-outs, side view, facing right)
+function makeSprite(w){const c=document.createElement('canvas');c.width=260;c.height=330;const g=c.getContext('2d');
+  const ox=130,oy=312;const pr=params(w);const spread=pr.b*SC/SPR; const east=w.side<0;
+  const inkC=east?'#1f2b48':'#5a1810', belt=east?'#2c4a7a':'#b8392a', paperT=w.pap===2?'#e6dcc4':w.pap===0?'#fbf7ee':'#f4eedf';
+  const body=new Path2D();
+  // legs (two folded flaps) + torso + head, as one cut silhouette
+  body.moveTo(ox-spread,oy);body.lineTo(ox-spread+18,oy);body.lineTo(ox-16,oy-92);body.lineTo(ox+14,oy-92);body.lineTo(ox+spread-18,oy);body.lineTo(ox+spread,oy);
+  body.bezierCurveTo(ox+spread-6,oy-40,ox+52,oy-96,ox+58,oy-128);   // front thigh to belly
+  body.bezierCurveTo(ox+82,oy-150,ox+84,oy-196,ox+60,oy-214);       // belly
+  body.lineTo(ox+96,oy-200);body.bezierCurveTo(ox+112,oy-196,ox+112,oy-182,ox+98,oy-178);body.lineTo(ox+66,oy-176); // forward arm (tsuppari)
+  body.bezierCurveTo(ox+64,oy-200,ox+56,oy-226,ox+40,oy-236);
+  body.bezierCurveTo(ox+56,oy-250,ox+52,oy-290,ox+20,oy-292);       // face
+  body.bezierCurveTo(ox+8,oy-306,ox-10,oy-306,ox-18,oy-296);         // topknot base
+  body.bezierCurveTo(ox-40,oy-292,ox-44,oy-262,ox-30,oy-240);
+  body.bezierCurveTo(ox-62,oy-226,ox-74,oy-190,ox-64,oy-150);       // back
+  body.bezierCurveTo(ox-58,oy-118,ox-spread+8,oy-50,ox-spread,oy);
+  body.closePath();
+  g.save();g.fillStyle=paperT;g.fill(body);g.globalCompositeOperation='multiply';g.fillStyle=pat.call?(()=>{const p=g.createPattern(WASHI,'repeat');return p})():paperT;g.fill(body);
+  // folded-card shading: one side of the fold catches the lamp
+  const sh=g.createLinearGradient(ox-80,0,ox+100,0);sh.addColorStop(0,'rgba(120,96,60,.28)');sh.addColorStop(.55,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(90,70,40,.18)');g.fillStyle=sh;g.fill(body);
+  g.restore();
+  // ink drawing
+  g.save();g.clip(body);
+  g.fillStyle=belt;g.beginPath();g.moveTo(ox-70,oy-150);g.bezierCurveTo(ox-20,oy-160,ox+40,oy-160,ox+80,oy-146);g.lineTo(ox+78,oy-118);g.bezierCurveTo(ox+30,oy-128,ox-20,oy-128,ox-66,oy-118);g.fill();
+  g.fillRect(ox+18,oy-130,22,46); // sagari front flap
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<5;i++){g.beginPath();g.moveTo(ox+20+i*4,oy-120);g.lineTo(ox+20+i*4,oy-86);g.stroke()}
+  g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(WASHI,'repeat');g.fillRect(0,0,260,330);g.globalCompositeOperation='source-over';
+  g.restore();
+  g.strokeStyle=inkC;g.lineJoin='round';g.lineCap='round';
+  g.lineWidth=4.5;g.stroke(body);
+  g.lineWidth=2.4;
+  g.beginPath();g.moveTo(ox+30,oy-262);g.quadraticCurveTo(ox+38,oy-266,ox+44,oy-262);g.stroke();                 // brow
+  g.beginPath();g.arc(ox+38,oy-254,3.2,0,7);g.fillStyle=inkC;g.fill();                                                // eye
+  g.beginPath();g.moveTo(ox+34,oy-238);g.quadraticCurveTo(ox+42,oy-234,ox+48,oy-240);g.stroke();                    // mouth
+  g.fillStyle=inkC;g.beginPath();g.ellipse(ox-6,oy-300,18,9,-.3,0,7);g.fill();                                          // mage
+  g.beginPath();g.moveTo(ox-36,oy-266);g.bezierCurveTo(ox-10,oy-300,ox+22,oy-298,ox+34,oy-282);g.lineWidth=7;g.stroke(); // hairline
+  g.lineWidth=2.2;g.beginPath();g.moveTo(ox+56,oy-196);g.quadraticCurveTo(ox+40,oy-170,ox+50,oy-150);g.stroke();     // belly crease
+  g.beginPath();g.moveTo(ox-16,oy-92);g.lineTo(ox+14,oy-92);g.stroke();
+  // fold line along the back of the legs
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;g.beginPath();g.moveTo(ox-1,oy-92);g.lineTo(ox-1,oy-300);g.stroke();
+  // shikona brushed on the belly
+  g.fillStyle=inkC;g.font=`26px ${getComputedStyle(document.body).getPropertyValue('--f-brush')}`;g.textAlign='center';
+  const nm=east?'紙ノ海':'折鶴山';[...nm].forEach((ch,i)=>g.fillText(ch,ox-24,oy-206+i*26));
+  if(w.wt){g.save();const cy=w.wt===1?oy-296:oy-140;const gr=g.createLinearGradient(ox-30,cy-12,ox-30,cy+12);gr.addColorStop(0,'#f3f5f8');gr.addColorStop(.5,'#8d96a3');gr.addColorStop(1,'#d9dee6');
+    g.strokeStyle=gr;g.lineWidth=5;g.beginPath();g.moveTo(ox-46,cy-12);g.lineTo(ox-18,cy-12);g.arc(ox-18,cy-4,8,-1.57,1.57);g.lineTo(ox-42,cy+4);g.stroke();g.restore()}
+  return {img:c,ox,oy}}
+let sprites=[null,null];function rebuild(){sprites=S.w.map(makeSprite)}
+
+// ================= drawing =================
+const fx={dust:[],ripples:[],flash:0,banner:0};
+function drawRoom(t){
+  ctx.fillStyle=pat(TATAMI,1.4,-8);ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(20,14,8,.25)';for(let i=0;i<5;i++){ctx.save();ctx.translate(0,i*260-80);ctx.rotate(-.14);ctx.fillRect(-100,0,W+200,2);ctx.restore()}
+  // tatami heri (border cloth)
+  ctx.save();ctx.translate(0,90);ctx.rotate(-.14);const hg=ctx.createLinearGradient(0,-16,0,16);hg.addColorStop(0,'#1d2236');hg.addColorStop(.5,'#2e3552');hg.addColorStop(1,'#141826');ctx.fillStyle=hg;ctx.fillRect(-200,-16,W+400,32);
+  ctx.strokeStyle='rgba(220,190,110,.35)';ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(-200,0);ctx.lineTo(W+200,0);ctx.stroke();ctx.restore();
+  // chabudai
+  const tx=CX,ty=CY+36,rx=560,ry=250;
+  ctx.fillStyle='rgba(10,6,2,.55)';ctx.beginPath();ctx.ellipse(tx+30,ty+80,rx*1.02,ry*1.05,0,0,7);ctx.fill();
+  ctx.fillStyle='#4a2a14';ctx.beginPath();ctx.ellipse(tx,ty+22,rx,ry,0,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.ellipse(tx,ty,rx,ry,0,0,7);ctx.clip();ctx.fillStyle=pat(WOOD,2.2,6);ctx.fillRect(0,0,W,H);
+  const lg=ctx.createRadialGradient(tx-60,ty-160,30,tx,ty,rx);lg.addColorStop(0,'rgba(255,210,140,.35)');lg.addColorStop(1,'rgba(40,20,5,.45)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,220,170,.10)';ctx.beginPath();ctx.ellipse(tx-120,ty-120,220,60,-.1,0,7);ctx.fill();ctx.restore();
+  ctx.strokeStyle='rgba(255,210,160,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tx,ty,rx-2,ry-2,0,3.4,6.0);ctx.stroke();
+  // a teacup on the table, for scale
+  const cx=tx+410,cy=ty-40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx+10,cy+8,48,16,0,0,7);ctx.fill();
+  const cg=ctx.createLinearGradient(cx-40,0,cx+40,0);cg.addColorStop(0,'#5e6f5a');cg.addColorStop(.4,'#9db08f');cg.addColorStop(1,'#3e4a3a');ctx.fillStyle=cg;
+  ctx.beginPath();ctx.moveTo(cx-40,cy-58);ctx.lineTo(cx+40,cy-58);ctx.quadraticCurveTo(cx+38,cy,cx+26,cy);ctx.lineTo(cx-26,cy);ctx.quadraticCurveTo(cx-38,cy,cx-40,cy-58);ctx.fill();
+  ctx.fillStyle='#3b2a12';ctx.beginPath();ctx.ellipse(cx,cy-58,40,11,0,0,7);ctx.fill();ctx.fillStyle='#7a6a2a';ctx.beginPath();ctx.ellipse(cx,cy-55,33,8,0,0,7);ctx.fill();
+  // steam
+  ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.lineCap='round';for(let i=0;i<2;i++){ctx.beginPath();for(let k=0;k<20;k++){const yy=cy-70-k*6;const xx=cx-8+i*16+Math.sin(t*1.6+k*.35+i)*8;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}ctx.restore();
+}
+function drawBoard(t){
+  const [yb]=boardY(0,S.t);const off=-yb*SC*.9;
+  const c=[P(-BOARD,-BOARD*.62),P(BOARD,-BOARD*.62),P(BOARD,BOARD*.62),P(-BOARD,BOARD*.62)];
+  ctx.save();ctx.translate(0,off);
+  // contact shadow + box sides
+  ctx.fillStyle='rgba(20,10,0,.45)';ctx.beginPath();ctx.moveTo(c[0][0]+14,c[0][1]+40);ctx.lineTo(c[1][0]+40,c[1][1]+40);ctx.lineTo(c[2][0]+40,c[2][1]+70);ctx.lineTo(c[3][0]+14,c[3][1]+70);ctx.fill();
+  const dep=72;
+  ctx.fillStyle=pat(KRAFT,1,90);ctx.beginPath();ctx.moveTo(c[3][0],c[3][1]);ctx.lineTo(c[2][0],c[2][1]);ctx.lineTo(c[2][0],c[2][1]+dep);ctx.lineTo(c[3][0],c[3][1]+dep);ctx.fill();
+  ctx.fillStyle='rgba(50,28,8,.5)';ctx.fill();ctx.strokeStyle='rgba(255,225,170,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c[3][0],c[3][1]+1);ctx.lineTo(c[2][0],c[2][1]+1);ctx.stroke();
+  // right side face
+  ctx.fillStyle=pat(KRAFT,1,90);ctx.beginPath();ctx.moveTo(c[1][0],c[1][1]);ctx.lineTo(c[2][0],c[2][1]);ctx.lineTo(c[2][0],c[2][1]+dep);ctx.lineTo(c[1][0],c[1][1]+dep*.4);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(30,15,4,.6)';ctx.fill();
+  // printed label on the box side
+  ctx.fillStyle='#8a2a1e';ctx.fillRect(CX-170,c[2][1]+18,340,38);ctx.strokeStyle='#e8c98a';ctx.lineWidth=2;ctx.strokeRect(CX-164,c[2][1]+22,328,30);ctx.fillStyle='#f6e6c8';ctx.font=`24px ${getComputedStyle(document.body).getPropertyValue('--f-brush')}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('御菓子　かみずもう本舗',CX,c[2][1]+38);ctx.textBaseline='alphabetic';
+  // lid top (kraft)
+  ctx.beginPath();c.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=pat(KRAFT,1.3,3);ctx.fill();
+  const lg=ctx.createRadialGradient(CX-100,CY-200,40,CX,CY,620);lg.addColorStop(0,'rgba(255,220,160,.25)');lg.addColorStop(1,'rgba(60,30,5,.35)');ctx.fillStyle=lg;ctx.fill();
+  ctx.strokeStyle='rgba(80,50,20,.6)';ctx.lineWidth=2;ctx.stroke();
+  // dohyo: square clay mound printed on the lid
+  const sq=12.3;const d=[P(-sq,-sq*.62),P(sq,-sq*.62),P(sq,sq*.62),P(-sq,sq*.62)];
+  ctx.beginPath();d.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=pat(CLAY,1.1,0);ctx.fill();ctx.fillStyle='rgba(255,210,150,.12)';ctx.fill();
+  // tawara ring
+  ctx.save();ctx.translate(CX,CY);ctx.scale(1,.5);
+  ctx.lineWidth=SC*.62;ctx.strokeStyle='#c9b27a';ctx.beginPath();ctx.arc(0,0,R_RING*SC+SC*.3,0,7);ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(90,70,30,.7)';for(let i=0;i<20;i++){const a=i/20*Math.PI*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*(R_RING*SC),Math.sin(a)*(R_RING*SC));ctx.lineTo(Math.cos(a)*(R_RING*SC+SC*.6),Math.sin(a)*(R_RING*SC+SC*.6));ctx.stroke()}
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(255,240,200,.55)';ctx.beginPath();ctx.arc(0,0,R_RING*SC+SC*.15,3.3,6.1);ctx.stroke();
+  ctx.restore();
+  // shikirisen
+  ctx.fillStyle='rgba(255,255,255,.85)';for(const s of[-1,1]){const a=P(s*2.3,-.9),b=P(s*2.3,.9);ctx.fillRect(a[0]-3,a[1],6,b[1]-a[1])}
+  // vibration ripples
+  for(const r of fx.ripples){const age=S.t-r.t;if(age>.6)continue;const p=P(r.side*BOARD*.95,0);ctx.save();ctx.translate(p[0],p[1]);ctx.scale(1,.5);ctx.globalAlpha=(1-age/.6)*.6;ctx.strokeStyle='#fff3d0';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,40+age*700,r.side<0?-1.2:Math.PI-1.2,r.side<0?1.2:Math.PI+1.2);ctx.stroke();ctx.restore()}
+  ctx.restore();
+  return off}
+function drawWrestler(w,i,off){
+  const sp=sprites[i];if(!sp)return;const pr=params(w);
+  const [yb]=boardY(w.x,S.t);const hop=w.air?Math.max(0,w.y-yb):0;
+  const p=P(w.x,w.z,0);const sx=p[0],sy=p[1]+off;const flip=w.face,sc=SPR;
+  const e=(w.th>=0?1:-1)*pr.b*SC; // rock on the front or back foot edge
+  // soft shadow cast by the pendant lamp (upper left), flattened onto the lid
+  ctx.save();ctx.translate(sx,sy);ctx.globalAlpha=.3*Math.max(.35,1-hop*.5);ctx.transform(1,0,.7,.26,0,0);ctx.scale(flip,-1);
+  ctx.translate(e,0);ctx.rotate(-w.th);ctx.translate(-e,0);ctx.scale(sc,sc);ctx.filter='blur(4px) brightness(0)';ctx.drawImage(sp.img,-sp.ox,-sp.oy);ctx.restore();
+  // afterimage when moving fast
+  const v=Math.hypot(w.vx,w.vy*.3);w.trail.unshift([sx,sy-hop*SC*.92,w.th]);w.trail.length=4;
+  if(v>4)for(let k=3;k>=1;k--){const tr=w.trail[k];if(!tr)continue;ctx.save();ctx.globalAlpha=.14*(4-k)/3*Math.min(1,v/14);ctx.translate(tr[0],tr[1]);ctx.scale(flip,1);ctx.translate(e,0);ctx.rotate(tr[2]);ctx.translate(-e,0);ctx.scale(sc,sc);ctx.drawImage(sp.img,-sp.ox,-sp.oy);ctx.restore()}
+  ctx.save();ctx.translate(sx,sy-hop*SC*.92);ctx.scale(flip,1);ctx.translate(e,0);ctx.rotate(w.th);ctx.translate(-e,0);ctx.scale(sc,sc);ctx.drawImage(sp.img,-sp.ox,-sp.oy);
+  // lamp glow from above-left: warm rim on the top of the head
+  ctx.globalCompositeOperation='source-atop';ctx.restore();
+}
+function brushText(txt,x,y,size,col,alpha){ctx.save();ctx.globalAlpha=alpha;ctx.font=`${size}px ${getComputedStyle(document.body).getPropertyValue('--f-brush')}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=size*.16;ctx.strokeStyle='rgba(20,12,4,.85)';ctx.lineJoin='round';ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore()}
+function draw(t){
+  ctx.setTransform(1,0,0,1,0,0);drawRoom(t);const off=drawBoard(t);
+  const order=[0,1].sort((a,b)=>S.w[a].z-S.w[b].z);order.forEach(i=>drawWrestler(S.w[i],i,off));
+  // dust kicked up on hops
+  for(const d of fx.dust){d.life-=1/60;d.x+=d.vx;d.y+=d.vy;d.vy+=.08;if(d.life<=0)continue;ctx.fillStyle=`rgba(255,235,200,${d.life*.6})`;ctx.beginPath();ctx.arc(d.x,d.y+off,d.r,0,7);ctx.fill()}
+  fx.dust=fx.dust.filter(d=>d.life>0);
+  // pendant lamp light & vignette
+  const lg=ctx.createRadialGradient(CX-80,-80,60,CX,CY,W*.85);lg.addColorStop(0,'rgba(255,214,150,.30)');lg.addColorStop(.5,'rgba(255,200,120,.06)');lg.addColorStop(1,'rgba(8,4,0,.72)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.25;ctx.fillStyle=pat(N1,3);ctx.fillRect(0,0,W,H);ctx.restore();
+  // gyoji calls
+  if(S.contact&&S.live)brushText('のこった！のこった！',CX,110,58,'#fff1d6',.9);
+  else if(S.live&&S.t-S.startT<1.2)brushText('はっけよい！',CX,110,72,'#fff1d6',1-(S.t-S.startT)/1.2*.4);
+  else if(!S.live&&!S.result)brushText('見合って…',CX,110,56,'#f1e3c4',.85);
+  if(S.result){const a=Math.min(1,(S.t-S.result.t+.001)*3+.4);const nm=S.result.winner<0?'取り直し':(S.result.winner===0?'紙ノ海':'折鶴山')+'の勝ち';
+    ctx.save();ctx.globalAlpha=a*.85;ctx.fillStyle='rgba(15,10,6,.6)';ctx.fillRect(0,40,W,170);ctx.restore();
+    brushText(S.result.kim,CX,105,96,'#ffe3a6',a);brushText(nm,CX,180,44,S.result.winner===1?'#ffb4a0':'#c8d8ff',a)}
+}
+
+// ================= audio =================
+let AC=null,soundOn=false;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}return AC}
+function noiseBuf(dur){const a=ac();const b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function sfx(kind,v=1){if(!soundOn)return;const a=ac();const t=a.currentTime;const out=a.createGain();out.gain.value=.6;out.connect(a.destination);
+  if(kind==='tap'){const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);const g=a.createGain();g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(out);o.start(t);o.stop(t+.2);
+    const n=a.createBufferSource();n.buffer=noiseBuf(.08);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=1.2;const g2=a.createGain();g2.gain.setValueAtTime(.4,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);n.connect(f).connect(g2).connect(out);n.start(t)}
+  if(kind==='hop'){const n=a.createBufferSource();n.buffer=noiseBuf(.05);const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=2500+Math.random()*2000;const g=a.createGain();g.gain.setValueAtTime(.12*Math.min(1,v/20),t);g.gain.exponentialRampToValueAtTime(.001,t+.04);n.connect(f).connect(g).connect(out);n.start(t)}
+  if(kind==='clash'){const n=a.createBufferSource();n.buffer=noiseBuf(.12);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1600;f.Q.value=.8;const g=a.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);n.connect(f).connect(g).connect(out);n.start(t)}
+  if(kind==='clap'){[0,.22].forEach(d=>{const o=a.createOscillator();o.type='square';o.frequency.value=1900;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=6;const g=a.createGain();g.gain.setValueAtTime(.5,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.06);o.connect(f).connect(g).connect(out);o.start(t+d);o.stop(t+d+.08)})}
+  if(kind==='end'){const n=a.createBufferSource();n.buffer=noiseBuf(1.6);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.5;const g=a.createGain();g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.35,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+1.5);n.connect(f).connect(g).connect(out);n.start(t);
+    const o=a.createOscillator();o.type='triangle';o.frequency.value=330;const g2=a.createGain();g2.gain.setValueAtTime(.001,t);g2.gain.linearRampToValueAtTime(.2,t+.02);g2.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g2).connect(out);o.start(t);o.stop(t+.7)}
+  if(kind==='fall'){const n=a.createBufferSource();n.buffer=noiseBuf(.25);const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=a.createGain();g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f).connect(g).connect(out);n.start(t)}
+}
+document.getElementById('snd').onclick=e=>{soundOn=!soundOn;if(soundOn)ac().resume();e.currentTarget.textContent='音：'+(soundOn?'オン':'オフ');e.currentTarget.setAttribute('aria-pressed',soundOn)};
+
+// ================= UI =================
+const $=id=>document.getElementById(id);const logEl=$('log');
+function bindRk(i,k){const leg=$('leg'+k),pap=$('pap'+k),wt=$('wt'+k),o=$('leg'+k+'o');
+  const up=()=>{S.w[i].leg=+leg.value;S.w[i].pap=+pap.value;S.w[i].wt=+wt.value;o.textContent=leg.value+'°';rebuild()};
+  leg.oninput=up;pap.onchange=up;wt.onchange=up;up()}
+bindRk(0,'E');bindRk(1,'W');
+let lastTap=[0,0];
+function doTap(side){const i=side<0?0:1;const now=performance.now();lastTap[i]=now;if(!S.live&&!S.result){start()}tap(side);fx.ripples.push({t:S.t,side});if(fx.ripples.length>12)fx.ripples.shift();sfx('tap')}
+function holdBtn(el,side){let iv=null;const on=e=>{e.preventDefault();if(soundOn)ac().resume();doTap(side);el.classList.add('on');clearInterval(iv);iv=setInterval(()=>doTap(side),140)};const off=()=>{clearInterval(iv);iv=null;el.classList.remove('on')};
+  el.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,off));
+  el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();doTap(side)}})}
+holdBtn($('tapE'),-1);holdBtn($('tapW'),1);
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;doTap(x<CX?-1:1)});
+window.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(e.key==='a'||e.key==='ArrowLeft')doTap(-1);if(e.key==='l'||e.key==='ArrowRight')doTap(1)});
+$('go').onclick=()=>{if(soundOn)ac().resume();start();sfx('clap')};
+$('again').onclick=()=>{reset()};
+function meter(id,th,crit){const m=$(id);const i=m.querySelector('i');const bs=m.querySelectorAll('b');const sc=50/1.6;
+  const v=th*sc;i.style.left=(v<0?50+v:50)+'%';i.style.width=Math.abs(v)+'%';bs[0].style.left=(50-crit*sc)+'%';bs[1].style.left=(50+crit*sc)+'%'}
+let uiT=0;
+function ui(){
+  S.w.forEach((w,i)=>{const k=i?'W':'E';const pr=params(w);meter('m'+k,w.th,pr.crit);$('t'+k).textContent=Math.round(w.th*57.3)+'°'});
+  const a=amp();$('mB').querySelector('i').style.width=Math.min(100,a*90)+'%';$('vB').textContent=a.toFixed(2);
+  const msg=$('msg');let txt,warn=false;
+  if(S.result){txt=S.result.winner<0?'同体で取り直し':`${S.result.winner===0?'紙ノ海':'折鶴山'}の勝ち（${S.result.kim}）`}
+  else if(!S.live)txt='見合って…「はっけよい」か盤を叩いて取組開始';
+  else{const risk=S.w.map(w=>{const pr=params(w);return Math.abs(w.th)/pr.crit});const edge=S.w.map(w=>Math.hypot(w.x,w.z)/R_RING);
+    const i=risk[0]>risk[1]?0:1;const nm=i?'折鶴山':'紙ノ海';
+    if(risk[i]>.8){txt=`${nm}がぐらついている（限界の${Math.round(risk[i]*100)}%）`;warn=true}
+    else if(Math.max(...edge)>.82){const j=edge[0]>edge[1]?0:1;txt=`${j?'折鶴山':'紙ノ海'}が土俵際！`;warn=true}
+    else if(S.contact)txt='がっぷり四つ。のこった、のこった';
+    else txt=a<.05?'ゆれが止まっている。叩いて！':'跳ねながら前へ…'}
+  msg.textContent=txt;msg.classList.toggle('warn',warn);
+  $('sE').textContent=S.score[0];$('sW').textContent=S.score[1];
+}
+function handleEvents(){for(const[k,a,b]of S.events){
+    if(k==='hop'){sfx('hop',b);const w=S.w[a<0?0:1];const p=P(w.x,w.z);for(let i=0;i<2;i++)fx.dust.push({x:p[0]+(Math.random()-.5)*30,y:p[1],vx:(Math.random()-.5)*1.5,vy:-Math.random()*1.2,r:1.5+Math.random()*2.5,life:.6})}
+    if(k==='clash')sfx('clash');
+    if(k==='end'){sfx('fall');setTimeout(()=>sfx('end'),180);const li=document.createElement('li');li.textContent=(a<0?'同体・取り直し':`${a===0?'紙ノ海':'折鶴山'}（${b}）`);logEl.prepend(li)}
+  }S.events.length=0}
+let prev=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;acc+=dt;while(acc>1/240){step(1/240);acc-=1/240}
+  if(S.result&&S.t-S.result.t>3.2){reset()}
+  handleEvents();draw(now/1000);if(now-uiT>80){ui();uiT=now}requestAnimationFrame(loop)}
+document.fonts.load(`26px 'Yuji Syuku'`,'紙ノ海折鶴山押し出し寄り切り倒突落はたき込み勇足腰砕けつき手取直勝見合ってはっけよいのこった！御菓子かみずもう本舗').finally(()=>{rebuild();requestAnimationFrame(loop)});
+rebuild();
+})();
+</script>
+
+</body></html>

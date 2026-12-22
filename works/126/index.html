@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>スピーチの持ち時間</title>
+<meta name="claude:search" content="スピーチや挨拶の原稿を貼ると、読み上げに何分かかるかを計算するツール。段落ごとの時間、持ち時間との差、削る文字数の目安が出て、プロンプター形式の練習で自分の読む速さも測れる。木の机に原稿用紙と真ちゅうのストップウォッチ。文字数から時間、読み上げ時間計算、teleprompter、speech timer。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2421;--red:#b8321f;--green:#14513f;--mj:"Shippori Mincho","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{background:#4a2c1b;color:#fbf3e4;font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;background-size:900px}
+.wrap{max-width:1240px;margin:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+.home{display:inline-flex;gap:7px;align-items:center;min-height:44px;padding:0 15px;background:#23140c;border:1px solid #a98258;border-radius:4px;color:#fbf3e4;text-decoration:none;font-weight:700;font-size:14px}.home svg{width:18px}
+h1{font:700 clamp(25px,3.4vw,38px)/1.1 var(--mj);margin:0;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.paper{color:var(--ink);background-color:#f7f1e1;background-size:320px;box-shadow:0 1px 0 #fff inset,0 2px 3px rgba(0,0,0,.45),6px 14px 26px rgba(20,6,0,.55);border-radius:2px;position:relative}
+#sheet{padding:18px 20px 14px;transform:rotate(-.35deg)}
+#sheet::after{content:"";position:absolute;inset:auto 6px -5px 3px;height:8px;background:#e4dac0;z-index:-1;box-shadow:0 6px 10px rgba(20,6,0,.4)}
+textarea{display:block;width:100%;height:648px;resize:vertical;border:0;outline-offset:6px;background:repeating-linear-gradient(transparent 0 35px,rgba(184,50,31,.28) 35px 36px) local;font:500 18px/36px var(--mj);color:var(--ink);padding:0}
+.tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;align-items:center}
+button{font:700 14.5px/1.2 "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;border:1.5px solid #7d6b4c;background:#fffaf0;color:var(--ink)}
+button:hover{background:#fff}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #2a7fd0;outline-offset:2px}
+.cnt{margin-left:auto;font-size:14px}
+#w{display:block;width:100%;max-width:370px;margin:0 auto;aspect-ratio:1/1.1}
+.vd{text-align:center;margin:2px 0 14px;font:700 21px/1.5 var(--mj);text-shadow:0 1px 3px #000}
+.vd small{display:block;font:500 15px/1.6 "Zen Kaku Gothic New",sans-serif;color:#f1dfc4}
+#card{padding:14px 18px 16px}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) 5.2em;gap:10px;align-items:center;min-height:46px;font-weight:700;font-size:15px}.row output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#b9a67f;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#b9a67f}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:1px solid #5c431a;background:radial-gradient(circle at 35% 28%,#fff6cf,#d3a544 45%,#7c5718);box-shadow:0 2px 4px rgba(0,0,0,.4)}input[type=range]::-moz-range-thumb{width:25px;height:25px;border-radius:50%;border:1px solid #5c431a;background:#cfa044}
+.go{width:100%;min-height:54px;background:var(--green);color:#fff;border-color:#0a3226;font:700 19px/1 var(--mj);margin-top:10px}.go:hover{background:#1a6650}
+#bars{margin-top:30px;padding:18px 20px 20px}#bars h2{font:700 21px/1.3 var(--mj);margin:0 0 4px}#bars p{margin:0 0 10px;font-size:14.5px}
+.b{display:grid;grid-template-columns:4.3em minmax(0,1fr) 5em;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid #cdbf9d;background:none;border-radius:0;padding:8px 0;font-weight:500}.b:hover{background:rgba(212,170,80,.16)}
+.b time{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}.b .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 16px/1.5 var(--mj)}.b .l{display:block;height:11px;margin-top:3px;background:linear-gradient(#2a7d63,#14513f);border-radius:1px;min-width:3px}.b .l.o{background:linear-gradient(#d9573f,#9c2413)}.b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#pr{position:fixed;inset:0;z-index:9;background:#10130f;color:#f6efdd;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(14px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+#pr .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}#clk{font:700 clamp(34px,8vw,60px)/1 var(--mj)}#clk.w{color:#ffc14a}#clk.x{color:#ff7a62}
+#scr{overflow:hidden;position:relative;margin:14px auto;width:min(100%,900px);-webkit-mask:linear-gradient(transparent,#000 18%,#000 74%,transparent);mask:linear-gradient(transparent,#000 18%,#000 74%,transparent)}
+#txt{position:absolute;inset:0 0 auto;transition:transform .45s ease-out;font:500 clamp(25px,5.2vw,44px)/1.6 var(--mj)}#txt span{opacity:.32;cursor:pointer;transition:opacity .25s}#txt span.d{opacity:.5}#txt span.n{opacity:1;background:linear-gradient(transparent 84%,#d3a544 84%)}#txt i{font-style:normal;color:#ffc14a;font-size:.55em;padding:0 .4em}
+#pr .f{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#pr button{background:#26302a;color:#f6efdd;border-color:#5c6b60;min-height:50px}#pr button.m{background:#d3a544;color:#20160a;border-color:#d3a544;min-width:9em}
+#pb{height:5px;background:#2c352f;margin-bottom:14px}#pb i{display:block;height:100%;background:#d3a544;width:0}
+#rs{text-align:center;font:700 clamp(19px,3.6vw,28px)/1.7 var(--mj);align-self:center}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:18px}#side{order:-1}#w{max-width:236px}textarea{height:46vh;font-size:17px}.cnt{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){#txt{transition:none}}
+</style>
+<div class="wrap"><header><a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>スピーチの持ち時間</h1></header>
+<main><section class="paper" id="sheet"><textarea id="tx" aria-label="スピーチの原稿" spellcheck="false"></textarea>
+<div class="tools"><button data-s="0">例：結婚式</button><button data-s="1">例：朝のひとこと</button><button data-s="2">例：送別の挨拶</button><button id="pz">間を入れる</button><button id="cl">白紙にする</button><button id="un" disabled>ひとつ戻す</button><span class="cnt" id="cnt"></span></div></section>
+<section id="side"><canvas id="w" width="740" height="814" role="img" aria-label="予想時間を示すストップウォッチ"></canvas><div class="vd" id="vd" aria-live="polite"></div>
+<div class="paper" id="card"><label class="row" for="tg">持ち時間<input type="range" id="tg" min="30" max="900" step="15"><output id="otg"></output></label><label class="row" for="sp">読む速さ<input type="range" id="sp" min="200" max="420" step="5"><output id="osp"></output></label><label class="row" for="pa">間の長さ<input type="range" id="pa" min="0" max="200" step="10"><output id="opa"></output></label><button class="go" id="go">声に出して練習する</button><div class="tools"><button id="cp">時間つき原稿をコピー</button><span id="msg" role="status" style="font-size:14px"></span></div></div></section></main>
+<section class="paper" id="bars"><h2 id="bh"></h2><p id="bp"></p><div id="bl"></div></section></div>
+<div id="pr" hidden><div class="h"><span id="clk">0:00</span><span id="pt"></span></div><div id="scr"><div id="txt"></div></div><div><div id="pb"><i></i></div><div class="f" id="pf"><button id="bk">前の文</button><button class="m" id="pp">はじめる</button><button id="nx">次の文</button><button id="en">読み終えた</button><button id="qt">閉じる</button></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI;
+const EX=[`新郎の健太さん、新婦の美咲さん、ご結婚おめでとうございます。ご両家のみなさまにも、心よりお祝いを申し上げます。
+
+わたしは健太さんの高校時代からの友人で、山本と申します。今日はこのような席にお招きいただき、ありがとうございます。
+
+健太さんとの思い出で、いちばんに浮かぶのは、文化祭の前の晩のことです。みんなで作った看板が、突然の雨でぬれてしまいました。だれもがあきらめかけたとき、健太さんは何も言わずに、新しい板を切りはじめたのです。【間2】あの背中を見て、わたしたちは朝まで手を動かしました。
+
+困ったときほど、静かに動く。健太さんは、そういう人です。
+
+美咲さんにはじめてお会いした日、健太さんがいつもよりずっとよく笑っていたことを、いまも覚えています。二人でいる姿がとても自然で、見ているこちらまでうれしくなりました。
+
+これから先、雨の降る日もあるかもしれません。それでも二人なら、きっと新しい看板を作れるはずです。
+
+どうぞ末永くお幸せに。本日は本当におめでとうございます。`,
+`おはようございます。今日は、朝の「ひと呼吸」の話をします。
+
+先週、電車を一本おくらせてみました。ホームで待つ五分のあいだに、空の色や、駅員さんの声に気がつきました。いつもの道が、少しちがって見えたのです。
+
+急いでいるときほど、見落としが増えます。席についたら、まず一度、ゆっくり息をはいてみませんか。【間2】
+
+それでは、今日も一日よろしくお願いします。`,
+`本日は、わたしのためにこのような会を開いてくださり、ありがとうございます。
+
+この職場に来たばかりのころ、わたしは電話を取るのがこわくて、鳴るたびに固まっていました。となりの席の先輩が、メモに「ゆっくりで大丈夫」と書いて、そっと置いてくれました。そのメモは、いまも手帳にはさんであります。
+
+たくさん失敗もしました。それでも続けてこられたのは、みなさんが待っていてくださったからです。【間2】
+
+新しい場所でも、だれかの机に、そっとメモを置ける人でいたいと思います。
+
+長いあいだ、本当にお世話になりました。`];
+let S={tx:EX[0],tg:120,sp:300,pa:100},hist=[];
+try{const o=JSON.parse(localStorage.getItem('speech-v1'));if(o&&typeof o.tx=='string')S={...S,...o}}catch(e){}
+const h0=window.claude?.hot?.data;if(h0&&h0.tx)S={...S,...h0};try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
+const save=()=>{try{localStorage.setItem('speech-v1',JSON.stringify(S))}catch(e){}};
+const mmss=s=>{s=Math.round(s);return`${s/60|0}:${String(s%60).padStart(2,'0')}`},jp=s=>{s=Math.round(Math.abs(s));const m=s/60|0;return(m?m+'分':'')+(s%60||!m?(s%60)+'秒':'')};
+/* 読む量：かな・漢字=1、数字=1.5、英字=0.5、記号=0 */
+const wt=t=>{let n=0;for(const c of t)n+=/[0-9０-９]/.test(c)?1.5:/[A-Za-zＡ-Ｚａ-ｚ]/.test(c)?.5:/[\p{L}ー々〇％%]/u.test(c)?1:0;return n};
+const MK=/【間\s*([0-9０-９.]*)】/g,num=x=>x?+x.replace(/[０-９]/g,c=>'０１２３４５６７８９'.indexOf(c)):1;
+function parse(){const k=S.pa/100,ph=[],ps=[];let t=0;S.tx.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean).forEach((p,pi,A)=>{const t0=t;let n=0;(p.match(/【間[^】]*】|[^。！？!?【]+[。！？!?」』]*|[。！？!?【]/g)||[]).forEach(s=>{const m=s.match(/^【間\s*([0-9０-９.]*)】$/);if(m){const d=num(m[1])||0;ph.push({t0:t,d,pause:d,p:pi});t+=d;return}const w=wt(s),cm=(s.match(/[、,]/g)||[]).length,st=/[。！？!?]/.test(s)?1:0;const ps_=k*(cm*.25+st*.7),d=w/S.sp*60+ps_;ph.push({s,t0:t,d,w,ps:ps_,p:pi});n+=w;t+=d});if(pi<A.length-1){t+=k*.9;if(ph.length)ph[ph.length-1].gap=k*.9}ps.push({p,t0,d:t-t0,n})});return{ph,ps,t,w:ph.reduce((a,b)=>a+(b.w||0),0),pause:ph.reduce((a,b)=>a+(b.ps||0)+(b.pause||0)+(b.gap||0),0)}}
+/* ---- textures ---- */
+const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};const R=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const wood=mk(900,900,(g,w,h)=>{const r=R(8);for(let b=0;b<5;b++){const x0=b*180;const base=[74+r()*16,43+r()*10,27+r()*6];g.fillStyle=`rgb(${base})`;g.fillRect(x0,0,180,h);const kx=x0+50+r()*90,ky=r()*h;for(let i=0;i<60;i++){const x=x0+i*3+r()*2;g.strokeStyle=r()<.6?`rgba(30,13,6,${.12+r()*.3})`:`rgba(190,130,80,${.04+r()*.12})`;g.lineWidth=.6+r()*1.9;g.beginPath();for(let y=0;y<=h;y+=15){const d=(x-kx),q=Math.exp(-(((y-ky)/90)**2))*26*Math.sign(d||1)*Math.exp(-Math.abs(d)/44);const X=Math.max(x0,Math.min(x0+180,x+q+3*Math.sin(y/h*2*PI*2+b)));y?g.lineTo(X,y):g.moveTo(X,y)}g.stroke()}g.fillStyle='rgba(12,4,0,.75)';g.fillRect(x0,0,2,h);g.fillStyle='rgba(230,170,110,.16)';g.fillRect(x0+2,0,1.4,h)}});document.body.style.backgroundImage=`linear-gradient(115deg,rgba(255,210,150,.20),transparent 45%,rgba(0,0,0,.38)),url(${wood.toDataURL('image/jpeg',.86)})`;document.body.style.backgroundSize='100% 100%,900px';document.body.style.backgroundRepeat='no-repeat,repeat';
+const pap=mk(320,320,(g,w)=>{const r=R(3);g.fillStyle='#f7f1e1';g.fillRect(0,0,w,w);for(let i=0;i<1300;i++){g.strokeStyle=r()<.5?'rgba(130,96,50,.10)':'rgba(255,255,255,.5)';g.lineWidth=.5+r()*.6;const x=r()*w,y=r()*w,a=r()*7,l=3+r()*13;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});for(const e of document.querySelectorAll('.paper'))e.style.backgroundImage=`url(${pap.toDataURL()})`;
+/* ---- stopwatch ---- */
+const wc=$('w'),g=wc.getContext('2d');let cur=0;
+const brush=mk(740,740,(q,w)=>{const r=R(5);q.translate(370,370);for(let i=0;i<1500;i++){q.strokeStyle=r()<.5?'rgba(255,250,215,.10)':'rgba(70,40,0,.10)';q.lineWidth=.7+r();const a=r()*7;q.beginPath();q.arc(0,0,150+r()*200,a,a+.3+r());q.stroke()}});
+function brass(x,y,r){const q=g.createConicGradient?g.createConicGradient(-.6,x,y):g.createLinearGradient(x-r,y-r,x+r,y+r);[[0,'#fff3c0'],[.1,'#c8973a'],[.24,'#7c5518'],[.36,'#d9ad55'],[.5,'#fbe7a6'],[.62,'#a87826'],[.76,'#6d4a14'],[.9,'#d2a24a'],[1,'#fff3c0']].forEach(a=>q.addColorStop(...a));return q}
+function watch(t,tg){const W=740,cx=370,cy=448,r=334;g.clearRect(0,0,W,814);g.save();g.filter='none';let q=g.createRadialGradient(cx+16,cy+30,r*.86,cx+16,cy+30,r*1.10);q.addColorStop(0,'rgba(12,3,0,.8)');q.addColorStop(1,'rgba(12,3,0,0)');g.fillStyle=q;g.fillRect(0,60,W,754);g.restore();
+ const lin=(x0,x1,c)=>{const l=g.createLinearGradient(x0,0,x1,0);c.forEach((v,i)=>l.addColorStop(i/(c.length-1),v));return l};const B=['#5c3f10','#c9983c','#fff0b4','#c39136','#6b4a14','#3b2606'];
+ g.lineWidth=17;g.strokeStyle=lin(290,450,B);g.beginPath();g.ellipse(cx,62,62,50,0,0,7);g.stroke();g.fillStyle=lin(340,400,B);g.fillRect(340,78,60,50);g.fillStyle=lin(322,418,B);g.beginPath();g.roundRect(322,52,96,42,9);g.fill();g.strokeStyle='rgba(50,28,0,.5)';g.lineWidth=2.5;for(let i=0;i<12;i++){g.beginPath();g.moveTo(328+i*7.8,55);g.lineTo(328+i*7.8,91);g.stroke()}
+ g.save();g.translate(cx,cy);g.rotate(.68);g.fillStyle=lin(-22,22,B);g.fillRect(-13,-r-26,26,34);g.beginPath();g.roundRect(-23,-r-46,46,26,7);g.fill();g.restore();
+ g.fillStyle=brass(cx,cy,r);g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.save();g.clip();g.drawImage(brush,0,cy-370);g.restore();g.lineWidth=3;g.strokeStyle='rgba(60,34,4,.8)';g.beginPath();g.arc(cx,cy,r-1,0,7);g.stroke();g.strokeStyle='rgba(60,34,4,.75)';g.lineWidth=5;g.beginPath();g.arc(cx,cy,r-34,0,7);g.stroke();
+ q=g.createRadialGradient(cx-70,cy-90,40,cx,cy,r-34);q.addColorStop(0,'#fffdf4');q.addColorStop(.8,'#f4ead2');q.addColorStop(1,'#cdbb92');g.fillStyle=q;g.beginPath();g.arc(cx,cy,r-37,0,7);g.fill();
+ const mx=Math.max(60,Math.ceil(Math.max(t,tg)*1.12/60)*60),A=s=>-PI/2+s/mx*2*PI*.94;/* target arc */g.lineCap='butt';g.lineWidth=24;g.strokeStyle='#bfd3c4';g.beginPath();g.arc(cx,cy,r-62,A(0),A(tg));g.stroke();g.strokeStyle='#14513f';g.beginPath();g.arc(cx,cy,r-62,A(0),A(Math.min(t,tg)));g.stroke();if(t>tg){g.strokeStyle='#b8321f';g.beginPath();g.arc(cx,cy,r-62,A(tg),A(t));g.stroke()}
+ const st=mx<=120?5:mx<=360?10:mx<=720?30:60,lab=mx<=120?15:mx<=360?60:mx<=720?60:120;for(let s=0;s<=mx;s+=st){const a=A(s),big=s%lab==0;g.strokeStyle='#2a2116';g.lineWidth=big?5:2;g.beginPath();g.moveTo(cx+Math.cos(a)*(r-80),cy+Math.sin(a)*(r-80));g.lineTo(cx+Math.cos(a)*(r-(big?106:94)),cy+Math.sin(a)*(r-(big?106:94)));g.stroke();if(big&&(s<mx||mx<=120&&0)){g.fillStyle='#2a2116';g.font='700 40px "Shippori Mincho",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(mx<=120?s:s/60,cx+Math.cos(a)*(r-136),cy+Math.sin(a)*(r-136))}}
+ {const a=A(tg);g.fillStyle='#b8321f';g.save();g.translate(cx+Math.cos(a)*(r-40),cy+Math.sin(a)*(r-40));g.rotate(a+PI/2);g.beginPath();g.moveTo(0,20);g.lineTo(-15,-9);g.lineTo(15,-9);g.fill();g.restore()}
+ g.fillStyle='#5b4c35';g.font='500 25px "Zen Kaku Gothic New",sans-serif';g.textAlign='center';const ty=Math.sin(A(t))>0?-214:0;g.fillText('予想',cx,cy+58+ty);g.fillStyle='#1d2421';g.font='700 78px "Shippori Mincho",serif';g.fillText(mmss(t),cx,cy+116+ty);
+ const a=A(t);const hand=(ox,oy,c)=>{g.save();g.translate(cx+ox,cy+oy);g.rotate(a+PI/2);g.fillStyle=c;g.beginPath();g.moveTo(-6,52);g.lineTo(-3,-(r-84));g.lineTo(0,-(r-70));g.lineTo(3,-(r-84));g.lineTo(6,52);g.fill();g.beginPath();g.arc(0,40,13,0,7);g.fill();g.restore()};hand(7,10,'rgba(40,20,0,.28)');hand(0,0,'#23292b');g.fillStyle=brass(cx,cy,18);g.beginPath();g.arc(cx,cy,17,0,7);g.fill();
+ /* glass */g.save();g.beginPath();g.arc(cx,cy,r-38,0,7);g.clip();q=g.createLinearGradient(cx-200,cy-280,cx+60,cy+60);q.addColorStop(0,'rgba(255,255,255,.62)');q.addColorStop(.5,'rgba(255,255,255,.06)');q.addColorStop(.51,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.ellipse(cx-60,cy-150,260,170,-.5,0,7);g.fill();g.restore()}
+/* ---- render ---- */
+let raf=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function spin(t){cancelAnimationFrame(raf);const f=()=>{cur+=(t-cur)*.2;if(Math.abs(t-cur)<.4||still)cur=t;watch(cur,S.tg);if(cur!=t)raf=requestAnimationFrame(f)};f()}
+let D;function draw(){D=parse();const d=D.t-S.tg;$('otg').textContent=mmss(S.tg);$('osp').textContent=S.sp+'字/分';$('opa').textContent=S.pa+'%';$('tg').value=S.tg;$('sp').value=S.sp;$('pa').value=S.pa;$('cnt').textContent=`読む文字 ${Math.round(D.w)}字・間 ${jp(D.pause)}`;
+ const v=$('vd');v.textContent='';const sm=document.createElement('small');let a,b;const need=S.tg-D.pause,ns=need>0?D.w/need*60:1/0;const avg=D.w?D.t/D.w:.2;
+ if(!D.w){a='原稿を書くと、時間が出ます';b='文章を左の紙に貼りつけてください。'}else if(Math.abs(d)<=Math.max(5,S.tg*.04)){a='ちょうどよい長さです';b=`差は${jp(d)}。このまま練習に進めます。`}else if(d>0){a=`${jp(d)} 長くなりそうです`;b=`約${Math.ceil(d/avg/5)*5}字けずると収まります。`+(ns<=360?`読む速さを${Math.ceil(ns)}字/分に上げても入ります。`:'速く読むだけでは収まりません。')}else{a=`${jp(d)} 余りそうです`;b=`あと約${Math.floor(-d/avg/5)*5}字書けます。`+(ns>=220?`${Math.round(ns)}字/分でゆっくり読むのもよい方法です。`:'')}
+ v.append(a);sm.textContent=b;v.append(sm);
+ const mx=Math.max(1,...D.ps.map(p=>p.d)),top=D.ps.reduce((m,p,i)=>p.d>(D.ps[m]?.d||0)?i:m,0);$('bh').textContent=D.ps.length?`いちばん長いのは${top+1}段落目（${jp(D.ps[top].d)}）`:'段落ごとの時間';$('bp').textContent='左は話しはじめの時刻です。行を押すと、原稿のその段落へ移ります。赤は持ち時間を過ぎる段落です。';
+ const L=$('bl');L.textContent='';D.ps.forEach((p,i)=>{const e=document.createElement('button');e.className='b';const t=document.createElement('time');t.textContent=mmss(p.t0);const m=document.createElement('span'),x=document.createElement('span'),l=document.createElement('span');x.className='t';x.textContent=p.p;l.className='l'+(p.t0+p.d>S.tg+3?' o':'');l.style.width=p.d/mx*100+'%';m.append(x,l);const s=document.createElement('span');s.textContent=jp(p.d);e.append(t,m,s);e.onclick=()=>{const k=S.tx.indexOf(p.p);$('tx').focus();$('tx').setSelectionRange(k,k+p.p.length);$('tx').scrollTop=Math.max(0,$('tx').scrollHeight*k/S.tx.length-60);$('sheet').scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'})};L.append(e)});$('go').disabled=!D.w;spin(D.t);save()}
+const tx=$('tx');const put=t=>{hist.push(S.tx);$('un').disabled=false;S.tx=t;tx.value=t;draw()};
+tx.value=S.tx;tx.oninput=()=>{S.tx=tx.value;draw()};for(const k of['tg','sp','pa'])$(k).oninput=e=>{S[k]=+e.target.value;draw()};
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{put(EX[b.dataset.s]);S.tg=[120,60,90][b.dataset.s];draw()};
+$('cl').onclick=()=>{put('');tx.focus()};$('un').onclick=()=>{if(hist.length){S.tx=hist.pop();tx.value=S.tx;$('un').disabled=!hist.length;draw()}};
+$('pz').onclick=()=>{const a=tx.selectionEnd;put(S.tx.slice(0,a)+'【間2】'+S.tx.slice(a));tx.focus();tx.setSelectionRange(a+5,a+5)};
+const say=m=>{$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',4000)};
+$('cp').onclick=async()=>{const s=`予想 ${mmss(D.t)}／持ち時間 ${mmss(S.tg)}（${S.sp}字/分）\n\n`+D.ps.map(p=>`［${mmss(p.t0)}］\n${p.p}`).join('\n\n');try{await navigator.clipboard.writeText(s);say('コピーしました。')}catch(e){say('コピーできませんでした。原稿を選んでコピーしてください。')}};
+/* ---- rehearsal ---- */
+let P=null;const TX=$('txt');function openP(){D=parse();P={i:0,el:0,run:0,at:0,skip:0,last:0};TX.textContent='';let pi=-1;D.ph.forEach((h,i)=>{if(h.p!=pi){if(pi>=0){TX.append(document.createElement('br'),document.createElement('br'))}pi=h.p}if(h.pause!=null){const e=document.createElement('i');e.textContent=`（間 ${h.pause}秒）`;h.e=e;TX.append(e)}else{const e=document.createElement('span');e.textContent=h.s;h.e=e;e.onclick=()=>go(i);TX.append(e)}});$('pr').hidden=false;$('scr').hidden=false;document.querySelector('#rs')?.remove();for(const b of['bk','nx','en'])$(b).hidden=false;$('pp').hidden=false;$('pp').textContent='はじめる';tick();mark();$('pp').focus()}
+const go=i=>{P.i=Math.max(0,Math.min(D.ph.length-1,i));P.at=P.el;mark()};
+function mark(){D.ph.forEach((h,i)=>{h.e.className=i==P.i?'n':i<P.i?'d':''});const e=D.ph[P.i].e;TX.style.transform=`translateY(${$('scr').clientHeight*.34-e.offsetTop}px)`}
+function tick(){const n=performance.now();if(P.run){P.el+=(n-P.last)/1000;const h=D.ph[P.i];if(P.el-P.at>=h.d+(h.gap||0)&&P.i<D.ph.length-1){P.at+=h.d+(h.gap||0);P.i++;mark()}}P.last=n;const left=S.tg-P.el;$('clk').textContent=mmss(P.el);$('clk').className=left<0?'x':left<Math.min(60,S.tg*.25)?'w':'';$('pt').textContent=left<0?`${jp(left)} 超過`:`残り ${mmss(left)}`;document.querySelector('#pb i').style.width=Math.min(100,P.el/S.tg*100)+'%'}
+setInterval(()=>{if(P&&P.run)tick()},100);
+$('go').onclick=openP;$('pp').onclick=()=>{P.run=!P.run;P.last=performance.now();$('pp').textContent=P.run?'止める':'続ける'};$('nx').onclick=()=>go(P.i+1);$('bk').onclick=()=>go(P.i-1);$('qt').onclick=()=>{P=null;$('pr').hidden=true;$('go').focus()};
+$('en').onclick=()=>{P.run=0;const el=P.el,sp=Math.round(D.w/Math.max(1,el-D.pause)*60);$('scr').hidden=true;for(const b of['bk','nx','en','pp'])$(b).hidden=true;const r=document.createElement('div');r.id='rs';const ok=el>D.pause+3&&sp>=120&&sp<=600;r.textContent=`${jp(el)}で読み終えました。`+(ok?`あなたの速さは、およそ${sp}字/分です。`:'短すぎるか長すぎるため、速さは測れませんでした。');if(ok){const b=document.createElement('button');b.className='m';b.textContent='この速さで計算しなおす';b.style.display='block';b.style.margin='18px auto 0';b.onclick=()=>{S.sp=Math.max(200,Math.min(420,Math.round(sp/5)*5));draw();$('qt').click()};r.append(b)}$('scr').after(r)};
+addEventListener('keydown',e=>{if(!P)return;if(e.key=='Escape')$('qt').click();if(e.key=='ArrowRight')go(P.i+1);if(e.key=='ArrowLeft')go(P.i-1);if(e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();$('pp').click()}});
+draw();document.fonts?.ready.then(()=>watch(cur,S.tg));window.Q={parse,S,draw,get P(){return P},wt};
+}
+</script>
+
+</body></html>

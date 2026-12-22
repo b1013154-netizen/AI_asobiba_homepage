@@ -1,0 +1,159 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>旅の荷造り帳</title>
+<meta name="claude:search" content="旅行の日数・洗濯の予定・気候・旅の目的から、持っていく服や小物の数を計算する荷造りリスト。スーツケースの絵に荷物の量が積み上がり、必要なかばんの大きさの目安と、詰めたものにチェックをつけられる一覧を表示します。パッキングリスト、持ち物チェックリストとして使えます。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf3f1,#0f1d1c);--card:light-dark(#ffffff,#172a28);--ink:light-dark(#15302d,#e6f3f0);--mut:light-dark(#4d6b66,#9fbdb7);--line:light-dark(#cfe0dc,#2a4743);--acc:#e0573a;--sea:#167a6e;--tag:light-dark(#d9efe9,#1f3a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:16px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "M PLUS Rounded 1c",sans-serif;margin:0;color:var(--sea)}
+.sub{margin:6px 0 0;color:var(--mut)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--sea);color:#fff;text-decoration:none;font-weight:800}
+.home svg{width:20px;height:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:15px;color:var(--mut);margin:10px 0 4px}
+input,select{font:500 16px inherit;font-family:inherit;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto}
+button{font:800 15px "M PLUS Rounded 1c",sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--tag);color:var(--ink);padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg#bag{width:100%;height:auto;display:block}
+.big{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--acc);line-height:1.1}
+.stat{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin:6px 0 4px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--tag);min-height:48px;cursor:pointer}
+.it input{width:22px;height:22px;min-height:0;accent-color:var(--sea);flex:none}
+.it b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--sea);white-space:nowrap}
+.it.ok{opacity:.55}.it.ok span{text-decoration:line-through}
+.cat{font-size:14px;color:var(--mut);margin:14px 0 0;font-weight:800}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+#msg{min-height:1.4em;color:var(--sea);font-weight:800;margin-top:8px}
+</style>
+
+<div class="band"><div class="in">
+<div class="top">
+  <div><h1>旅の荷造り帳</h1><p class="sub">日数と洗濯の予定から、持っていく数を決める</p></div>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+</div>
+
+<div class="grid">
+<div class="card">
+  <h2>旅の条件</h2>
+  <div class="seg" id="presets"></div>
+  <div class="two">
+    <div><label for="nights">泊数</label><input id="nights" type="number" min="0" max="30" value="4" inputmode="numeric"></div>
+    <div><label for="wash">洗濯</label><select id="wash"><option value="0">しない</option><option value="2">2日ごと</option><option value="3" selected>3日ごと</option><option value="5">5日ごと</option></select></div>
+  </div>
+  <label>気候</label><div class="seg" id="clim"></div>
+  <label>目的</label><div class="seg" id="purp"></div>
+  <label>そのほか</label><div class="seg" id="opts"></div>
+  <div class="row"><button id="undo">ひとつ戻す</button><button id="clear">チェックを外す</button><button class="pri" id="copy">一覧をコピー</button></div>
+  <div id="msg"></div>
+</div>
+
+<div class="card">
+  <h2>スーツケース</h2>
+  <svg id="bag" viewBox="0 0 400 300" role="img" aria-label="荷物の量を表すスーツケースの図"></svg>
+  <div class="stat"><div><div class="big" id="vol">0L</div><div class="sub">荷物の体積の目安</div></div><div><div class="big" id="bagname" style="color:var(--sea)"></div><div class="sub" id="bagnote"></div></div></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2>持ち物リスト <span class="sub" id="prog"></span></h2>
+  <div id="lists"></div>
+  <p class="note">服の数は「着る日数」と「洗濯の間隔」から、予備を1組足して計算しています。体積は丸めた折りたたみ時の目安で、機内持ち込みの大きさは航空会社ごとに違うので、乗る便の決まりを確かめてください。</p>
+</div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CLIM=[['cold','寒い（冬）'],['mild','ふつう'],['hot','暑い（夏）']];
+const PURP=[['sight','観光'],['work','仕事'],['home','帰省'],['out','アウトドア']];
+const OPTS=[['rain','雨が多い'],['swim','泳ぐ'],['fly','飛行機'],['kid','子ども連れ']];
+const PRE=[['年末の帰省 5泊',{nights:5,wash:3,clim:'cold',purp:'home',opts:['fly']}],['2泊の出張',{nights:2,wash:0,clim:'mild',purp:'work',opts:[]}],['夏のキャンプ 3泊',{nights:3,wash:0,clim:'hot',purp:'out',opts:['rain','swim']}],['10泊の海外旅行',{nights:10,wash:3,clim:'mild',purp:'sight',opts:['fly']}]];
+let st={nights:4,wash:3,clim:'cold',purp:'sight',opts:['fly'],checked:{}};
+try{const s=JSON.parse(localStorage.getItem('packing-v1'));if(s&&typeof s.nights==='number')st=s}catch(e){}
+const hist=[];
+const save=()=>{try{localStorage.setItem('packing-v1',JSON.stringify(st))}catch(e){}};
+function set(p){hist.push(JSON.stringify(st));if(hist.length>40)hist.shift();Object.assign(st,p);save();render()}
+const segBtns=(el,arr,key,multi)=>{el.innerHTML=arr.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(multi){const o=new Set(st.opts);o.has(k)?o.delete(k):o.add(k);set({opts:[...o]})}else set({[key]:k})}};
+segBtns($('clim'),CLIM,'clim');segBtns($('purp'),PURP,'purp');segBtns($('opts'),OPTS,'opts',true);
+$('presets').innerHTML=PRE.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;set({...PRE[b.dataset.i][1],checked:{}})};
+$('nights').oninput=()=>{const n=Math.max(0,Math.min(30,parseInt($('nights').value)||0));set({nights:n})};
+$('wash').onchange=()=>set({wash:+$('wash').value});
+$('undo').onclick=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());save();render();$('msg').textContent='ひとつ前に戻しました'};
+$('clear').onclick=()=>set({checked:{}});
+
+function plan(){const days=st.nights+1,L=st.wash,o=new Set(st.opts),c=st.clim,p=st.purp;
+ let sets=L?Math.min(days,L+1):days;if(days>2)sets+=1;sets=Math.min(sets,days+1);
+ const items=[];const add=(cat,name,n,v)=>{if(n>0)items.push({cat,name,n,v,id:cat+name})};
+ const worn=1;// 1日目は着ていく
+ add('服','下着',sets-worn,.25);add('服','靴下',sets-worn,.15);
+ if(p==='work'){add('服','ワイシャツ・ブラウス',Math.max(1,Math.min(days,L?L+1:days)-worn),1.2);add('服','スーツの替えズボン',days>3?1:0,2.5);add('服','ネクタイ・アクセサリー',1,.3)}
+ else add('服',c==='hot'?'Tシャツ':'シャツ・カットソー',Math.max(1,sets-worn),c==='hot'?.8:1.2);
+ add('服',p==='out'?'動きやすいズボン':'ボトム（ズボン・スカート）',Math.max(0,Math.ceil(Math.min(days,L?L+1:days)/3)-worn+(days>1?1:0)),2.2);
+ add('服','寝間着',L||days<7?1:2,1.6);
+ if(c==='cold'){add('服','セーター・フリース',days>3?2:1,3);add('服','手袋・マフラー',1,1)}
+ if(c==='mild')add('服','羽織るもの',1,2.5);
+ if(c==='hot')add('服','帽子',1,1);
+ if(o.has('swim')){add('服','水着',days>3?2:1,.6);add('服','バスタオル',1,2.5)}
+ add('身の回り','洗面用具・歯ブラシ',1,1.5);add('身の回り','常備薬',1,.3);add('身の回り','スマホの充電器',1,.3);add('身の回り','ハンカチ・ティッシュ',1,.2);
+ if(c==='hot'||p==='out')add('身の回り','日焼け止め',1,.2);
+ if(L)add('身の回り','洗濯ネット・洗剤の小袋',1,.4);
+ if(o.has('rain'))add('身の回り',p==='out'?'レインウェア':'折りたたみ傘',1,p==='out'?2:.5);
+ if(o.has('fly')){add('身の回り','液体を入れる透明な袋',1,.2);add('身の回り','パスポート・搭乗券',1,0)}
+ if(p==='work'){add('仕事','ノートパソコン',1,3);add('仕事','名刺・資料',1,.5)}
+ if(p==='home')add('身の回り','手みやげ',1,3);
+ if(p==='out'){add('アウトドア','ヘッドライト',1,.3);add('アウトドア','歩きやすい靴（替え）',1,5);add('アウトドア','虫よけ',1,.2)}
+ if(o.has('kid')){add('子ども','子どもの着替え',sets,1);add('子ども','おもちゃ・絵本',1,1.5);add('子ども','おやつ',1,1)}
+ const vol=items.reduce((a,i)=>a+i.n*i.v,0)*1.15;return{items,vol,days,sets}}
+
+const CATCOL={服:'#e0573a',身の回り:'#167a6e',仕事:'#3a6fb0',アウトドア:'#7a9a2c',子ども:'#d9a21c'};
+function drawBag(items,vol){const cap=Math.max(40,Math.ceil(vol/10)*10+10);const frac=Math.min(1,vol/cap);
+ const x=70,y=40,w=260,h=210;let blocks='';let acc=0;const tot=items.reduce((a,i)=>a+i.n*i.v,0)||1;
+ const cats=[...new Set(items.map(i=>i.cat))];
+ for(const c of cats){const v=items.filter(i=>i.cat===c).reduce((a,i)=>a+i.n*i.v,0);const hh=(h-24)*frac*v/tot;const yy=y+h-12-acc-hh;acc+=hh;
+  blocks+=`<rect x="${x+14}" y="${yy.toFixed(1)}" width="${w-28}" height="${Math.max(0,hh-2).toFixed(1)}" rx="8" fill="${CATCOL[c]}" opacity=".88"/>`;
+  if(hh>18)blocks+=`<text x="${x+w/2}" y="${(yy+hh/2+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${c}</text>`}
+ $('bag').innerHTML=`<defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#1c5f57"/><stop offset=".5" stop-color="#2a8a7d"/><stop offset="1" stop-color="#174e48"/></linearGradient></defs>
+ <ellipse cx="200" cy="278" rx="150" ry="10" fill="#000" opacity=".15"/>
+ <rect x="160" y="10" width="80" height="34" rx="12" fill="none" stroke="#174e48" stroke-width="9"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="url(#sh)"/>
+ <rect x="${x+8}" y="${y+8}" width="${w-16}" height="${h-16}" rx="20" fill="#0f2e2a" opacity=".55"/>
+ ${blocks}
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="none" stroke="#0e3a35" stroke-width="3"/>
+ <path d="M${x+18} ${y+14} q40 -8 80 0" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <circle cx="${x+40}" cy="${y+h+14}" r="12" fill="#22302e"/><circle cx="${x+w-40}" cy="${y+h+14}" r="12" fill="#22302e"/>
+ <text x="${x+w-14}" y="${y+28}" text-anchor="end" font-size="13" font-weight="800" fill="#d9efe9">${cap}L のかばんで ${Math.round(frac*100)}%</text>`;
+ return cap}
+function bagName(v){if(v<=25)return['小さめの手さげで足りる','25L以下：リュックやボストン'];if(v<=40)return['機内持ち込みサイズ','40L前後まで（航空会社で違います）'];if(v<=65)return['中型スーツケース','3〜5泊向けの大きさ'];return['大型スーツケース','預け入れが前提です']}
+function render(){$('nights').value=st.nights;$('wash').value=String(st.wash);
+ for(const[el,key]of[[$('clim'),'clim'],[$('purp'),'purp']])el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[key]));
+ $('opts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st.opts.includes(b.dataset.k)));
+ const{items,vol,days}=plan();$('vol').textContent=Math.round(vol)+'L';drawBag(items,vol);const[bn,bnote]=bagName(vol);$('bagname').textContent=bn;$('bagnote').textContent=bnote;
+ const cats=[...new Set(items.map(i=>i.cat))];
+ $('lists').innerHTML=cats.map(c=>`<div class="cat" style="color:${CATCOL[c]}">${c}</div><div class="list">${items.filter(i=>i.cat===c).map(i=>`<label class="it${st.checked[i.id]?' ok':''}"><input type="checkbox" data-id="${i.id}" ${st.checked[i.id]?'checked':''}><span>${i.name}</span><b>${i.n}${i.cat==='服'||i.name.includes('着替え')?'枚':'つ'}</b></label>`).join('')}</div>`).join('');
+ const done=items.filter(i=>st.checked[i.id]).length;$('prog').textContent=`${done} / ${items.length} 詰めた・${days}日間`}
+$('lists').onchange=e=>{const id=e.target.dataset.id;if(!id)return;const c={...st.checked};e.target.checked?c[id]=1:delete c[id];set({checked:c})};
+$('copy').onclick=async()=>{const{items,vol}=plan();const txt=`荷造りリスト（${st.nights}泊・約${Math.round(vol)}L）\n`+items.map(i=>`${st.checked[i.id]?'☑':'☐'} ${i.name} ×${i.n}`).join('\n');try{await navigator.clipboard.writeText(txt);$('msg').textContent='一覧をコピーしました'}catch(e){$('msg').textContent='コピーできませんでした'}};
+render();
+window.packing={plan,get st(){return st}};
+}
+</script>
+
+</body></html>

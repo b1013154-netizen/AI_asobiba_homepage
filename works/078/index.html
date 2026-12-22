@@ -1,0 +1,265 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夏庭の流しそうめん</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Kaisei+Decol:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a quiet summer-garden toy
+   IDEA a real bamboo nagashi-somen run: water, slope, noodles, chopsticks
+   PICTURE the bamboo flume in a grove, live, with water and noodles flowing
+   COLOUR bamboo green ground, cool water blue, lacquer red accent
+   TYPE Kaisei Decol + Zen Kaku Gothic New
+   LAYOUT scene full width on top, slim stat strip, controls below; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#e9f0dc,#0f1a12);--ink:light-dark(#18241a,#e6efe0);--panel:light-dark(#f8faf2,#18261b);--line:light-dark(#b9c8a6,#2f4533);--accent:#c8382c;--water:#2e8fc7;--muted:light-dark(#4b5d48,#a9bca4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:14px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{border-color:var(--accent)}
+.home svg{width:20px;height:20px}
+@media(max-width:600px){.top h1{order:3;flex:1 1 100%}.top{gap:8px}}
+h1{font:700 clamp(26px,4.5vw,42px)/1.05 "Kaisei Decol",serif;letter-spacing:-.02em;margin:0;flex:1}
+.snd{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.fig{position:relative;height:clamp(380px,62vh,620px);border-radius:18px;overflow:hidden;border:2px solid #2b3a22;touch-action:none;cursor:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.msg{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 3px #0009}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:12px 0}
+.st{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.st b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st span{font-size:13px;color:var(--muted)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--water);border-radius:3px;transition:width .2s}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.box{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.box h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg button,.act{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+.act{width:100%;margin-top:6px}
+.act.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.act:active,.seg button:active{transform:translateY(1px)}
+input[type=range]{width:100%;height:44px;accent-color:#5d8f2f}
+.row{display:flex;justify-content:space-between;font-size:14px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
+<div class="band">
+ <div class="top">
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+  <h1>夏庭の流しそうめん</h1>
+  <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+ </div>
+ <div class="fig" id="fig"><canvas id="cv"></canvas><div class="msg" id="msg"></div></div>
+ <div class="stats">
+  <div class="st"><span>流れの速さ</span><b id="vV">0.0 m/s</b><div class="meter"><i id="mV"></i></div></div>
+  <div class="st"><span>水の深さ</span><b id="vD">0 mm</b><div class="meter"><i id="mD"></i></div></div>
+  <div class="st"><span>水温</span><b id="vT">18℃</b><div class="meter"><i id="mT"></i></div></div>
+  <div class="st"><span>すくえた</span><b id="vC">0 本</b><span id="vK">コシ —</span></div>
+  <div class="st"><span>落ちた ／ ざる行き</span><b id="vF">0 ／ 0</b></div>
+ </div>
+ <div class="ctl">
+  <div class="box"><h2>筧（かけい）の水量</h2><div class="seg" id="qseg"><button data-q="0">止める</button><button data-q="1">少なめ</button><button data-q="2">ふつう</button><button data-q="3">多め</button></div>
+   <button class="act" id="ice">氷を入れる（水温が下がる）</button></div>
+  <div class="box"><h2>竹の傾き</h2><div class="row"><span>ゆるやか</span><b id="vA">12°</b><span>急</span></div><input id="tilt" type="range" min="4" max="30" value="12"></div>
+  <div class="box"><h2>そうめん</h2><button class="act main" id="drop">ひと束流す</button><button class="act" id="kick">竹をたたく（つまりをほぐす）</button></div>
+ </div>
+ <p class="note">流れてきた麺を箸でタップしてすくいます。速すぎると「つるっ」と逃げ、水が少ないと止まって伸び、急な傾きと多い水ではカーブで外へ飛び出します。ぬるい水に長くいるとコシがなくなり、ちぎれます。</p>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),fig=document.getElementById('fig'),X=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const S={q:2,tilt:12,temp:18,ice:[],noodles:[],caught:0,fell:0,zaru:0,koshiSum:0,splash:[],t:0,msg:'',msgT:0,ptr:{x:-99,y:-99,down:0,clack:0},stuckKick:0};
+const QL=[0,3,6,10];// L/min
+const PXM=()=>W/3.2; // px per meter
+// ---------- geometry
+let path=[],segLen=[],total=0,bends=[];
+function buildPath(){
+  const a=S.tilt*Math.PI/180,m=Math.max(30,W*0.07),top=H*0.16,n=3,avail=H*0.74-top;
+  let span=W-2*m;const rows=Math.min(Math.tan(a)*span,avail/n);span=Math.min(span,rows/Math.tan(a));
+  const cx=W/2;path=[[cx-span/2,top]];let y=top;
+  for(let i=0;i<n;i++){y+=rows;path.push([i%2?cx-span/2:cx+span/2,y])}
+  const L=path[n],P=path[n-1];path[n]=[P[0]+(L[0]-P[0])*0.7,P[1]+(L[1]-P[1])*0.7];
+  segLen=[];total=0;bends=[];
+  for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);segLen.push(l);total+=l;if(i<path.length-1)bends.push(total)}
+}
+function at(s){let i=0;while(i<segLen.length-1&&s>segLen[i]){s-=segLen[i];i++}s=Math.max(0,Math.min(segLen[i],s));const p=path[i],q=path[i+1],u=s/segLen[i];return{x:p[0]+(q[0]-p[0])*u,y:p[1]+(q[1]-p[1])*u,ang:Math.atan2(q[1]-p[1],q[0]-p[0]),i}}
+// ---------- hydraulics (real-ish units)
+function flow(){const q=QL[S.q]/60000;const a=S.tilt*Math.PI/180;if(q<=0)return{v:0,d:0,q:0};
+  const width=0.07;const n=0.012;// manning for smooth bamboo, wide-channel approx
+  const d=Math.pow(q*n/(width*Math.sqrt(Math.sin(a))),0.6);const v=q/(width*d);return{v,d,q}}
+window.sim=S;window.flow=flow;
+// ---------- noodles
+let nid=0;
+function launch(){S.noodles.push({id:nid++,s:-0.25*PXM(),v:0,len:0.28,soft:0,off:(Math.random()-.5)*6,state:'run',stuck:0,trail:[],wob:Math.random()*6});snd('plop')}
+function addIce(){S.ice.push({m:1,x:0.05+Math.random()*0.05});S.temp=Math.max(4,S.temp-3.5);snd('ice');say('氷がカランと落ちて、水が冷えました')}
+function say(t){S.msg=t;S.msgT=3}
+function step(dt){
+  S.t+=dt;const f=flow(),pxm=PXM(),a=S.tilt*Math.PI/180;
+  // temperature drifts toward 28C summer air; ice holds it down while melting
+  const iceCool=S.ice.reduce((s,i)=>s+i.m,0);
+  S.temp+=((28-S.temp)*0.004-iceCool*0.06)*dt*(f.q?1:0.4);S.temp=Math.max(3,Math.min(30,S.temp));
+  S.ice.forEach(i=>i.m-=dt*(0.02+S.temp*0.002));S.ice=S.ice.filter(i=>i.m>0);
+  const dN=0.0012;// noodle thickness-ish depth needed to float (m)
+  for(const n of S.noodles){if(n.state!=='run')continue;
+    const sub=f.d>0?Math.min(1,f.d/dN):0;
+    const target=f.v*Math.pow(sub,1.2);
+    // gravity component when nearly dry, with wet friction
+    const g=9.8*(Math.sin(a)-0.45*Math.cos(a))*(1-sub);
+    n.v+=((target-n.v)*Math.min(1,dt*2.6*(0.3+sub))+g*dt);
+    if(S.stuckKick>0)n.v+=0.6*dt*4;
+    n.v=Math.max(0,n.v);
+    n.s+=n.v*pxm*dt;
+    n.stuck=n.v<0.03?n.stuck+dt:0;
+    // softening: warmer water and time make noodles lose koshi
+    n.soft+=dt*Math.max(0,(S.temp-8))/22*(n.stuck>0?0.05:0.025);
+    if(n.soft>=1&&n.len>0.1){n.soft=0.55;n.len*=0.5;S.noodles.push({...n,id:nid++,s:n.s-n.len*pxm,trail:[]});say('のびた麺がちぎれました');snd('plop')}
+    // bends: centrifugal fling when too fast
+    for(const b of bends){if(n.s>b-4&&n.s<b+4&&!n.passed?.includes(b)){(n.passed??=[]).push(b);
+      const crit=0.85+f.d*60;// deeper water keeps noodles in
+      if(n.v>crit){n.state='fly';const p=at(b);n.fx=p.x;n.fy=p.y;n.fvx=(p.x>W/2?1:-1)*n.v*pxm*0.7;n.fvy=-n.v*pxm*0.35;S.fell++;say('カーブで飛び出しました！ 傾きか水量を控えめに');snd('splash')}}}
+    if(n.s>total){n.state='zaru';S.zaru++;snd('plop')}
+    const p=at(Math.max(0,n.s));n.trail.unshift([p.x,p.y]);if(n.trail.length>8)n.trail.pop();
+  }
+  for(const n of S.noodles)if(n.state==='fly'){n.fvy+=9.8*pxm*dt;n.fx+=n.fvx*dt;n.fy+=n.fvy*dt;if(n.fy>H+40)n.state='gone'}
+  S.noodles=S.noodles.filter(n=>n.state==='run'||n.state==='fly');
+  // overflow splash at bends when lots of fast water
+  if(f.v*f.q*60000>9){for(const b of bends)if(Math.random()<dt*f.v*3){const p=at(b);S.splash.push({x:p.x,y:p.y,vx:(Math.random()-.5)*160+(p.x>W/2?90:-90),vy:-60-Math.random()*120,l:0.8})}}
+  if(f.q>0&&Math.random()<dt*8){const p=at(total);S.splash.push({x:p.x,y:p.y,vx:(Math.random()-.5)*60,vy:-30-Math.random()*40,l:0.6})}
+  S.splash.forEach(d=>{d.vy+=600*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt});S.splash=S.splash.filter(d=>d.l>0);
+  S.stuckKick=Math.max(0,S.stuckKick-dt);S.msgT-=dt;S.ptr.clack=Math.max(0,S.ptr.clack-dt);
+  if(S.noodles.some(n=>n.stuck>2)&&S.msgT<0)say(f.q?'水が浅くて麺が止まっています':'水が止まっています');
+}
+function tryCatch(x,y){
+  const f=flow(),pxm=PXM();let best=null,bd=1e9;
+  for(const n of S.noodles){if(n.state!=='run')continue;for(let k=0;k<=4;k++){const p=at(n.s-k/4*n.len*pxm);const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=n}}}
+  S.ptr.clack=0.25;snd('clack');
+  if(!best||bd>42)return 'miss';
+  const grip=0.55+(1-best.soft)*0.25;// firm noodles are easier to pinch
+  if(best.v>grip){say('つるっ… 速すぎて逃げました');best.v*=0.85;return 'slip'}
+  best.state='caught';S.noodles=S.noodles.filter(n=>n!==best);S.caught++;S.koshiSum+=1-best.soft;
+  say(best.soft<0.35?'すくえた！ しこしこのコシ':'すくえた。少しのびています');snd('slurp');return 'ok'
+}
+window.simApi={step,launch,addIce,tryCatch,flow,buildPath,state:S,get total(){return total},get bends(){return bends}};
+// ---------- textures
+const tex={};
+function noiseCanvas(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [r,gg,b,a]=fn(x,y);const i=(y*w+x)*4;im.data[i]=r;im.data[i+1]=gg;im.data[i+2]=b;im.data[i+3]=a}g.putImageData(im,0,0);return c}
+function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s)}
+function vn(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const h=(a,b)=>hash(((a%p)+p)%p,((b%p)+p)%p);return (h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v}
+function buildTex(){
+  // bamboo skin: long fibres along x, tileable
+  tex.bamboo=noiseCanvas(256,64,(x,y)=>{const n=vn(x/40,y/2,256/40|0||1)*0.6+vn(x/6,y/1,43)*0.4;const k=180+n*60;return[k*0.55,k*0.8,k*0.35,255]});
+  tex.water=noiseCanvas(256,64,(x,y)=>{const n=vn(x/18,y/7,14)*0.7+vn(x/5,y/3,51)*0.3;const s=Math.pow(n,3)*255;return[255,255,255,s*0.9]});
+  tex.gravel=noiseCanvas(200,200,(x,y)=>{const n=vn(x/7,y/7,28)*0.6+vn(x/2,y/2,100)*0.4;const k=120+n*90;return[k*0.95,k*0.92,k*0.85,255]});
+  tex.wood=noiseCanvas(128,16,(x,y)=>{const n=vn(x/30,y/1.5,4)*0.5+Math.sin(x*0.3+vn(x/10,y,12)*6)*0.25+0.5;const k=150+n*70;return[k,k*0.72,k*0.45,255]});
+  tex.pBamboo=X.createPattern(tex.bamboo,'repeat');tex.pWater=X.createPattern(tex.water,'repeat');tex.pGravel=X.createPattern(tex.gravel,'repeat');tex.pWood=X.createPattern(tex.wood,'repeat');
+}
+// ---------- background grove (cached)
+let bg=null;
+function buildBG(){
+  bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const g=bg.getContext('2d');g.scale(DPR,DPR);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#cfe7c0');sky.addColorStop(0.55,'#8fbf6e');sky.addColorStop(1,'#4e7a35');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let layer=0;layer<3;layer++){const n=10+layer*4,alpha=0.35+layer*0.25;
+    for(let i=0;i<n;i++){const x=r()*W,w=(6+layer*7)*(0.7+r()*0.6),lean=(r()-.5)*30;
+      const gr=g.createLinearGradient(x-w,0,x+w,0);const c=['#9fc48a','#6e9f52','#3f6f2c'][layer];gr.addColorStop(0,c);gr.addColorStop(0.35,'#dfeec9');gr.addColorStop(1,c);
+      g.globalAlpha=alpha;g.save();g.translate(x,H);g.rotate(lean/H);g.fillStyle=gr;g.fillRect(-w/2,-H*1.1,w,H*1.1);
+      for(let k=0;k<6;k++){const ny=-H*(0.1+k*0.19)-r()*20;g.fillStyle='rgba(40,60,20,0.5)';g.fillRect(-w/2-1,ny,w+2,2.5);g.fillStyle='rgba(255,255,230,0.5)';g.fillRect(-w/2,ny+3,w,1.5)}
+      g.restore();
+      // leaves
+      g.globalAlpha=alpha*0.9;for(let k=0;k<6;k++){const lx=x+(r()-.5)*90,ly=r()*H*0.55;g.save();g.translate(lx,ly);g.rotate(r()*1.6-0.8);const lg=g.createLinearGradient(0,0,40,0);lg.addColorStop(0,'#3d6b25');lg.addColorStop(1,'#88b860');g.fillStyle=lg;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(22,-6-layer*2,44+layer*8,0);g.quadraticCurveTo(22,6+layer*2,0,0);g.fill();g.restore()}
+    }}
+  g.globalAlpha=1;
+  // gravel ground
+  const gy=H*0.86;g.fillStyle=tex.pGravel;g.fillRect(0,gy,W,H-gy);const sh=g.createLinearGradient(0,gy,0,H);sh.addColorStop(0,'rgba(30,40,20,0.45)');sh.addColorStop(1,'rgba(0,0,0,0.1)');g.fillStyle=sh;g.fillRect(0,gy,W,H-gy);
+  for(let i=0;i<60;i++){const x=r()*W,y=gy+r()*(H-gy),s=4+r()*9;g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.ellipse(x+2,y+3,s,s*0.5,0,0,7);g.fill();const sg=g.createRadialGradient(x-s*0.3,y-s*0.3,1,x,y,s);sg.addColorStop(0,'#e7e2d6');sg.addColorStop(1,'#8d8678');g.fillStyle=sg;g.beginPath();g.ellipse(x,y,s,s*0.62,r(),0,7);g.fill()}
+  // light shafts
+  g.globalCompositeOperation='screen';for(let i=0;i<4;i++){const x=W*(0.15+i*0.25);const lg=g.createLinearGradient(x,0,x+120,H);lg.addColorStop(0,'rgba(255,250,210,0.28)');lg.addColorStop(1,'rgba(255,250,210,0)');g.fillStyle=lg;g.beginPath();g.moveTo(x,0);g.lineTo(x+60,0);g.lineTo(x+260,H);g.lineTo(x+140,H);g.fill()}
+  g.globalCompositeOperation='source-over';
+}
+// ---------- draw
+function drawStands(){for(let i=1;i<path.length-1;i++){const [x,y]=path[i];const gy=H*0.9;
+  for(const d of[-1,1]){X.save();X.translate(x,y+8);X.rotate(d*0.22);X.fillStyle=tex.pBamboo;X.fillRect(-5,0,10,gy-y);X.fillStyle='rgba(0,0,0,0.25)';X.fillRect(2,0,3,gy-y);X.restore()}
+  X.fillStyle='rgba(0,0,0,0.22)';X.beginPath();X.ellipse(x,H*0.9,40,7,0,0,7);X.fill();
+  X.strokeStyle='#8a6a3a';X.lineWidth=3;X.beginPath();X.moveTo(x-8,y+14);X.lineTo(x+8,y+20);X.moveTo(x+8,y+14);X.lineTo(x-8,y+20);X.stroke()}}
+function strokePath(w,style){X.lineWidth=w;X.strokeStyle=style;X.lineJoin='round';X.lineCap='round';X.beginPath();path.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.stroke()}
+function drawFlume(f){
+  const w=Math.max(22,W*0.034);
+  // cast shadow
+  X.save();X.translate(10,26);strokePath(w,'rgba(20,30,10,0.25)');X.restore();
+  strokePath(w+6,'#2b4a16');strokePath(w,tex.pBamboo);
+  strokePath(w*0.62,'#e8e2b8');// inner split face
+  // water: textured sprite scrolling along each segment
+  if(f.q>0){const ww=w*0.62*Math.min(1,0.45+f.d*90);
+    for(let i=1;i<path.length;i++){const p=path[i-1],q=path[i],L=segLen[i-1],ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
+      X.save();X.translate(p[0],p[1]);X.rotate(ang);
+      const wg=X.createLinearGradient(0,-ww/2,0,ww/2);wg.addColorStop(0,'rgba(120,200,240,0.85)');wg.addColorStop(1,'rgba(30,120,180,0.85)');X.fillStyle=wg;X.fillRect(0,-ww/2,L,ww);
+      X.save();X.beginPath();X.rect(0,-ww/2,L,ww);X.clip();X.translate((S.t*f.v*PXM())%256,0);X.globalAlpha=0.75;X.fillStyle=tex.pWater;X.fillRect(-256,-ww/2,L+512,ww);X.restore();
+      X.restore()}}
+  // nodes (節)
+  for(let s=40;s<total;s+=110){const p=at(s);X.save();X.translate(p.x,p.y);X.rotate(p.ang);X.fillStyle='#3e6b22';X.fillRect(-2,-w/2-3,4,6);X.fillRect(-2,w/2-3,4,6);X.restore()}
+  // top tank with spout
+  const [sx,sy]=path[0];X.save();X.translate(0,0);X.fillStyle=tex.pWood;X.fillRect(sx-34,sy-62,58,40);X.strokeStyle='#4a3018';X.lineWidth=3;X.strokeRect(sx-34,sy-62,58,40);
+  X.fillStyle='rgba(80,170,220,0.8)';X.fillRect(sx-30,sy-58,50,10);S.ice.forEach((c,i)=>{X.fillStyle=`rgba(235,250,255,${0.6+c.m*0.3})`;X.fillRect(sx-28+i%4*12,sy-60,9*c.m+3,8*c.m+3)});
+  if(f.q>0){X.strokeStyle='rgba(110,190,235,0.9)';X.lineWidth=2+S.q*2;X.beginPath();X.moveTo(sx,sy-22);X.quadraticCurveTo(sx+4,sy-12,sx+6,sy);X.stroke()}
+}
+function drawZaru(){const p=at(total);const x=p.x,y=H*0.9;X.fillStyle='rgba(0,0,0,0.25)';X.beginPath();X.ellipse(x,y+6,58,10,0,0,7);X.fill();
+  X.fillStyle='#c79a52';X.beginPath();X.ellipse(x,y-10,56,20,0,0,Math.PI);X.fill();X.strokeStyle='#7a5a2a';X.lineWidth=1.5;for(let i=-50;i<=50;i+=8){X.beginPath();X.moveTo(x+i,y-10);X.lineTo(x+i*0.8,y+6);X.stroke()}
+  X.fillStyle='#e7cf9a';X.beginPath();X.ellipse(x,y-12,56,12,0,0,7);X.fill();X.strokeStyle='#7a5a2a';X.lineWidth=3;X.stroke();
+  for(let i=0;i<Math.min(S.zaru,14);i++){X.strokeStyle='#fffaf0';X.lineWidth=2;X.beginPath();X.moveTo(x-30+i*4,y-14);X.quadraticCurveTo(x-10+i*3,y-20,x+20-i*2,y-12);X.stroke()}}
+function noodlePts(n){const pts=[],pxm=PXM();for(let k=0;k<=10;k++){const p=at(n.s-k/10*n.len*pxm);const wob=Math.sin(S.t*3+k*0.9+n.wob)*(2+n.soft*4);pts.push([p.x-Math.sin(p.ang)*(n.off+wob),p.y+Math.cos(p.ang)*(n.off+wob)])}return pts}
+function drawNoodle(pts,soft,alpha=1){X.save();X.globalAlpha=alpha;X.lineCap='round';X.lineJoin='round';
+  X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.lineWidth=11;X.strokeStyle='rgba(90,80,50,0.55)';X.stroke();
+  for(let s=0;s<5;s++){X.beginPath();pts.forEach((p,i)=>{const o=(s-2)*1.3;i?X.lineTo(p[0]+o,p[1]-o*0.5):X.moveTo(p[0]+o,p[1]-o*0.5)});X.lineWidth=2.6;X.strokeStyle=soft>0.6?'#efe2c0':'#fffdf4';X.stroke()}
+  X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]+2):X.moveTo(p[0],p[1]+2));X.lineWidth=7;X.strokeStyle='rgba(30,60,90,0.18)';X.stroke();X.restore()}
+function drawChopsticks(){const {x,y}=S.ptr;if(x<0)return;const open=S.ptr.clack>0?2:12;
+  for(const d of[-1,1]){X.save();X.translate(x+d*open,y);X.rotate(-0.55+d*0.05);
+    X.fillStyle='rgba(0,0,0,0.25)';X.fillRect(6,10,170,7);X.fillStyle=tex.pWood;X.beginPath();X.moveTo(0,-2);X.lineTo(190,-5);X.lineTo(190,5);X.lineTo(0,2);X.fill();
+    X.fillStyle='#8c2a20';X.fillRect(150,-5,40,10);X.restore()}}
+function draw(){
+  const f=flow();X.setTransform(DPR,0,0,DPR,0,0);X.drawImage(bg,0,0,W,H);
+  drawStands();drawFlume(f);drawZaru();
+  for(const n of S.noodles){if(n.state==='run'){const pts=noodlePts(n);
+      if(n.v>0.9)for(let k=1;k<4;k++){drawNoodle(pts.map(p=>[p[0]-Math.cos(at(n.s).ang)*k*n.v*6,p[1]-Math.sin(at(n.s).ang)*k*n.v*6]),n.soft,0.18/k)}
+      drawNoodle(pts,n.soft)}
+    else{const pts=[];for(let k=0;k<10;k++)pts.push([n.fx-k*4*Math.sign(n.fvx),n.fy+k*2]);drawNoodle(pts,n.soft)}}
+  X.fillStyle='rgba(200,235,255,0.85)';S.splash.forEach(d=>{X.beginPath();X.arc(d.x,d.y,2.2,0,7);X.fill()});
+  drawChopsticks();
+}
+// ---------- UI
+const $=id=>document.getElementById(id);
+function ui(){const f=flow();$('vV').textContent=f.v.toFixed(2)+' m/s';$('mV').style.width=Math.min(100,f.v/2.2*100)+'%';
+  $('vD').textContent=(f.d*1000).toFixed(1)+' mm';$('mD').style.width=Math.min(100,f.d*1000/8*100)+'%';
+  $('vT').textContent=S.temp.toFixed(1)+'℃';$('mT').style.width=(S.temp/30*100)+'%';$('mT').style.background=S.temp>20?'#d9822b':'#2e8fc7';
+  $('vC').textContent=S.caught+' 本';$('vK').textContent=S.caught?'コシ '+Math.round(S.koshiSum/S.caught*100)+'点':'コシ —';$('vF').textContent=S.fell+' ／ '+S.zaru;
+  $('msg').textContent=S.msgT>0?S.msg:(f.q===0?'筧の水が止まっています':f.v>1.6&&S.tilt>18?'流れが速すぎます。カーブで飛び出しそう':f.d<0.0014?'水が浅く、麺が底をこすります':'ちょうどいい流れです');
+  document.querySelectorAll('#qseg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===S.q))}
+document.querySelectorAll('#qseg button').forEach(b=>b.onclick=()=>{S.q=+b.dataset.q;snd('click');audioUpdate()});
+$('tilt').oninput=e=>{S.tilt=+e.target.value;$('vA').textContent=S.tilt+'°';buildPath()};
+$('drop').onclick=launch;$('ice').onclick=addIce;$('kick').onclick=()=>{S.stuckKick=0.6;snd('knock');say('コン！ 竹をたたいて麺をほぐしました')};
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+fig.addEventListener('pointermove',e=>{const p=pos(e);S.ptr.x=p.x;S.ptr.y=p.y});
+fig.addEventListener('pointerdown',e=>{const p=pos(e);S.ptr.x=p.x;S.ptr.y=p.y;audioInit();tryCatch(p.x,p.y)});
+fig.addEventListener('pointerleave',()=>{S.ptr.x=-99});
+// ---------- audio
+let AC=null,on=false,wGain=null;
+function audioInit(){if(AC||!on)return;try{AC=new AudioContext();const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=0.6;wGain=AC.createGain();wGain.gain.value=0;src.connect(bp).connect(wGain).connect(AC.destination);src.start();audioUpdate()}catch(e){}}
+function audioUpdate(){if(wGain&&AC)wGain.gain.setTargetAtTime(on?[0,0.03,0.06,0.1][S.q]:0,AC.currentTime,0.2)}
+function snd(k){if(!AC||!on)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g).connect(AC.destination);
+  const P={clack:[1800,900,0.05,0.12,'square'],plop:[500,180,0.12,0.2,'sine'],splash:[900,200,0.25,0.15,'sawtooth'],ice:[2600,2400,0.3,0.15,'sine'],slurp:[300,900,0.25,0.15,'triangle'],click:[1200,1200,0.03,0.06,'square'],knock:[220,140,0.12,0.3,'sine']}[k];
+  o.type=P[4];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(P[3],t);g.gain.exponentialRampToValueAtTime(0.001,t+P[2]+0.05);o.start(t);o.stop(t+P[2]+0.08)}
+$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'音：オン':'音：オフ';$('snd').setAttribute('aria-pressed',on);audioInit();if(AC)AC.resume();audioUpdate()};
+// ---------- loop
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=fig.clientWidth;H=fig.clientHeight;cv.width=W*DPR;cv.height=H*DPR;if(!tex.pBamboo)buildTex();buildPath();buildBG()}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();
+// open mid-use: a few noodles already flowing
+for(let i=0;i<3;i++){launch();for(let k=0;k<40;k++)step(1/30)}
+let last=performance.now(),auto=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;step(dt);auto+=dt;if(auto>6&&S.noodles.length<2){auto=0;launch()}draw();ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

@@ -1,0 +1,262 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>冬朝の霜柱</title>
+<meta name="claude:search" content="冬の夜の庭で霜柱が育つようすを、土の断面ごと見られるシミュレーション。冷え込み、土の種類、水まき、わら、足あと、朝日を操作して、霜柱がのびる・止まる・とけて倒れるまでを試せます。理科の観察、霜柱の育て方、凍上のしくみの遊べる図解です。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet winter-morning toy
+   IDEA a cut-away garden bed on a freezing night: the soil section shows water climbing to the frost line
+   PICTURE large canvas scene: night-to-dawn sky, hedge, ice columns lifting soil caps, soil cross-section below
+   COLOUR indigo night ground, frost white ink, ice blue working colour, persimmon accent for sun and warnings
+   TYPE Shippori Mincho B1 for title and numbers + Zen Kaku Gothic New for text
+   LAYOUT laptop: scene left (wide), control panel right; phone: title bar, scene, gauges, tools, settings */
+:root{color-scheme:dark;--bg:#0b1428;--panel:#122038;--line:#2b3f63;--ink:#eef5ff;--mute:#a9bbd8;--ice:#9fdcff;--sun:#ff8a4c;--ok:#7fe0b4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100%;padding-left:max(2vw,12px,env(safe-area-inset-left,0px));padding-right:max(2vw,12px,env(safe-area-inset-right,0px));padding-block:10px 14px;gap:10px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#16284a;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{background:#1d3560}.home svg{width:18px;height:18px}
+h1{font:800 clamp(24px,3.4vw,36px)/1.05 "Shippori Mincho B1",serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.snd{margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;min-height:0}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:460px;background:#081022}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.clock{position:absolute;left:14px;top:12px;font:800 30px/1 "Shippori Mincho B1",serif;text-shadow:0 2px 8px #0008;pointer-events:none}
+.clock small{display:block;font:700 13px "Zen Kaku Gothic New";color:var(--mute);margin-top:4px}
+.msg{position:absolute;left:14px;right:14px;bottom:12px;padding:10px 14px;border-radius:12px;background:#0b1428cc;border:1px solid var(--line);font-weight:700;pointer-events:none}
+.msg.warn{border-color:var(--sun);color:#ffd9c4}
+aside{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.card h2{font:700 14px "Zen Kaku Gothic New";color:var(--mute);margin:0 0 8px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.g b{display:block;font:800 22px/1.1 "Shippori Mincho B1",serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g span{font-size:12px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:#0b1428;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ice);width:0}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{font:700 14px "Zen Kaku Gothic New";color:var(--ink);background:#16284a;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 8px;cursor:pointer}
+button:hover{background:#1d3560}button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--ice);color:#06223a;border-color:var(--ice)}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.tools button em{font-style:normal;font-size:20px;line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row label{font-size:13px;color:var(--mute);width:100%}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+input[type=range]{width:100%;accent-color:var(--ice);height:28px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.stage{min-height:58vh}}
+@media(max-width:600px){.clock{font-size:24px}.sub{display:none}.msg{font-size:13px}}
+</style>
+<div class="app">
+<header>
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+ <h1>冬朝の霜柱</h1><span class="sub">土の中の水が、凍る場所へ吸い上げられて伸びる氷の柱</span>
+ <button class="snd" id="snd" aria-pressed="false">♪ 音：オフ</button>
+</header>
+<main>
+ <div class="stage" id="stage"><canvas id="cv"></canvas>
+  <div class="clock" id="clock">18:00<small>晴れの夜</small></div>
+  <div class="msg" id="msg">夜が来ました。地面が冷えると、霜柱がのびはじめます。</div></div>
+ <aside>
+  <div class="card"><h2>いまの庭</h2><div class="gauges">
+   <div class="g"><span>気温</span><b id="gA">—</b></div>
+   <div class="g"><span>地面の温度</span><b id="gS">—</b></div>
+   <div class="g"><span>土の水分</span><b id="gM">—</b><div class="bar"><i id="bM"></i></div></div>
+   <div class="g"><span>いちばん高い霜柱</span><b id="gH">—</b><div class="bar"><i id="bH"></i></div></div>
+   <div class="g"><span>凍った土の深さ</span><b id="gF">—</b></div>
+   <div class="g"><span>のびる速さ</span><b id="gR">—</b></div>
+  </div></div>
+  <div class="card"><h2>庭をさわる（地面をタップ・なぞる）</h2><div class="tools">
+   <button id="tStep" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="14" rx="3.2" ry="5"/><ellipse cx="16" cy="9" rx="3.2" ry="5"/><circle cx="7" cy="6.5" r="1.4"/><circle cx="15" cy="1.8" r="1.3"/></svg>ふむ</button>
+   <button id="tWater" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 6 10.5 6 14a6 6 0 0012 0c0-3.5-3-7-6-12z"/></svg>水をまく</button>
+   <button id="tStraw" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18l18-4M3 14l18-1M4 20l17-8M5 16l16 2"/></svg>わらを敷く</button></div>
+   <p class="hint">わらの下は冷えにくく、ふむと氷がくずれます。</p></div>
+  <div class="card"><h2>夜の条件</h2>
+   <div class="row"><label for="cold">冷え込み（朝の最低気温）<b id="coldV">−4℃</b></label><input id="cold" type="range" min="-14" max="2" step="1" value="-4"></div>
+   <div class="row"><label>空</label><div class="seg"><button id="skyC" aria-pressed="true">晴れ</button><button id="skyK" aria-pressed="false">くもり</button><button id="sun" aria-pressed="false">日なた</button></div></div>
+   <div class="row"><label>土の種類</label><div class="seg"><button data-soil="loam" aria-pressed="true">黒土</button><button data-soil="sand" aria-pressed="false">砂</button><button data-soil="clay" aria-pressed="false">粘土</button></div></div>
+   <div class="row"><button id="play" aria-pressed="true">⏸ 一時停止</button><button id="fast" aria-pressed="false">⏩ 早送り</button><button id="reset">↺ 夕方から</button></div>
+  </div>
+ </aside>
+</main>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);buildTex()}
+let seed=12345;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+// ---- soil properties: capillary supply (suction x permeability) ----
+const SOILS={loam:{k:1.0,col:['#3a2a22','#2a1d18'],name:'黒土',dry:.0028},sand:{k:.22,col:['#8a7350','#5e4c33'],name:'砂',dry:.006},clay:{k:.45,col:['#6b4a3a','#4b3329'],name:'粘土',dry:.0018}};
+const N=96;
+const S={hour:18,soil:'loam',tmin:-4,clear:true,sunny:false,straw:new Array(N).fill(0),cells:[],fd:0,playing:true,fast:false,tool:'step',maxH:0,rate:0,ts:0,ta:0,msg:'',warn:false,melting:false};
+function reset(){S.hour=18;S.fd=0;S.maxH=0;S.cells=[];seed=777;const ph=R()*6;for(let i=0;i<N;i++){const v=R();S.cells.push({h:0,cap:0,m:.55+R()*.12,crush:0,lean:0,layers:[],sheet:0,fall:0,v,sp:.62+.28*Math.sin(i*.21+ph)+.18*Math.sin(i*.67+ph*2)+v*.3})}S.straw.fill(0)}
+// air temperature over the night: smooth fall to tmin near 6:00, rise after sunrise (6:45)
+function airT(h){const t=h<18?h+24:h;const tmin=S.tmin,t0=6;if(t<30.75){const p=clamp((t-18)/(30-18),0,1);return lerp(6,tmin,1-Math.pow(1-p,1.6))}
+ return tmin+(t-30.75)*3.2}
+function surfT(h,i){let s=airT(h)-(S.clear?2.6:.6);const t=h<18?h+24:h;if(t>30.75)s+=(t-30.75)*(S.sunny?4:1.6);if(S.straw[i]>.5)s=Math.max(s+4.5,airT(h)+2.5);return s}
+// growth factor vs surface temperature: needs the freezing front just under the surface
+const fT=T=>T>-.4?0:T>-3.5?(-T-.4)/3.1:T>-11?1-(-T-3.5)/7.5*.85:.15*clamp((14+T)/3,0,1);
+function step(dh){// dh: sim hours
+ S.hour+=dh;if(S.hour>=24)S.hour-=24;
+ const soil=SOILS[S.soil];let mx=0,rs=0,n=0,melt=false;
+ const tsAvg=surfT(S.hour,-1);
+ // frozen soil deepens when very cold (blocks water supply), thaws when warm
+ if(tsAvg<-5)S.fd=Math.min(25,S.fd+(-tsAvg-5)*.35*dh);else if(tsAvg>0)S.fd=Math.max(0,S.fd-tsAvg*3*dh);else S.fd=Math.max(0,S.fd-.3*dh);
+ const block=clamp(1-(S.fd-4)/6,0,1);// cm frozen: beyond 4cm water stops climbing
+ S.cells.forEach((c,i)=>{const T=surfT(S.hour,i);
+  if(T<0){
+   if(c.m>.93){c.sheet=Math.min(1,c.sheet+dh*.8);return}// waterlogged: flat ice sheet instead of needles
+   const r=14*Math.pow(c.m,1.6)*soil.k*fT(T)*block*(c.crush>0?.35:1)*c.sp;// mm per hour
+   if(r>0){const old=c.h;c.h+=r*dh;c.m=Math.max(.05,c.m-r*dh*soil.dry);c.cap=Math.min(1,c.cap+r*dh*.2);
+    if(Math.floor(old/9)!==Math.floor(c.h/9))c.layers.push(c.h)}
+   rs+=r;n++;
+  }else if(c.h>0||c.sheet>0){const mr=T*7*dh;c.h=Math.max(0,c.h-mr);c.sheet=Math.max(0,c.sheet-T*.5*dh);c.m=Math.min(1,c.m+mr*.004);melt=true;
+   if(c.h<c.cap*18&&c.cap>0){c.lean=Math.min(1,c.lean+dh*1.5)}if(c.h<=0){c.fall=Math.max(c.fall,c.cap);c.cap=0;c.layers=[]}}
+  if(c.crush>0&&T<0)c.crush=Math.max(0,c.crush-dh*.15);
+  c.layers=c.layers.filter(y=>y<c.h);mx=Math.max(mx,c.h)});
+ S.maxH=mx;S.rate=n?rs/n:0;S.ts=tsAvg;S.ta=airT(S.hour);S.melting=melt;
+ // status message
+ const mAvg=S.cells.reduce((a,c)=>a+c.m,0)/N,sheets=S.cells.filter(c=>c.sheet>.3).length,strawN=S.straw.filter(x=>x>.5).length;
+ let m='',w=false;const t=S.hour<18?S.hour+24:S.hour;
+ if(melt&&t>30.75){m=S.cells.some(c=>c.lean>.3)?'とけた霜柱が倒れて、持ち上げていた土がぬかるみになりました。':'朝日で地面が0℃をこえ、霜柱がとけはじめました。';w=true}
+ else if(S.ts>=-.4){m=t<22?'まだ地面が0℃より上です。冷え込むのを待ちましょう。':'冷え込みが弱く、地面が凍りません。霜柱はできません。'}
+ else if(block<.6){m='冷えすぎて土が深くまで凍り、下から水が上がらなくなりました。';w=true}
+ else if(sheets>N*.3){m='水が多すぎて地面が水びたし。柱にならず、平たい氷が張りました。';w=true}
+ else if(mAvg<.25){m='土が乾いて、凍る場所まで水が上がってきません。水をまいてみましょう。';w=true}
+ else if(S.soil==='sand'&&S.rate<1.2){m='砂はすき間が大きく、水を吸い上げる力が弱いので、霜柱が育ちにくい土です。'}
+ else if(S.soil==='clay'&&S.rate<2.5){m='粘土は水の通り道が細く、ゆっくりしか育ちません。'}
+ else if(S.rate>.2){m=`地面のすぐ下で水が凍り、下から水が吸い上げられています（1時間に約${S.rate.toFixed(1)}mm）。`}
+ else m='霜柱が育つのを待っています。';
+ if(strawN>N*.6&&!melt)m='わらの下は冷えにくく、霜柱がほとんどできません。';
+ S.msg=m;S.warn=w}
+window.sim={S,step,reset,airT,surfT,fT,setTool:t=>setTool(t),setSoil:s=>setSoil(s)};
+// ---------- textures ----------
+let soilPat=null,iceTex=null,grain=null;
+function noiseCanvas(sz,f){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');const id=g.createImageData(sz,sz);
+ const per=8,val=[];for(let i=0;i<per*per*4;i++)val.push(R());
+ const v=(x,y,o)=>val[((y%(per<<o))*7+(x%(per<<o))*13+o*31)%val.length];
+ for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){let s=0,a=1,t=0;for(let o=0;o<3;o++){const p=per<<o,fx=x*p/sz,fy=y*p/sz,xi=Math.floor(fx),yi=Math.floor(fy),xf=fx-xi,yf=fy-yi,u=xf*xf*(3-2*xf),w=yf*yf*(3-2*yf);
+   const a1=v(xi,yi,o),b=v((xi+1)%p,yi,o),c1=v(xi,(yi+1)%p,o),d=v((xi+1)%p,(yi+1)%p,o);s+=a*lerp(lerp(a1,b,u),lerp(c1,d,u),w);t+=a;a*=.5}
+  const k=(y*sz+x)*4;f(id.data,k,s/t,x,y)}g.putImageData(id,0,0);return c}
+function buildTex(){const sc=SOILS[S.soil].col;const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const a=hex(sc[0]),b=hex(sc[1]);
+ const sc1=noiseCanvas(128,(d,k,n,x,y)=>{const r=R();const speck=r>.97?60:r<.03?-40:0;for(let j=0;j<3;j++)d[k+j]=clamp(lerp(b[j],a[j],n*1.3-.1)+speck+(R()-.5)*18,0,255);d[k+3]=255});
+ const g=sc1.getContext('2d');for(let i=0;i<14;i++){const x=R()*128,y=R()*128,r=1.5+R()*3.5;g.fillStyle=`rgba(${150+R()*60},${140+R()*50},${120+R()*40},.8)`;g.beginPath();g.ellipse(x,y,r*1.3,r,R()*3,0,7);g.fill();g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+1,y+1.2,r*1.2,r*.8,0,0,7);g.fill()}
+ soilPat=ctx.createPattern(sc1,'repeat');
+ grain=ctx.createPattern(noiseCanvas(64,(d,k,n)=>{const v=128+(n-.5)*120;d[k]=d[k+1]=d[k+2]=v;d[k+3]=255}),'repeat')}
+// ---------- drawing ----------
+const stars=[];for(let i=0;i<90;i++)stars.push([Math.random(),Math.random()*.5,Math.random()*1.6+.3,Math.random()*6]);
+const hedge=[];for(let i=0;i<40;i++)hedge.push([i/39,.5+Math.random()*.5]);
+function skyCols(t){// t: hours since 18
+ const k=[[0,'#28335e','#5a5f8a'],[3,'#0c1631','#1d2b50'],[10.5,'#0b1430','#1b2a4c'],[12.3,'#3b3f74','#d98a6a'],[13.5,'#6fa6d8','#ffd2a6'],[15,'#7fb8ea','#e9f3ff']];
+ for(let i=0;i<k.length-1;i++)if(t<=k[i+1][0]){const p=(t-k[i][0])/(k[i+1][0]-k[i][0]);return[mix(k[i][1],k[i+1][1],p),mix(k[i][2],k[i+1][2],p)]}return[k[5][1],k[5][2]]}
+function mix(a,b,p){const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return`rgb(${A.map((v,j)=>Math.round(lerp(v,B[j],clamp(p,0,1)))).join(',')})`}
+let parts=[],tNow=0;
+function draw(){const t=(S.hour<18?S.hour+24:S.hour)-18;const gy=Math.round(H*.56),cw=W/N,pxmm=Math.min(2.6,H*.0058);
+ const [s1,s2]=skyCols(t);let g=ctx.createLinearGradient(0,0,0,gy);g.addColorStop(0,s1);g.addColorStop(1,s2);ctx.fillStyle=g;ctx.fillRect(0,0,W,gy);
+ const night=clamp(1-(t-11)/1.5,0,1)*clamp(t/1.5,0,1);
+ if(S.clear)stars.forEach(([x,y,r,p])=>{ctx.globalAlpha=night*(.5+.5*Math.sin(tNow*2+p));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x*W,y*gy,r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ // moon / sun
+ if(night>.05){const mx=W*(.15+.5*t/12),my=gy*(.35-.18*Math.sin(t/12*Math.PI));ctx.fillStyle=`rgba(255,250,230,${night})`;ctx.beginPath();ctx.arc(mx,my,18,0,7);ctx.fill();ctx.fillStyle=s1;ctx.globalAlpha=night*.9;ctx.beginPath();ctx.arc(mx+8,my-5,16,0,7);ctx.fill();ctx.globalAlpha=1}
+ if(t>12.3){const p=clamp((t-12.3)/2.5,0,1);const sx=W*.82,sy=gy-p*gy*.45;const sg=ctx.createRadialGradient(sx,sy,0,sx,sy,160);sg.addColorStop(0,'rgba(255,200,140,.85)');sg.addColorStop(1,'rgba(255,160,90,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,gy);ctx.fillStyle='#ffe3b0';ctx.beginPath();ctx.arc(sx,sy,22,0,7);ctx.fill()}
+ if(!S.clear){ctx.fillStyle='rgba(120,130,160,.55)';for(let i=0;i<6;i++){const x=((i*.21+tNow*.004)%1.2-.1)*W,y=gy*(.12+(i%3)*.12);ctx.beginPath();ctx.ellipse(x,y,W*.16,22,0,0,7);ctx.fill()}}
+ // hedge & lantern silhouettes
+ ctx.fillStyle=mix('#0a1a1a','#2c4a3a',clamp((t-12)/2,0,1));ctx.beginPath();ctx.moveTo(0,gy);hedge.forEach(([x,h])=>ctx.lineTo(x*W,gy-34-h*30));ctx.lineTo(W,gy);ctx.fill();
+ const lx=W*.86;ctx.fillRect(lx-6,gy-70,12,70);ctx.beginPath();ctx.moveTo(lx-30,gy-70);ctx.lineTo(lx+30,gy-70);ctx.lineTo(lx,gy-92);ctx.fill();ctx.fillRect(lx-16,gy-62,32,22);
+ // soil section
+ ctx.save();ctx.fillStyle=soilPat;ctx.translate(0,gy);ctx.fillRect(0,0,W,H-gy);ctx.restore();
+ g=ctx.createLinearGradient(0,gy,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.55)');ctx.fillStyle=g;ctx.fillRect(0,gy,W,H-gy);
+ // frozen layer
+ const fdpx=Math.min(H-gy,S.fd*6+ (S.ts<0?6:0));if(fdpx>1){g=ctx.createLinearGradient(0,gy,0,gy+fdpx);g.addColorStop(0,'rgba(170,220,255,.35)');g.addColorStop(1,'rgba(170,220,255,.05)');ctx.fillStyle=g;ctx.fillRect(0,gy,W,fdpx);
+  ctx.strokeStyle='rgba(190,235,255,.6)';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(0,gy+fdpx);ctx.lineTo(W,gy+fdpx);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(220,240,255,.8)';ctx.font='12px "Zen Kaku Gothic New"';ctx.fillText('凍った土',8,gy+fdpx-4)}
+ // moisture tint
+ const mAvg=S.cells.reduce((a,c)=>a+c.m,0)/N;ctx.fillStyle=`rgba(40,80,140,${mAvg*.25})`;ctx.fillRect(0,gy+fdpx,W,H-gy-fdpx);
+ // rising water droplets (capillary flow) where growing
+ if(S.rate>.1&&Math.random()<Math.min(1,S.rate*.25))parts.push({x:Math.random()*W,y:H-10,v:30+S.rate*12});
+ parts=parts.filter(p=>{p.y-=p.v/60;ctx.fillStyle='rgba(140,200,255,.8)';ctx.beginPath();ctx.ellipse(p.x,p.y,2,3.2,0,0,7);ctx.fill();return p.y>gy+fdpx+2});
+ // surface line
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,gy,W,3);
+ // back row (depth)
+ S.cells.forEach((c0,i)=>{const c=S.cells[(i*7+31)%N];const h=c.h*pxmm*.82;if(h<1)return;const x=i*cw+cw*.5;ctx.fillStyle='rgba(150,190,225,.35)';ctx.fillRect(x,gy-3-h,cw*.8,h);ctx.fillStyle='rgba(45,30,25,.7)';if(c.cap>.05)ctx.fillRect(x,gy-3-h-3,cw*.8,3)});
+ // cells
+ S.cells.forEach((c,i)=>{const x=i*cw;const h=c.h*pxmm;
+  if(c.sheet>.05){g=ctx.createLinearGradient(0,gy-4,0,gy+2);g.addColorStop(0,`rgba(230,245,255,${.85*c.sheet})`);g.addColorStop(1,`rgba(150,200,240,${.6*c.sheet})`);ctx.fillStyle=g;ctx.fillRect(x,gy-4,cw+.5,5)}
+  if(h>.5){ctx.save();ctx.translate(x+cw/2,gy);ctx.rotate(c.lean*(c.v>.5?.5:-.5));
+   // ice body
+   g=ctx.createLinearGradient(-cw/2,0,cw/2,0);g.addColorStop(0,'rgba(170,215,245,.55)');g.addColorStop(.5,'rgba(240,250,255,.85)');g.addColorStop(1,'rgba(140,190,230,.5)');ctx.fillStyle=g;ctx.fillRect(-cw/2,-h,cw+.4,h);
+   // needles
+   for(let k=0;k<4;k++){const nx=-cw/2+(k+.5+((c.v*7+k)%1-.5)*.5)*cw/4;const hh=h*(.9+((c.v*13+k*.37)%1)*.1);ctx.strokeStyle=k%2?'rgba(255,255,255,.95)':'rgba(190,225,250,.8)';ctx.lineWidth=k%2?.7:1.1;ctx.beginPath();ctx.moveTo(nx,0);ctx.quadraticCurveTo(nx+(c.v-.5)*2,-hh*.5,nx+(c.v-.5)*1.2,-hh+1);ctx.stroke()}
+   const tg=ctx.createLinearGradient(0,-h,0,-h+Math.min(h,14));tg.addColorStop(0,'rgba(255,255,255,.55)');tg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=tg;ctx.fillRect(-cw/2,-h,cw,Math.min(h,14));
+   // growth layers (one each ~9mm night growth)
+   ctx.strokeStyle='rgba(110,150,190,.55)';c.layers.forEach(ly=>{const yy=-ly*pxmm;ctx.beginPath();ctx.moveTo(-cw/2,yy);ctx.lineTo(cw/2,yy);ctx.stroke()});
+   // glint
+   const gl=(Math.sin(tNow*2+i*1.7)+1)/2;if(gl>.93){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-h*.6,1.6,0,7);ctx.fill()}
+   // soil cap
+   if(c.cap>.02){ctx.fillStyle=soilPat;ctx.beginPath();const ch=3+c.cap*5;ctx.moveTo(-cw/2-.5,-h);ctx.lineTo(-cw/2-.5,-h-ch*(.6+c.v*.4));ctx.lineTo(0,-h-ch);ctx.lineTo(cw/2+.5,-h-ch*(.5+(1-c.v)*.5));ctx.lineTo(cw/2+.5,-h);ctx.fill();
+    ctx.fillStyle='rgba(255,240,220,.18)';ctx.fillRect(-cw/2,-h-ch,cw,1.5)}
+   ctx.restore()}
+  if(c.crush>.05){ctx.fillStyle=`rgba(220,240,255,${.7*c.crush})`;for(let k=0;k<3;k++){ctx.save();ctx.translate(x+(k+.5)*cw/3,gy-2);ctx.rotate((c.v*9+k)%3-1.5);ctx.fillRect(-3,-1,6,2);ctx.restore()}
+   ctx.fillStyle=`rgba(20,12,8,${.35*c.crush})`;ctx.fillRect(x,gy-1,cw+.5,3)}
+  if(c.fall>.05){ctx.fillStyle='rgba(60,40,30,.9)';ctx.fillRect(x,gy-3*c.fall,cw+.5,3*c.fall)}
+  if(S.straw[i]>.5){ctx.strokeStyle='#d9b45a';ctx.lineWidth=1.4;for(let k=0;k<4;k++){const a=(c.v*11+k*1.3)%1-.5;ctx.beginPath();ctx.moveTo(x-4,gy-3-k*1.6);ctx.lineTo(x+cw+4,gy-3-k*1.6+a*6);ctx.stroke()}}
+ });
+ // ruler
+ ctx.strokeStyle='rgba(255,255,255,.5)';ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='11px "Zen Kaku Gothic New"';ctx.lineWidth=1;const rx=W-34;
+ for(let mm=0;mm<=80;mm+=10){const yy=gy-mm*pxmm;if(yy<60)break;ctx.beginPath();ctx.moveTo(rx,yy);ctx.lineTo(rx+(mm%20?6:12),yy);ctx.stroke();if(mm%20===0&&mm)ctx.fillText(mm+'mm',rx-34,yy+4)}
+ // grain overlay
+ ctx.globalAlpha=.06;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+// ---------- UI ----------
+function fmtH(h){const hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;return`${hh}:${String(mm).padStart(2,'0')}`}
+function ui(){$('clock').innerHTML=`${fmtH(S.hour)}<small>${S.clear?'晴れ':'くもり'}・${SOILS[S.soil].name}${S.sunny?'・日なた':''}</small>`;
+ $('gA').textContent=S.ta.toFixed(1)+'℃';$('gS').textContent=S.ts.toFixed(1)+'℃';const m=S.cells.reduce((a,c)=>a+c.m,0)/N;$('gM').textContent=Math.round(m*100)+'%';$('bM').style.width=m*100+'%';
+ $('gH').textContent=S.maxH.toFixed(0)+'mm';$('bH').style.width=Math.min(100,S.maxH/80*100)+'%';$('gF').textContent=S.fd.toFixed(1)+'cm';$('gR').textContent=S.rate.toFixed(1)+'mm/時';
+ const el=$('msg');el.textContent=S.msg;el.className='msg'+(S.warn?' warn':'')}
+function press(ids,on){ids.forEach(id=>$(id).setAttribute('aria-pressed',id===on))}
+function setTool(t){S.tool=t;press(['tStep','tWater','tStraw'],{step:'tStep',water:'tWater',straw:'tStraw'}[t])}
+function setSoil(s){S.soil=s;document.querySelectorAll('[data-soil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.soil===s));buildTex()}
+$('tStep').onclick=()=>setTool('step');$('tWater').onclick=()=>setTool('water');$('tStraw').onclick=()=>setTool('straw');
+document.querySelectorAll('[data-soil]').forEach(b=>b.onclick=()=>{setSoil(b.dataset.soil);reset();step(0)});
+$('cold').oninput=e=>{S.tmin=+e.target.value;$('coldV').textContent=(S.tmin<0?'−':'')+Math.abs(S.tmin)+'℃'};
+$('skyC').onclick=()=>{S.clear=true;press(['skyC','skyK'],'skyC')};$('skyK').onclick=()=>{S.clear=false;press(['skyC','skyK'],'skyK')};
+$('sun').onclick=()=>{S.sunny=!S.sunny;$('sun').setAttribute('aria-pressed',S.sunny)};
+$('play').onclick=()=>{S.playing=!S.playing;$('play').textContent=S.playing?'⏸ 一時停止':'▶ 再生';$('play').setAttribute('aria-pressed',S.playing)};
+$('fast').onclick=()=>{S.fast=!S.fast;$('fast').setAttribute('aria-pressed',S.fast)};
+$('reset').onclick=()=>{reset();step(0)};
+// pointer interaction on the ground
+let down=false,lastX=-1;
+function act(e){const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const gy=H*.56;if(y<gy-140||y>gy+60)return;const i=clamp(Math.floor(x/(W/N)),0,N-1);
+ if(Math.abs(x-lastX)<6&&e.type==='pointermove')return;lastX=x;
+ if(S.tool==='step'){let crushed=0;for(let j=i-3;j<=i+3;j++){const c=S.cells[j];if(!c)continue;if(c.h>1)crushed+=c.h;c.h*=.15;c.layers=[];c.crush=1;c.fall=Math.max(c.fall,c.cap);c.cap=0;c.sheet*=.3;S.straw[j]=0}snd.crunch(crushed)}
+ if(S.tool==='water'){for(let j=i-5;j<=i+5;j++){const c=S.cells[j];if(c){c.m=Math.min(1,c.m+.12*(1-Math.abs(j-i)/6));c.h*=.97}}snd.water()}
+ if(S.tool==='straw'){for(let j=i-4;j<=i+4;j++)if(j>=0&&j<N)S.straw[j]=1;snd.straw()}
+ step(0)}
+cv.addEventListener('pointerdown',e=>{down=true;lastX=-99;act(e)});cv.addEventListener('pointermove',e=>{if(down)act(e)});window.addEventListener('pointerup',()=>down=false);
+// ---------- sound (Web Audio) ----------
+const snd={ac:null,on:false,
+ init(){if(!this.ac){try{this.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}},
+ noise(d,f,q,g){if(!this.on||!this.ac)return;const ac=this.ac,n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),b=n.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=(Math.random()*2-1)*Math.pow(1-i/b.length,2);
+  const s=ac.createBufferSource();s.buffer=n;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const gn=ac.createGain();gn.gain.value=g;s.connect(fl).connect(gn).connect(ac.destination);s.start()},
+ crunch(a){const k=Math.min(1,.25+a/200);for(let i=0;i<5;i++)setTimeout(()=>this.noise(.06,2500+Math.random()*3000,1.2,.5*k),i*28);if(a>5)this.chime(1800+Math.random()*600,.05)},
+ water(){this.noise(.35,700,.8,.25)},straw(){this.noise(.25,4000,.6,.15)},
+ chime(f,g){if(!this.on||!this.ac)return;const ac=this.ac,o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(g,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.2);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3)}};
+$('snd').onclick=()=>{snd.init();snd.on=!snd.on;$('snd').textContent=snd.on?'♪ 音：オン':'♪ 音：オフ';$('snd').setAttribute('aria-pressed',snd.on);if(snd.on&&snd.ac.state==='suspended')snd.ac.resume()};
+// ---------- loop ----------
+let last=performance.now(),chimeT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;
+ if(S.playing){const t=(S.hour<18?S.hour+24:S.hour);if(t<35){step(dt*(S.fast?.9:.25))}}
+ chimeT+=dt;if(S.rate>.8&&chimeT>1.6){chimeT=0;snd.chime(2200+Math.random()*1400,.02)}
+ draw();ui();requestAnimationFrame(loop)}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+reset();resize();
+// open mid-night: pre-grow to 2:00 so the first view already shows ice
+for(let k=0;k<160;k++)step(.05);
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>

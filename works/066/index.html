@@ -1,0 +1,233 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>雪原のそり滑り</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a quiet winter toy at dusk
+   IDEA a long snowfield run on a wooden sled, snow temperature and wax decide the glide
+   PICTURE the live slope scene: sled, rider, trees, tracks, spray, falling snow
+   COLOUR dusk indigo #1d2350, snow blue-white #eef4ff, sled red #d2453a, lamp gold #f3c15a
+   TYPE Kaisei Decol + Zen Kaku Gothic New
+   LAYOUT full-screen scene, title and gauges in the sky corners, controls docked at bottom */
+:root{color-scheme:dark;--ink:#f4f6ff;--sub:#c9d1f2;--glass:rgba(22,27,64,.72);--edge:rgba(255,255,255,.18);--red:#d2453a;--gold:#f3c15a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1d2350;color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;backdrop-filter:blur(6px)}
+.home:hover{background:rgba(40,48,104,.85)}
+.home svg{width:20px;height:20px}
+h1{font:700 clamp(26px,4vw,40px)/1.05 "Kaisei Decol",serif;margin:10px 0 0;letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.lead{margin:4px 0 0;color:var(--sub);font-size:14px;max-width:30em}
+.hud{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;backdrop-filter:blur(6px);min-width:220px}
+.hud b{font-size:15px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#8fd3ff,#f3c15a,#ff6a5a);width:0}
+#status{grid-column:1/-1;font-weight:700;font-size:15px;color:var(--gold);margin-top:4px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:linear-gradient(transparent,rgba(12,15,40,.75) 40%)}
+.dock button{min-height:48px;min-width:64px;padding:8px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer;touch-action:none}
+.dock button:hover{background:rgba(48,58,120,.9)}
+.dock button.on,.dock button:active{background:var(--red);border-color:#ff9a8e}
+.dock button.go{background:var(--red)}
+.dock kbd{font:12px system-ui;opacity:.7;margin-left:4px}
+.temp{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:6px 12px;min-height:48px}
+.temp input{width:130px;accent-color:#8fd3ff}
+.temp output{font-weight:700;width:4.2em;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.lead{display:none}.hud{min-width:0;font-size:12px;padding:8px 10px}.top{flex-direction:column}.hud{align-self:flex-end;margin-top:-4px}.dock button{min-width:56px;padding:8px 10px;font-size:14px}.dock kbd{display:none}.temp input{width:96px}}
+</style>
+<canvas id="cv"></canvas>
+<div class="top">
+  <div>
+    <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+    <h1>雪原のそり滑り</h1>
+    <p class="lead">雪の温度とワックスで滑りが変わります。こいで出発、体重移動でジャンプの着地を合わせ、ゴールの旗まで。</p>
+  </div>
+  <div class="hud" aria-live="polite">
+    <span>速さ</span><b id="spd">0 km/h</b>
+    <div class="meter"><i id="spdBar"></i></div>
+    <span>雪質</span><b id="snow">—</b>
+    <span>摩擦係数 μ</span><b id="mu">—</b>
+    <span>ワックス</span><b id="wax">—</b>
+    <span>新雪</span><b id="pow">—</b>
+    <span>距離</span><b id="dist">0 m</b>
+    <span id="status">こいで出発しましょう</span>
+  </div>
+</div>
+<div class="dock">
+  <button id="bPush" class="go">こぐ<kbd>Space</kbd></button>
+  <button id="bBack">← 後ろに<kbd>←</kbd></button>
+  <button id="bFwd">前に →<kbd>→</kbd></button>
+  <button id="bBrake">足でブレーキ<kbd>↓</kbd></button>
+  <button id="bWax">ワックス<kbd>W</kbd></button>
+  <button id="bSnow">新雪を降らす<kbd>S</kbd></button>
+  <label class="temp">雪温<input id="tIn" type="range" min="-15" max="1" step="0.5" value="-6"><output id="tOut">−6℃</output></label>
+  <button id="bReset">最初から<kbd>R</kbd></button>
+  <button id="bSound">音：オフ</button>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),X=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+// ---------- seeded noise
+let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+function noiseTile(n,base,spread,blobs){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,n,n);
+  for(let i=0;i<blobs;i++){const x=R()*n,y=R()*n,r=1+R()*spread,a=R()*.10;g.fillStyle=R()<.5?`rgba(255,255,255,${a})`:`rgba(60,80,140,${a})`;for(const dx of[-n,0,n])for(const dy of[-n,0,n]){g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}return c}
+const snowTex=X.createPattern(noiseTile(256,'#e8f0ff',5,2600),'repeat');
+const woodC=document.createElement('canvas');woodC.width=128;woodC.height=32;{const g=woodC.getContext('2d');g.fillStyle='#b5703a';g.fillRect(0,0,128,32);for(let i=0;i<40;i++){g.strokeStyle=`rgba(${R()<.5?'90,45,20':'230,170,110'},${.15+R()*.25})`;g.lineWidth=.6+R()*1.4;g.beginPath();const y=R()*32;g.moveTo(0,y);for(let x=0;x<=128;x+=16)g.lineTo(x,y+Math.sin(x/20+i)*1.5);g.stroke()}}
+const woodTex=X.createPattern(woodC,'repeat');
+// ---------- terrain (world units px, 20px = 1m)
+const PX=20,LEN=5200,GOAL=4900;
+const kick=[[900,1.0],[1750,1.25],[2600,.9],[3450,1.35],[4200,1.0]];
+function h(x){const u0=Math.min(1,Math.max(0,x/320)),sm=u0*u0*(3-2*u0);let y=(0.30*x+55*Math.sin(x/260)+22*Math.sin(x/97+1.3)-21.2)*sm+0.06*x*(1-sm);
+  for(const[k,s]of kick){const d=x-k;if(d>-140&&d<0)y-=s*40*Math.pow((d+140)/140,2);else if(d>=0){const u=Math.min(1,d/260);y+=s*90*u*u*(3-2*u)}}
+  if(x>GOAL-300){const d=x-(GOAL-300);y-=0.27*d*Math.min(1,d/600)}
+  return y}
+function slope(x){return (h(x+2)-h(x-2))/4}
+// trees
+const trees=[];sd=11;for(let x=-200;x<LEN+400;x+=60+R()*140)trees.push({x,s:.6+R()*.9,l:R()<.35?0:1,f:R()});
+const far=[];for(let i=0;i<60;i++)far.push({x:i*180+R()*90,s:.5+R()*.7});
+// ---------- state
+const S={x:40,y:0,vx:0,vy:0,ang:0,air:false,lean:0,brake:false,wax:0,T:-6,pow:0.15,push:0,status:'ready',crash:0,t:0,best:0,time:0,done:false,trail:[],parts:[],tracks:[],snowfall:0};
+function snowName(T,p){if(p>.55)return'深い新雪';if(T>-1.5)return'べた雪（湿雪）';if(T<-10)return'さらさら粉雪';return'よく滑る締まり雪'}
+function muBase(T){let m=0.045+0.0009*(T+6)**2;if(T>-2)m+=0.05*(T+2)/3;return m}
+function mu(){return muBase(S.T)*(1-0.55*S.wax)+(S.brake&&!S.air?0.35:0)}
+function reset(){Object.assign(S,{x:40,wax:0,lean:0,brake:false,vx:0,vy:0,ang:0,air:false,crash:0,status:'ready',time:0,done:false,trail:[],parts:[],tracks:[]});S.y=h(S.x);msg('こいで出発しましょう')}
+let msgT='';function msg(m){msgT=m}
+const G=9.8*PX;
+function step(dt){S.t+=dt;if(!S.done&&S.status!=='ready')S.time+=dt;
+  if(S.snowfall>0){S.snowfall-=dt;S.pow=Math.min(1,S.pow+dt*0.12)}
+  S.pow=Math.max(0,S.pow-dt*0.002);
+  if(S.crash>0){S.crash-=dt;S.vx*=Math.pow(0.2,dt);S.ang+=dt*8*Math.sign(S.vx||1);if(S.crash<=0){S.ang=Math.atan(slope(S.x));S.y=h(S.x);S.air=false;msg('起き上がりました。こいで再出発')}S.x+=S.vx*dt;S.y=Math.min(S.y+S.vy*dt,h(S.x));S.vy+=G*dt;return}
+  if(!S.air){const th=Math.atan(slope(S.x));const c=Math.cos(th),s=Math.sin(th);
+    let v=S.vx/c; // speed along slope
+    const m=mu();let a=G*s;const fr=m*G*c;const drag=0.0009*v*v+ S.pow*G*0.55/(1+Math.abs(v)/90);
+    if(Math.abs(v)<1&&a<fr+drag){v=0;a=0}else a-=Math.sign(v||1)*(fr+drag);
+    if(S.lean>0)a+=G*0.02;
+    v+=a*dt;if(S.push>0){v+=S.push;S.push=0}
+    if(v<0&&S.x<60)v=0;
+    S.vx=v*c;const nx=S.x+S.vx*dt;const vyg=v*s;
+    // takeoff: terrain drops away faster than gravity can follow
+    const h1=h(nx);const curv=(slope(nx)-slope(S.x))/Math.max(1e-3,nx-S.x);
+    if((v>120&&curv*S.vx*S.vx>G*c*1.05)||(v>60&&h1-(S.y+vyg*dt)>3)){S.air=true;S.vy=vyg;S.x=nx;S.y=h(S.x)-0.5;msg('ジャンプ！ 体重移動で着地の角度を合わせて')}
+    else{S.x=nx;S.y=h1;S.vy=vyg;S.ang=th;S.tracks.push(S.x);if(S.tracks.length>900)S.tracks.shift()}
+    S.wax=Math.max(0,S.wax-Math.abs(S.vx*dt)/PX*0.0012);
+    if(Math.abs(v)>40&&Math.random()<Math.min(1,Math.abs(v)/250+S.pow))for(let i=0;i<(S.brake?4:1);i++)S.parts.push({x:S.x-12,y:S.y,vx:-v*(.1+Math.random()*.25)+(S.brake?v*.3:0),vy:-60-Math.random()*120*(S.brake?1.8:1)-S.pow*80,l:.8});
+    if(S.status==='ready'&&Math.abs(v)>5)S.status='run';
+    if(S.status==='run'&&Math.abs(v)<3&&S.x>200&&!S.done){S.status='stop';msg(S.pow>.5?'新雪に沈んで止まりました':(S.T>-1.5?'べた雪で止まりました。ワックスを塗ると…':'止まりました。こいで進みましょう'))}
+    if(Math.abs(v)>5&&S.status==='stop')S.status='run';
+    if(S.status==='run'&&!/ジャンプ|ゴール/.test(msgT))msg(S.brake?'ブレーキ中：雪を削って減速':'滑走中');
+  }else{S.vy+=G*dt;S.vx-=0.0006*S.vx*Math.abs(S.vx)*dt;S.x+=S.vx*dt;S.y+=S.vy*dt;{const va=Math.atan2(S.vy,S.vx);S.ang+=(va-S.ang)*Math.min(1,0.8*dt)+S.lean*2.4*dt;}
+    const g=h(S.x);if(S.y>=g){const th=Math.atan((h(S.x+8)-h(S.x+1))/7);const diff=Math.abs(S.ang-th);const imp=Math.abs(-S.vx*Math.sin(th)+S.vy*Math.cos(th));
+      if(Math.abs(S.vx)>150&&(diff>0.7||imp>600)){S.crash=1.6;S.vy=-imp*0.25;S.vx*=0.45;S.air=false;msg('転倒！ 着地の角度が合いませんでした');land(imp,true)}
+      else{const v=S.vx*Math.cos(th)+S.vy*Math.sin(th);S.vx=v*Math.cos(th)*(1-0.15*diff);S.y=g;S.air=false;S.ang=th;msg('着地成功！');land(imp,false);for(let i=0;i<14;i++)S.parts.push({x:S.x,y:g,vx:(Math.random()-.3)*200,vy:-80-Math.random()*160,l:1})}}}
+  if(!S.done&&S.x>=GOAL){S.done=true;msg(`ゴール！ ${S.time.toFixed(1)}秒`);beep(880,.25);beep(1320,.35,.15)}
+  S.best=Math.max(S.best,S.x);
+  for(const p of S.parts){p.vy+=G*0.6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.3}S.parts=S.parts.filter(p=>p.l>0&&p.y<h(p.x)+6);
+}
+// ---------- audio
+let AC=null,soundOn=false,hiss,hissG,windG;
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const mk=(f,q,type)=>{const s=AC.createBufferSource();s.buffer=n;s.loop=true;const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(b).connect(g).connect(AC.destination);s.start();return[g,b]};
+  [hissG,hiss]=mk(2400,.8,'bandpass');[windG]=mk(500,.3,'lowpass')}catch(e){AC=null}}
+function beep(f,d,delay=0){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const t=AC.currentTime+delay;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function thump(v,crash){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(crash?140:110,AC.currentTime);o.frequency.exponentialRampToValueAtTime(40,AC.currentTime+.3);g.gain.setValueAtTime(Math.min(.6,v/600+.15),AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.45);if(crash){beep(220,.3);beep(180,.4,.1)}}
+function land(v,c){thump(v,c)}
+function audioTick(){if(!AC)return;const sp=Math.abs(S.vx)/PX;const on=soundOn&&!S.air&&S.crash<=0;hissG.gain.setTargetAtTime(on?Math.min(.25,sp*.012)*(S.brake?2:1):0,AC.currentTime,.05);hiss.frequency.setTargetAtTime(1500+sp*80+(S.T>-1.5?-700:0),AC.currentTime,.1);windG.gain.setTargetAtTime(soundOn?Math.min(.18,.02+sp*.006):0,AC.currentTime,.2)}
+// ---------- drawing
+let camX=0,camY=0,zoom=1;
+const flakes=[];sd=3;for(let i=0;i<160;i++)flakes.push({x:R(),y:R(),z:.3+R()*1.6,p:R()*6});
+function tree(x,y,s,k){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle='rgba(30,40,90,.25)';X.beginPath();X.ellipse(18,2,46,9,0,0,7);X.fill();
+  X.fillStyle='#5a3b2a';X.fillRect(-5,-24,10,26);
+  for(let i=0;i<4;i++){const yy=-24-i*30,w=58-i*12;X.fillStyle=k?'#1e4a4f':'#2b3d6b';X.beginPath();X.moveTo(-w,yy);X.quadraticCurveTo(0,yy-50,w,yy);X.quadraticCurveTo(0,yy+10,-w,yy);X.fill();
+    X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.moveTo(0,yy-44);X.quadraticCurveTo(w*.5,yy-20,w,yy);X.quadraticCurveTo(w*.4,yy+6,0,yy+3);X.fill();
+    X.fillStyle='#eef4ff';X.beginPath();X.moveTo(-w*.8,yy-6);X.quadraticCurveTo(-w*.2,yy-30,0,yy-44);X.quadraticCurveTo(w*.1,yy-22,w*.5,yy-14);X.quadraticCurveTo(0,yy-12,-w*.8,yy-6);X.fill()}
+  X.restore()}
+function rider(){const sx=S.x,sy=S.y;X.save();X.translate(sx,sy);X.rotate(S.ang);
+  // contact shadow
+  if(!S.air){X.fillStyle='rgba(30,40,100,.3)';X.beginPath();X.ellipse(0,2,46,6,0,0,7);X.fill()}
+  // runners
+  X.strokeStyle='#3b3f52';X.lineWidth=4;X.lineCap='round';X.beginPath();X.moveTo(-40,-3);X.lineTo(30,-3);X.quadraticCurveTo(48,-3,46,-20);X.stroke();
+  X.strokeStyle='#c9d2e6';X.lineWidth=1.5;X.beginPath();X.moveTo(-36,-4.5);X.lineTo(28,-4.5);X.stroke();
+  for(const px of[-26,0,22]){X.fillStyle='#3b3f52';X.fillRect(px-2,-14,4,11)}
+  X.fillStyle=woodTex;X.beginPath();X.roundRect(-44,-22,86,10,4);X.fill();X.strokeStyle='#5a3418';X.lineWidth=1.5;X.stroke();
+  X.fillStyle='rgba(255,230,190,.35)';X.fillRect(-42,-21,80,2);
+  // body
+  const ln=S.lean*0.35+(S.crash>0?0:0);X.save();X.translate(-6,-22);X.rotate(ln);
+  X.fillStyle='#2b3a7a';X.beginPath();X.roundRect(-4,-6,40,12,6);X.fill(); // legs
+  X.fillStyle='#22223a';X.beginPath();X.ellipse(38,2,8,6,0,0,7);X.fill();
+  X.fillStyle='#d2453a';X.beginPath();X.roundRect(-14,-46,28,44,12);X.fill();X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.roundRect(-14,-46,10,44,[12,0,0,12]);X.fill();
+  X.strokeStyle='#d2453a';X.lineWidth=8;X.beginPath();X.moveTo(6,-36);X.lineTo(S.brake?10:28,S.brake?-8:-22);X.stroke();
+  X.fillStyle='#ffd9c0';X.beginPath();X.arc(2,-58,13,0,7);X.fill();
+  X.fillStyle='#f3c15a';X.beginPath();X.arc(0,-62,14,Math.PI,0);X.fill();X.beginPath();X.arc(-2,-78,5,0,7);X.fill();
+  // scarf flapping
+  const fl=Math.sin(S.t*18)*4,sp=Math.min(1,Math.abs(S.vx)/400);X.strokeStyle='#4fb3c9';X.lineWidth=6;X.beginPath();X.moveTo(-6,-48);X.quadraticCurveTo(-20-sp*20,-50+fl,-30-sp*30,-44-fl);X.stroke();
+  X.fillStyle='#22223a';X.beginPath();X.arc(8,-59,1.8,0,7);X.fill();
+  X.restore();X.restore()}
+function draw(){const sp=Math.abs(S.vx);zoom+= ((W<640?.75:1)*(1-Math.min(.18,sp/3000))-zoom)*.05;
+  const tx=S.x+Math.min(260,S.vx*.5)-W*.38/zoom,ty=S.y-H*(W<640?.46:.55)/zoom;camX+=(tx-camX)*.12;camY+=(ty-camY)*.12;
+  // sky
+  const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d2350');g.addColorStop(.55,'#4b4f8f');g.addColorStop(1,'#f2b48f');X.fillStyle=g;X.fillRect(0,0,W,H);
+  X.fillStyle='rgba(255,244,214,.9)';X.beginPath();X.arc(W*.78,H*.22,26,0,7);X.fill();X.fillStyle='rgba(255,244,214,.12)';X.beginPath();X.arc(W*.78,H*.22,70,0,7);X.fill();
+  // far mountains (parallax)
+  for(let L=0;L<2;L++){const k=L?.25:.12;X.fillStyle=L?'#6f76b8':'#8d90c9';X.beginPath();X.moveTo(0,H);for(let x=0;x<=W+40;x+=40){const wx=(x+camX*k*zoom)/(L?170:260);X.lineTo(x,H*(L?.58:.5)-Math.abs(Math.sin(wx))*90*(L?1:1.4)-Math.sin(wx*2.3)*30)}X.lineTo(W,H);X.fill();
+    X.fillStyle='rgba(255,255,255,.18)';X.fillRect(0,H*(L?.58:.5)+10,W,H)}
+  X.save();X.scale(zoom,zoom);X.translate(-camX,-camY);
+  const x0=camX-100,x1=camX+W/zoom+100;
+  // back trees
+  for(const t of trees)if(t.l===0&&t.x>x0&&t.x<x1)tree(t.x,h(t.x)-6,t.s*.8,0);
+  // snow ground
+  X.beginPath();X.moveTo(x0,h(x0));for(let x=x0;x<=x1;x+=8)X.lineTo(x,h(x));X.lineTo(x1,camY+H/zoom+200);X.lineTo(x0,camY+H/zoom+200);X.closePath();
+  X.fillStyle=snowTex;X.fill();
+  const sg=X.createLinearGradient(0,camY,0,camY+H/zoom);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(70,90,170,.35)');X.fillStyle=sg;X.fill();
+  // lip shading & rim light
+  X.lineWidth=3;X.strokeStyle='rgba(255,255,255,.9)';X.beginPath();for(let x=x0;x<=x1;x+=8){x===x0?X.moveTo(x,h(x)):X.lineTo(x,h(x))}X.stroke();
+  for(const[k]of kick)if(k>x0&&k<x1){X.fillStyle='rgba(60,80,170,.22)';X.beginPath();X.moveTo(k,h(k));for(let x=k;x<k+200;x+=8)X.lineTo(x,h(x)+(x-k)*.12*(1-(x-k)/200)*2);for(let x=k+200;x>=k;x-=8)X.lineTo(x,h(x));X.fill()}
+  // powder layer
+  if(S.pow>0.05){X.fillStyle=`rgba(255,255,255,${.5*S.pow})`;X.beginPath();X.moveTo(x0,h(x0));for(let x=x0;x<=x1;x+=8)X.lineTo(x,h(x)-S.pow*10);for(let x=x1;x>=x0;x-=8)X.lineTo(x,h(x));X.fill()}
+  // tracks
+  X.strokeStyle='rgba(90,110,190,.45)';X.lineWidth=2;X.beginPath();let first=true;for(const tx2 of S.tracks){if(tx2<x0||tx2>x1){first=true;continue}first?X.moveTo(tx2,h(tx2)+2-S.pow*6):X.lineTo(tx2,h(tx2)+2-S.pow*6);first=false}X.stroke();
+  // goal flag
+  if(GOAL>x0&&GOAL<x1){const gy=h(GOAL);X.fillStyle='#3b3f52';X.fillRect(GOAL-2,gy-110,4,110);X.fillStyle='#d2453a';X.beginPath();X.moveTo(GOAL+2,gy-110);X.quadraticCurveTo(GOAL+40,gy-100+Math.sin(S.t*4)*6,GOAL+70,gy-94);X.lineTo(GOAL+2,gy-76);X.fill();X.fillStyle='#fff';X.font='700 16px "Zen Kaku Gothic New"';X.fillText('ゴール',GOAL+8,gy-90)}
+  // trail ghosts
+  S.trail.push({x:S.x,y:S.y,a:S.ang});if(S.trail.length>7)S.trail.shift();
+  if(sp>250){for(let i=0;i<S.trail.length-1;i++){const p=S.trail[i];X.save();X.globalAlpha=.08*i;X.translate(p.x,p.y);X.rotate(p.a);X.fillStyle='#b5703a';X.beginPath();X.roundRect(-44,-22,86,10,4);X.fill();X.fillStyle='#d2453a';X.beginPath();X.roundRect(-20,-68,28,44,12);X.fill();X.restore()}}
+  rider();
+  // particles
+  X.fillStyle='#fff';for(const p of S.parts){X.globalAlpha=Math.max(0,p.l);X.beginPath();X.arc(p.x,p.y,2+2*(1-p.l),0,7);X.fill()}X.globalAlpha=1;
+  // front trees
+  for(const t of trees)if(t.l===1&&t.x>x0&&t.x<x1)tree(t.x,h(t.x)+4,t.s,1);
+  X.restore();
+  // snowfall
+  const dens=.35+(S.snowfall>0?1:0)*.65;for(let i=0;i<flakes.length*dens;i++){const f=flakes[i];const x=((f.x*W-camX*.3*f.z+Math.sin(S.t+f.p)*20)%W+W)%W;const y=((f.y*H+S.t*30*f.z-camY*.2*f.z)%H+H)%H;X.fillStyle=`rgba(255,255,255,${f.z>1.4?.35:.8})`;X.beginPath();X.arc(x,y,f.z*(f.z>1.4?3.2:1.6),0,7);X.fill()}
+}
+// ---------- UI
+const $=id=>document.getElementById(id);
+function hud(){const kmh=Math.abs(S.vx)/PX*3.6;$('spd').textContent=kmh.toFixed(0)+' km/h';$('spdBar').style.width=Math.min(100,kmh/60*100)+'%';
+  $('snow').textContent=snowName(S.T,S.pow);$('mu').textContent=mu().toFixed(3);$('wax').textContent=Math.round(S.wax*100)+'%';$('pow').textContent=(S.pow*30).toFixed(0)+' cm';
+  $('dist').textContent=Math.max(0,Math.round((S.x-40)/PX))+' / '+Math.round((GOAL-40)/PX)+' m';$('status').textContent=msgT}
+function hold(id,on,off){const b=$(id);const d=e=>{e.preventDefault();initAudio();on();b.classList.add('on')};const u=()=>{off();b.classList.remove('on')};b.addEventListener('pointerdown',d);b.addEventListener('pointerup',u);b.addEventListener('pointerleave',u);b.addEventListener('pointercancel',u)}
+function pushIt(){initAudio();if(S.air||S.crash>0||S.done)return;const v=Math.abs(S.vx);if(v<260){S.push=Math.max(25,70-v*.2)*(1-0.75*S.pow);beep(300,.08)}else msg('速すぎてこげません')}
+function waxIt(){initAudio();S.wax=1;beep(1200,.06);beep(1500,.06,.07);msg('ワックスを塗りました（滑走距離で減ります）')}
+function snowIt(){initAudio();S.snowfall=4;msg('新雪が積もります。浅いと速く、深いと沈みます')}
+$('bPush').addEventListener('pointerdown',e=>{e.preventDefault();pushIt()});
+hold('bBack',()=>S.lean=-1,()=>S.lean=0);hold('bFwd',()=>S.lean=1,()=>S.lean=0);hold('bBrake',()=>S.brake=true,()=>S.brake=false);
+$('bWax').addEventListener('click',waxIt);$('bSnow').addEventListener('click',snowIt);$('bReset').addEventListener('click',reset);
+$('bSound').addEventListener('click',()=>{initAudio();soundOn=!soundOn;if(AC&&AC.state==='suspended')AC.resume();$('bSound').textContent='音：'+(soundOn?'オン':'オフ');$('bSound').classList.toggle('on',soundOn)});
+function setT(v){S.T=+v;$('tOut').textContent=(S.T<0?'−':'')+Math.abs(S.T)+'℃'}
+$('tIn').addEventListener('input',e=>setT(e.target.value));
+addEventListener('keydown',e=>{if(e.repeat&&e.key===' ')return;if(e.key===' '){e.preventDefault();pushIt()}if(e.key==='ArrowLeft')S.lean=-1;if(e.key==='ArrowRight')S.lean=1;if(e.key==='ArrowDown'){e.preventDefault();S.brake=true}if(e.key==='w'||e.key==='W')waxIt();if(e.key==='s'||e.key==='S')snowIt();if(e.key==='r'||e.key==='R')reset()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')S.lean=0;if(e.key==='ArrowDown')S.brake=false});
+// ---------- loop
+reset();let last=performance.now(),acc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;while(acc>1/120){step(1/120);acc-=1/120}draw();hud();audioTick();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.sim={S,step,reset,setT,pushIt,waxIt,snowIt,mu,h,draw,hud,GOAL};
+}
+</script>
+
+</body></html>

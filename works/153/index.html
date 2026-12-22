@@ -1,0 +1,268 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夜更けの薪窯ピッツァ</title>
+<meta name="claude:search" content="ナポリ風の薪窯でピッツァを焼く遊べるシミュレーション。薪をくべ、ふいごで風を送り、熾火を広げ、濡れ布で床を冷ましながら、ピールでピッツァを入れて回し、ふちの焼き色と底の焦げを見て取り出します。夜の工房に置かれたれんがのドーム窯を描いたゲーム風のページで、焼き上がりを採点します。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140e0b;--panel:#201713;--line:#3a2a22;--ink:#f6ead8;--mute:#c9b39c;--tomato:#e5432c;--basil:#4f9a3e;--tile:#2f66b3;--gold:#f2b544}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) 8px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#2a1d17;border:1px solid #5a3e30;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.home:hover{background:#3a271e}.home svg{width:20px;height:20px}
+h1{font:800 clamp(24px,4.4vw,40px)/1.05 "Shippori Mincho B1",serif;margin:0;flex:1}
+.snd{min-height:44px;min-width:44px;border-radius:999px;border:1px solid #5a3e30;background:#2a1d17;color:var(--ink);font:700 15px "Zen Maru Gothic";padding:0 14px;cursor:pointer}
+.stage{position:relative;padding:0 max(4vw,16px,env(safe-area-inset-left,0px));}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+canvas#cv{width:100%;aspect-ratio:4/3.3;display:block;border-radius:18px;background:#0b0705;touch-action:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.msg{margin:10px 2px 0;min-height:52px;font-size:16px;color:var(--mute)}
+.msg b{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.gauges{display:grid;gap:10px}
+.g{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;align-items:center;gap:10px;font-size:14px}
+.g .bar{height:12px;border-radius:6px;background:#0f0a08;overflow:hidden;position:relative}
+.g .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.g .bar .zone{background:rgba(242,181,68,.18);border-left:2px solid rgba(242,181,68,.6);border-right:2px solid rgba(242,181,68,.6);position:absolute;top:0;bottom:0}
+.g output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btns button,.seg button{min-height:48px;border-radius:12px;border:1px solid #5a3e30;background:#2c1f19;color:var(--ink);font:700 15px "Zen Maru Gothic";cursor:pointer;padding:6px 8px}
+.btns button:hover,.seg button:hover{background:#3b2920}
+.btns button:focus-visible,.seg button:focus-visible,.home:focus-visible,.snd:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btns .main{grid-column:1/-1;background:var(--tomato);border-color:#ff7a5e;color:#fff;font-size:17px}
+.btns .main:hover{background:#f0553d}
+.btns button:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--tile);border-color:#6f9be0}
+.small{font-size:13px;color:var(--mute);margin:12px 2px 0}
+.ring{display:flex;gap:12px;align-items:center;margin-top:12px}
+.ring canvas{width:120px;height:120px;flex:none}
+.ring p{margin:0;font-size:14px;color:var(--mute)}
+.result{margin-top:18px}
+.result h2{font:800 26px/1.2 "Shippori Mincho B1",serif;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#1a120f;border:1px solid var(--line);border-radius:14px;padding:12px}
+.card strong{display:block;font-size:24px;color:var(--gold)}
+.hist{display:grid;gap:6px;margin-top:10px;font-size:14px}
+.band{padding:22px max(4vw,16px,env(safe-area-inset-left,0px)) calc(28px + env(safe-area-inset-bottom,0px))}
+.how{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.how div{border-top:2px solid #5a3e30;padding-top:10px}
+.how h3{margin:0 0 4px;font-size:17px}.how p{margin:0;color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="top">
+ <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+ <h1>夜更けの薪窯ピッツァ</h1>
+ <button class="snd" id="snd" aria-pressed="false">音：オフ</button>
+</div>
+<div class="stage"><div class="wrap">
+ <div>
+  <canvas id="cv"></canvas>
+  <p class="msg" id="msg">窯は温まりかけです。<b>薪をくべて</b>、天井が450℃をこえるまで火を育てましょう。ピッツァはピッツァの上を左右になぞると回せます。</p>
+ </div>
+ <div class="panel">
+  <div class="gauges" id="gauges"></div>
+  <div class="btns">
+   <button id="bLog">薪をくべる</button>
+   <button id="bFan">ふいごで風</button>
+   <button id="bEmb">熾火を広げる</button>
+   <button id="bMop">濡れ布で床を拭く</button>
+   <button id="bRot">ピールで回す</button>
+   <button id="bPos">火に近づける</button>
+   <button class="main" id="bIn">ピッツァを入れる</button>
+  </div>
+  <div class="seg" role="group" aria-label="種類">
+   <button id="tM" aria-pressed="true">マルゲリータ</button><button id="tN" aria-pressed="false">マリナーラ</button><button id="tFF" aria-pressed="false">早送り×3</button>
+  </div>
+  <div class="ring"><canvas id="ring" width="240" height="240"></canvas><p id="ringTxt">入れると、ふちの焼き色がここに出ます。火のある左側ほど早く焼けます。</p></div>
+  <div class="result" id="result" hidden></div>
+  <p class="small">温度や焼ける速さは、ナポリ式の目安（窯の床 約430〜480℃・60〜90秒）に合わせた遊び用のモデルです。</p>
+ </div>
+</div></div>
+<div class="band"><div class="how">
+ <div><h3>火を育てる</h3><p>薪は燃えて熱を出し、熾火になります。一度に詰めこむと空気が足りずくすぶり、煙が出ます。ふいごで空気を送ると勢いが戻ります。</p></div>
+ <div><h3>床の温度</h3><p>床は天井よりゆっくり温まります。熾火を広げると床が熱くなり、濡れ布で拭くと下がります。熱すぎる床は底をすぐ焦がします。</p></div>
+ <div><h3>回して焼く</h3><p>火に向いたふちほど早く焼けます。こまめに回して全体をそろえ、ふちに斑点の焼き目が出たら取り出しどきです。</p></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');let W=800,H=660,DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(300,r.width);H=W*3.3/4;cv.width=W*DPR;cv.height=H*DPR}
+new ResizeObserver(fit).observe(cv);fit();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+// ---------- textures ----------
+function noiseTex(w,h,seed,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const id=x.createImageData(w,h);const r=rnd(seed);
+ const g=16,grid=[];for(let i=0;i<g*g;i++)grid.push(r());const at=(i,j)=>grid[((j%g+g)%g)*g+((i%g+g)%g)];
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){let v=0,a=1,t=0;for(let o=0;o<4;o++){const f=(1<<o)*g/w,fx=X*f,fy=y*f*w/h,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,vv=fy-j,su=u*u*(3-2*u),sv=vv*vv*(3-2*vv);const p=(1<<o);const A=at(i%(g*p)%g,j%g),B=at((i+1)%g,j%g),C=at(i%g,(j+1)%g),D=at((i+1)%g,(j+1)%g);v+=a*((A+(B-A)*su)*(1-sv)+(C+(D-C)*su)*sv);t+=a;a*=.5}v/=t;
+  const col=fn(v,X,y,r());const k=(y*w+X)*4;id.data[k]=col[0];id.data[k+1]=col[1];id.data[k+2]=col[2];id.data[k+3]=255}
+ x.putImageData(id,0,0);return c}
+const brick=noiseTex(256,256,7,(v,x,y,r)=>{const row=Math.floor(y/32),off=row%2?32:0;const mx=(x+off)%64,my=y%32;const mortar=mx<4||my<4;if(mortar){const m=150+v*40;return[m,m*.9,m*.8]}const b=row*7+Math.floor((x+off)/64)*13;const tone=.75+((b*37)%17)/40;return[(150+v*70)*tone,(60+v*35)*tone,(40+v*25)*tone].map(c=>c+(r-.5)*18)});
+const stone=noiseTex(256,256,9,(v,x,y,r)=>{const c=120+v*70+(r-.5)*16;return[c,c*.92,c*.82]});
+const wood=noiseTex(256,256,11,(v,x,y,r)=>{const s=Math.sin(y*.12+v*12)*.5+.5;return[90+s*60,55+s*35,30+s*20]});
+const tile=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#eef0f4';x.fillRect(0,0,64,64);x.strokeStyle='#2f66b3';x.lineWidth=4;x.beginPath();x.arc(32,32,16,0,7);x.stroke();x.fillStyle='#2f66b3';x.beginPath();x.moveTo(32,6);x.lineTo(40,32);x.lineTo(32,58);x.lineTo(24,32);x.fill();x.fillStyle='#e0b23a';x.beginPath();x.arc(32,32,5,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.strokeRect(0,0,64,64);return c})();
+const flame=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,240,190,1)');g.addColorStop(.3,'rgba(255,170,60,.8)');g.addColorStop(.7,'rgba(220,60,20,.3)');g.addColorStop(1,'rgba(120,20,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+const puff=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(90,85,80,.55)');g.addColorStop(1,'rgba(60,55,50,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+const spots=rnd(42);const SPOT=[];for(let i=0;i<70;i++)SPOT.push([spots(),spots(),.4+spots()*.6]);
+// ---------- simulation ----------
+const S={t:0,logs:[{m:1.6,a:0},{m:1.4,a:0}],emb:2.2,air:1,fan:0,Td:380,Tf:340,smoke:0,flame:0,mop:0,pizza:null,type:'M',ff:1,history:[]};
+function newPizza(){const N=24;return{rot:0,pos:.5,t:0,rim:Array(N).fill(0),bot:Array(N).fill(0),melt:0,top:0,soot:0,N,steam:1}}
+function step(dt){S.t+=dt;S.fan=Math.max(0,S.fan-dt*.35);const fuel=S.logs.reduce((a,l)=>a+l.m,0);
+ const air=1+S.fan*1.4;const cap=5.2*air;const eff=fuel>0?Math.min(1,cap/Math.max(fuel,.01)):0;
+ let rate=0;S.logs.forEach(l=>{l.a=Math.min(1,l.a+dt*.25*air);const r=.011*clamp(l.m/.4,.2,1)*l.a*eff*air;const d=Math.min(l.m,r*dt);l.m-=d;rate+=r});
+ S.logs=S.logs.filter(l=>l.m>.05);S.emb+=rate*dt*.35;S.emb*=Math.exp(-dt*.004);S.emb=Math.min(S.emb,5);
+ S.flame=lerp(S.flame,rate*300*(1-S.smoke*.5),1-Math.exp(-dt*2));
+ const smokeT=fuel>0?clamp((1-eff)*1.2+(S.logs.some(l=>l.a<.6)?.25:0),0,1):0;S.smoke=lerp(S.smoke,smokeT,1-Math.exp(-dt*1.5));
+ const P=S.flame*1.0+S.emb*1.2;{const tg=20+600*(1-Math.exp(-P/9));S.Td+=(tg-S.Td)*dt*(tg>S.Td?.03:.008)}
+ S.Tf+=((S.Td*.82+S.emb*14)-S.Tf)*dt*.012;S.mop=Math.max(0,S.mop-dt);
+ const pz=S.pizza;if(pz){pz.t+=dt;S.Tf-=dt*.6*(pz.steam);pz.steam=Math.max(.2,pz.steam-dt*.01);
+  const near=1.6-pz.pos;const hot=Math.exp((S.Td-430)/55)*near;
+  for(let i=0;i<pz.N;i++){const ang=(i/pz.N)*Math.PI*2+pz.rot;const face=Math.max(0,Math.cos(ang-Math.PI));const f=.22+.78*face*face;
+   pz.rim[i]+=dt*.0085*hot*f*(1+S.flame/30);pz.bot[i]+=dt*.0105*Math.exp((S.Tf-420)/45)}
+  pz.melt=Math.min(1.2,pz.melt+dt*.02*Math.exp((S.Td-420)/60));pz.top+=dt*.006*Math.exp((S.Td-430)/50);pz.soot+=dt*S.smoke*.012}
+}
+// ---------- particles ----------
+const parts=[];
+function emit(dt){const fx=W*.3,fy=H*.6;const n=Math.round(clamp(S.flame,0,30)*dt*14);for(let i=0;i<n;i++)parts.push({k:'f',x:fx+(Math.random()-.5)*W*.12,y:fy,vx:(Math.random()-.3)*20,vy:-(60+Math.random()*90)*(1+S.fan*.5),l:0,L:.5+Math.random()*.6,s:W*(.05+Math.random()*.05)});
+ if(Math.random()<S.smoke*dt*30)parts.push({k:'s',x:fx+(Math.random()-.5)*40,y:fy-60,vx:30+Math.random()*30,vy:-30-Math.random()*20,l:0,L:3+Math.random()*2,s:W*.08});
+ if(Math.random()<(S.emb/8)*dt*8)parts.push({k:'e',x:fx+(Math.random()-.5)*W*.14,y:fy,vx:(Math.random()-.5)*40,vy:-80-Math.random()*80,l:0,L:1.2,s:2});
+ if(S.mop>0&&Math.random()<dt*40)parts.push({k:'st',x:W*(.35+Math.random()*.35),y:H*.66,vx:(Math.random()-.5)*20,vy:-40,l:0,L:1.6,s:W*.06});
+ if(S.pizza&&Math.random()<dt*6*S.pizza.steam)parts.push({k:'st',x:pzX()+(Math.random()-.5)*60,y:H*.64,vx:(Math.random()-.5)*10,vy:-30,l:0,L:1.4,s:W*.04})}
+function pzX(){return lerp(W*.42,W*.66,S.pizza?S.pizza.pos:.5)}
+// ---------- drawing ----------
+function pat(img,s){const p=cx.createPattern(img,'repeat');p.setTransform(new DOMMatrix([s,0,0,s,0,0]));return p}
+function rimCol(b){const stops=[[0,[238,214,170]],[.35,[232,190,120]],[.65,[205,135,60]],[.9,[140,70,30]],[1.2,[35,22,18]]];for(let i=1;i<stops.length;i++)if(b<=stops[i][0]){const[a0,c0]=stops[i-1],[a1,c1]=stops[i];const t=(b-a0)/(a1-a0);return c0.map((v,k)=>lerp(v,c1[k],t))}return stops[4][1]}
+const css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+function drawPizza(x,y,R,pz,persp,ctx2=cx,showBottom=false){const g=ctx2;g.save();g.translate(x,y);g.scale(1,persp);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(6,10,R*1.02,R*1.02,0,0,7);g.fill();
+ const arr=showBottom?pz.bot:pz.rim;
+ for(let i=0;i<pz.N;i++){const a0=(i/pz.N)*Math.PI*2+(showBottom?0:pz.rot),a1=a0+Math.PI*2/pz.N+.02;g.fillStyle=css(rimCol(arr[i]));g.beginPath();g.moveTo(0,0);g.arc(0,0,R,a0,a1);g.fill()}
+ if(!showBottom){// sauce & cheese
+  g.fillStyle=pz.top>1?'#6a1e12':'#c8321f';g.beginPath();g.arc(0,0,R*.78,0,7);g.fill();
+  g.fillStyle='rgba(255,120,80,.25)';g.beginPath();g.arc(-R*.2,-R*.2,R*.5,0,7);g.fill();
+  if(S.type==='M'||pz.type==='M'){const m=Math.min(1,pz.melt);[[.3,.2],[-.35,.25],[0,-.4],[-.1,.45],[.45,-.25],[-.45,-.3]].forEach(([u,v],k)=>{g.fillStyle=pz.top>.9?'#d8b070':'#fbf5e6';g.beginPath();g.ellipse(u*R*.9,v*R*.9,R*(.14+.08*m),R*(.12+.07*m),k,0,7);g.fill();if(m>.6){g.fillStyle='rgba(230,170,80,.45)';g.beginPath();g.arc(u*R*.9+R*.03,v*R*.9,R*.05,0,7);g.fill()}});
+   [[.1,.05],[-.2,-.1],[.25,.4]].forEach(([u,v],k)=>{g.fillStyle=pz.top>1.1?'#2b3a1a':'#3f8f3a';g.save();g.translate(u*R,v*R);g.rotate(k*1.7);g.beginPath();g.ellipse(0,0,R*.09,R*.045,0,0,7);g.fill();g.restore()})}
+  else{for(let k=0;k<14;k++){const a=k*2.4,r=R*.55*((k*37)%10)/10;g.fillStyle='#f3e6b0';g.fillRect(Math.cos(a)*r,Math.sin(a)*r,R*.04,R*.025)}g.fillStyle='rgba(120,140,60,.6)';for(let k=0;k<30;k++){const a=k*1.7,r=R*.7*((k*53)%10)/10;g.fillRect(Math.cos(a)*r,Math.sin(a)*r,2,2)}}
+  // leopard spots on rim
+  g.save();g.beginPath();g.arc(0,0,R,0,7);g.arc(0,0,R*.78,0,7,true);g.clip();SPOT.forEach(([a,r,s])=>{const ang=a*Math.PI*2;const idx=Math.floor((((ang-pz.rot)%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*pz.N);const b=pz.rim[idx];if(b>.5){g.fillStyle=`rgba(30,18,12,${clamp((b-.5)*1.6,0,.85)*s})`;const rr=R*(.8+r*.18);g.beginPath();g.arc(Math.cos(ang)*rr,Math.sin(ang)*rr,R*.03*s+1,0,7);g.fill()}});g.restore();
+  // rim highlight
+  const hg=g.createLinearGradient(0,-R,0,R);hg.addColorStop(0,'rgba(255,230,180,.35)');hg.addColorStop(1,'rgba(0,0,0,.25)');g.strokeStyle=hg;g.lineWidth=R*.06;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
+  if(pz.soot>.05){g.fillStyle=`rgba(40,35,30,${clamp(pz.soot,0,.6)})`;g.beginPath();g.arc(0,0,R,0,7);g.fill()}}
+ else{SPOT.forEach(([a,r,s],k)=>{const idx=Math.floor(a*pz.N)%pz.N;const b=pz.bot[idx];if(b>.4){g.fillStyle=`rgba(25,15,10,${clamp((b-.4)*1.3,0,.9)*s})`;g.beginPath();g.arc(Math.cos(a*6.28)*R*r*.95,Math.sin(a*6.28)*R*r*.95,R*.05*s,0,7);g.fill()}})}
+ g.restore()}
+let peel=0,peelT=0;
+function draw(){const w=W,h=H;cx.setTransform(DPR,0,0,DPR,0,0);
+ // room wall
+ const rg=cx.createLinearGradient(0,0,0,h);rg.addColorStop(0,'#1a110d');rg.addColorStop(1,'#0c0806');cx.fillStyle=rg;cx.fillRect(0,0,w,h);
+ const P=S.flame+S.emb*.6;const fl=1+Math.sin(S.t*13)*.04+Math.sin(S.t*7.3)*.05;
+ // oven body
+ const ox=w*.5,oy=h*.66,ow=w*.46,oh=h*.5;cx.save();cx.beginPath();cx.moveTo(ox-ow*1.15,oy+h*.08);cx.lineTo(ox-ow*1.15,oy-oh*.2);cx.ellipse(ox,oy-oh*.2,ow*1.15,oh*.95,0,Math.PI,0);cx.lineTo(ox+ow*1.15,oy+h*.08);cx.closePath();cx.fillStyle=pat(brick,w/900);cx.fill();
+ cx.clip();const sh=cx.createLinearGradient(ox-ow*1.2,0,ox+ow*1.2,0);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(.5,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=sh;cx.fillRect(0,0,w,h);
+ const gl=cx.createRadialGradient(ox,oy-oh*.1,oh*.2,ox,oy-oh*.1,oh*1.2);gl.addColorStop(0,`rgba(255,140,60,${clamp(P/40,0,.45)*fl})`);gl.addColorStop(1,'rgba(0,0,0,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=gl;cx.fillRect(0,0,w,h);cx.globalCompositeOperation='source-over';cx.restore();
+ // tile band
+ cx.fillStyle=pat(tile,w/1600);cx.fillRect(ox-ow*1.15,oy+h*.08,ow*2.3,h*.07);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(ox-ow*1.15,oy+h*.08,ow*2.3,6);
+ // ledge stone
+ cx.fillStyle=pat(stone,w/1400);cx.fillRect(ox-ow*1.25,oy+h*.15,ow*2.5,h*.05);cx.fillStyle='rgba(255,200,140,.15)';cx.fillRect(ox-ow*1.25,oy+h*.15,ow*2.5,3);
+ {const fg=cx.createLinearGradient(0,oy+h*.2,0,h);fg.addColorStop(0,'#2a1c15');fg.addColorStop(1,'#0d0806');cx.fillStyle=fg;cx.fillRect(0,oy+h*.2,w,h);
+ cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,oy+h*.2,w,8);
+ // wood pile under the hearth
+ const r=rnd(5);for(let row=0;row<3;row++)for(let k=0;k<9;k++){const lr=h*.032;const x=w*.1+k*lr*2.05+row*lr,y=h*.975-row*lr*1.75;if(x>w*.9)continue;const g=cx.createRadialGradient(x-lr*.3,y-lr*.3,1,x,y,lr);g.addColorStop(0,'#e0bd8a');g.addColorStop(.7,'#a8774a');g.addColorStop(1,'#4a2e1a');cx.fillStyle=g;cx.beginPath();cx.ellipse(x,y,lr*(1+r()*.1),lr*(.95+r()*.1),0,0,7);cx.fill();cx.strokeStyle='rgba(90,55,30,.6)';cx.lineWidth=1;for(let q=1;q<4;q++){cx.beginPath();cx.arc(x,y,lr*q/4,0,7);cx.stroke()}}
+ const lg=cx.createLinearGradient(0,oy+h*.2,0,h);lg.addColorStop(0,`rgba(255,140,60,${clamp(P/60,0,.25)})`);lg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=lg;cx.fillRect(0,oy+h*.2,w,h);}
+ // mouth (arch) interior
+ const mw=ow*.78,mh=oh*.62,my=oy+h*.02;cx.save();cx.beginPath();cx.moveTo(ox-mw,my);cx.lineTo(ox-mw,my-mh*.45);cx.ellipse(ox,my-mh*.45,mw,mh*.6,0,Math.PI,0);cx.lineTo(ox+mw,my);cx.closePath();cx.clip();
+ const ig=cx.createRadialGradient(w*.3,my-mh*.2,10,w*.35,my-mh*.3,mw*1.6);ig.addColorStop(0,`rgba(${150+P*3|0},${60+P*2|0},25,1)`);ig.addColorStop(1,'#120806');cx.fillStyle=ig;cx.fillRect(0,0,w,h);
+ // dome ribs
+ cx.strokeStyle='rgba(0,0,0,.3)';cx.lineWidth=2;for(let k=1;k<6;k++){cx.beginPath();cx.ellipse(ox,my-mh*.2,mw*(.25+k*.16),mh*(.3+k*.12),0,Math.PI,0);cx.stroke()}
+ // floor (ellipse perspective)
+ const fy=my-mh*.08;cx.fillStyle=pat(stone,w/1100);cx.beginPath();cx.ellipse(ox,fy,mw*1.05,mh*.22,0,0,7);cx.fill();
+ const ft=clamp((S.Tf-250)/300,0,1);cx.fillStyle=`rgba(${255},${120+ft*60|0},40,${ft*.35})`;cx.globalCompositeOperation='lighter';cx.beginPath();cx.ellipse(ox,fy,mw*1.05,mh*.22,0,0,7);cx.fill();cx.globalCompositeOperation='source-over';
+ if(S.mop>0){cx.fillStyle=`rgba(40,30,30,${S.mop/3})`;cx.beginPath();cx.ellipse(ox+mw*.2,fy,mw*.5,mh*.12,0,0,7);cx.fill()}
+ // embers bed
+ const ex=w*.3;for(let k=0;k<40;k++){const a=k*2.39,r=Math.sqrt(k/40);const x=ex+Math.cos(a)*r*mw*.32,y=fy-mh*.02+Math.sin(a)*r*mh*.08;const v=clamp(S.emb/5,0,1)*(.6+.4*Math.sin(S.t*3+k));cx.fillStyle=`rgba(255,${90+v*120|0},30,${.2+v*.7})`;cx.beginPath();cx.arc(x,y,3+((k*7)%5),0,7);cx.fill()}
+ // logs
+ S.logs.forEach((l,i)=>{const x=ex-mw*.15+i*mw*.07,y=fy-mh*.06-i*6;cx.save();cx.translate(x,y);cx.rotate(-.35+i*.3);const L=mw*.46*clamp(l.m/1.5,.4,1.1);cx.fillStyle=pat(wood,w/1200);cx.fillRect(-L/2,-mh*.045,L,mh*.09);cx.fillStyle=`rgba(255,${120+60*l.a|0},40,${.5*l.a})`;cx.fillRect(-L/2,mh*.005,L,mh*.03);cx.fillStyle='#d6b48a';cx.beginPath();cx.ellipse(L/2,0,mh*.02,mh*.035,0,0,7);cx.fill();cx.restore()});
+ // particles
+ cx.globalCompositeOperation='lighter';parts.forEach(p=>{if(p.k==='f'){const u=p.l/p.L;cx.globalAlpha=(1-u)*.85;const s=p.s*(1-u*.6);cx.drawImage(flame,p.x-s/2,p.y-s/2,s,s*1.3)}else if(p.k==='e'){cx.globalAlpha=1-p.l/p.L;cx.fillStyle='#ffcf6a';cx.fillRect(p.x,p.y,2,2)}});cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ parts.forEach(p=>{if(p.k==='s'||p.k==='st'){const u=p.l/p.L;cx.globalAlpha=(p.k==='st'?.35:.7)*(1-u);const s=p.s*(1+u*1.5);cx.drawImage(puff,p.x-s/2,p.y-s/2,s,s)}});cx.globalAlpha=1;
+ // pizza
+ if(S.pizza){drawPizza(pzX(),fy+mh*.02,mw*.38,S.pizza,.32)}
+ // peel
+ if(peelT>0){const a=Math.min(1,peelT);const px=S.pizza?pzX():ox;cx.save();cx.globalAlpha=a;cx.translate(px,fy+mh*.05);cx.fillStyle='#c8ccd6';cx.beginPath();cx.ellipse(0,0,mw*.3,mh*.07,0,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.4)';cx.fillRect(-mw*.2,-mh*.02,mw*.4,3);cx.fillStyle=pat(wood,w/1400);cx.fillRect(-mw*.03,mh*.04,mw*.06,h*.35);cx.restore()}
+ // mouth inner shadow
+ cx.restore();cx.strokeStyle='#2a140c';cx.lineWidth=w*.02;cx.beginPath();cx.moveTo(ox-mw,my);cx.lineTo(ox-mw,my-mh*.45);cx.ellipse(ox,my-mh*.45,mw,mh*.6,0,Math.PI,0);cx.lineTo(ox+mw,my);cx.stroke();
+ // arch bricks
+ for(let k=0;k<=14;k++){const a=Math.PI+k*Math.PI/14;const x1=ox+Math.cos(a)*mw*1.02,y1=my-mh*.45+Math.sin(a)*mh*.62,x2=ox+Math.cos(a)*mw*1.18,y2=my-mh*.45+Math.sin(a)*mh*.75;cx.strokeStyle='rgba(40,15,10,.7)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+ // chimney smoke outside top
+ // thermometer dial on oven
+ const dx=ox+ow*.85,dy=oy-oh*.75,dr=w*.05;cx.fillStyle='#d9d3c4';cx.beginPath();cx.arc(dx,dy,dr,0,7);cx.fill();cx.strokeStyle='#6a5a40';cx.lineWidth=3;cx.stroke();const na=Math.PI*.75+clamp(S.Td/600,0,1)*Math.PI*1.5;cx.strokeStyle='#c0281a';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(dx,dy);cx.lineTo(dx+Math.cos(na)*dr*.8,dy+Math.sin(na)*dr*.8);cx.stroke();cx.fillStyle='#222';cx.font=`700 ${w*.018}px sans-serif`;cx.textAlign='center';cx.fillText(Math.round(S.Td)+'℃',dx,dy+dr*.6);
+ // vignette
+ const vg=cx.createRadialGradient(w/2,h*.55,h*.3,w/2,h*.55,h*.9);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=vg;cx.fillRect(0,0,w,h)}
+// ---------- UI ----------
+const G=[['天井','Td',0,600,'℃',[450,500],'#e5432c'],['床','Tf',0,600,'℃',[420,480],'#f2b544'],['炎','flame',0,30,'',null,'#ff8a3c'],['熾火','emb',0,8,'',null,'#d9622a'],['煙','smoke',0,1,'',null,'#8b8580']];
+$('gauges').innerHTML=G.map(g=>`<div class="g"><span>${g[0]}</span><div class="bar">${g[5]?`<span class="zone" style="left:${g[5][0]/g[3]*100}%;width:${(g[5][1]-g[5][0])/g[3]*100}%"></span>`:''}<i id="gb_${g[1]}" style="background:${g[6]}"></i></div><output id="go_${g[1]}"></output></div>`).join('')+`<div class="g"><span>焼き時間</span><div class="bar"><span class="zone" style="left:${60/150*100}%;width:${30/150*100}%"></span><i id="gb_bake" style="background:#4f9a3e"></i></div><output id="go_bake">—</output></div>`;
+function ui(){G.forEach(g=>{const v=S[g[1]];$('gb_'+g[1]).style.width=clamp((v-g[2])/(g[3]-g[2]),0,1)*100+'%';$('go_'+g[1]).textContent=g[4]?Math.round(v)+g[4]:(g[1]==='smoke'?Math.round(v*100)+'%':v.toFixed(1))});
+ const pz=S.pizza;$('gb_bake').style.width=pz?clamp(pz.t/150,0,1)*100+'%':'0%';$('go_bake').textContent=pz?Math.round(pz.t)+'秒':'—';
+ $('bIn').textContent=pz?'取り出す':'ピッツァを入れる';$('bRot').disabled=!pz;$('bPos').disabled=!pz;$('bPos').textContent=pz&&pz.pos<.35?'火から離す':'火に近づける';
+ const rc=$('ring').getContext('2d');rc.clearRect(0,0,240,240);if(pz){drawPizza(120,120,100,pz,1,rc)}else{rc.fillStyle='#2a1d17';rc.beginPath();rc.arc(120,120,100,0,7);rc.fill()}rc.fillStyle='#e5432c';rc.beginPath();rc.moveTo(6,120);rc.lineTo(22,110);rc.lineTo(22,130);rc.fill()}
+function say(h){$('msg').innerHTML=h}
+let lastHint='';function hints(){let h='';const pz=S.pizza;const fuel=S.logs.reduce((a,l)=>a+l.m,0);
+ if(S.smoke>.4)h='薪が多すぎて<b>くすぶって</b>います。ふいごで風を送るか、燃えるのを待ちましょう。';
+ else if(fuel<.3&&S.emb<1)h='火が消えかけています。<b>薪をくべて</b>ください。';
+ else if(pz){const mx=Math.max(...pz.rim),mn=Math.min(...pz.rim);const bt=pz.bot.reduce((a,b)=>a+b,0)/pz.N;
+  if(bt>.95)h='底から焦げたにおい…<b>すぐ取り出して</b>！';else if(mx-mn>.35)h='火側だけ焼けています。<b>回して</b>焼き色をそろえましょう。';else if(mn>.6)h='ふちに斑点が出てきました。<b>取り出しどき</b>です。';else h='焼いています。ふちの色を見ながら回しましょう。'}
+ else if(S.Td<450)h=`天井は${Math.round(S.Td)}℃。<b>450℃</b>をこえるまで火を育てましょう。`;
+ else if(S.Tf<400)h=`天井は十分、床が${Math.round(S.Tf)}℃です。<b>熾火を広げる</b>と床が熱くなります。`;
+ else if(S.Tf>500)h=`床が${Math.round(S.Tf)}℃で熱すぎます。<b>濡れ布で拭いて</b>下げましょう。`;
+ else h='焼きどきです。<b>ピッツァを入れて</b>ください。';
+ if(h!==lastHint){say(h);lastHint=h}}
+function judge(pz){const N=pz.N;const avg=a=>a.reduce((x,y)=>x+y,0)/N;const rim=avg(pz.rim),bot=avg(pz.bot),sp=Math.max(...pz.rim)-Math.min(...pz.rim);
+ let sc=100;const notes=[];
+ const rimD=Math.abs(rim-.72);sc-=rimD*90;if(rim<.45)notes.push('ふちが白っぽく、まだ生焼け');else if(rim>1)notes.push('ふちが焦げて苦い');else if(rim>.6)notes.push('ふちに豹柄の焼き目');
+ sc-=Math.max(0,sp-.2)*80;if(sp>.35)notes.push('焼きムラが大きい');
+ const botD=Math.abs(bot-.6);sc-=botD*70;if(bot>.95)notes.push('底が真っ黒');else if(bot<.3)notes.push('底がやわらかすぎる');
+ if(pz.melt<.7)notes.push('チーズが溶けきっていない');if(pz.soot>.15){sc-=pz.soot*60;notes.push('煙のすすがついた')}
+ if(pz.t>120){sc-=10;notes.push('長く焼いて生地が乾いた')}if(pz.t<45&&rim>.5)notes.push('高温で一気に焼けた');
+ sc=Math.round(clamp(sc,0,100));return{sc,rim,bot,sp,t:pz.t,notes}}
+function showResult(pz,r){const el=$('result');el.hidden=false;const verdict=r.sc>=85?'ナポリの職人級':r.sc>=65?'おいしく焼けました':r.sc>=40?'もうひと工夫':'これは失敗…';
+ S.history.unshift(`${S.history.length+1}枚目　${r.sc}点　${Math.round(r.t)}秒`);
+ el.innerHTML=`<h2>${r.sc}点　${verdict}</h2><div class="ring"><canvas id="bt" width="240" height="240"></canvas><p>裏返した底の焼き色です。${r.notes.join('、')||'バランスよく焼けました'}。</p></div><div class="cards"><div class="card">焼き時間<strong>${Math.round(r.t)}秒</strong></div><div class="card">ふちの焼き<strong>${Math.round(r.rim*100)}</strong></div><div class="card">焼きムラ<strong>${Math.round(r.sp*100)}</strong></div><div class="card">底の焼き<strong>${Math.round(r.bot*100)}</strong></div></div><div class="hist">${S.history.slice(0,5).map(h=>`<div>${h}</div>`).join('')}</div>`;
+ drawPizza(120,120,100,pz,1,$('bt').getContext('2d'),true)}
+function act(n){audio.init();const pz=S.pizza;
+ if(n==='log'){if(S.logs.length<9){S.logs.push({m:1.5,a:0});sfx.thunk()}}
+ if(n==='fan'){S.fan=Math.min(1.6,S.fan+.8);sfx.whoosh()}
+ if(n==='emb'){if(S.emb>.5){S.Tf+=Math.min(60,S.emb*12);S.emb*=.75;sfx.scrape()}}
+ if(n==='mop'){S.Tf-=55;S.mop=3;sfx.hiss()}
+ if(n==='rot'&&pz){pz.rot+=Math.PI/2;peelT=1.2;sfx.scrape()}
+ if(n==='pos'&&pz){pz.pos=pz.pos<.35?.55:.15;peelT=1;sfx.scrape()}
+ if(n==='in'){if(!pz){S.pizza=newPizza();S.pizza.type=S.type;peelT=1.4;sfx.sizzle();$('result').hidden=true}else{const r=judge(pz);showResult(pz,r);S.pizza=null;peelT=1.2;sfx.scrape()}}
+ ui()}
+$('bLog').onclick=()=>act('log');$('bFan').onclick=()=>act('fan');$('bEmb').onclick=()=>act('emb');$('bMop').onclick=()=>act('mop');$('bRot').onclick=()=>act('rot');$('bPos').onclick=()=>act('pos');$('bIn').onclick=()=>act('in');
+$('tM').onclick=()=>{S.type='M';$('tM').setAttribute('aria-pressed','true');$('tN').setAttribute('aria-pressed','false')};
+$('tN').onclick=()=>{S.type='N';$('tN').setAttribute('aria-pressed','true');$('tM').setAttribute('aria-pressed','false')};
+$('tFF').onclick=()=>{S.ff=S.ff===1?3:1;$('tFF').setAttribute('aria-pressed',S.ff===3?'true':'false')};
+// drag to rotate
+let drag=null;cv.addEventListener('pointerdown',e=>{if(!S.pizza)return;drag={x:e.clientX,r:S.pizza.rot};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||!S.pizza)return;S.pizza.rot=drag.r+(e.clientX-drag.x)/80;peelT=.8});
+cv.addEventListener('pointerup',()=>{drag=null});
+// ---------- audio ----------
+const audio={ctx:null,on:false,fire:null,init(){if(this.ctx||!this.on)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();this.ctx=a;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=b;
+ const src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=a.createGain();g.gain.value=0;src.connect(f).connect(g).connect(a.destination);src.start();this.fire=g}catch(e){}}};
+function nz(d,type,freq,gain,q=1){const a=audio.ctx;if(!a||!audio.on)return;const s=a.createBufferSource();s.buffer=audio.noise;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(gain,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);s.connect(f).connect(g).connect(a.destination);s.start();s.stop(a.currentTime+d)}
+function tone(f,d,gain,type='sine'){const a=audio.ctx;if(!a||!audio.on)return;const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);o.frequency.exponentialRampToValueAtTime(f*.5,a.currentTime+d);const g=a.createGain();g.gain.setValueAtTime(gain,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+const sfx={thunk(){tone(110,.25,.4,'triangle');nz(.15,'lowpass',600,.3)},whoosh(){nz(.7,'bandpass',700,.35,.7)},scrape(){nz(.3,'highpass',2500,.12)},hiss(){nz(1.6,'highpass',4000,.25)},sizzle(){nz(1.2,'highpass',5000,.18);tone(180,.2,.15,'triangle')},crack(){nz(.05,'bandpass',2000+Math.random()*2000,.25,3)}};
+$('snd').onclick=()=>{audio.on=!audio.on;$('snd').textContent=audio.on?'音：オン':'音：オフ';$('snd').setAttribute('aria-pressed',audio.on);if(audio.on){audio.init();audio.ctx&&audio.ctx.resume()}else if(audio.fire)audio.fire.gain.value=0};
+// ---------- loop ----------
+let last=performance.now(),acc=0,hintT=0;
+function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;const sdt=dt*S.ff;for(let k=0;k<S.ff;k++)step(dt);emit(dt);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='f')p.vx+=(Math.random()-.5)*60*dt;if(p.l>p.L)parts.splice(i,1)}
+ peelT=Math.max(0,peelT-dt);draw();acc+=dt;if(acc>.2){ui();acc=0}hintT+=dt;if(hintT>.6){hints();hintT=0}
+ if(audio.fire&&audio.on){audio.fire.gain.value=clamp(S.flame/40,0,.25);if(Math.random()<S.flame*dt*.4)sfx.crack()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);ui();
+window.sim={S,step,act,judge,newPizza};
+}
+</script>
+
+</body></html>
