@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冬夜の石焼き芋</title>
+<meta name="claude:search" content="雪の降る夜の屋台で、薪をくべて石を焼き、さつまいもを石焼き芋にするシミュレーション。石の温度と芋の中心温度で甘さ・やわらかさ・焦げが変わり、空気口・ふた・芋を返す操作で焼き上がりが変わります。焼き芋屋台、屋台ゲーム、料理シミュレーター。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12162a;--panel:#1c2036;--line:#33395a;--ink:#f6ead8;--mute:#b9ad9c;--ember:#ff7a2f;--gold:#f5c24a;--imo:#8a2f58}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(16px,3vw)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:#2a2f4d;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line)}
+.home:hover,.home:focus-visible{background:#383f66;outline:2px solid var(--gold);outline-offset:2px}
+.home svg{width:20px;height:20px}
+h1{font:400 clamp(30px,5vw,46px)/1.05 "Yuji Syuku",serif;margin:0;color:var(--gold);letter-spacing:.02em}
+.lead{margin:0;color:var(--mute);font-size:15px;flex-basis:100%}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:0 max(16px,3vw) 28px;max-width:1400px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{align-self:start;position:relative;border-radius:18px;overflow:hidden;background:#0b0e1c;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.status{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(10,12,24,.72);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 10px;font-size:14px}
+.pill b{color:var(--gold)}
+.msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,12,24,.8);border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;text-align:center;max-width:92%}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font-size:17px;margin:0 0 10px;font-weight:900}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 15px "Zen Maru Gothic",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #4a3a2a;background:#3a2a1e;color:var(--ink);cursor:pointer}
+button:hover{background:#4d3828}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.hot{background:var(--ember);border-color:#ff9a5a;color:#1b0f06}
+button[aria-pressed=true]{background:var(--gold);color:#241a08;border-color:#ffd77a}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{font-size:14px;color:var(--mute);display:block;margin:10px 0 4px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ember)}
+.gauge{height:14px;border-radius:7px;background:#0f1222;border:1px solid var(--line);overflow:hidden;position:relative}
+.gauge i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4f7cff,#f5c24a 55%,#ff4a2f);border-radius:7px}
+.gauge .zone{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.5);border-right:2px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+.kv{display:flex;justify-content:space-between;font-size:14px;margin:6px 0 2px}
+.imos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.imo{background:#151a2e;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.imo.sel{border-color:var(--gold)}
+.imo h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}
+.bar{height:8px;border-radius:4px;background:#0c0f1d;overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%}
+.imo button{min-height:36px;padding:0 10px;font-size:13px;margin-top:4px}
+.log{font-size:14px;color:var(--mute);max-height:180px;overflow:auto;margin:0;padding-left:18px}
+.log li{margin:3px 0}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>冬夜の石焼き芋</h1>
+<p class="lead">マッチで火をつけ、薪で石を焼いて、芋をじっくり焼き上げる屋台です。芋の中が60〜75℃くらいの間に長くいるほど、甘くなります。</p>
+</header>
+<main>
+<section class="stage">
+<canvas id="cv" width="1000" height="720" aria-label="石焼き芋の屋台。芋をタップすると返せます"></canvas>
+<div class="status">
+<span class="pill">火：<b id="sFire">消えている</b></span>
+<span class="pill">石：<b id="sStone">2℃</b></span>
+<span class="pill">薪：<b id="sWood">0.0kg</b></span>
+<span class="pill">時刻：<b id="sClock">18:00</b></span>
+</div>
+<div class="msg" id="msg">まずマッチで火をつけましょう</div>
+</section>
+<div class="side">
+<div class="card">
+<h2>火と石</h2>
+<div class="row">
+<button id="bMatch" class="hot">マッチで着火</button>
+<button id="bWood">薪をくべる</button>
+<button id="bLid" aria-pressed="true">ふた：閉</button>
+</div>
+<label for="air">空気口（開くほど火が強く、薪が早く減る）</label>
+<input id="air" type="range" min="0" max="100" value="45">
+<div class="kv"><span>石の温度</span><span id="tStone">2℃</span></div>
+<div class="gauge"><span class="zone" style="left:42.5%;width:15%"></span><i id="gStone" style="width:0%"></i></div>
+<p class="small">目安：石は170〜230℃。熱すぎると芋の皮が焦げ、中が甘くなる前に火が通りすぎます。</p>
+</div>
+<div class="card">
+<h2>芋</h2>
+<div class="row">
+<button id="bAdd">芋を入れる</button>
+<button id="bTurnAll">ぜんぶ返す</button>
+<button id="bSpeed">速さ ×1</button>
+<button id="bSnd" aria-pressed="true">音：オン</button>
+</div>
+<div class="imos" id="imos"></div>
+</div>
+<div class="card">
+<h2>売り上げ帳</h2>
+<div class="kv"><span>売れた本数</span><span id="sold">0本</span></div>
+<div class="kv"><span>いちばん甘かった芋</span><span id="best">—</span></div>
+<ol class="log" id="log"></ol>
+<p class="small">甘さは「糖度」の目安です。さつまいもの酵素（β-アミラーゼ）は、でんぷんがやわらかくなる60℃あたりから働き、75℃を超えると弱っていく、というしくみをもとにした遊び用のモデルです。</p>
+</div>
+</div>
+</main>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const LW=1000,LH=720;
+let dpr=Math.min(2,window.devicePixelRatio||1);
+function fit(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=LW*dpr;cv.height=LH*dpr;}
+fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// ---------- noise textures
+function hash(x,y){let h=x*374761393+y*668265263;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
+function vnoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const w=t=>t*t*(3-2*t);const g=(a,b)=>hash(((a%p)+p)%p,((b%p)+p)%p);const a=g(xi,yi),b=g(xi+1,yi),c=g(xi,yi+1),d=g(xi+1,yi+1);return a+(b-a)*w(xf)+(c-a)*w(yf)+(a-b-c+d)*w(xf)*w(yf)}
+function fbm(x,y,p){let v=0,a=.5,f=1;for(let i=0;i<4;i++){v+=a*vnoise(x*f,y*f,p*f);a*=.5;f*=2}return v}
+function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [r,gg,b,a]=fn(x,y);const i=(y*w+x)*4;im.data[i]=r;im.data[i+1]=gg;im.data[i+2]=b;im.data[i+3]=a??255}g.putImageData(im,0,0);return c}
+const WOOD=tex(256,256,(x,y)=>{const n=fbm(x/64,y/8,4);const ring=Math.sin((y/256*40+n*6))*.5+.5;const v=.55+.3*ring+.15*fbm(x/16,y/16,16);return[118*v+30,70*v+18,40*v+10]});
+const IRON=tex(256,256,(x,y)=>{const n=fbm(x/32,y/32,8);const s=fbm(x/6,y/6,42);const v=.35+.35*n+.12*s;return[50*v+16,48*v+16,52*v+20]});
+const SKIN=tex(128,128,(x,y)=>{const n=fbm(x/12,y/12,10.67);const s=hash(x>>1,y>>1)>.985?.55:1;const v=(.75+.35*n)*s;return[150*v,52*v,82*v]});
+const STONE=tex(128,128,(x,y)=>{const n=fbm(x/10,y/10,12.8);const s=fbm(x/3,y/3,42.67);const v=.5+.4*n+.15*s;return[150*v,145*v,138*v]});
+const PAPER=tex(128,128,(x,y)=>{const n=fbm(x/4,y/30,32);const v=.85+.15*n;return[220*v,90*v,40*v]});
+// soft sprites
+function sprite(r,stops){const c=document.createElement('canvas');c.width=c.height=r*2;const g=c.getContext('2d');const gr=g.createRadialGradient(r,r,0,r,r,r);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);
+ const im=g.getImageData(0,0,r*2,r*2);for(let y=0;y<r*2;y++)for(let x=0;x<r*2;x++){const i=(y*r*2+x)*4;im.data[i+3]*=.6+.4*fbm(x/8,y/8,r/4)}g.putImageData(im,0,0);return c}
+const FLAME=sprite(48,[[0,'rgba(255,240,180,1)'],[.35,'rgba(255,160,50,.85)'],[.7,'rgba(220,60,20,.35)'],[1,'rgba(120,20,10,0)']]);
+const SMOKE=sprite(64,[[0,'rgba(200,200,215,.45)'],[.6,'rgba(150,150,170,.18)'],[1,'rgba(120,120,140,0)']]);
+const STEAM=sprite(40,[[0,'rgba(255,255,255,.4)'],[1,'rgba(255,255,255,0)']]);
+const GLOW=sprite(64,[[0,'rgba(255,170,80,.6)'],[1,'rgba(255,120,40,0)']]);
+// stones layout (bed) precomputed
+const BED={x:330,y:300,w:380,h:120};
+const stones=[];for(let i=0;i<150;i++){const u=hash(i,7),v=hash(i,11);stones.push({x:BED.x+u*BED.w,y:BED.y+v*BED.h,r:9+hash(i,3)*9,a:hash(i,5)*6.28,o:hash(i,9)})}
+stones.sort((a,b)=>a.y-b.y);
+const SLOTS=[[400,335],[520,335],[640,335],[400,385],[520,385],[640,385]];
+// ---------- sim state
+const S={t:18*60,fire:0,wood:0,air:.45,lid:true,Ts:2,Tair:2,speed:1,smoke:0,lit:false,sold:0,best:null,snd:true};
+let imos=[null,null,null,null,null,null];let sel=-1;let nextId=1;
+function newImo(){return{id:nextId++,Tc:4,Tsf:[4,4],side:0,g:0,e:1,S:4,d:0,m:70,ch:[0,0],tin:0}}
+let hold=0;function say(s){$('msg').textContent=s;hold=performance.now()+2600}function soft(s){if(performance.now()>hold)$('msg').textContent=s}
+function log(s){const li=document.createElement('li');li.textContent=s;$('log').prepend(li);}
+// one game minute step (dt in minutes)
+function step(dt){
+ S.t+=dt;
+ // combustion: oxygen-limited
+ const supply=.012+.055*S.air;
+ const want=S.lit?S.wood*.03:0;
+ const burn=Math.min(want,supply);
+ S.smoke=S.lit?clamp((want-supply)/supply,0,2)+(S.wood>0&&S.air<.15?.5:0):0;
+ S.wood=Math.max(0,S.wood-burn*dt);
+ if(S.lit&&S.wood<=0.001){S.lit=false;say('薪が燃えつきて、火が消えました');}
+ S.fire=S.lit?burn:0;
+ const loss=S.lid?.04:.07;
+ let absorb=0;
+ imos.forEach(p=>{if(p)absorb+=(S.Ts-p.Tsf[p.side])*.0012});
+ S.Ts+=dt*(S.fire*272*(S.lid?1:.85)-loss*(S.Ts-S.Tair)-absorb);
+ imos.forEach(p=>{if(!p)return;p.tin+=dt;
+  const down=p.side,up=1-p.side;
+  const airT=S.lid?S.Tair+(S.Ts-S.Tair)*.55:S.Tair+(S.Ts-S.Tair)*.2;
+  p.Tsf[down]+=dt*((S.Ts-p.Tsf[down])*.09-(p.Tsf[down]-p.Tc)*.12);
+  p.Tsf[up]+=dt*((airT-p.Tsf[up])*.05-(p.Tsf[up]-p.Tc)*.12);
+  const sf=(p.Tsf[0]+p.Tsf[1])/2;
+  p.Tc+=dt*(sf-p.Tc)*.07;
+  if(p.m>2)p.Tc=Math.min(p.Tc,99);
+  p.g=clamp(p.g+dt*clamp((p.Tc-56)/10,0,1)*.25,0,1);
+  p.e=Math.max(0,p.e-dt*p.e*clamp((p.Tc-72)/10,0,2)*.12);
+  const bell=Math.exp(-((p.Tc-67)**2)/(2*9*9));
+  p.S+=dt*1.5*p.g*p.e*bell;
+  p.d=clamp(p.d+dt*clamp((p.Tc-82)/12,0,1)*.045,0,1.6);
+  p.m=Math.max(10,p.m-dt*(.004*Math.max(0,sf-100)+.0025*Math.max(0,p.Tsf[down]-200))*(S.lid?.6:1.4));
+  [0,1].forEach(s=>{p.ch[s]=Math.min(1,p.ch[s]+dt*(clamp((p.Tsf[s]-185)/50,0,3)*.035))});
+ });
+}
+function verdict(p){
+ const tex=p.d<.75?'生焼け':p.m<40?'カチカチ':p.d<1.05?(p.S>16?'ねっとり':'ほくほく'):'ほくほく';
+ const burnt=Math.max(...p.ch);
+ const brix=Math.round(p.S);
+ let score=clamp((p.S-6)/18,0,1)*60+(p.d>=.75?25:0)+(p.m>=50?10:p.m>=40?5:0)-burnt*45;
+ score=Math.round(clamp(score,0,100));
+ return{tex,brix,burnt,score};
+}
+function state(p){if(Math.max(...p.ch)>.6)return'焦げている';if(Math.max(...p.ch)>.25)return'焦げはじめ';if(p.Tc<55)return'まだ冷たい・固い';if(p.Tc<=76&&p.e>.3)return'甘くなっている最中';if(p.d<.75)return'火を通している';if(p.d<1.05)return'もう少しで食べごろ';return'食べごろ'}
+// ---------- audio
+let AC=null,master=null,crack=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination);
+ const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()<.002?(Math.random()*2-1):(Math.random()*2-1)*.02;
+ const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;crack=AC.createGain();crack.gain.value=0;src.connect(f);f.connect(crack);crack.connect(master);src.start();}
+ if(AC.state==='suspended')AC.resume();return AC}
+function noiseBurst(dur,freq,q,gain){if(!S.snd)return;const a=ac();const len=a.sampleRate*dur,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=a.createGain();g.gain.value=gain;s.connect(f);f.connect(g);g.connect(master);s.start();}
+function tone(f,dur,type='sine',gain=.2,slide=0){if(!S.snd)return;const a=ac();const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,a.currentTime+dur);g.gain.setValueAtTime(gain,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(a.currentTime+dur);}
+// ---------- particles
+const P=[];
+function emit(kind,x,y,n=1){for(let i=0;i<n;i++)P.push({k:kind,x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*(kind==='smoke'?14:30),vy:kind==='spark'?-80-Math.random()*80:kind==='flame'?-40-Math.random()*40:-25-Math.random()*20,life:0,max:kind==='smoke'?4+Math.random()*2:kind==='steam'?1.8:kind==='spark'?1:.7,r:kind==='smoke'?30:kind==='steam'?20:kind==='spark'?2:24})}
+const snow=[];for(let i=0;i<120;i++)snow.push({x:Math.random()*LW,y:Math.random()*LH,r:1+Math.random()*3,s:15+Math.random()*30,ph:Math.random()*6})
+// ---------- drawing
+function texFill(img,path,scale=1){ctx.save();path();ctx.clip();const pat=ctx.createPattern(img,'repeat');ctx.fillStyle=pat;ctx.save();ctx.scale(scale,scale);ctx.fillRect(-2000,-2000,6000,6000);ctx.restore();ctx.restore();}
+function shade(path,grad){ctx.save();path();ctx.clip();ctx.fillStyle=grad;ctx.fillRect(0,0,LW,LH);ctx.restore();}
+function lin(x0,y0,x1,y1,st){const g=ctx.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function stoneColor(T){const k=clamp((T-150)/250,0,1);return k}
+function drawBackground(time){
+ ctx.fillStyle=lin(0,0,0,LH,[[0,'#0a0d22'],[.6,'#1c2245'],[1,'#2a2d4a']]);ctx.fillRect(0,0,LW,LH);
+ for(let i=0;i<60;i++){const x=hash(i,1)*LW,y=hash(i,2)*260;ctx.globalAlpha=.4+.6*Math.abs(Math.sin(time*.8+i));ctx.fillStyle='#fff';ctx.fillRect(x,y,1.6,1.6)}ctx.globalAlpha=1;
+ // far houses
+ for(let i=0;i<7;i++){const x=i*150-30,w=130,h=120+hash(i,4)*80,y=470-h;ctx.fillStyle=i%2?'#20244a':'#1a1e3e';ctx.beginPath();ctx.moveTo(x,470);ctx.lineTo(x,y);ctx.lineTo(x+w/2,y-40);ctx.lineTo(x+w,y);ctx.lineTo(x+w,470);ctx.fill();
+  ctx.fillStyle='rgba(240,240,255,.85)';ctx.beginPath();ctx.moveTo(x-6,y+2);ctx.lineTo(x+w/2,y-44);ctx.lineTo(x+w+6,y+2);ctx.lineTo(x+w,y+8);ctx.lineTo(x+w/2,y-32);ctx.lineTo(x,y+8);ctx.fill();
+  for(let j=0;j<2;j++){const lit=hash(i,j+9)>.35;ctx.fillStyle=lit?'#ffcf7a':'#2c3160';ctx.fillRect(x+22+j*55,y+40,30,34);if(lit){ctx.drawImage(GLOW,x+j*55-10,y+12,90,90)}}}
+ // street lamp
+ ctx.fillStyle='#14172c';ctx.fillRect(860,170,10,320);ctx.beginPath();ctx.moveTo(845,170);ctx.lineTo(885,170);ctx.lineTo(875,150);ctx.lineTo(855,150);ctx.fill();
+ ctx.globalCompositeOperation='lighter';ctx.drawImage(GLOW,790,110,150,150);ctx.globalCompositeOperation='source-over';
+ const g=ctx.createRadialGradient(865,480,10,865,480,170);g.addColorStop(0,'rgba(255,220,150,.25)');g.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=g;ctx.fillRect(690,400,350,160);
+ // ground snow
+ ctx.fillStyle=lin(0,470,0,LH,[[0,'#d9def0'],[1,'#9aa2c4']]);ctx.fillRect(0,470,LW,LH-470);
+ ctx.fillStyle='rgba(120,130,170,.25)';for(let i=0;i<14;i++){ctx.beginPath();ctx.ellipse(hash(i,30)*LW,500+hash(i,31)*200,40+hash(i,32)*80,6,0,0,7);ctx.fill()}
+}
+function drawCart(time){
+ const glowK=clamp(S.fire/.05,0,1.3);
+ // warm light on snow
+ const g=ctx.createRadialGradient(520,600,20,520,600,360);g.addColorStop(0,`rgba(255,140,60,${.35*glowK})`);g.addColorStop(1,'rgba(255,140,60,0)');ctx.fillStyle=g;ctx.fillRect(150,400,740,320);
+ // shadow
+ ctx.fillStyle='rgba(30,30,60,.35)';ctx.beginPath();ctx.ellipse(520,640,330,30,0,0,7);ctx.fill();
+ // cart body (wood)
+ const body=()=>{ctx.beginPath();ctx.moveTo(240,470);ctx.lineTo(800,470);ctx.lineTo(780,600);ctx.lineTo(260,600);ctx.closePath()};
+ texFill(WOOD,body,1);shade(body,lin(0,470,0,600,[[0,'rgba(255,200,140,.12)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.45)']]));
+ ctx.strokeStyle='rgba(30,15,5,.7)';ctx.lineWidth=2;for(let y=500;y<600;y+=33){ctx.beginPath();ctx.moveTo(250,y);ctx.lineTo(790,y);ctx.stroke()}
+ ctx.lineWidth=3;body();ctx.stroke();
+ // handles
+ ctx.strokeStyle='#5a361c';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(800,500);ctx.lineTo(930,470);ctx.stroke();ctx.lineCap='butt';
+ // wheels
+ [[310,610],[730,610]].forEach(([x,y])=>{ctx.fillStyle='#2b1a0f';ctx.beginPath();ctx.arc(x,y,46,0,7);ctx.fill();ctx.strokeStyle='#7a4a26';ctx.lineWidth=8;ctx.beginPath();ctx.arc(x,y,38,0,7);ctx.stroke();ctx.lineWidth=5;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*36,y+Math.sin(a)*36);ctx.stroke()}ctx.fillStyle='#c9a06a';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();});
+ // firebox (iron) under bed
+ const fb=()=>{ctx.beginPath();ctx.rect(330,430,380,90)};texFill(IRON,fb);shade(fb,lin(330,0,710,0,[[0,'rgba(255,255,255,.08)'],[.3,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]));ctx.strokeStyle='#0c0c12';ctx.lineWidth=3;fb();ctx.stroke();
+ // fire door grate
+ ctx.save();ctx.beginPath();ctx.roundRect(440,450,160,58,8);ctx.clip();ctx.fillStyle='#120806';ctx.fillRect(440,450,160,58);
+ if(S.lit||S.wood>0){// logs
+  for(let i=0;i<Math.min(6,Math.ceil(S.wood/.5));i++){ctx.fillStyle=S.lit?'#5a2a10':'#6b4426';ctx.save();ctx.translate(470+i*22,495-(i%2)*8);ctx.rotate(.1*(i%3-1));ctx.fillRect(-30,-7,60,14);ctx.restore()}}
+ ctx.globalCompositeOperation='lighter';
+ P.forEach(p=>{if(p.k!=='flame')return;const k=p.life/p.max;ctx.globalAlpha=(1-k)*(S.smoke>1?.5:1);const r=p.r*(1-k*.5);ctx.drawImage(FLAME,p.x-r,p.y-r*1.4,r*2,r*2.6)});
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.restore();
+ ctx.strokeStyle='#2a2a33';ctx.lineWidth=5;for(let x=455;x<600;x+=22){ctx.beginPath();ctx.moveTo(x,450);ctx.lineTo(x,508);ctx.stroke()}ctx.lineWidth=4;ctx.strokeRect(440,450,160,58);
+ if(S.lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*glowK;ctx.drawImage(GLOW,420,400,200,160);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+ // air vent
+ ctx.fillStyle='#1a1a22';ctx.fillRect(640,470,50,30);ctx.fillStyle='#4a4a55';ctx.fillRect(640,470,50*(1-S.air),30);ctx.strokeStyle='#0c0c12';ctx.lineWidth=2;ctx.strokeRect(640,470,50,30);
+ // bed box walls
+ const box=()=>{ctx.beginPath();ctx.moveTo(310,290);ctx.lineTo(730,290);ctx.lineTo(720,440);ctx.lineTo(320,440);ctx.closePath()};
+ texFill(IRON,box);shade(box,lin(0,290,0,440,[[0,'rgba(255,255,255,.06)'],[1,'rgba(0,0,0,.35)']]));
+ // heat tint on iron
+ const hk=clamp((S.Ts-200)/250,0,1);if(hk>0){ctx.save();box();ctx.clip();ctx.fillStyle=`rgba(255,80,30,${.25*hk})`;ctx.fillRect(300,280,440,170);ctx.restore()}
+ ctx.strokeStyle='#0b0b10';ctx.lineWidth=3;box();ctx.stroke();
+ for(let x=330;x<720;x+=48){ctx.fillStyle='#8a8a96';ctx.beginPath();ctx.arc(x,428,3.5,0,7);ctx.fill()}
+ // stone bed (visible when lid open; peek when closed)
+ const open=S.lidAnim;
+ ctx.save();ctx.beginPath();ctx.rect(318,296,404,138);ctx.clip();
+ ctx.fillStyle='#2a2524';ctx.fillRect(318,296,404,138);
+ const sk=stoneColor(S.Ts);
+ stones.forEach((s,i)=>{ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.beginPath();ctx.ellipse(0,0,s.r,s.r*.72,0,0,7);ctx.save();ctx.clip();ctx.drawImage(STONE,(i*13)%100,(i*7)%100,40,40,-s.r,-s.r,s.r*2,s.r*2);
+  ctx.fillStyle=`rgba(${Math.round(255)},${Math.round(90+80*sk)},40,${.55*sk*(.7+.3*s.o)})`;ctx.fillRect(-s.r,-s.r,s.r*2,s.r*2);
+  const hl=ctx.createLinearGradient(0,-s.r,0,s.r);hl.addColorStop(0,'rgba(255,255,255,.35)');hl.addColorStop(.5,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=hl;ctx.fillRect(-s.r,-s.r,s.r*2,s.r*2);ctx.restore();ctx.restore();});
+ if(sk>.4){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(sk-.4)*.6;ctx.drawImage(GLOW,330,280,380,180);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+ // potatoes
+ imos.forEach((p,i)=>{const [x,y]=SLOTS[i];if(!p){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,44,18,0,0,7);ctx.stroke();ctx.setLineDash([]);return}drawImo(p,x,y,i===sel,time)});
+ ctx.restore();
+ imos.forEach((p,i)=>{if(!p||S.lidAnim<.3)return;const [x,y]=SLOTS[i];ctx.globalAlpha=clamp((S.lidAnim-.3)/.4,0,1);ctx.fillStyle='rgba(10,12,24,.82)';ctx.beginPath();ctx.roundRect(x-32,y-48,64,24,8);ctx.fill();ctx.fillStyle=p.Tc>=58&&p.Tc<=76?'#ffd77a':'#e8e0d0';ctx.font='700 15px "Zen Maru Gothic",sans-serif';ctx.textAlign='center';ctx.fillText(Math.round(p.Tc)+'℃',x,y-31);ctx.globalAlpha=1});
+ // lid: closed = flat panel over the bed, open = stands up behind the box
+ const lo=open;
+ if(lo<.99){const hh=146*(1-lo);const lidFlat=()=>{ctx.beginPath();ctx.moveTo(312,292);ctx.lineTo(728,292);ctx.lineTo(722,292+hh);ctx.lineTo(318,292+hh);ctx.closePath()};texFill(IRON,lidFlat);shade(lidFlat,lin(0,292,0,440,[[0,'rgba(255,255,255,.2)'],[1,'rgba(0,0,0,.35)']]));ctx.strokeStyle='#0b0b10';ctx.lineWidth=3;lidFlat();ctx.stroke();
+  if(hh>20){ctx.fillStyle='#c9a06a';ctx.beginPath();ctx.roundRect(490,292+hh*.45,60,12,5);ctx.fill();ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.stroke();}
+  if(S.Ts>60){ctx.globalAlpha=clamp((S.Ts-60)/300,0,.5);for(let i=0;i<5;i++){const x=340+i*85+Math.sin(time*2+i)*6;ctx.drawImage(STEAM,x-20,292+hh*.2-20-((time*30+i*20)%30),40,40)}ctx.globalAlpha=1}}
+ if(lo>.01){const hh=118*lo;const up=()=>{ctx.beginPath();ctx.moveTo(312,292);ctx.lineTo(728,292);ctx.lineTo(712,292-hh);ctx.lineTo(328,292-hh);ctx.closePath()};texFill(IRON,up);shade(up,lin(0,292-hh,0,292,[[0,'rgba(0,0,0,.15)'],[1,'rgba(0,0,0,.55)']]));
+  const r=ctx.createLinearGradient(0,292-hh,0,292);r.addColorStop(0,`rgba(255,120,50,0)`);r.addColorStop(1,`rgba(255,120,50,${.25*clamp((S.Ts-150)/250,0,1)})`);ctx.fillStyle=r;up();ctx.fill();
+  ctx.strokeStyle='#0b0b10';ctx.lineWidth=3;up();ctx.stroke();ctx.fillStyle='#8a8a96';[340,520,700].forEach(x=>{ctx.beginPath();ctx.arc(x,292-hh+10,3.5,0,7);ctx.fill()});}
+ // chimney
+ const ch=()=>{ctx.beginPath();ctx.rect(690,130,34,165)};texFill(IRON,ch);shade(ch,lin(690,0,724,0,[[0,'rgba(255,255,255,.2)'],[1,'rgba(0,0,0,.45)']]));ctx.strokeStyle='#0b0b10';ctx.lineWidth=3;ch();ctx.stroke();ctx.fillStyle='#22222a';ctx.fillRect(684,122,46,12);
+ // lantern
+ const lx=265,ly=360,sw=Math.sin(time*1.6)*.06;ctx.save();ctx.translate(lx,250);ctx.rotate(sw);ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(0,10);ctx.stroke();
+ const lan=()=>{ctx.beginPath();ctx.ellipse(0,80,46,72,0,0,7)};ctx.globalCompositeOperation='lighter';ctx.drawImage(GLOW,-110,-30,220,220);ctx.globalCompositeOperation='source-over';
+ texFill(PAPER,lan);shade(lan,(()=>{const r=ctx.createRadialGradient(-10,70,10,0,80,80);r.addColorStop(0,'rgba(255,230,160,.55)');r.addColorStop(1,'rgba(80,10,0,.35)');return r})());
+ ctx.strokeStyle='rgba(60,10,0,.5)';ctx.lineWidth=1.5;for(let y=20;y<150;y+=14){const w=46*Math.sqrt(Math.max(0,1-((y-80)/72)**2));ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(w,y);ctx.stroke()}
+ ctx.fillStyle='#1b0d08';ctx.fillRect(-24,4,48,10);ctx.fillRect(-24,146,48,10);
+ ctx.font='400 30px "Yuji Syuku",serif';ctx.fillStyle='#2a0c05';ctx.textAlign='center';['や','き','い','も'].forEach((c,i)=>ctx.fillText(c,0,44+i*30));
+ ctx.restore();
+}
+function drawImo(p,x,y,isSel,time){
+ ctx.save();ctx.translate(x,y);ctx.rotate(-.08+(p.id%3)*.06);
+ const sh=()=>{ctx.beginPath();ctx.moveTo(-50,2);ctx.bezierCurveTo(-46,-20,-14,-24,10,-21);ctx.bezierCurveTo(36,-19,54,-10,54,2);ctx.bezierCurveTo(52,16,30,22,6,21);ctx.bezierCurveTo(-24,22,-52,18,-50,2);ctx.closePath()};
+ ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(4,16,50,9,0,0,7);ctx.fill();
+ ctx.save();sh();ctx.clip();ctx.drawImage(SKIN,(p.id*17)%60,(p.id*29)%60,60,40,-54,-26,110,50);
+ const up=p.ch[1-p.side];ctx.fillStyle=`rgba(25,10,8,${clamp(up*.95,0,.95)})`;ctx.fillRect(-60,-30,120,60);
+ for(let i=0;i<6;i++){if(up>.2+i*.1){ctx.fillStyle='rgba(10,5,3,.7)';ctx.beginPath();ctx.ellipse(-30+i*12,-6+(i%2)*8,6+up*6,4,0,0,7);ctx.fill()}}
+ const hl=ctx.createLinearGradient(0,-24,0,24);hl.addColorStop(0,'rgba(255,220,240,.35)');hl.addColorStop(.35,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=hl;ctx.fillRect(-60,-30,120,60);
+ // honey shine when sweet & cooked
+ if(p.d>.9&&p.S>14){ctx.fillStyle=`rgba(255,190,60,${clamp((p.S-14)/10,0,.5)})`;ctx.beginPath();ctx.ellipse(18,-4,14,5,.2,0,7);ctx.fill()}
+ ctx.restore();
+ ctx.strokeStyle=isSel?'#f5c24a':'rgba(30,8,18,.8)';ctx.lineWidth=isSel?4:2;sh();ctx.stroke();
+ // tails
+ ctx.strokeStyle='#5a2a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-50,2);ctx.quadraticCurveTo(-60,-2,-66,4);ctx.moveTo(54,2);ctx.lineTo(64,-2);ctx.stroke();
+ ctx.restore();
+}
+function drawParticles(dt){
+ ctx.globalCompositeOperation='source-over';
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt;if(p.life>p.max){P.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.k==='smoke'){p.vx+=8*dt;const k=p.life/p.max;const r=p.r*(1+k*2.5);ctx.globalAlpha=(1-k)*(.5+S.smoke*.4);ctx.drawImage(SMOKE,p.x-r,p.y-r,r*2,r*2)}
+  else if(p.k==='steam'){const k=p.life/p.max;const r=p.r*(1+k*2);ctx.globalAlpha=(1-k)*.8;ctx.drawImage(STEAM,p.x-r,p.y-r,r*2,r*2)}
+  else if(p.k==='spark'){p.vy+=60*dt;ctx.globalAlpha=1-p.life/p.max;ctx.fillStyle='#ffb04a';ctx.fillRect(p.x,p.y,3,3);ctx.globalAlpha*=.4;ctx.fillRect(p.x-p.vx*.03,p.y-p.vy*.03,2,2)}}
+ ctx.globalAlpha=1;
+}
+function drawSnow(dt,time){ctx.fillStyle='rgba(255,255,255,.85)';snow.forEach(s=>{s.y+=s.s*dt;s.x+=Math.sin(time+s.ph)*10*dt;if(s.y>LH){s.y=-5;s.x=Math.random()*LW}ctx.globalAlpha=s.r>3?.5:.85;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()});ctx.globalAlpha=1}
+// ---------- UI
+function fmtClock(m){m=Math.floor(m)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function renderCards(){const box=$('imos');box.innerHTML=imos.map((p,i)=>{if(!p)return`<div class="imo"><h3><span>${i+1}番</span><span>空き</span></h3><button data-add="${i}">ここに入れる</button></div>`;
+ return`<div class="imo${i===sel?' sel':''}" data-i="${i}"><h3><span>${i+1}番</span><span>${Math.round(p.Tc)}℃</span></h3>
+ <div>甘さ ${p.S.toFixed(1)}</div><div class="bar"><i style="width:${clamp(p.S/26*100,0,100)}%;background:#f5c24a"></i></div>
+ <div>火の通り</div><div class="bar"><i style="width:${clamp(p.d*100,0,100)}%;background:#ff7a2f"></i></div>
+ <div>焦げ</div><div class="bar"><i style="width:${Math.max(...p.ch)*100}%;background:#6b2a1a"></i></div>
+ <div style="color:#d8c8b0">${state(p)}</div>
+ <button data-turn="${i}">返す</button> <button data-out="${i}">取り出して売る</button></div>`}).join('')}
+let cardTimer=0;
+function updateUI(){$('sFire').textContent=!S.lit?(S.wood>0?'消えている（薪あり）':'消えている'):S.smoke>1?'くすぶり':S.fire>.04?'強い':S.fire>.022?'ほどよい':'弱い';
+ $('sStone').textContent=Math.round(S.Ts)+'℃';$('tStone').textContent=Math.round(S.Ts)+'℃';$('gStone').style.width=clamp(S.Ts/400*100,0,100)+'%';$('sWood').textContent=S.wood.toFixed(1)+'kg';$('sClock').textContent=fmtClock(S.t);}
+function hint(){if(!S.lit&&S.wood<=0)return soft('マッチで火をつけましょう（薪が1本入ります）');if(S.smoke>1)return soft('薪が多すぎて空気が足りず、くすぶっています。空気口を開けてください');if(S.Ts>300)return soft('石が熱すぎます！芋の皮が焦げます。空気口をしぼるか、ふたを開けて冷まして');if(S.Ts<120&&S.lit)return soft('石を温め中…薪をくべて170℃くらいまで上げましょう');const any=imos.some(p=>p);if(!any)return soft('石が温まったら芋を入れましょう');const p=imos.find(q=>q&&q.Tc>58&&q.Tc<76);if(p)return soft('芋の中が甘くなる温度です。この時間が長いほど甘くなります');soft(S.lid?'ふたを閉めて、ときどき返しながらじっくり焼きましょう':'ふたが開いていると、熱が逃げて芋も乾きます')}
+// ---------- controls
+$('bMatch').onclick=()=>{ac();if(S.lit)return say('もう火はついています');if(S.wood<.3)S.wood+=.6;if(S.air<.08){say('空気口が閉じていて、マッチの火が消えました');noiseBurst(.2,3000,2,.2);return}S.lit=true;noiseBurst(.35,2500,1.5,.35);tone(180,.6,'triangle',.15,.5);for(let i=0;i<12;i++)emit('spark',520,480);say('火がつきました！');};
+$('bWood').onclick=()=>{ac();S.wood+=.6;noiseBurst(.25,400,1,.5);tone(90,.25,'sine',.3,.7);for(let i=0;i<10;i++)emit('spark',520,470);if(S.wood>3.5)say('薪を入れすぎると、空気が足りずにくすぶります')};
+$('air').oninput=e=>{S.air=e.target.value/100};
+$('bLid').onclick=()=>{ac();S.lid=!S.lid;$('bLid').setAttribute('aria-pressed',S.lid);$('bLid').textContent='ふた：'+(S.lid?'閉':'開');noiseBurst(.3,800,3,.35);tone(140,.3,'square',.05,.8)};
+function addAt(i){if(imos[i])return;imos[i]=newImo();sel=i;ac();noiseBurst(.6,6000,.7,S.Ts>120?.25:.05);tone(300,.15,'sine',.08,.6);renderCards()}
+$('bAdd').onclick=()=>{const i=imos.indexOf(null);if(i<0)return say('石の上はいっぱいです');addAt(i)};
+function turn(i){const p=imos[i];if(!p)return;p.side=1-p.side;sel=i;ac();noiseBurst(.18,1200,2,.25);renderCards()}
+$('bTurnAll').onclick=()=>{imos.forEach((p,i)=>p&&turn(i))};
+const speeds=[1,4,10];$('bSpeed').onclick=()=>{S.speed=speeds[(speeds.indexOf(S.speed)+1)%3];$('bSpeed').textContent='速さ ×'+S.speed};
+$('bSnd').onclick=()=>{S.snd=!S.snd;$('bSnd').setAttribute('aria-pressed',S.snd);$('bSnd').textContent='音：'+(S.snd?'オン':'オフ');if(master)master.gain.value=S.snd?.6:0};
+function takeOut(i){const p=imos[i];if(!p)return;const v=verdict(p);imos[i]=null;if(sel===i)sel=-1;S.sold++;
+ const line=`${fmtClock(S.t)} ${i+1}番：甘さ${v.brix}・${v.tex}${v.burnt>.25?'・焦げ'+Math.round(v.burnt*100)+'%':''} → ${v.score}点`;log(line);
+ if(!S.best||p.S>S.best.S)S.best={S:p.S,score:v.score};$('sold').textContent=S.sold+'本';$('best').textContent=`甘さ${Math.round(S.best.S)}（${S.best.score}点）`;
+ ac();tone(880,.25,'sine',.15);setTimeout(()=>tone(1320,.35,'sine',.12),120);say(v.score>=80?'ねっとり甘い！お客さん大喜びです':v.score>=50?'まずまずの焼き上がりです':v.tex==='生焼け'?'まだ中が固かったみたい…':'うーん、もうひと工夫');renderCards()}
+$('imos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)addAt(+b.dataset.add);else if(b.dataset.turn)turn(+b.dataset.turn);else if(b.dataset.out)takeOut(+b.dataset.out)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*LW,y=(e.clientY-r.top)/r.height*LH;
+ const i=SLOTS.findIndex(([sx,sy])=>Math.abs(x-sx)<55&&Math.abs(y-sy)<30);
+ if(i>=0){if(S.lidAnim<.5){say('ふたを開けると芋をさわれます');return}if(imos[i])turn(i);else addAt(i);return}
+ if(x>440&&x<600&&y>450&&y<510){$('bWood').onclick();return}
+ if(x>310&&x<730&&y>150&&y<300){$('bLid').onclick();return}
+ if(x>630&&x<700&&y>460&&y<505){S.air=S.air>.5?.1:.9;$('air').value=S.air*100}});
+// ---------- loop
+S.lidAnim=0;let last=performance.now(),tAll=0,acc=0,emitAcc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
+ const gm=dt*S.speed;acc+=gm;while(acc>.05){step(.05);acc-=.05}
+ S.lidAnim+=((S.lid?0:1)-S.lidAnim)*Math.min(1,dt*6);
+ emitAcc+=dt;if(emitAcc>.05){emitAcc=0;if(S.lit){const k=clamp(S.fire/.04,.2,1.5);for(let i=0;i<Math.ceil(2*k);i++)emit('flame',470+Math.random()*100,505);if(Math.random()<.15*k)emit('spark',520,470);}
+  const sm=S.lit?(.15+S.smoke*.8):0;if(Math.random()<sm)emit('smoke',707,125);
+  if(S.lidAnim>.5)imos.forEach((p,i)=>{if(p&&p.Tc>70&&Math.random()<.25)emit('steam',SLOTS[i][0],SLOTS[i][1]-20)});}
+ if(crack){crack.gain.value=S.snd&&S.lit?clamp(S.fire/.04,0,1.2)*.9:0}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ drawBackground(tAll);drawCart(tAll);drawParticles(dt);drawSnow(dt,tAll);
+ // vignette
+ const v=ctx.createRadialGradient(LW/2,LH/2,LH*.4,LW/2,LH/2,LH*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,10,.45)');ctx.fillStyle=v;ctx.fillRect(0,0,LW,LH);
+ updateUI();cardTimer+=dt;if(cardTimer>.4){cardTimer=0;renderCards();hint()}
+ requestAnimationFrame(frame)}
+renderCards();requestAnimationFrame(frame);
+// test hooks
+window.sim={S,imos:()=>imos,step,newImo,verdict,state,setImos:a=>{imos=a},reset:()=>{Object.assign(S,{t:18*60,fire:0,wood:0,air:.45,lid:true,Ts:2,lit:false});imos=[null,null,null,null,null,null]}};
+}
+</script>
+</body>
+</html>

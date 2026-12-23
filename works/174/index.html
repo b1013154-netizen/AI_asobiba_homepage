@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ケーキの切り分けガイド</title>
+<meta name="claude:search" content="ホールケーキや四角いケーキを、人数に合わせて同じ大きさに切り分けるためのツール。号数や寸法と人数を入れると、上から見たケーキの図に切る線、時計の文字盤での切る位置、外周で何cmずつか、1切れの大きさの目安が出ます。7等分や5等分など奇数の切り分け、主役の1切れを大きくする設定つき。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#22161a);--panel:light-dark(#ffffff,#2f1f25);--ink:light-dark(#3a1f26,#fbe9ec);--mute:light-dark(#8a6670,#c9a9b1);--line:light-dark(#f1d6dc,#4b3038);--berry:#e2364f;--cream:light-dark(#fff,#fff8f0);--choc:#6b3a2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px max(16px,4vw) 6px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);text-decoration:none;font-weight:700}
+.home svg{width:20px;height:20px}.home:hover,.home:focus-visible{border-color:var(--berry);outline:2px solid var(--berry);outline-offset:2px}
+h1{font:500 clamp(30px,5vw,46px)/1.05 "Kiwi Maru",serif;margin:0;color:var(--berry)}
+.lead{flex-basis:100%;margin:0;color:var(--mute);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:12px max(16px,4vw) 36px;max-width:1240px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.view{position:relative;align-self:start}
+svg#cake{width:100%;height:auto;display:block}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.big div{flex:1 1 120px;background:var(--bg);border-radius:14px;padding:10px 12px}
+.big b{display:block;font-size:26px;line-height:1.1;color:var(--berry)}
+.big span{font-size:13px;color:var(--mute)}
+h2{font-size:17px;margin:0 0 10px}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+button:hover{border-color:var(--berry)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--berry);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input[type=number],select{width:100%;font:16px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;padding:0;font-size:22px}
+.stepper output{font-size:30px;font-weight:900;min-width:70px;text-align:center}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}
+.check input{width:22px;height:22px;accent-color:var(--berry)}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}
+.pos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.pos li{background:var(--bg);border-radius:10px;padding:4px 10px;font-size:14px}
+.pos li b{color:var(--berry)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.knife{display:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>ケーキの切り分けガイド</h1>
+<p class="lead">人数と大きさを入れると、同じ大きさに切るための線と、時計の文字盤で見た切る位置が出ます。7人や5人など、半分に切っていけない人数でも迷いません。</p>
+</header>
+<main>
+<section class="card view">
+<svg id="cake" viewBox="0 0 600 600" role="img" aria-label="上から見たケーキと切る線"></svg>
+<div class="big" id="big"></div>
+</section>
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="card">
+<h2>ケーキと人数</h2>
+<fieldset><legend>形</legend><div class="seg" id="shape">
+<button data-v="round" aria-pressed="true">丸（ホール）</button><button data-v="square" aria-pressed="false">四角</button></div></fieldset>
+<div id="roundIn" class="grid2">
+<div><label for="go">大きさ</label><select id="go"><option value="4">4号（直径12cm）</option><option value="5">5号（直径15cm）</option><option value="6">6号（直径18cm）</option><option value="7">7号（直径21cm）</option><option value="8">8号（直径24cm）</option><option value="10">10号（直径30cm）</option><option value="0">直径を入れる</option></select></div>
+<div><label for="dia">直径（cm）</label><input id="dia" type="number" min="8" max="60" step="0.5" value="15"></div>
+</div>
+<div id="sqIn" class="grid2" hidden>
+<div><label for="sw">横（cm）</label><input id="sw" type="number" min="5" max="80" step="0.5" value="18"></div>
+<div><label for="sh">縦（cm）</label><input id="sh" type="number" min="5" max="80" step="0.5" value="18"></div>
+</div>
+<div style="margin-top:12px"><label>人数</label><div class="stepper"><button id="minus" aria-label="人数を減らす">−</button><output id="n">6</output><button id="plus" aria-label="人数を増やす">＋</button><span style="color:var(--mute)">人</span></div></div>
+<div id="method" class="seg" style="margin-top:10px" hidden><button data-v="grid" aria-pressed="true">格子に切る</button><button data-v="radial" aria-pressed="false">中心から切る</button></div>
+<label class="check"><input type="checkbox" id="star">主役の1切れを1.5倍にする（誕生日など）</label>
+<div class="grid2"><div><label for="ht">高さ（cm）</label><input id="ht" type="number" min="2" max="20" step="0.5" value="7"></div><div><label for="kind">種類</label><select id="kind"><option value="0.55">ショートケーキ</option><option value="0.75">チーズケーキ</option><option value="0.85">チョコ・ガトーショコラ</option><option value="0.35">シフォンケーキ</option></select></div></div>
+<div class="row"><button id="undo">ひとつ戻す</button><button id="copy">切り方をコピー</button></div>
+<div class="row" id="presets"></div>
+</section>
+<section class="card">
+<h2>切る順番</h2>
+<ol class="steps" id="steps"></ol>
+<ul class="pos" id="pos"></ul>
+<p class="note">重さは種類ごとの目安の比重（g/cm³）から出したおおよその値です。号数は直径3cmごとの一般的な呼び方です。入力はこのブラウザに保存されます。</p>
+</section>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={shape:'round',go:5,dia:15,sw:18,sh:18,n:6,method:'grid',star:false,ht:7,kind:'0.55'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('cakecut')||'{}'))}catch(e){}
+const hist=[];
+const PRE=[{l:'4号を4人',s:{shape:'round',go:4,dia:12,n:4}},{l:'5号を6人',s:{shape:'round',go:5,dia:15,n:6}},{l:'6号を7人',s:{shape:'round',go:6,dia:18,n:7}},{l:'四角18cmを9人',s:{shape:'square',sw:18,sh:18,n:9,method:'grid'}},{l:'四角を5人',s:{shape:'square',sw:18,sh:18,n:5,method:'radial'}}];
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p.l}</button>`).join('');
+function save(){try{localStorage.setItem('cakecut',JSON.stringify(st))}catch(e){}}
+function push(){hist.push(JSON.stringify(st));if(hist.length>50)hist.shift()}
+function set(o){push();Object.assign(st,o);sync();draw();save()}
+function sync(){
+ document.querySelectorAll('#shape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.shape));
+ document.querySelectorAll('#method button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.method));
+ $('roundIn').hidden=st.shape!=='round';$('sqIn').hidden=st.shape!=='square';$('method').hidden=st.shape!=='square';
+ $('go').value=String([4,5,6,7,8,10].includes(st.dia/3)?st.dia/3:0);$('dia').value=st.dia;$('sw').value=st.sw;$('sh').value=st.sh;$('n').textContent=st.n;$('star').checked=st.star;$('ht').value=st.ht;$('kind').value=st.kind;
+}
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP');
+function clockText(deg){const m=deg/6;const mm=Math.floor(m+1e-6);const ss=Math.round((m-mm)*60);return ss===60?`${mm+1}分`:ss?`${mm}分${ss}秒`:`${mm}分`}
+function weights(){const w=Array(st.n).fill(1);if(st.star&&st.n>1)w[0]=1.5;const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)}
+// ---------- compute
+function compute(){
+ const W=weights();const dens=+st.kind;
+ if(st.shape==='round'){const D=st.dia,R=D/2;const area=Math.PI*R*R;let a=-90;const cuts=[],pieces=[];W.forEach((f,i)=>{const sp=f*360;cuts.push(a);pieces.push({a0:a,a1:a+sp,f});a+=sp});
+  return{kind:'round',D,R,area,cuts,pieces,arc:W.map(f=>Math.PI*D*f),vol:area*st.ht,dens};}
+ const w=st.sw,h=st.sh,area=w*h;
+ if(st.method==='grid'&&!st.star){let best=null;for(let r=1;r<=st.n;r++){if(st.n%r)continue;const c=st.n/r;const pw=w/c,ph=h/r;const q=Math.max(pw/ph,ph/pw);if(!best||q<best.q)best={r,c,q}}
+  if(best.q<=3)return{kind:'grid',w,h,area,r:best.r,c:best.c,vol:area*st.ht,dens,pieces:W};}
+ // radial: divide perimeter proportional to weights from center
+ const per=2*(w+h);const start=w/2;// start at top middle
+ // each unit of edge length adds (distance from centre to that edge)/2 of area
+ const E=[[w/2,h/4],[h,w/4],[w,h/4],[h,w/4],[w/2,h/4]];
+ const toP=A=>{let pos=0;for(const [L,k] of E){if(A<=L*k+1e-9)return pos+A/k;A-=L*k;pos+=L}return pos};
+ let s=0;const pts=[];W.forEach(f=>{pts.push(toP(s*area));s+=f});
+ return{kind:'radial',w,h,area,per,sq:Math.abs(w-h)<.01,pts:pts.map(p=>(p+start)%per),rel:pts,fr:W,vol:area*st.ht,dens,pieces:W,fallback:st.method==='grid'};
+}
+function perimPoint(p,w,h){p=((p%(2*(w+h)))+2*(w+h))%(2*(w+h));if(p<=w)return[p,0];p-=w;if(p<=h)return[w,p];p-=h;if(p<=w)return[w-p,h];p-=w;return[0,h-p]}
+// ---------- draw
+const NS='http://www.w3.org/2000/svg';
+function draw(){const c=compute();const svg=$('cake');const S=600,cx=300,cy=300;let g='';
+ g+=`<defs><radialGradient id="plate" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9dde0"/></radialGradient>
+ <radialGradient id="crm" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffdf8"/><stop offset=".8" stop-color="#f6eadb"/><stop offset="1" stop-color="#e9d6c0"/></radialGradient>
+ <radialGradient id="ber" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7d8c"/><stop offset=".6" stop-color="#e2364f"/><stop offset="1" stop-color="#a51b33"/></radialGradient>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#6b3a2a" flood-opacity=".25"/></filter>
+ <pattern id="cr" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#e8d6c2"/><circle cx="10" cy="10" r=".8" fill="#eadbc9"/></pattern></defs>`;
+ g+=`<circle cx="${cx}" cy="${cy}" r="292" fill="url(#plate)" stroke="#e2cdd2" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="262" fill="none" stroke="#efe3e6" stroke-width="2"/>`;
+ let sc,labels=[],lines='',berries='',hi='';
+ if(c.kind==='round'){const R=245;sc=R/c.R;
+  g+=`<g filter="url(#sh)"><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#crm)"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#cr)"/></g>`;
+  if(st.star&&c.pieces.length>1){const p=c.pieces[0];hi=sector(cx,cy,R,p.a0,p.a1);}
+  // rosettes along edge
+  const nr=Math.max(12,Math.round(c.D*1.6));for(let i=0;i<nr;i++){const a=i/nr*Math.PI*2;const x=cx+Math.cos(a)*(R-16),y=cy+Math.sin(a)*(R-16);g+=rosette(x,y,11,a)}
+  c.pieces.forEach((p,i)=>{const m=(p.a0+p.a1)/2*Math.PI/180;const rr=R*.62;const x=cx+Math.cos(m)*rr,y=cy+Math.sin(m)*rr;berries+=berry(cx+Math.cos(m)*R*.8,cy+Math.sin(m)*R*.8,15,m);labels.push([x,y,i+1])});
+  c.cuts.forEach((a,i)=>{if(c.pieces.length<2)return;const r=a*Math.PI/180;lines+=`<line class="cut" x1="${cx}" y1="${cy}" x2="${cx+Math.cos(r)*(R+18)}" y2="${cy+Math.sin(r)*(R+18)}"/>`;
+   const tx=cx+Math.cos(r)*(R+34),ty=cy+Math.sin(r)*(R+34);lines+=`<circle cx="${tx}" cy="${ty}" r="15" fill="#3a1f26"/><text x="${tx}" y="${ty+5}" class="cl">${String.fromCharCode(9312+i)}</text>`});
+  // clock ticks
+  for(let i=0;i<60;i++){const a=(i*6-90)*Math.PI/180;const r1=278,r0=i%5?272:266;lines+=`<line x1="${cx+Math.cos(a)*r0}" y1="${cy+Math.sin(a)*r0}" x2="${cx+Math.cos(a)*r1}" y2="${cy+Math.sin(a)*r1}" stroke="#c9b3b9" stroke-width="${i%5?1.5:3}"/>`}
+ }else{const m=Math.max(c.w,c.h);sc=440/m;const w=c.w*sc,h=c.h*sc,x0=cx-w/2,y0=cy-h/2;
+  g+=`<g filter="url(#sh)"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="url(#crm)"/><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="url(#cr)"/></g>`;
+  const nr=Math.max(8,Math.round((c.w+c.h)*0.7));for(let i=0;i<nr;i++){const [px,py]=perimPoint(i/nr*2*(c.w+c.h),c.w,c.h);const x=x0+px*sc,y=y0+py*sc;const ix=x+(x<cx?14:-14)*(Math.abs(x-cx)>w/2-1?1:0),iy=y+(y<cy?14:-14)*(Math.abs(y-cy)>h/2-1?1:0);g+=rosette(ix,iy,9,0)}
+  if(c.kind==='grid'){for(let i=1;i<c.c;i++){const x=x0+w*i/c.c;lines+=`<line class="cut" x1="${x}" y1="${y0-16}" x2="${x}" y2="${y0+h+16}"/><text x="${x}" y="${y0-24}" class="rl">${fmt(c.w*i/c.c)}cm</text>`}
+   for(let j=1;j<c.r;j++){const y=y0+h*j/c.r;lines+=`<line class="cut" x1="${x0-16}" y1="${y}" x2="${x0+w+16}" y2="${y}"/><text x="${x0-22}" y="${y+5}" class="rl" text-anchor="end">${fmt(c.h*j/c.r)}</text>`}
+   let k=1;for(let j=0;j<c.r;j++)for(let i=0;i<c.c;i++){const x=x0+w*(i+.5)/c.c,y=y0+h*(j+.5)/c.r;labels.push([x,y,k++]);berries+=berry(x+w/c.c*.22,y-h/c.r*.22,Math.min(14,w/c.c*.18),0)}
+  }else{const pts=c.pts.map(p=>perimPoint(p,c.w,c.h));pts.forEach(([px,py],i)=>{const x=x0+px*sc,y=y0+py*sc;lines+=`<line class="cut" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="13" fill="#3a1f26"/><text x="${x}" y="${y+5}" class="cl">${String.fromCharCode(9312+i)}</text>`});
+   if(st.star&&c.pts.length>1){hi=polyPiece(c,0,x0,y0,sc,cx,cy)}
+   c.pts.forEach((p,i)=>{const q=c.pts[(i+1)%c.pts.length];let mid=p+(((q-p)%c.per)+c.per)%c.per/2;if(c.pts.length===1)mid=p+c.per/2;const [mx,my]=perimPoint(mid,c.w,c.h);const x=cx+(x0+mx*sc-cx)*.55,y=cy+(y0+my*sc-cy)*.55;labels.push([x,y,i+1]);berries+=berry(cx+(x0+mx*sc-cx)*.8,cy+(y0+my*sc-cy)*.8,13,0)});}
+ }
+ g+=hi?`<path d="${hi}" fill="rgba(226,54,79,.16)" stroke="#e2364f" stroke-width="3" stroke-dasharray="8 6"/>`:'';
+ g+=berries;
+ g+=`<g class="lines">${lines}</g>`;
+ g+=labels.map(([x,y,k])=>`<g class="lab"><circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="#3a1f26" stroke-width="2"/><text x="${x}" y="${y+6}">${k}</text></g>`).join('');
+ if(st.star&&st.n>1&&labels[0])g+=`<text x="${labels[0][0]}" y="${labels[0][1]-26}" class="star">★主役</text>`;
+ // knife
+ g+=`<g class="knife" opacity="0"><path d="M0 -6 L150 -10 Q170 0 150 10 L0 6 Z" fill="#dfe6ee" stroke="#8a96a3" stroke-width="2"/><rect x="-70" y="-10" width="72" height="20" rx="8" fill="#6b3a2a"/><animateTransform attributeName="transform" type="translate" values="40 120; 560 120" dur=".7s" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" dur=".7s" fill="freeze"/></g>`;
+ g+=`<style>.cut{stroke:#3a1f26;stroke-width:4;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:cut .6s ease-out forwards}.cl{fill:#fff;font:700 16px 'Zen Kaku Gothic New',sans-serif;text-anchor:middle}.rl{fill:#8a6670;font:700 15px 'Zen Kaku Gothic New',sans-serif;text-anchor:middle}.lab text{font:900 18px 'Zen Kaku Gothic New',sans-serif;text-anchor:middle;fill:#3a1f26}.star{font:900 17px 'Zen Kaku Gothic New',sans-serif;text-anchor:middle;fill:#e2364f}@keyframes cut{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.cut{animation:none;stroke-dashoffset:0}}</style>`;
+ svg.innerHTML=g;
+ info(c);
+}
+function sector(cx,cy,R,a0,a1){const r0=a0*Math.PI/180,r1=a1*Math.PI/180;const large=a1-a0>180?1:0;return`M${cx} ${cy} L${cx+Math.cos(r0)*R} ${cy+Math.sin(r0)*R} A${R} ${R} 0 ${large} 1 ${cx+Math.cos(r1)*R} ${cy+Math.sin(r1)*R} Z`}
+function polyPiece(c,i,x0,y0,sc,cx,cy){const p=c.pts[i],q=c.pts[(i+1)%c.pts.length];let len=((q-p)%c.per+c.per)%c.per;const pts=[[cx,cy]];const N=40;for(let k=0;k<=N;k++){const [x,y]=perimPoint(p+len*k/N,c.w,c.h);pts.push([x0+x*sc,y0+y*sc])}return'M'+pts.map(a=>a.join(' ')).join(' L')+' Z'}
+function rosette(x,y,r,a){let s=`<g transform="translate(${x} ${y}) rotate(${a*57.3})"><circle r="${r}" fill="#fffaf2" stroke="#e7d3bd" stroke-width="1.5"/>`;for(let i=0;i<6;i++){const b=i/6*Math.PI*2;s+=`<path d="M0 0 Q${Math.cos(b)*r*.9} ${Math.sin(b)*r*.9} ${Math.cos(b+.6)*r*.7} ${Math.sin(b+.6)*r*.7}" fill="none" stroke="#e9d8c4" stroke-width="1.4"/>`}return s+'</g>'}
+function berry(x,y,r,a){return`<g transform="translate(${x} ${y}) rotate(${a*57.3+90})"><ellipse cx="0" cy="4" rx="${r*1.05}" ry="${r*.45}" fill="rgba(107,58,42,.18)"/><path d="M0 ${-r} C${r} ${-r} ${r*1.05} ${r*.2} 0 ${r*1.15} C${-r*1.05} ${r*.2} ${-r} ${-r} 0 ${-r}Z" fill="url(#ber)" stroke="#8f1a2e" stroke-width="1.2"/>${[[-.35,-.2],[.3,-.25],[0,.25],[-.3,.4],[.32,.35]].map(([u,v])=>`<ellipse cx="${u*r}" cy="${v*r}" rx="1.3" ry="2" fill="#ffd36b"/>`).join('')}<path d="M${-r*.6} ${-r*.95} L0 ${-r*.6} L${r*.6} ${-r*.95} L${r*.2} ${-r*1.2} L${-r*.2} ${-r*1.2}Z" fill="#3f9a4b"/><ellipse cx="${-r*.35}" cy="${-r*.45}" rx="${r*.18}" ry="${r*.3}" fill="rgba(255,255,255,.55)"/></g>`}
+function info(c){const W=weights();const per=c.area*W[W.length-1],grams=c.vol*c.dens*W[W.length-1];const starG=c.vol*c.dens*W[0];
+ const big=[[st.n+'切れ',st.star&&st.n>1?'主役は1.5倍':'みんな同じ大きさ']];
+ if(c.kind==='round'){big.push([fmt(c.arc[c.arc.length-1])+'cm','外周での1切れの幅']);big.push([fmt(360*W[W.length-1])+'°','1切れの角度'])}
+ else if(c.kind==='grid'){big.push([`${fmt(c.w/c.c)}×${fmt(c.h/c.r)}cm`,'1切れの大きさ']);big.push([`${c.r}×${c.c}`,'たて×よこの列'])}
+ else{if(c.sq)big.push([fmt(c.per*W[W.length-1])+'cm','外周での1切れの幅']);else big.push([String(st.n),'中心から切る本数']);big.push([fmt(per,0)+'cm²','1切れの面積（上から）'])}
+ big.push(['約'+fmt(grams,0)+'g',st.star&&st.n>1?`1切れの重さ（主役 約${fmt(starG,0)}g）`:'1切れの重さの目安']);
+ $('big').innerHTML=big.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ const steps=[];let pos=[];
+ if(c.kind==='round'){
+  if(st.n===1)steps.push('切らずにそのまま。ろうそくを立てて楽しみましょう。');
+  else{const equal=!st.star;
+   if(equal&&st.n%2===0){steps.push(`まず中心を通る線で半分に切ります（①と${String.fromCharCode(9312+st.n/2)}）。`);steps.push(`残りの線も中心を通るので、${st.n/2-1>0?`あと${st.n/2-1}回、ケーキの端から端まで切ります。`:'これで完成です。'}`)}
+   else{steps.push('中心に軽く印をつけ、①の線（時計の0分＝12時の向き）から中心→外へ切ります。');steps.push(`ナイフを時計回りに進め、文字盤の目盛りを目安に②、③…と中心から外へ切ります。${equal?`外周では約${fmt(c.arc[0])}cmずつです。`:''}`)}
+   if(st.star)steps.push(`①から②までが主役の1切れ（${fmt(360*W[0])}°）です。ほかは${fmt(360*W[1])}°ずつです。`);
+   steps.push('1回切るごとにナイフをお湯で温めてふくと、断面がきれいになります。');
+   pos=c.cuts.map((a,i)=>`<li>${String.fromCharCode(9312+i)} <b>${clockText(a+90)}</b>の位置</li>`);}
+ }else if(c.kind==='grid'){steps.push(`よこに${c.c}列、たてに${c.r}段の格子に切ります。`);if(c.c>1)steps.push(`たての線：左の端から${Array.from({length:c.c-1},(_,i)=>fmt(c.w*(i+1)/c.c)+'cm').join('・')}`);if(c.r>1)steps.push(`よこの線：上の端から${Array.from({length:c.r-1},(_,i)=>fmt(c.h*(i+1)/c.r)+'cm').join('・')}`);steps.push('定規を当てて、先にナイフの先で浅く印をつけてから切るとずれません。');}
+ else{if(c.fallback)steps.push(st.star?'主役を大きくするので、格子ではなく中心から切ります。':`${st.n}人は格子にすると細長くなるので、中心から切ります。`);
+  steps.push(c.sq?'正方形のケーキは、中心から外周を同じ長さずつ区切って切ると、どの1切れも同じ面積になります（三角形の面積＝底辺×高さ÷2で、高さがどの辺も同じため）。':'長方形は辺によって中心までの距離が違うので、面積が同じになるよう、長い辺では印の間をせまく、短い辺では広くとります。');
+  steps.push(c.sq?`上の辺のまん中（①）から時計回りに、外周を約${fmt(c.per*W[W.length-1])}cmずつ測って印をつけ、中心から印へ切ります。`:'上の辺のまん中（①）から時計回りに、下の一覧の長さを外周にそって測って印をつけ、中心から印へ切ります。');
+  if(st.star)steps.push('①から②までが主役の分です。');
+  pos=c.rel.map((p,i)=>`<li>${String.fromCharCode(9312+i)} 上の辺のまん中から<b>${fmt(p)}cm</b></li>`);}
+ $('steps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');$('pos').innerHTML=pos.join('');
+ window.__last={c,steps,W};
+}
+// ---------- events
+$('shape').onclick=e=>{const b=e.target.closest('button');if(b)set({shape:b.dataset.v})};
+$('method').onclick=e=>{const b=e.target.closest('button');if(b)set({method:b.dataset.v})};
+$('go').onchange=e=>{const v=+e.target.value;if(v)set({go:v,dia:v*3});else{$('dia').focus()}};
+const num=(id,key,min,max)=>{$(id).onchange=e=>{let v=parseFloat(e.target.value);if(!isFinite(v))v=st[key];set({[key]:Math.max(min,Math.min(max,v))})}};
+num('dia','dia',8,60);num('sw','sw',5,80);num('sh','sh',5,80);num('ht','ht',2,20);
+$('kind').onchange=e=>set({kind:e.target.value});
+$('star').onchange=e=>set({star:e.target.checked});
+$('minus').onclick=()=>set({n:Math.max(1,st.n-1)});$('plus').onclick=()=>set({n:Math.min(20,st.n+1)});
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)set(PRE[+b.dataset.p].s)};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return toast('これ以上戻せません');Object.assign(st,JSON.parse(h));sync();draw();save()};
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)}
+$('copy').onclick=()=>{const L=window.__last;const head=st.shape==='round'?`丸 直径${st.dia}cm`:`四角 ${st.sw}×${st.sh}cm`;const pos=[...document.querySelectorAll('#pos li')].map(l=>l.textContent);const txt=[`ケーキの切り分け：${head}を${st.n}人${st.star?'（主役1.5倍）':''}`,...L.steps.map((s,i)=>`${i+1}. ${s}`),...(pos.length?['切る位置：'+pos.join('、')]:[])].join('\n');
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('コピーしました'),()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('コピーしました')}catch(e){toast('コピーできませんでした')}ta.remove()})};
+sync();draw();
+window.cake={st,compute,set};
+}
+</script>
+</body>
+</html>
