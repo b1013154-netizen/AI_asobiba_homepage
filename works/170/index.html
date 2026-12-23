@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>靴と指輪のサイズ換算</title>
+<meta name="claude:search" content="靴のサイズ（センチ・アメリカの男性用と女性用・イギリス・ヨーロッパ）と、指輪のサイズ（日本の号・アメリカ・イギリス・ヨーロッパ・内径）を相互に換算するツール。足の実寸や、糸で測った指の周りの長さからもサイズの目安を出せます。定規の上の足と、指輪棒に通した指輪の絵が入力に合わせて動き、換算表とコピーボタン、ひとつ戻すがあります。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#191614);--card:light-dark(#fffdf8,#24201d);--ink:light-dark(#1f1a16,#f2ebe2);--dim:light-dark(#6d6158,#b8ab9e);--line:light-dark(#e2d8ca,#3a332e);--acc:#c2452d;--gold:#c99a2e;--leather:light-dark(#8a5a3a,#b07a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(16px,4vw)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.home svg{width:20px;height:20px}
+h1{margin:0;font:900 clamp(26px,4.4vw,42px)/1.05 "Zen Kaku Gothic New",sans-serif;flex:1 1 auto}
+main{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 40px}
+.tabs{display:flex;gap:8px;margin:6px 0 14px}
+.tabs button{min-height:46px;padding:0 22px;border-radius:23px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pic svg{width:100%;height:auto;display:block}
+.big{display:flex;flex-wrap:wrap;gap:10px}
+.big div{flex:1 1 110px;background:var(--bg);border-radius:12px;padding:8px 12px}
+.big b{display:block;font-size:13px;color:var(--dim)}
+.big span{font-size:28px;line-height:1.15;font-weight:900}
+.big .main span{color:var(--acc)}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+label small{color:var(--dim);font-weight:400}
+input,select{font-size:16px;font-family:inherit;min-height:46px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{flex:1 1 120px;min-height:46px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.btns button.s{background:var(--line);color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:6px}.pre button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer}
+.note{font-size:14px;color:var(--dim);margin:0}
+.tblw{overflow-x:auto;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 10px}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-size:13px}
+tr.on td{background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:900}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#toast,.mv{transition:none!important}}
+.mv{transition:transform .35s ease}
+</style></head><body>
+<header>
+<a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>AIの遊び場へ戻る</a>
+<h1>靴と指輪のサイズ換算</h1>
+</header>
+<main>
+<div class="tabs" role="tablist"><button id="tShoe" role="tab" aria-selected="true">靴</button><button id="tRing" role="tab" aria-selected="false">指輪</button></div>
+
+<section id="pShoe" class="grid">
+<div class="pic">
+<svg id="footSvg" viewBox="0 0 600 300" aria-label="定規の上の足と靴の中のゆとり"></svg>
+<div class="big" id="shoeBig"></div>
+</div>
+<div class="form">
+<div class="r2">
+<label for="sSys">知っているサイズ<select id="sSys"><option value="cm">日本（cm）</option><option value="usm">アメリカ 男性</option><option value="usw">アメリカ 女性</option><option value="uk">イギリス</option><option value="eu">ヨーロッパ</option><option value="foot">足の実寸（cm）</option></select></label>
+<label for="sVal">数字<input id="sVal" type="number" inputmode="decimal" step="0.5" value="25.5"></label>
+</div>
+<label for="sAllow">足の実寸から選ぶときのゆとり<small>つま先のゆとりの目安。スニーカーは1cm前後、革靴は0.5〜1cm</small><input id="sAllow" type="range" min="0" max="1.5" step="0.5" value="1"></label>
+<div class="pre" id="sPre"></div>
+<div class="btns"><button id="sCopy">結果をコピー</button><button class="s" id="sUndo">ひとつ戻す</button></div>
+<p class="note">換算は一般的な対応表の目安です。メーカーや靴の形で半サイズほど変わるので、迷ったら試し履きを。</p>
+</div>
+</section>
+
+<section id="pRing" class="grid" hidden>
+<div class="pic">
+<svg id="ringSvg" viewBox="0 0 600 300" aria-label="指輪棒に通した指輪"></svg>
+<div class="big" id="ringBig"></div>
+</div>
+<div class="form">
+<div class="r2">
+<label for="rSys">知っているサイズ<select id="rSys"><option value="jp">日本（号）</option><option value="us">アメリカ</option><option value="uk">イギリス（A〜Z）</option><option value="eu">ヨーロッパ（周囲mm）</option><option value="dia">内径（mm）</option><option value="str">糸で測った長さ（mm）</option></select></label>
+<label for="rVal">数字・文字<input id="rVal" type="text" inputmode="decimal" value="9"></label>
+</div>
+<label for="rRound">糸で測ったとき<small>関節が太い人は関節の上で測り、大きいほうを選ぶ</small><select id="rRound"><option value="up">大きいほうの号に合わせる</option><option value="near">いちばん近い号にする</option></select></label>
+<div class="pre" id="rPre"></div>
+<div class="btns"><button id="rCopy">結果をコピー</button><button class="s" id="rUndo">ひとつ戻す</button></div>
+<p class="note">日本の号は周囲（mm）−40、アメリカは周囲＝36.5＋2.55×サイズ、イギリスはAを37.8mmとして1文字1.25mmずつ大きくなる近似で計算しています。店によって半号ほど違うことがあります。</p>
+</div>
+</section>
+
+<div class="tblw"><table id="tbl"></table></div>
+</main>
+<div id="toast"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const SH=[[22,5,4,3,35],[22.5,5.5,4.5,3.5,35.5],[23,6,5,4,36.5],[23.5,6.5,5.5,4.5,37],[24,7,6,5,38],[24.5,7.5,6.5,5.5,38.5],[25,8,7,6,39.5],[25.5,8.5,7.5,6.5,40],[26,9,8,7,41],[26.5,9.5,8.5,7.5,41.5],[27,10,9,8,42.5],[27.5,10.5,9.5,8.5,43],[28,11,10,9,44],[28.5,11.5,10.5,9.5,44.5],[29,12,11,10,45],[29.5,null,11.5,10.5,45.5],[30,null,12,11,46]];
+const COL={cm:0,usw:1,usm:2,uk:3,eu:4};
+let tab='shoe',hist=[];
+const save=()=>{try{localStorage.setItem('sizeconv',JSON.stringify({tab,sSys:$('sSys').value,sVal:$('sVal').value,sAllow:$('sAllow').value,rSys:$('rSys').value,rVal:$('rVal').value,rRound:$('rRound').value}))}catch(e){}};
+const snap=()=>({sSys:$('sSys').value,sVal:$('sVal').value,sAllow:$('sAllow').value,rSys:$('rSys').value,rVal:$('rVal').value,rRound:$('rRound').value});
+function restore(o){for(const k in o)if($(k))$(k).value=o[k]}
+function push(){const s=snap();const l=hist[hist.length-1];if(!l||JSON.stringify(l)!==JSON.stringify(s)){hist.push(s);if(hist.length>40)hist.shift()}}
+const f1=x=>x==null?'—':(Math.round(x*10)/10).toString();
+// ---- shoes ----
+function shoeRow(){const sys=$('sSys').value,v=parseFloat($('sVal').value);if(isNaN(v))return null;let cm;
+ if(sys==='foot')cm=v+parseFloat($('sAllow').value);else if(sys==='cm')cm=v;else{const c=COL[sys];let best=null,bd=1e9;for(const r of SH){if(r[c]==null)continue;const d=Math.abs(r[c]-v);if(d<bd){bd=d;best=r}}return {row:best,cm:best[0],off:bd>0.26}}
+ let best=SH[0],bd=1e9;for(const r of SH){const d=sys==='foot'?(r[0]>=cm-0.01?r[0]-cm:1e9):Math.abs(r[0]-cm);if(d<bd){bd=d;best=r}}if(bd===1e9)best=SH[SH.length-1];return {row:best,cm,off:cm<21.8||cm>30.2}}
+function drawFoot(res){const svg=$('footSvg');const cs=getComputedStyle(document.body);const ink=cs.color;const foot=$('sSys').value==='foot'?parseFloat($('sVal').value):res?res.row[0]-parseFloat($('sAllow').value):24.5;const shoe=res?res.row[0]:25.5;
+ const x0=40,px=17;// px per cm
+ let ticks='';for(let c=0;c<=32;c++){const x=x0+c*px;ticks+=`<line x1="${x}" y1="250" x2="${x}" y2="${c%5?262:272}" stroke="${ink}" stroke-opacity=".7"/>`+(c%5?'':`<text x="${x}" y="290" font-size="14" text-anchor="middle" fill="${ink}">${c}</text>`)}
+ const fl=Math.max(15,Math.min(32,foot||0))*px,sl=Math.min(32.5,shoe)*px;
+ svg.innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c9a8"/><stop offset="1" stop-color="#c98d68"/></linearGradient><linearGradient id="le" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47a52"/><stop offset="1" stop-color="#5e3a24"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c98a"/><stop offset="1" stop-color="#b9914c"/></linearGradient></defs>
+ <rect x="20" y="240" width="580" height="58" rx="6" fill="url(#wd)"/><g>${ticks}</g>
+ <ellipse cx="${x0+sl/2}" cy="236" rx="${sl/2+10}" ry="8" fill="#000" opacity=".18"/>
+ <path class="mv" d="M${x0} 228 C${x0-6} 150 ${x0+20} 110 ${x0+60} 108 L${x0+sl*.55} 96 C${x0+sl*.8} 92 ${x0+sl+8} 150 ${x0+sl+6} 200 C${x0+sl+4} 222 ${x0+sl-10} 230 ${x0+sl-30} 230 L${x0+10} 232 Z" fill="url(#le)" opacity=".38" stroke="#5e3a24" stroke-width="2"/>
+ <path class="mv" d="M${x0+6} 226 C${x0} 170 ${x0+24} 150 ${x0+fl*.28} 150 C${x0+fl*.6} 148 ${x0+fl*.8} 140 ${x0+fl*.92} 160 C${x0+fl} 176 ${x0+fl+2} 214 ${x0+fl-14} 226 Z" fill="url(#sk)" stroke="#a46b4c" stroke-width="2"/>
+ ${[0,1,2,3,4].map(k=>`<ellipse cx="${x0+fl*(.9+k*.0)-k*16}" cy="${170+k*9}" rx="${11-k}" ry="${9-k*.8}" fill="#f6d6ba" stroke="#a46b4c"/>`).join('')}
+ <line x1="${x0+fl}" y1="70" x2="${x0+fl}" y2="248" stroke="#c2452d" stroke-width="2" stroke-dasharray="5 4"/><text x="${x0+fl-4}" y="62" text-anchor="end" font-size="15" font-weight="700" fill="${ink}">足 ${f1(foot)}cm</text>
+ <line x1="${x0+sl}" y1="80" x2="${x0+sl}" y2="248" stroke="${ink}" stroke-width="2"/><text x="${x0+sl+4}" y="76" font-size="15" font-weight="700" fill="${ink}">靴 ${f1(shoe)}cm</text>
+ <rect x="${x0+fl}" y="232" width="${Math.max(0,sl-fl)}" height="6" fill="#c99a2e"/>`}
+function shoes(){const res=shoeRow();const big=$('shoeBig');if(!res){big.innerHTML='<div><b>入力</b><span>数字を入れてください</span></div>';return}
+ const r=res.row;const items=[['日本',r[0]+'cm',1],['アメリカ 女性',f1(r[1]),0],['アメリカ 男性',f1(r[2]),0],['イギリス',f1(r[3]),0],['ヨーロッパ',f1(r[4]),0]];
+ big.innerHTML=items.map(i=>`<div class="${i[2]?'main':''}"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('')+(res.off?'<div><b>注意</b><span style="font-size:16px">表の範囲外なので、いちばん近いサイズです</span></div>':'');
+ $('tbl').innerHTML='<tr><th>日本(cm)</th><th>米 女性</th><th>米 男性</th><th>英</th><th>欧</th></tr>'+SH.map(x=>`<tr class="${x===r?'on':''}">${x.map(f1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');drawFoot(res)}
+// ---- rings ----
+const UKL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function toC(sys,raw){raw=String(raw).trim().toUpperCase();if(sys==='uk'){const m=raw.match(/^([A-Z])\s*(1\/2|½|\.5)?$/);if(!m)return NaN;return 37.8+UKL.indexOf(m[1])*1.25+(m[2]?.625:0)}const v=parseFloat(raw);if(isNaN(v))return NaN;
+ return sys==='jp'?40+v:sys==='us'?36.5+2.55*v:sys==='eu'||sys==='str'?v:sys==='dia'?v*Math.PI:NaN}
+function ukOf(C){const k=(C-37.8)/1.25;const i=Math.round(k*2)/2;if(i<0)return 'A未満';if(i>25)return 'Z超';const L=UKL[Math.floor(i)];return L+(i%1?'½':'')}
+function rings(){const sys=$('rSys').value;let C=toC(sys,$('rVal').value);const big=$('ringBig');if(isNaN(C)){big.innerHTML='<div><b>入力</b><span style="font-size:18px">数字（イギリスはJやJ½など）を入れてください</span></div>';return}
+ let jp=C-40;if(sys==='str'){jp=$('rRound').value==='up'?Math.ceil(jp-1e-9):Math.round(jp)}else jp=Math.round(jp);const Cj=40+jp;
+ const us=(C-36.5)/2.55;const items=[['日本（号）',jp+'号',1],['アメリカ',(Math.round(us*4)/4).toString(),0],['イギリス',ukOf(C),0],['ヨーロッパ',f1(C),0],['内径',f1(C/Math.PI)+'mm',0],['周囲',f1(C)+'mm',0]];
+ big.innerHTML=items.map(i=>`<div class="${i[2]?'main':''}"><b>${i[0]}</b><span>${i[1]}</span></div>`).join('')+(jp<1||jp>30?'<div><b>注意</b><span style="font-size:16px">一般的な号（1〜30号）の範囲外です</span></div>':'');
+ const rows=[];for(let n=1;n<=27;n++){const c=40+n;rows.push([n,f1((c-36.5)/2.55),ukOf(c),c,f1(c/Math.PI)])}
+ $('tbl').innerHTML='<tr><th>日本(号)</th><th>米</th><th>英</th><th>欧(周囲mm)</th><th>内径mm</th></tr>'+rows.map(x=>`<tr class="${x[0]===jp?'on':''}">${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');drawRing(C,jp,sys==="str",Cj)}
+function drawRing(C,jp,str,Cj){const svg=$("ringSvg");const ink=getComputedStyle(document.body).color;const d=Cj/Math.PI;// mandrel tapering from 12mm(left) to 24mm(right) diameter
+ const X=d2x(d);function d2x(dd){return 60+(Math.max(12,Math.min(24,dd))-12)/12*480}
+ let t='';for(let n=1;n<=27;n+=2){const x=d2x((40+n)/Math.PI);t+=`<line x1="${x}" y1="${150-hAt(x)}" x2="${x}" y2="${150-hAt(x)+10}" stroke="#5b4a2a"/><text x="${x}" y="${150-hAt(x)-6}" font-size="12" text-anchor="middle" fill="#3a2e18">${n}</text>`}
+ function hAt(x){return 18+(x-60)/480*36}
+ const rh=hAt(X)+8;
+ svg.innerHTML=`<defs><linearGradient id="md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e3b4"/><stop offset=".35" stop-color="#d6b46a"/><stop offset="1" stop-color="#7a5a24"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".4" stop-color="#d9a73a"/><stop offset="1" stop-color="#8a5f12"/></linearGradient></defs>
+ <ellipse cx="300" cy="250" rx="260" ry="14" fill="#000" opacity=".15"/>
+ <path d="M40 ${150-18} L560 ${150-56} L560 ${150+56} L40 ${150+18} Z" fill="url(#md)" stroke="#6b4f1c"/><rect x="560" y="70" width="30" height="160" rx="8" fill="#3a2a1e"/>
+ ${t}
+ <g class="mv" style="transform:translateX(${X-300}px)"><ellipse cx="300" cy="150" rx="16" ry="${rh+8}" fill="none" stroke="url(#gd)" stroke-width="14"/><ellipse cx="300" cy="150" rx="16" ry="${rh+8}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" transform="translate(-4 -2)"/></g>
+ <text x="${Math.max(60,Math.min(540,X))}" y="40" text-anchor="middle" font-size="18" font-weight="900" fill="${ink}">${jp}号・内径 ${f1(d)}mm</text>
+ ${str?`<path d="M60 280 H${60+Math.min(480,C*5)}" stroke="#c2452d" stroke-width="4" stroke-linecap="round"/><text x="60" y="272" font-size="13" fill="${ink}">糸の長さ ${f1(C)}mm</text>`:''}`}
+function render(){if(tab==='shoe')shoes();else rings();save()}
+// presets
+const sp=[['女性の目安 23.5cm','cm','23.5'],['男性の目安 26.5cm','cm','26.5'],['足の実寸 24.2cm','foot','24.2'],['US男性 9','usm','9'],['EU 38','eu','38']];
+$('sPre').innerHTML=sp.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('sPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();const p=sp[b.dataset.i];$('sSys').value=p[1];$('sVal').value=p[2];render()};
+const rp=[['9号','jp','9'],['US 7','us','7'],['UK N','uk','N'],['糸で52.4mm','str','52.4'],['内径16.5mm','dia','16.5']];
+$('rPre').innerHTML=rp.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('rPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();const p=rp[b.dataset.i];$('rSys').value=p[1];$('rVal').value=p[2];render()};
+['sSys','sVal','sAllow','rSys','rVal','rRound'].forEach(id=>{$(id).addEventListener('focus',push);$(id).addEventListener('input',render);$(id).addEventListener('change',render)});
+function undo(){const s=hist.pop();if(s){restore(s);render();toast('ひとつ戻しました')}else toast('これ以上戻せません')}
+$('sUndo').onclick=undo;$('rUndo').onclick=undo;
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1500)}
+function copy(){const txt=[...document.querySelectorAll((tab==='shoe'?'#shoeBig':'#ringBig')+' div')].map(d=>d.querySelector('b').textContent+'：'+d.querySelector('span').textContent).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'))}
+$('sCopy').onclick=copy;$('rCopy').onclick=copy;
+function setTab(t){tab=t;$('tShoe').setAttribute('aria-selected',t==='shoe');$('tRing').setAttribute('aria-selected',t==='ring');$('pShoe').hidden=t!=='shoe';$('pRing').hidden=t!=='ring';render()}
+$('tShoe').onclick=()=>setTab('shoe');$('tRing').onclick=()=>setTab('ring');
+try{const o=JSON.parse(localStorage.getItem('sizeconv')||'null');if(o){restore(o);tab=o.tab||'shoe'}}catch(e){}
+setTab(tab);
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',[...document.querySelectorAll('#tbl tr')].slice(1).map(tr=>{const h=[...document.querySelectorAll('#tbl tr:first-child th')].map(x=>x.textContent);const o={};[...tr.children].forEach((td,i)=>o[h[i]]=td.textContent);return o})));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

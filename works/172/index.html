@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>駐車料金くらべ</title>
+<meta name="claude:search" content="入庫と出庫の時刻から、近くの駐車場ごとの料金を計算して比べるツール。○分○円の単位料金、昼と夜の最大料金、24時間最大、無料時間を入れると、いちばん安い駐車場と、出る時刻ごとの料金の伸び方のグラフ、次に料金が上がる時刻が分かります。青い駐車場の看板のようなデザイン。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171c);--ink:light-dark(#141a22,#eef2f7);--card:light-dark(#ffffff,#1e232b);--line:light-dark(#d3d9e2,#333b47);--blue:#1f5fbf;--yel:#ffd21f;--mut:light-dark(#5a6472,#a3adbb);--red:#e0482e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
+header{background:#2b2f36;color:#fff;padding:12px max(16px,4vw) 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--yel) 0 40px,#2b2f36 40px 70px)}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.35)}
+.home:hover,.home:focus-visible{background:rgba(255,255,255,.2);outline:2px solid var(--yel)}
+.home svg{width:20px;height:20px}
+.hd{display:flex;gap:18px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.sign{width:72px;height:72px;border-radius:14px;background:var(--blue);display:grid;place-items:center;font:600 52px/1 Oswald,sans-serif;color:#fff;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "M PLUS 1p",sans-serif;margin:0}
+.sub{margin:4px 0 0;color:#cfd6e0;max-width:60ch}
+main{max-width:1180px;margin:0 auto;padding:18px max(16px,3vw) 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font:800 19px "M PLUS 1p";margin:0 0 10px}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:700}
+input,select{font:500 16px "M PLUS 1p",sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f8fafc,#151a21);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{font:700 15px "M PLUS 1p",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f3f5f8,#262c35);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:hover{filter:brightness(1.07)}
+.dur{font:600 28px Oswald,sans-serif;color:var(--blue)}
+.res{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.5em;gap:10px;align-items:center}
+.bar .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:34px;background:light-dark(#e7ebf1,#2a313b);border-radius:8px;overflow:hidden;position:relative}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:#8aa3c7;border-radius:8px}
+.bar.best .tr i{background:var(--blue)}
+.bar .yen{font:600 24px Oswald,sans-serif;text-align:right}
+.bar.best .yen{color:var(--blue)}
+.bar .why{grid-column:2/4;font-size:13px;color:var(--mut);margin-top:-6px}
+.best-badge{display:inline-block;background:var(--yel);color:#1a1a1a;font-weight:800;font-size:13px;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.lot{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;background:light-dark(#fbfcfe,#1a1f26);border-top:6px solid var(--blue)}
+.lot .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lot .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#chart{width:100%;height:300px;display:block}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) auto}.bar .tr{grid-column:1/3;grid-row:2;height:22px}.bar .why{grid-column:1/3;grid-row:3;margin-top:0}}
+#toast{min-height:1.4em;font-size:14px;color:var(--blue);font-weight:700}
+.next{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>AIの遊び場へ戻る</a>
+  <div class="hd"><div class="sign" aria-hidden="true">P</div><div><h1>駐車料金くらべ</h1><p class="sub">入れる時刻と出る時刻から、駐車場ごとの料金を計算します。最大料金や無料時間も入れて、いちばん安いところを見つけましょう。</p></div></div>
+</header>
+<main>
+  <section class="card">
+    <h2>いつからいつまで停める？</h2>
+    <div class="times">
+      <label>入庫<input type="datetime-local" id="tin"></label>
+      <label>出庫<input type="datetime-local" id="tout"></label>
+      <div><div class="note">停める時間</div><div class="dur" id="dur">−</div></div>
+      <div class="row"><button id="plus1">出庫 +1時間</button><button id="minus1">−1時間</button></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>料金くらべ</h2>
+    <div class="res" id="res"></div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="copy">結果をコピー</button><button id="undo">ひとつ戻す</button><span id="toast" role="status"></span></div>
+  </section>
+  <section class="card">
+    <h2>出る時刻で料金はどう変わる？</h2>
+    <p class="note" style="margin-top:-4px">横軸は入庫からの時間、縦軸はその時刻に出たときの料金。縦の線が今の出庫時刻です。</p>
+    <svg id="chart" role="img" aria-label="出庫時刻ごとの料金のグラフ"></svg>
+    <div class="next" id="next"></div>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">駐車場</h2>
+      <div class="row"><select id="preset" aria-label="例"><option value="">例を読みこむ…</option><option value="station">駅前の3か所</option><option value="mall">買い物（無料時間あり）</option><option value="night">夜から翌朝まで</option></select><button class="pri" id="add">駐車場を追加</button></div></div>
+    <div class="lots" id="lots" style="margin-top:12px"></div>
+    <p class="note">「最大料金」は時間帯ごと（昼・夜）に、その時間帯で始まった料金の合計にかかります。「24時間最大」は入庫から24時間ごとにかかります。料金単位は、その単位が始まった時刻の時間帯で数えます。実際の決まりは駐車場の看板で確かめてください。例の料金は見本です。</p>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='parking-compare-v1';
+const PRESETS={
+ station:[{name:'駅前パーキングA',unitMin:30,unitPrice:300,freeMin:0,dayFrom:'08:00',dayTo:'20:00',dayMax:1500,nightMax:400,max24:0},
+  {name:'駅裏コインP',unitMin:20,unitPrice:100,freeMin:0,dayFrom:'08:00',dayTo:'22:00',dayMax:1000,nightMax:300,max24:1200},
+  {name:'立体駐車場',unitMin:60,unitPrice:400,freeMin:0,dayFrom:'00:00',dayTo:'00:00',dayMax:0,nightMax:0,max24:1800}],
+ mall:[{name:'ショッピングモール',unitMin:30,unitPrice:250,freeMin:120,dayFrom:'09:00',dayTo:'22:00',dayMax:0,nightMax:0,max24:0},
+  {name:'向かいのコインP',unitMin:15,unitPrice:100,freeMin:0,dayFrom:'08:00',dayTo:'20:00',dayMax:800,nightMax:300,max24:0}],
+ night:[{name:'ホテル近くのP',unitMin:60,unitPrice:300,freeMin:0,dayFrom:'08:00',dayTo:'20:00',dayMax:1600,nightMax:500,max24:0},
+  {name:'大通りのP',unitMin:20,unitPrice:200,freeMin:0,dayFrom:'07:00',dayTo:'19:00',dayMax:2000,nightMax:600,max24:0},
+  {name:'24時間最大のP',unitMin:30,unitPrice:200,freeMin:0,dayFrom:'00:00',dayTo:'00:00',dayMax:0,nightMax:0,max24:1400}]};
+const pad=n=>String(n).padStart(2,'0');
+const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parseLocal=s=>{const m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
+function defState(){const a=new Date();a.setHours(10,0,0,0);const b=new Date(a);b.setHours(15,30);return {tin:toLocal(a),tout:toLocal(b),lots:structuredClone(PRESETS.station)}}
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!st||!st.lots)st=defState();
+const hist=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function push(){hist.push(JSON.stringify(st));if(hist.length>50)hist.shift()}
+// ---- 計算 ----
+const hm=s=>{const [h,m]=(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+// 時刻 t(Date) が昼の時間帯か、その時間帯のまとまりのキー
+function band(lot,t){const from=hm(lot.dayFrom),to=hm(lot.dayTo);const mins=t.getHours()*60+t.getMinutes();
+  if(from===to)return {day:true,key:'all'};
+  const inDay=from<to?(mins>=from&&mins<to):(mins>=from||mins<to);
+  // まとまりのキー：その時間帯が始まった日時
+  const d=new Date(t);const start=inDay?from:to;let k=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,start);if(k>t)k.setDate(k.getDate()-1);
+  return {day:inDay,key:(inDay?'D':'N')+k.getTime()};}
+function calc(lot,tin,tout){
+  const total=Math.max(0,(tout-tin)/60000);const u=Math.max(1,+lot.unitMin||1),p=Math.max(0,+lot.unitPrice||0);
+  const free=Math.max(0,+lot.freeMin||0);
+  if(total<=free)return {yen:0,why:'無料時間内',units:0};
+  // 単位ごとの料金を時間帯のまとまりに
+  const n=Math.ceil((total-free)/u);const groups=new Map();const t0=tin.getTime()+free*60000;
+  for(let i=0;i<n;i++){const t=new Date(t0+i*u*60000);const b=band(lot,t);const blk=Math.floor((t-tin)/864e5);const key=b.key+'|'+blk;const g=groups.get(key)||{day:b.day,sum:0,blk};g.sum+=p;groups.set(key,g);}
+  let capped=0;const blocks=new Map();
+  for(const g of groups.values()){const cap=g.day?+lot.dayMax:+lot.nightMax;let v=g.sum;if(cap>0&&v>cap){v=cap;capped++}
+    // 24時間のかたまりに分ける（まとまりの始まり基準）
+    blocks.set(g.blk,(blocks.get(g.blk)||0)+v);}
+  let yen=0,c24=0;for(const v of blocks.values()){const m=+lot.max24;if(m>0&&v>m){yen+=m;c24++}else yen+=v}
+  const why=[`${u}分${p}円×${n}`];if(capped)why.push(`最大料金が${capped}回かかる`);if(c24)why.push(`24時間最大が${c24}回かかる`);if(free)why.push(`はじめの${free}分無料`);
+  return {yen,why:why.join('・'),units:n};}
+function nextRise(lot,tin,tout){const now=calc(lot,tin,tout).yen;for(let m=1;m<=24*60;m++){const t=new Date(tout.getTime()+m*60000);const y=calc(lot,tin,t).yen;if(y>now)return {t,y,dm:m}}return null}
+// ---- 表示 ----
+function lotsHTML(){return st.lots.map((l,i)=>`<div class="lot" data-i="${i}">
+ <div class="row" style="justify-content:space-between"><input aria-label="駐車場の名前" id="n${i}" data-k="name" value="${esc(l.name)}" style="flex:1"><button data-del="${i}" aria-label="${esc(l.name)}を削除">削除</button></div>
+ <div class="g"><label>料金の単位（分）<input type="number" min="1" id="u${i}" data-k="unitMin" value="${esc(l.unitMin)}"></label><label>1単位の料金（円）<input type="number" min="0" step="10" id="p${i}" data-k="unitPrice" value="${esc(l.unitPrice)}"></label></div>
+ <div class="g3"><label>昼の始まり<input type="time" id="df${i}" data-k="dayFrom" value="${esc(l.dayFrom)}"></label><label>昼の終わり<input type="time" id="dt${i}" data-k="dayTo" value="${esc(l.dayTo)}"></label><label>無料（分）<input type="number" min="0" id="f${i}" data-k="freeMin" value="${esc(l.freeMin)}"></label></div>
+ <div class="g3"><label>昼の最大（円）<input type="number" min="0" step="100" id="dm${i}" data-k="dayMax" value="${esc(l.dayMax)}"></label><label>夜の最大（円）<input type="number" min="0" step="100" id="nm${i}" data-k="nightMax" value="${esc(l.nightMax)}"></label><label>24時間最大（円）<input type="number" min="0" step="100" id="m24${i}" data-k="max24" value="${esc(l.max24)}"></label></div>
+ <div class="note">最大料金が0の欄は「なし」。昼の始まりと終わりが同じなら一日中を昼として数えます。</div></div>`).join('')}
+function drawLots(){$('lots').innerHTML=lotsHTML()}
+function times(){const a=parseLocal(st.tin),b=parseLocal(st.tout);return [a,b]}
+function update(){const [a,b]=times();
+  if(!a||!b||b<=a){$('dur').textContent='出庫を入庫より後に';$('res').innerHTML='';$('chart').innerHTML='';$('next').textContent='';save();return;}
+  const mins=(b-a)/60000;$('dur').textContent=`${Math.floor(mins/60)}時間${pad(Math.round(mins%60))}分`;
+  const rs=st.lots.map(l=>({l,...calc(l,a,b)}));const min=Math.min(...rs.map(r=>r.yen)),max=Math.max(1,...rs.map(r=>r.yen));
+  $('res').innerHTML=rs.map(r=>`<div class="bar${r.yen===min?' best':''}"><div class="nm">${esc(r.l.name)}${r.yen===min?'<span class="best-badge">最安</span>':''}</div><div class="tr"><i style="width:${Math.max(2,r.yen/max*100)}%"></i></div><div class="yen">${r.yen.toLocaleString()}円</div><div class="why">${esc(r.why)}</div></div>`).join('')||'<p class="note">駐車場を追加してください。</p>';
+  $('next').innerHTML=st.lots.map(l=>{const n=nextRise(l,a,b);return n?`${esc(l.name)}：あと${n.dm}分（${pad(n.t.getHours())}:${pad(n.t.getMinutes())}）で${calc(l,a,b).yen.toLocaleString()}円→${n.y.toLocaleString()}円`:`${esc(l.name)}：この先24時間は上がりません`}).join('<br>');
+  drawChart(a,b);save();}
+const COLS=['#1f5fbf','#e0482e','#2a9d6a','#c28a00','#8a4fd8','#d0478f'];
+function drawChart(a,b){const svg=$('chart');const W=svg.clientWidth||600,H=300,pl=56,pr=14,pt=14,pb=34;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const span=Math.max(3*60,Math.ceil(((b-a)/60000)*1.5/60)*60);const pts=st.lots.map(l=>{const arr=[];for(let m=0;m<=span;m+=Math.max(5,span/240)){arr.push([m,calc(l,a,new Date(a.getTime()+m*60000)).yen])}return arr});
+  const ymax=Math.max(100,...pts.flat().map(p=>p[1]))*1.08;const X=m=>pl+(W-pl-pr)*m/span,Y=y=>pt+(H-pt-pb)*(1-y/ymax);
+  let s='';const step=span<=360?60:span<=1440?180:360;
+  for(let m=0;m<=span;m+=step){const t=new Date(a.getTime()+m*60000);s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${pt}" y2="${H-pb}" stroke="currentColor" opacity=".12"/><text x="${X(m)}" y="${H-12}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${pad(t.getHours())}:${pad(t.getMinutes())}</text>`}
+  const ys=Math.pow(10,Math.floor(Math.log10(ymax/4)));const yst=Math.ceil(ymax/4/ys)*ys;for(let y=0;y<=ymax;y+=yst)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${Y(y)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${y.toLocaleString()}</text>`;
+  pts.forEach((arr,i)=>{s+=`<polyline fill="none" stroke="${COLS[i%6]}" stroke-width="2.5" stroke-linejoin="round" points="${arr.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;const lp=arr[arr.length-1];s+=`<text x="${W-pr-4}" y="${Y(lp[1])-6}" font-size="12" font-weight="700" text-anchor="end" fill="${COLS[i%6]}">${esc(st.lots[i].name)}</text>`});
+  const mx=X((b-a)/60000);s+=`<line x1="${mx}" x2="${mx}" y1="${pt}" y2="${H-pb}" stroke="#ffd21f" stroke-width="3"/><text x="${mx+4}" y="${pt+12}" font-size="12" font-weight="800" fill="currentColor">出庫</text>`;
+  svg.innerHTML=s;}
+const ro=new ResizeObserver(()=>update());ro.observe($('chart'));
+// ---- 入力 ----
+$('tin').value=st.tin;$('tout').value=st.tout;drawLots();update();
+$('tin').addEventListener('change',e=>{push();st.tin=e.target.value;update()});
+$('tout').addEventListener('change',e=>{push();st.tout=e.target.value;update()});
+function shift(h){const b=parseLocal(st.tout);if(!b)return;push();b.setHours(b.getHours()+h);st.tout=toLocal(b);$('tout').value=st.tout;update()}
+$('plus1').onclick=()=>shift(1);$('minus1').onclick=()=>shift(-1);
+$('lots').addEventListener('focusin',e=>{if(e.target.dataset.k)e.target._pushed=false});
+$('lots').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.lot').dataset.i;if(!e.target._pushed){push();e.target._pushed=true}
+  st.lots[i][k]=e.target.type==='number'?Math.max(0,+e.target.value||0):e.target.value;update()});
+$('lots').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;push();st.lots.splice(+d,1);drawLots();update()});
+$('add').onclick=()=>{push();st.lots.push({name:`駐車場${st.lots.length+1}`,unitMin:30,unitPrice:200,freeMin:0,dayFrom:'08:00',dayTo:'20:00',dayMax:1200,nightMax:400,max24:0});drawLots();update()};
+$('preset').onchange=e=>{const v=e.target.value;if(!v)return;push();st.lots=structuredClone(PRESETS[v]);
+  if(v==='night'){const a=new Date();a.setHours(19,0,0,0);const b=new Date(a);b.setDate(b.getDate()+1);b.setHours(9,0);st.tin=toLocal(a);st.tout=toLocal(b);$('tin').value=st.tin;$('tout').value=st.tout}
+  e.target.value='';drawLots();update();toast('例を読みこみました（料金は見本です）')};
+$('undo').onclick=()=>{const h=hist.pop();if(!h){toast('戻せる操作がありません');return}st=JSON.parse(h);$('tin').value=st.tin;$('tout').value=st.tout;drawLots();update();toast('ひとつ戻しました')};
+function toast(t){$('toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').textContent='',2500)}
+$('copy').onclick=async()=>{const [a,b]=times();if(!a||!b)return;const lines=[`駐車料金くらべ（${st.tin.replace('T',' ')} → ${st.tout.replace('T',' ')}）`,...st.lots.map(l=>{const r=calc(l,a,b);return `・${l.name}：${r.yen.toLocaleString()}円（${r.why}）`})];
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('コピーしました')}catch(e){toast('コピーできませんでした')}};
+window.parkSim={calc,band,PRESETS,st:()=>st,nextRise};
+}
+</script>
+</body>
+</html>
