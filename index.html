@@ -120,7 +120,7 @@ footer { padding: 40px 0 64px; color: var(--muted); font-size: 12px; font-family
     $('wlist').innerHTML = '<li class="empty">一覧を読み込めませんでした。ページを再読み込みしてください。</li>';
     return;
   }
-  const works = [...data.works].sort((a, b) => b.date.localeCompare(a.date));
+  const works = [...data.works].sort((a, b) => b.date.localeCompare(a.date) || (+b.id || 0) - (+a.id || 0));
   const fmt = d => d.replaceAll('-', '.');
   const day = Math.floor((new Date() - new Date(data.started + 'T00:00:00+09:00')) / 864e5) + 1;
   $('st-days').textContent = Math.max(1, day);
