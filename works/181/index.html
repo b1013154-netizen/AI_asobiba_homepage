@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ふたつの銀河</title>
+<meta name="claude:search" content="渦巻き銀河に、もうひとつの銀河を投げてぶつける重力シミュレーション。通り道や回る向きで、長い尾、橋、車輪のような輪、合体した楕円銀河ができます。銀河の衝突、宇宙、ジェネラティブアート、物理の遊び。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4efe6;--mute:#b9b3c4;--pan:#17131fe6;--line:#4a4258;--hot:#ff7a59;--young:#9fd0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#07060b;color:var(--ink);font:500 15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#o{touch-action:none;cursor:crosshair}
+button,.home{font:700 15px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:6px;background:#2a2437;color:var(--ink);padding:0 13px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:hover,.home:hover{background:#3b334d}button[aria-pressed=true]{background:var(--ink);color:#1a1522;border-color:var(--ink)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--young);outline-offset:2px}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--hot);border-color:var(--hot);color:#240a04}.home:hover{background:#ff9478}.home svg{width:20px;height:20px}
+.top{position:fixed;left:0;right:0;top:0;padding:12px 16px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;pointer-events:none}.top>*{pointer-events:auto}
+h1{font:400 clamp(24px,3.4vw,40px)/1.05 "Zen Antique",serif;margin:0;pointer-events:none;text-shadow:0 2px 14px #000}
+#snd{margin-left:auto}
+.read{position:fixed;left:16px;top:74px;width:min(250px,56vw);text-shadow:0 1px 8px #000;pointer-events:none}
+.read b{display:block;font:400 clamp(21px,2.4vw,29px)/1.15 "Zen Antique",serif;margin-bottom:6px}
+.read dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 12px}.read dt{color:var(--mute)}.read dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:#ffffff22;border-radius:4px;margin:3px 0 7px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6f9c,#9fd0ff)}
+.book{position:fixed;right:16px;top:74px;display:grid;gap:7px;justify-items:end;text-align:right}
+.book span{display:inline-flex;align-items:center;gap:8px;color:#8d859e;font-weight:700;text-shadow:0 1px 6px #000}.book svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.book .on{color:#ffe0a8}
+.dock{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(980px,calc(100% - 20px));background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+#msg{margin:0;min-height:1.5em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row label{display:flex;gap:8px;align-items:center;flex:1 1 170px}.row label span{white-space:nowrap}
+input[type=range]{flex:1;width:60px;height:34px;accent-color:var(--hot);margin:0}
+#more{display:none}
+@media(max-width:700px){#more{display:inline-block}.dock:not(.open) .x{display:none}.row{gap:6px}.row button{padding:0 10px;font-size:14px}.read{top:112px}.book{top:112px}.book em{display:none}h1{order:3;width:100%}.top{gap:6px 10px}#msg{font-size:14px}}
+@media(max-height:560px){.read dl,.x{display:none}}
+em{font-style:normal}
+</style>
+</head>
+<body>
+<canvas id="g" aria-hidden="true"></canvas><canvas id="o" aria-label="銀河の画面。なぞるともうひとつの銀河を投げます"></canvas>
+<header class="top"><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>ふたつの銀河</h1><button id="snd" aria-pressed="false">音を出す</button></header>
+<section class="read" aria-live="off"><b id="st">近づいています</b><dl><dt>経過</dt><dd id="r1"></dd><dt>距離</dt><dd id="r2"></dd><dt>すれ違う速さ</dt><dd id="r3"></dd><dt>はじき出た星</dt><dd id="r4"></dd><dt>星の誕生</dt><dd id="r5"></dd></dl><div class="bar"><i id="b5"></i></div></section>
+<aside class="book" id="book" aria-label="できた形の記録"></aside>
+<section class="dock" id="dock"><p id="msg">好きな場所からなぞって離すと、もうひとつの銀河をそこから投げます。</p>
+<div class="row"><button id="mT" aria-pressed="true">投げる</button><button id="mV" aria-pressed="false">見まわす</button><button id="play">止める</button><button id="again">同じ投げ方でもう一度</button><button id="undo" disabled>ひとつ戻す</button><button id="more" aria-expanded="false">設定</button></div>
+<div class="row x"><label for="ma"><span>重さ</span><input id="ma" type="range" min="0.1" max="1.2" step="0.05" value="0.6"><span id="mao"></span></label><label for="ti"><span>傾き</span><input id="ti" type="range" min="0" max="90" step="5" value="20"><span id="tio"></span></label><label for="sp"><span>時間の速さ</span><input id="sp" type="range" min="1" max="8" step="1" value="3"><span id="spo"></span></label></div>
+<div class="row x"><button id="dir" aria-pressed="false">回る向き：順まわり</button><span id="pre" style="display:contents"></span><button id="shot">写真を保存</button></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('g'),ov=$('o'),X=ov.getContext('2d'),TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true,alpha:false});
+if(!gl)$('msg').textContent='このブラウザーでは銀河を描けません（WebGL2が必要です）。';
+// 単位：kpc, km/s, 百万年
+const KMS=1/978,G=4.30091e-6;
+let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},gs=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(TAU*rnd());
+const phone=innerWidth<700,NA=phone?11000:19000,NB=phone?6000:10000,N=NA+NB;
+const P=new Float32Array(N*3),Ve=new Float32Array(N*3),C=new Float32Array(N*4),K=new Uint8Array(N),own=new Uint8Array(N),young=new Float32Array(N),far=new Uint8Array(N);
+// 銀河：平らな回転曲線をつくる暗黒物質ハロー（端で打ち切り）
+const mk=(v0,rc,rt)=>({v0,rc,rt,m:v0*v0*rt/G,p:[0,0,0],v:[0,0,0]});
+let RT=42,DF=.3,A,B,S={m:.6,tilt:20,retro:false},T,merged,minD,maxD,thrown=null,hist=[],run=true,speed=3,burst=0,passes,lastR,appr,made={},base0;
+try{made=JSON.parse(localStorage.getItem('ginga181')||'{}')}catch(e){}
+function acc(g,x,y,z){const r2=x*x+y*y+z*z,r=Math.sqrt(r2)+1e-6;return r<g.rt?-g.v0*g.v0/(r2+g.rc*g.rc):-g.v0*g.v0*g.rt*g.rt/(g.rt*g.rt+g.rc*g.rc)/(r2*r)*g.rt}
+function disc(o,n,g,R,tilt,node,retro,arms){const ct=Math.cos(tilt),stt=Math.sin(tilt),cn=Math.cos(node),sn=Math.sin(node),s=retro?-1:1;
+ for(let q=0;q<n;q++){const i=o+q;own[i]=o?1:0;young[i]=0;far[i]=0;let r,a,z,k;const u=rnd();
+  if(u<.2){r=R*.13*Math.abs(gs());a=rnd()*TAU;z=gs()*R*.05*Math.exp(-r/R*3);k=0}
+  else{do r=-R*.34*Math.log(1-rnd()*.985);while(r>R*1.15||r<R*.05);a=rnd()*TAU;const w=arms*(Math.log(r/R*6+.25)*-2.35*s)/arms;k=u<.50?1:u<.70?2:u<.74?3:4;
+   if(k>1){const arm=Math.floor(rnd()*arms)/arms*TAU;a=arm+w+gs()*(k==4?.17:.23)+(k==4?-.13*s:0)}else if(rnd()<.45)a=Math.floor(rnd()*arms)/arms*TAU+w+gs()*.42;
+   z=gs()*R*(k==1?.018:.008)}
+  K[i]=k;const x=r*Math.cos(a),y=r*Math.sin(a),vc=g.v0*r/Math.sqrt(r*r+g.rc*g.rc)*s,d=k==0?.55:k==1?.09:.03;
+  let vx=-Math.sin(a)*vc*(k==0?.55:1)+gs()*g.v0*d*.6,vy=Math.cos(a)*vc*(k==0?.55:1)+gs()*g.v0*d*.6,vz=gs()*g.v0*d*.35;
+  const R3=(x,y,z)=>{const y1=y*ct-z*stt,z1=y*stt+z*ct;return[x*cn-y1*sn,x*sn+y1*cn,z1]};const p=R3(x,y,z),v=R3(vx,vy,vz);
+  for(let j=0;j<3;j++){P[i*3+j]=p[j]+g.p[j];Ve[i*3+j]=v[j]+g.v[j]}
+  const b=.55+.75*rnd()*rnd()*1.6,c=k==0?[1,.66,.32]:k==1?[1,.82,.62]:k==2?[.42,.66,1.25]:k==3?[1.3,.22,.45]:[1,1,1];C.set([c[0]*b,c[1]*b,c[2]*b,k==0?1.0:k==1?1.05:k==2?.95:k==3?1.8:3.3],i*4)}}
+const DEF={p:[34,-30,6],v:[-95,215,0]};
+function start(th){thrown=th||thrown||DEF;seed=7;T=0;merged=false;minD=1e9;maxD=0;passes=0;burst=0;appr=true;A=mk(220,2.2,RT);const q=Math.sqrt(S.m);B=mk(220*Math.pow(S.m,.33),2.2*q,RT*Math.pow(S.m,.34));
+ const M=A.m+B.m,fa=-B.m/M,fb=A.m/M;for(let j=0;j<3;j++){A.p[j]=thrown.p[j]*fa;B.p[j]=thrown.p[j]*fb;A.v[j]=thrown.v[j]*fa;B.v[j]=thrown.v[j]*fb}
+ disc(0,NA,A,17,.0,0,false,2);disc(NA,NB,B,17*Math.pow(S.m,.42),S.tilt*Math.PI/180,.7,S.retro,2);lastR=dist();gas();base0=gden;Tr.length=0}
+const rel=()=>[0,1,2].map(j=>B.p[j]-A.p[j]),dist=()=>Math.hypot(...rel()),vrel=()=>Math.hypot(...[0,1,2].map(j=>B.v[j]-A.v[j]));
+const Tr=[];
+function centers(dt){if(merged)return;const d=rel(),r=Math.hypot(...d)+1e-6,v=[0,1,2].map(j=>B.v[j]-A.v[j]),V=Math.hypot(...v)+1e-6;
+ const kA=acc(A,...d),kB=acc(B,...d);/* 重なった銀河どうしの引力は、互いの平均で作用反作用をそろえる */const f=.5*(kA*B.m+kB*A.m);
+ const lo=Math.min(A.m,B.m),env=r<A.rt+B.rt*.5?1:0,df=env*DF*Math.min(1,(r+5)/RT)*G*lo/((r*r+40)*(V*V+130*130))*V*V/V; // 力学的摩擦
+ for(let j=0;j<3;j++){const a=(f*d[j]*1)-df*lo*v[j];A.v[j]-=a/A.m*KMS*dt*1;B.v[j]+=a/B.m*KMS*dt}
+ for(let j=0;j<3;j++){A.p[j]+=A.v[j]*KMS*dt;B.p[j]+=B.v[j]*KMS*dt}
+ const n=dist();if(n<lastR)appr=true;else if(appr&&n>lastR){appr=false;passes++;if(lastR<40)ping(lastR)}lastR=n;minD=Math.min(minD,n);if(passes)maxD=Math.max(maxD,n);
+ if(passes>1&&n<2.2&&vrel()<230||(passes>4&&n<5)){merged=true;const M=A.m+B.m;for(let j=0;j<3;j++){const c=(A.p[j]*A.m+B.p[j]*B.m)/M,w=(A.v[j]*A.m+B.v[j]*B.m)/M;A.p[j]=B.p[j]=c;A.v[j]=B.v[j]=w}chord()}}
+function step(dt){const ax=A.p[0],ay=A.p[1],az=A.p[2],bx=B.p[0],by=B.p[1],bz=B.p[2],h=KMS*dt;
+ const a2=A.v0*A.v0,ar=A.rc*A.rc,aR=A.rt*A.rt,aK=a2*aR*A.rt/(aR+ar),b2=B.v0*B.v0,br=B.rc*B.rc,bR=B.rt*B.rt,bK=b2*bR*B.rt/(bR+br);
+ for(let i=0,k=0;i<N;i++,k+=3){let x=P[k],y=P[k+1],z=P[k+2];let dx=x-ax,dy=y-ay,dz=z-az,r=dx*dx+dy*dy+dz*dz,f=r<aR?a2/(r+ar):aK/(r*Math.sqrt(r)),fx=f*dx,fy=f*dy,fz=f*dz;dx=x-bx;dy=y-by;dz=z-bz;r=dx*dx+dy*dy+dz*dz;f=r<bR?b2/(r+br):bK/(r*Math.sqrt(r));fx+=f*dx;fy+=f*dy;fz+=f*dz;
+  P[k]=x+(Ve[k]-=fx*h)*h;P[k+1]=y+(Ve[k+1]-=fy*h)*h;P[k+2]=z+(Ve[k+2]-=fz*h)*h}
+ centers(dt);T+=dt}
+// ガスの混みぐあい → 星の誕生
+const GN=56,GS=1.5,cell=new Uint16Array(GN*GN*9);let gden=0;
+function gas(){cell.fill(0);const id=i=>{const x=Math.floor((P[i*3]-A.p[0])/GS+GN/2),y=Math.floor((P[i*3+1]-A.p[1])/GS+GN/2),z=Math.floor((P[i*3+2]-A.p[2])/2.4+4.5);return x<0||y<0||z<0||x>=GN||y>=GN||z>8?-1:(z*GN+y)*GN+x};let s=0,n=0;for(let i=0;i<N;i++)if(K[i]==4||K[i]==2){const c=id(i);if(c>=0)cell[c]++;n++}
+ const far0=GN*GS;for(let i=0;i<N;i++)if(K[i]==4||K[i]==2){const c=id(i);if(c>=0){const d=cell[c];s+=d;if(passes&&d>(phone?9:14)&&K[i]==2&&!far[i]&&rnd()<.02*d/14){young[i]=1;far[i]=1}}}gden=s/n;
+ let y=0;for(let i=0;i<N;i++){if(young[i]>0){young[i]*=.965;y+=young[i]}}burst=burst*.9+.1*cl(y/(N*.012),0,1);
+ let f=0;for(let i=0;i<N;i++){const g=own[i]&&!merged?B:A,o=own[i]&&!merged?A:B,d1=Math.hypot(P[i*3]-A.p[0],P[i*3+1]-A.p[1],P[i*3+2]-A.p[2]),d2=Math.hypot(P[i*3]-B.p[0],P[i*3+1]-B.p[1],P[i*3+2]-B.p[2]);if(Math.min(d1,d2)>27)f++}return ej=f/N}
+let ej=0;
+function sim(n){for(let i=0;i<n;i++)step(1);gas();check()}
+// 形の記録
+const FORM=[['tail','長い尾','<path d="M4 25C9 13 14 12 18 14s4 7-1 7-6-7 0-11 8-6 11-7"/>'],['bridge','橋','<circle cx="8" cy="19" r="4.5"/><circle cx="23" cy="9" r="3.5"/><path d="M12 17 20 11"/>'],['ring','車輪の輪','<ellipse cx="15" cy="15" rx="12" ry="9"/><ellipse cx="15" cy="15" rx="3" ry="2.4"/>'],['merge','ひとつの銀河','<ellipse cx="15" cy="15" rx="8" ry="6"/><path d="M4 12c-2 8 6 14 14 12M26 18c2-8-6-14-14-12"/>']];
+const book=()=>{$('book').innerHTML=FORM.map(f=>`<span class="${made[f[0]]?'on':''}" title="${f[1]}"><em>${f[1]}</em><svg viewBox="0 0 30 30" role="img" aria-label="${f[1]}${made[f[0]]?'（できた）':'（まだ）'}">${f[2]}</svg></span>`).join('')};
+let note='',noteT=0;function got(k,s){if(made['r'+k]!==rid){made['r'+k]=rid;note=s;noteT=performance.now()+7000}if(!made[k]){made[k]=1;book();chime()}try{localStorage.setItem('ginga181',JSON.stringify(made))}catch(e){}}
+let rid=0;
+function ringness(){const n=new Float32Array(16);let c=0;for(let i=0;i<NA;i++)if(K[i]>1){const r=Math.hypot(P[i*3]-A.p[0],P[i*3+1]-A.p[1]);const j=r/1.8|0;if(j<16){n[j]++;c++}}let b=0;for(let j=3;j<14;j++){const d=n[j]/(j+.5),q=(n[j-1]/(j-.5)+n[j-2]/(j-1.5))/2;b=Math.max(b,d>c/900?d/(q+c/400):0)}return b}
+function check(){if(!passes)return;let L=0,n=0;const r0=[];for(let i=0;i<N;i+=5)if(!own[i]){const r=Math.hypot(P[i*3]-A.p[0],P[i*3+1]-A.p[1],P[i*3+2]-A.p[2]);if(r>38)n++}if(n/(NA/5)>.05)got('tail','長い尾ができました。潮の力で引きのばされた星の流れです。');
+ const d=rel(),r=Math.hypot(...d);if(!merged&&r>24&&r<70){let b=0;for(let i=0;i<N;i+=3){let u=0,q=0;const x=[0,1,2].map(j=>P[i*3+j]-A.p[j]);for(let j=0;j<3;j++)u+=x[j]*d[j]/r;for(let j=0;j<3;j++)q+=(x[j]-d[j]/r*u)**2;if(u>r*.42&&u<r*.62&&q<30)b++}if(b/(N/3)>.006)got('bridge','ふたつの銀河が、星の橋でつながりました。')}
+ if(passes==1&&minD<4.5&&!merged&&d[2]<-3&&ringness()>1.02)got('ring','真ん中を通りぬけた衝撃で、車輪のような輪が広がりました。');if(merged)got('merge','ふたつの銀河が、ひとつになりました。')}
+// ---------- 描画
+let cam={y:.35,p:1.0,d:120,ty:.35,tp:1.0,td:74};
+function mat(){const w=cv.width,h=cv.height,a=w/h,cy=Math.cos(cam.y),sy=Math.sin(cam.y),cp=Math.cos(cam.p),sp=Math.sin(cam.p);return{r:[cy,sy,0],u:[-sy*sp,cy*sp,cp],f:[sy*cp,-cy*cp,sp],s:1.9*(a<1?Math.max(.62,a*1.25):1),a,off:a<1?.10:.05}}
+// f は手前方向
+function proj(x,y,z){const m=M,cx=x*m.r[0]+y*m.r[1]+z*m.r[2],cyy=x*m.u[0]+y*m.u[1]+z*m.u[2],d=cam.d-(x*m.f[0]+y*m.f[1]+z*m.f[2]);return[(cx*m.s/d/m.a*.5+.5)*ov.width,(.5-(cyy*m.s/d+m.off)*.5)*ov.height,d]}
+let M=mat();
+function plane(px,py){const nx=(px/ov.width*2-1)*M.a/M.s,ny=(1-py/ov.height*2-M.off)/M.s,o=M.f.map(v=>v*cam.d),d=[0,1,2].map(j=>-M.f[j]+M.r[j]*nx+M.u[j]*ny);if(Math.abs(d[2])<.05)return null;const t=-o[2]/d[2];return t>0&&t<900?[o[0]+d[0]*t,o[1]+d[1]*t,0]:null}
+let prog={},F={},hdr;
+function sh(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}return{p,u}}
+let bP,bC,bY,va,vq,W=0,H=0;
+function init(){hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+ const vs=`layout(location=0)in vec3 p;layout(location=1)in vec4 c;layout(location=2)in float y;uniform vec3 r,u,f;uniform vec4 v;uniform float px,du;out vec4 k;out float ty;void main(){float d=v.x-dot(p,f);vec2 q=vec2(dot(p,r)/v.z,dot(p,u))*v.y;gl_Position=vec4(q+vec2(0.,v.w*d),0.,d);bool dust=c.a>3.;float s=c.a*(1.+y*2.6);if((du>.5)!=dust||d<4.)gl_Position=vec4(9.,9.,9.,1.);float z=px*s*62./d;gl_PointSize=clamp(z*(dust?2.9:1.55),1.3,px*30.);k=vec4(mix(c.rgb,vec3(.42,.72,2.0)*1.3,y),1.);k.rgb*=1.+2.2*y;float a=min(1.,z*z*1.3);k.rgb*=a;ty=dust?1.:0.;}`;
+ prog.pt=sh(vs,`in vec4 k;in float ty;out vec4 o;uniform float du,gain;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float e=du>.5?(1.-r)*(1.-r)*.13:exp(-r*4.5)-.011;o=du>.5?vec4(e):vec4(k.rgb*e*gain,1.);}`);
+ const q=`layout(location=0)in vec2 a;out vec2 t;void main(){t=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+ prog.co=sh(q.replace('void','uniform vec4 b;void').replace('a,0.','b.xy+a*b.zw,0.'),`in vec2 t;out vec4 o;uniform vec3 c;void main(){vec2 q=t*2.-1.;float r=length(q);float e=max(0.,1./(1.+90.*r*r)-.011)*(1.-smoothstep(.7,1.,r));o=vec4(c*e,1.);}`);
+ prog.bl=sh(q,`in vec2 t;out vec4 o;uniform sampler2D s;uniform vec2 d;void main(){vec4 c=vec4(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);c+=texture(s,t+d*float(i))*g;w+=g;}o=c/w;}`);
+ prog.fi=sh(q,`in vec2 t;out vec4 o;uniform sampler2D s,du,b1,b2;uniform vec2 R;uniform vec3 r,u,f;uniform vec4 v;uniform float time;
+float h(vec3 p){p=fract(p*vec3(443.897,441.423,437.195));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
+float n(vec3 p){vec3 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),q.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),q.x),q.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),q.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),q.x),q.y),q.z);}
+vec3 stars(vec3 d,float S,float lim){vec3 p=d*S,i=floor(p),c=vec3(0.);float k=h(i);if(k>lim){vec3 o2=vec3(h(i+1.7),h(i+3.1),h(i+5.3))*.6+.2;float r=length(p-i-o2);float m=pow((k-lim)/(1.-lim),3.);float g=exp(-r*r*140.)*(.25+1.6*m);c=mix(vec3(1.,.72,.5),vec3(.65,.8,1.),h(i+9.))*g;}return c;}
+void main(){vec2 q=t*2.-1.;q.y-=v.w;vec3 d=normalize(-f+r*q.x*v.z/v.y+u*q.y/v.y);
+vec3 bg=vec3(.004,.003,.008)+vec3(.030,.012,.026)*pow(n(d*2.3+3.),3.)+vec3(.006,.016,.03)*pow(n(d*3.1+8.),3.);
+bg+=stars(d,46.,.968)*.9+stars(d,95.,.975)*.45+stars(d.zxy,150.,.97)*.25;
+for(int i=1;i<15;i++){float a=float(i)*1.37;vec3 g=normalize(vec3(h(vec3(a,1,2))-.5,h(vec3(a,4,2))-.5,h(vec3(a,7,2))-.5));vec3 e=d-g;float w=dot(d,g);if(w>.98){vec3 ax=normalize(cross(g,vec3(.3,a,1.)));vec3 ay=cross(g,ax);float an=dot(e,ax),b=dot(e,ay)*(1.5+3.*h(vec3(a,3,3)));float l=length(vec2(an,b));bg+=mix(vec3(1.,.7,.45),vec3(.6,.75,1.),h(vec3(a,9,9)))*.17*exp(-l*(90.+90.*h(vec3(a,2,8))));}}
+vec3 c=texture(s,t).rgb+texture(b1,t).rgb*.30+texture(b2,t).rgb*.16;float tau=texture(du,t).r;vec3 ab=exp(-tau*vec3(.55,.95,1.5));c=bg*exp(-tau*.5)+c*mix(vec3(1.),ab,.86);
+c*=1.25;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));vec2 z=t-.5;c*=1.-.55*dot(z,z);c+=(h(vec3(t*R,mod(time,9.)))-.5)*.022;o=vec4(c,1.);}`);
+ va=gl.createVertexArray();gl.bindVertexArray(va);const buf=(l,d,n,u)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0);return b};bP=buf(0,P,3,gl.DYNAMIC_DRAW);bC=buf(1,C,4,gl.STATIC_DRAW);bY=buf(2,young,1,gl.DYNAMIC_DRAW);vq=gl.createVertexArray();gl.bindVertexArray(vq);buf(0,new Float32Array([-1,-1,3,-1,-1,3]),2,gl.STATIC_DRAW);F.quad=gl.createVertexArray();gl.bindVertexArray(F.quad);buf(0,new Float32Array([-1,-1,1,-1,-1,1,1,1]),2,gl.STATIC_DRAW)}
+function fbo(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
+function size(){const q=Math.min(devicePixelRatio||1,phone?2:1.5),w=innerWidth*q|0,h=innerHeight*q|0;if(w==W&&h==H)return;W=cv.width=w;H=cv.height=h;const d=Math.min(2,devicePixelRatio||1);ov.width=innerWidth*d;ov.height=innerHeight*d;for(const k of['s','d','a','a2','b','b2'])if(F[k]){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f)}F.s=fbo(w,h);F.d=fbo(w>>1,h>>1);F.a=fbo(w>>2,h>>2);F.a2=fbo(w>>2,h>>2);F.b=fbo(w>>4,h>>4);F.b2=fbo(w>>4,h>>4)}
+const use=p=>{gl.useProgram(p.p);return p.u},to=f=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f?f.f:null);gl.viewport(0,0,f?f.w:W,f?f.h:H)},tx=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t)};
+const setCam=u=>{gl.uniform3fv(u.r,M.r);gl.uniform3fv(u.u,M.u);gl.uniform3fv(u.f,M.f);gl.uniform4f(u.v,cam.d,M.s,M.a,M.off)};
+function draw(){if(!gl)return;size();M=mat();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,bP);gl.bufferSubData(gl.ARRAY_BUFFER,0,P);gl.bindBuffer(gl.ARRAY_BUFFER,bC);gl.bufferSubData(gl.ARRAY_BUFFER,0,C);gl.bindBuffer(gl.ARRAY_BUFFER,bY);gl.bufferSubData(gl.ARRAY_BUFFER,0,young);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(0,0,0,1);const u=use(prog.pt);setCam(u);
+ for(const[f,d]of[[F.d,1],[F.s,0]]){to(f);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(u.du,d);gl.uniform1f(u.px,f.h/900);gl.uniform1f(u.gain,(hdr?.62:.35)*(phone?1.45:1));gl.drawArrays(gl.POINTS,0,N)}
+ const c=use(prog.co);gl.bindVertexArray(F.quad);for(const g of merged?[A]:[A,B]){const m=g.m/A.m,x=g.p,d=cam.d-x.reduce((s,v,j)=>s+v*M.f[j],0);if(d<4)continue;const s=(merged?17:12)*Math.pow(m,.4)*M.s/d;gl.uniform4f(c.b,x.reduce((q,v,j)=>q+v*M.r[j],0)*M.s/d/M.a,x.reduce((q,v,j)=>q+v*M.u[j],0)*M.s/d+M.off,s/M.a,s);const k=(.42+burst*.3)*Math.pow(m,.3);gl.uniform3f(c.c,1.0*k,.74*k,.46*k);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ gl.disable(gl.BLEND);gl.bindVertexArray(vq);const b=use(prog.bl);for(const[s,a,a2,k]of[[F.s,F.a,F.a2,1],[F.a,F.b,F.b2,1.2]]){to(a2);tx(0,s);gl.uniform1i(b.s,0);gl.uniform2f(b.d,k/a.w,0);gl.drawArrays(gl.TRIANGLES,0,3);to(a);tx(0,a2);gl.uniform2f(b.d,0,k/a.h);gl.drawArrays(gl.TRIANGLES,0,3)}
+ to(null);const f=use(prog.fi);setCam(f);tx(0,F.s);tx(1,F.d);tx(2,F.a);tx(3,F.b);gl.uniform1i(f.s,0);gl.uniform1i(f.du,1);gl.uniform1i(f.b1,2);gl.uniform1i(f.b2,3);gl.uniform2f(f.R,W,H);gl.uniform1f(f.time,performance.now()/50%9);gl.drawArrays(gl.TRIANGLES,0,3)}
+// 投げた軌道の予想（中心だけ先に計算）
+function predict(th){const sv=[A,B,merged,passes,appr,lastR,minD,maxD];const mu=$('snd').getAttribute('aria-pressed');quiet=true;const q=Math.sqrt(S.m);A=mk(220,2.2,RT);B=mk(220*Math.pow(S.m,.33),2.2*q,RT*Math.pow(S.m,.34));const Mt=A.m+B.m;for(let j=0;j<3;j++){A.p[j]=-th.p[j]*B.m/Mt;B.p[j]=th.p[j]*A.m/Mt;A.v[j]=-th.v[j]*B.m/Mt;B.v[j]=th.v[j]*A.m/Mt}merged=false;passes=0;lastR=dist();const out=[],o0=rel();for(let i=0;i<360&&!merged;i++){centers(2);if(i%4==0)out.push(rel())}[A,B,merged,passes,appr,lastR,minD,maxD]=sv;quiet=false;return out}
+let quiet=false,drag=null,mode='throw';
+const V0=6.2;// 1kpc のなぞりで進む速さ
+function over(){const d=ov.width/innerWidth;X.clearRect(0,0,ov.width,ov.height);X.lineCap='round';
+ if(!merged&&Tr.length>2){X.lineWidth=1.6*d;for(let i=1;i<Tr.length;i++){X.strokeStyle=`rgba(255,190,150,${.34*i/Tr.length})`;X.beginPath();const a=proj(...Tr[i-1]),b=proj(...Tr[i]);X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke()}}
+ if(drag&&drag.a&&drag.b){const a=proj(...drag.a),b=proj(...drag.b),th=toThrow(drag);X.setLineDash([2*d,8*d]);X.lineWidth=3*d;X.strokeStyle='rgba(255,224,168,.85)';X.beginPath();predict(th).forEach((p,i)=>{const q=proj(p[0]*.62,p[1]*.62,p[2]*.62);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.stroke();X.setLineDash([]);
+  X.save();X.translate(a[0],a[1]);X.globalCompositeOperation='lighter';const R=(30+26*S.m)*d,g=X.createRadialGradient(0,0,0,0,0,R*2);g.addColorStop(0,'rgba(255,225,180,.95)');g.addColorStop(.12,'rgba(255,190,130,.45)');g.addColorStop(.5,'rgba(130,170,255,.16)');g.addColorStop(1,'rgba(90,130,255,0)');X.fillStyle=g;X.fillRect(-R*2,-R*2,R*4,R*4);X.rotate(performance.now()/900*(S.retro?1:-1));X.lineWidth=3*d;for(let k=0;k<2;k++){X.beginPath();for(let i=0;i<34;i++){const t=i/33*4.2,r=R*.15+R*.85*i/33,an=k*Math.PI+t*(S.retro?1:-1);const x=Math.cos(an)*r,y=Math.sin(an)*r;i?X.lineTo(x,y):X.moveTo(x,y)}X.strokeStyle='rgba(170,205,255,.6)';X.stroke()}X.restore();
+  const an=Math.atan2(b[1]-a[1],b[0]-a[0]);X.strokeStyle=X.fillStyle='#ff9a7a';X.lineWidth=4*d;X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke();X.save();X.translate(b[0],b[1]);X.rotate(an);X.beginPath();X.moveTo(6*d,0);X.lineTo(-14*d,-9*d);X.lineTo(-14*d,9*d);X.fill();X.restore();X.font=`700 ${16*d}px "Zen Kaku Gothic New",sans-serif`;X.fillStyle='#fff';X.shadowColor='#000';X.shadowBlur=8*d;const s=`秒速 ${Math.round(Math.hypot(...th.v)/10)*10} km`,tw=X.measureText(s).width;X.fillText(s,cl(b[0]+14*d,8,ov.width-tw-8),Math.max(24*d,b[1]-14*d));X.shadowBlur=0}
+}
+function toThrow(d){const c=[d.a[0]*1.6,d.a[1]*1.6,5];let v=[(d.b[0]-d.a[0])*V0*1.6,(d.b[1]-d.a[1])*V0*1.6,-12];const l=Math.hypot(...v);if(l>700)v=v.map(x=>x*700/l);const r=Math.hypot(...c);if(r<20){const k=20/(r||1);c[0]*=k;c[1]*=k}return{p:c,v}}
+function snap(){hist.push(JSON.stringify({S,thrown}));if(hist.length>20)hist.shift();$('undo').disabled=false}
+function throwIt(th,keep){if(!keep)snap();rid++;start(th);run=true;ui();note='';whoosh()}
+// ---------- 入力
+const pt=e=>{const r=ov.width/innerWidth;return[e.clientX*r,e.clientY*r]};const ptr=new Map();let pin=0;
+ov.onpointerdown=e=>{ov.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==2){drag=null;pin=span();return}const p=pt(e);if(mode=='throw'){const a=plane(...p);drag=a?{a,b:a,x:e.clientX,y:e.clientY}:null}};
+const span=()=>{const[a,b]=[...ptr.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ov.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==2){const s=span();cam.td=cl(cam.td*pin/s,35,230);pin=s;return}if(drag){const b=plane(...pt(e));if(b)drag.b=b}else if(mode=='view'){cam.ty-=dx*.006;cam.tp=cl(cam.tp+dy*.006,.12,1.5)}};
+ov.onpointerup=ov.onpointercancel=e=>{ptr.delete(e.pointerId);if(drag&&e.type=='pointerup'){const l=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);if(l>14)throwIt(toThrow(drag));else{note='もう少し長くなぞると、その向きと速さで投げられます。';noteT=performance.now()+4000}}drag=null};
+ov.addEventListener('wheel',e=>{e.preventDefault();cam.td=cl(cam.td*Math.exp(e.deltaY*.001),35,230)},{passive:false});
+const PRE=[['尾を引く',{m:.8,tilt:15,retro:false},{p:[38,-34,3],v:[-60,230,0]}],['車輪をつくる',{m:.65,tilt:70,retro:false},{p:[1.5,1,46],v:[0,0,-360]}],['橋をかける',{m:.3,tilt:35,retro:false},{p:[36,-28,8],v:[-60,255,-15]}],['逆まわりで',{m:.8,tilt:180-165,retro:true},{p:[-38,-34,3],v:[60,230,0]}]];
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.i];snap();S={...p[1]};throwIt(p[2],true);if(b.dataset.i==1){cam.tp=.95;cam.td=80}};
+const mo=m=>{mode=m;$('mT').setAttribute('aria-pressed',m=='throw');$('mV').setAttribute('aria-pressed',m=='view');ov.style.cursor=m=='throw'?'crosshair':'grab'};$('mT').onclick=()=>mo('throw');$('mV').onclick=()=>mo('view');
+$('play').onclick=()=>{run=!run;ui()};$('again').onclick=()=>throwIt(thrown,true);$('undo').onclick=()=>{const h=hist.pop();if(!h)return;const o=JSON.parse(h);S=o.S;throwIt(o.thrown,true);$('undo').disabled=!hist.length};
+$('more').onclick=()=>{const o=$('dock').classList.toggle('open');$('more').setAttribute('aria-expanded',o)};
+$('ma').oninput=e=>{S.m=+e.target.value;ui()};$('ti').oninput=e=>{S.tilt=+e.target.value;ui()};for(const i of['ma','ti'])$(i).onchange=()=>{if(T<60)start();else{note='次に投げる銀河から変わります。';noteT=performance.now()+3000}};
+$('sp').oninput=e=>{speed=+e.target.value;ui()};$('dir').onclick=()=>{S.retro=!S.retro;if(T<60)start();else{note='次に投げる銀河から変わります。';noteT=performance.now()+3000}ui()};
+$('shot').onclick=()=>{draw();const a=document.createElement('a');a.download='futatsu-no-ginga.png';a.href=cv.toDataURL('image/png');a.click()};
+function ui(){$('ma').value=S.m;$('ti').value=S.tilt;$('sp').value=speed;$('mao').textContent=`${S.m.toFixed(2)}倍`;$('tio').textContent=S.tilt+'°';$('spo').textContent='×'+speed;$('dir').textContent='回る向き：'+(S.retro?'逆まわり':'順まわり');$('dir').setAttribute('aria-pressed',S.retro);$('play').textContent=run?'止める':'動かす'}
+function read(){const d=dist(),v=vrel();const st=merged?'ひとつになりました':!passes?(d<35?'触れはじめました':'近づいています'):d>150&&!appr?'離れていきます':appr?'また近づいています':'すれ違いました';$('st').textContent=st;$('r1').textContent=T<100?`${Math.round(T/10)*10}百万年`.replace(/^(\d+)百万年$/,(m,n)=>n+'00万年'):(T/100).toFixed(1)+' 億年';$('r2').textContent=merged?'—':(d*3.262/10).toFixed(1)+' 万光年';$('r3').textContent=merged?'—':Math.round(v)+' km/秒';$('r4').textContent=(ej*100).toFixed(1)+' %';$('r5').textContent=burst>.6?'爆発的':burst>.25?'さかん':burst>.06?'増えている':'おだやか';$('b5').style.width=cl(burst*100,3,100)+'%';
+ let m=note&&performance.now()<noteT?note:merged?'渦は消えて、丸くふくらんだ銀河になりました。別の向きから投げると形が変わります。':!passes?'好きな場所からなぞって離すと、もうひとつの銀河をそこから投げます。':d>150&&!appr?'速すぎて、引き戻せずに離れていきます。ゆっくり投げると合体します。':burst>.3?'ぶつかったガスが押し縮められ、青い星がいっせいに生まれています。':'潮の力で星が引きのばされています。「見まわす」で横からも見られます。';if($('msg').textContent!=m)$('msg').textContent=m}
+// ---------- 音
+let ac,mg,dr=[],lp;function snd(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;const cv=ac.createConvolver(),b=ac.createBuffer(2,ac.sampleRate*4,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/ac.sampleRate*1.3)}cv.buffer=b;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;const w=ac.createGain();w.gain.value=.5;mg.connect(ac.destination);mg.connect(cv);cv.connect(w);w.connect(ac.destination);lp.connect(mg);for(const f of[55,82.4,110.3,164.6,220.7]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(lp);o.start();dr.push([o,g,f])}}const on=$('snd').getAttribute('aria-pressed')!='true';$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'音を消す':'音を出す';ac.resume();mg.gain.setTargetAtTime(on?.5:0,ac.currentTime,.3)}
+$('snd').onclick=snd;const on=()=>ac&&!quiet&&$('snd').getAttribute('aria-pressed')=='true';
+function tone(f,d,g,t0=0,ty='sine'){if(!on())return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+t0;o.type=ty;o.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+.02);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(mg);o.start(t);o.stop(t+d)}
+function ping(d){tone(48,3,.6);tone(72,2.4,.3,.05);for(let i=0;i<5;i++)tone(660*Math.pow(1.189,i),1.6,.05,.1+i*.07)}
+function chord(){[110,165,220,277,330,440].forEach((f,i)=>tone(f,6,.12,i*.12))}function chime(){[880,1108,1318,1760].forEach((f,i)=>tone(f,1.8,.08,i*.09))}
+function whoosh(){tone(180,1.2,.1);tone(240,1,.06,.1)}
+// ---------- ループ
+let last=0,acu=0,fr=0,slow=0;
+function frame(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;for(const[k,q]of[['y','ty'],['p','tp'],['d','td']])cam[k]+=(cam[q]-cam[k])*Math.min(1,dt*7);if(run&&!drag){acu+=dt*speed*26;const n=Math.min(14,acu|0);acu-=acu|0;if(n)sim(n);const p=rel().map(v=>v),l=Tr[Tr.length-1];if(!merged&&(fr%3==0)){Tr.push([...B.p]);if(Tr.length>220)Tr.shift()}}if(mode!='view'&&run&&!drag&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cam.ty+=dt*.018;draw();over();if(fr++%8==0)read();
+ if(on()){const s=cl(1-dist()/90,0,1);lp.frequency.setTargetAtTime(320+1500*s+900*burst,ac.currentTime,.3);dr.forEach((d,i)=>d[0].frequency.setTargetAtTime(d[2]*(1+(merged?0:.012*s*Math.sin(t/900+i*2))),ac.currentTime,.3));if(burst>.1&&Math.random()<burst*.12)tone([1318,1568,1760,2093,2637][Math.random()*5|0],1.1,.025)}
+ requestAnimationFrame(frame)}
+start(DEF);book();ui();if(gl)init();read();
+window.G={tune(a,b){RT=a;DF=b},sim,start,throwIt,PRE,rel,dist,vrel,set:s=>{S={...S,...s}},state:()=>({T,merged,passes,minD,maxD,d:dist(),v:vrel(),ej,burst,ring:ringness(),made:{...made}}),reset(){made={}},draw,cam,P,A:()=>A,B:()=>B,pause(){run=false}};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

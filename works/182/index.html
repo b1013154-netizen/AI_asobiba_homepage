@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カフェインの引き際</title>
+<meta name="claude:search" content="コーヒーやお茶を飲んだ時刻を並べて、寝る時刻に体に残るカフェインの量と、次の1杯は何時までがよいかの目安を出すツール。カップを動かすと残量の曲線が変わります。カフェイン計算、睡眠、コーヒーの記録。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3b52f;--ink:#2b130c;--cup:#fff8ea;--red:#c5281c;--deep:#3a1a10;--soft:#ffd677}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,.home,input,select{font:700 16px/1.2 "Zen Maru Gothic",system-ui,sans-serif;color:var(--ink)}
+button,.home{min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--cup);padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#fff}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--cup)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--red);border-color:var(--ink);color:#fff}.home:hover{background:#a81c12}.home svg{width:20px;height:20px}
+.wrap{width:min(1240px,100%);margin:auto;padding:14px max(16px,3vw)}
+.top{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+h1{font:700 clamp(30px,5vw,50px)/1.05 "Kaisei Decol",serif;margin:0}
+h2{font:700 24px/1.2 "Kaisei Decol",serif;margin:0 0 12px}
+.ans{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:0;margin:16px 0 0;background:var(--deep);color:var(--cup);border-radius:12px 12px 0 0;overflow:hidden}
+.ans>div{padding:14px 20px}.ans>div+div{border-left:1px solid #ffffff2e}
+.ans p{margin:0;font-size:15px;color:#ffdf9d}.ans b{display:block;font:700 clamp(28px,4.2vw,46px)/1.15 "Kaisei Decol",serif;font-variant-numeric:tabular-nums}.ans small{font-family:"Zen Maru Gothic",sans-serif;font-size:15px;font-weight:700}
+#say{grid-column:1/-1;border-left:0!important;background:var(--red);color:#fff;font-weight:700;padding:10px 20px}#say.ok{background:#2f6b3a}
+.stage{position:relative;background:#f9dc9a;border-radius:0 0 12px 12px;overflow:hidden}
+#c{display:block;width:100%;height:clamp(330px,46vw,470px);touch-action:pan-y;cursor:grab}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.menu button{display:grid;grid-template-columns:44px 1fr;gap:0 6px;align-items:center;text-align:left;padding:6px 8px;line-height:1.25}.menu canvas{width:44px;height:44px;grid-row:span 2}.menu small{font-size:13px;font-weight:500}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;padding-top:24px}
+.set label{display:grid;grid-template-columns:8.2em 1fr 5.4em;gap:10px;align-items:center;min-height:46px}.set output{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);height:34px;margin:0}
+input[type=time]{min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--cup);padding:0 8px;width:7.4em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#edit{background:var(--cup);border-radius:10px;padding:12px 14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#edit b{font-size:18px}#edit label{display:flex;gap:8px;align-items:center}#edit .rm{margin-left:auto}
+.bar{height:22px;border:2px solid var(--ink);border-radius:6px;background:var(--cup);overflow:hidden;position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#8a4a26,#4a2212)}
+.note{background:var(--soft);padding-bottom:30px}.note p{max-width:44em;margin:8px 0}
+#msg{min-height:1.6em;font-weight:700}
+@media(max-width:760px){.ans{grid-template-columns:1fr 1fr}.ans>div{padding:10px 14px}.ans>div:first-child{grid-column:1/-1}.ans>div:nth-child(2){border-left:0}.ans b{font-size:25px;white-space:nowrap}.cols{grid-template-columns:minmax(0,1fr)}.set label{grid-template-columns:7em 1fr 4.8em}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap"><header class="top"><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>カフェインの引き際</h1></header>
+<section class="ans" aria-live="polite"><div><p id="l1"></p><b id="a1"></b></div><div><p>次の1杯は</p><b id="a2"></b></div><div><p>きょうの合計</p><b id="a3"></b></div><div id="say"></div></section>
+<div class="stage"><canvas id="c" role="img" aria-label="体に残るカフェインの曲線。カップを左右に動かすと時刻が変わります"></canvas></div>
+<p id="msg" role="status">カップを左右に動かすと、飲んだ時刻が変わります。</p>
+<div id="edit"></div>
+<h2>飲みものを足す</h2><div class="menu" id="menu"></div>
+<div class="cols"><section class="set"><h2>自分に合わせる</h2>
+<label for="bed"><span>寝る時刻</span><input id="bed" type="range" min="20" max="27" step="0.25"><output id="bedo"></output></label>
+<label for="half"><span>半分になる時間</span><input id="half" type="range" min="2" max="10" step="0.5"><output id="halfo"></output></label>
+<label for="goal"><span>寝るときの目標</span><input id="goal" type="range" min="10" max="120" step="5"><output id="goalo"></output></label></section>
+<section><h2>1日の量</h2><div class="bar"><i id="day"></i></div><p id="dayt"></p>
+<div class="row"><button id="undo" disabled>ひとつ戻す</button><button id="copy">結果をコピー</button><button id="clear">空にする</button></div><div class="row" id="ex"></div></section></div></div>
+<section class="note"><div class="wrap"><h2>計算のもと</h2>
+<p>飲んだカフェインは1時間弱でいちばん多くなり、そのあと約5時間で半分になるものとして計算しています。半分になる時間は体質や薬、妊娠などで2〜10時間ほどと大きく変わるため、自分の感覚に合わせて動かしてください。</p>
+<p>飲みものの量は「日本食品標準成分表」の浸出液の値（コーヒー 100mlに60mg、紅茶 30mg、せん茶 20mg、玉露 160mgなど）をもとにした目安です。エナジードリンクやコーラは商品ごとに違うので、ラベルの数字に直してください。</p>
+<p>健康な大人では1日400mg、1回200mgまでなら心配は少ないというのが、欧州食品安全機関（EFSA）の目安です。妊娠中・授乳中の方、子ども、治療中の方は、医師などに相談してください。</p></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const D={drip:['ドリップコーヒー',60,150,'#3b1a0c','mug'],inst:['インスタント',57,150,'#54290f','mug'],tea:['紅茶',30,150,'#a63c12','tea'],sencha:['せん茶',20,150,'#8f9a2e','yunomi'],hoji:['ほうじ茶',20,150,'#8a4a1c','yunomi'],oolong:['ウーロン茶',20,200,'#9a5a1a','glass'],gyoku:['玉露',160,60,'#a8b54a','yunomi'],matcha:['抹茶',91,70,'#5f8a2a','bowl'],cola:['コーラ',10,350,'#2a0e08','glass'],ener:['エナジードリンク',32,250,'#d8b41c','can'],decaf:['カフェインレス',2,150,'#4a2412','mug']};
+const EX={'朝だけ':[['drip',7.5,150],['sencha',12.5,150]],'仕事の日':[['drip',8,150],['drip',13,180],['sencha',15.5,150],['inst',17.5,150]],'追いこみの夜':[['drip',9,180],['ener',16,250],['drip',20.5,150]]};
+let S={d:EX['仕事の日'].map(a=>[...a]),bed:23.5,half:5,goal:50},sel=2,hist=[];try{const v=JSON.parse(localStorage.getItem('caf182'));if(v&&Array.isArray(v.d)){S=v;sel=v.d.length?0:-1}}catch(e){}
+const KA=4.6,mg=d=>D[d[0]][1]*d[2]/100,part=(m,t)=>{if(t<=0)return 0;const ke=Math.LN2/S.half;return m*KA/(KA-ke)*(Math.exp(-ke*t)-Math.exp(-KA*t))},left=t=>S.d.reduce((s,d)=>s+part(mg(d),t-d[1]),0);
+const hm=t=>{t=Math.round(t*60);return`${Math.floor(t/60)%24}:${String(t%60).padStart(2,'0')}`},hmN=t=>(t>=24?'翌':'')+hm(t);
+// 次の1杯：いちばんよく飲むもの（選んだもの）を足しても、寝るときに目標以下に収まる最も遅い時刻
+function latest(){const k=S.d[sel]||['drip',0,150],m=mg(k),now=left(S.bed);if(now>S.goal+.01)return[k,null];let b=null;for(let t=5;t<=S.bed-1;t+=.25)if(now+part(m,S.bed-t)<=S.goal)b=t;return[k,b]}
+const snap=()=>{hist.push(JSON.stringify([S,sel]));if(hist.length>40)hist.shift()},save=()=>{try{localStorage.setItem('caf182',JSON.stringify(S))}catch(e){}};
+// ---------- 質感
+const N=128,nz=(()=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),d=g.createImageData(N,N),G=[];let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;for(let o=0;o<4;o++){const p=8<<o;G.push([p,Array.from({length:p*p},r)])}for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0,a=.5;for(const[p,q]of G){const u=i/N*p,w=j/N*p,i0=u|0,j0=w|0,f=u-i0,h=w-j0,sf=f*f*(3-2*f),sh=h*h*(3-2*h),e=(a,b)=>q[(b%p)*p+a%p];v+=a*((e(i0,j0)*(1-sf)+e(i0+1,j0)*sf)*(1-sh)+(e(i0,j0+1)*(1-sf)+e(i0+1,j0+1)*sf)*sh);a*=.55}const k=(v*255)|0;d.data.set([k,k,k,255],(j*N+i)*4)}g.putImageData(d,0,0);return c})();
+const shade=(g,a,b,c,d,cs)=>{const q=g.createLinearGradient(a,b,c,d);cs.forEach((v,i)=>q.addColorStop(i/(cs.length-1),v));return q};
+function cup(g,k,X,Y,s,t,on){const[,,,col,ty]=D[k];g.save();g.translate(X,Y);g.scale(s,s);g.lineJoin='round';
+ g.fillStyle='rgba(60,20,5,.3)';g.beginPath();g.ellipse(5,21,ty=='can'?15:24,5,0,0,TAU);g.fill();
+ const B={mug:['#fffdf6','#e9dcc6','#b99f82'],tea:['#fff','#dfe9ee','#93a9b5'],yunomi:['#7f9c94','#47655f','#22393a'],bowl:['#4d443c','#2b2420','#100c0a'],glass:['#ffffffcc','#ffffff55','#cfe2e899'],can:['#dfe6ea','#5b7f9e','#183048']}[ty];
+ if(ty=='mug'||ty=='tea'){g.strokeStyle=shade(g,18,-8,34,10,[B[0],B[2]]);g.lineWidth=5.5;g.beginPath();g.ellipse(21,0,10,10,0,-1.4,1.7);g.stroke()}
+ const w={mug:[19,16,23],tea:[23,12,17],yunomi:[16,14,24],bowl:[27,12,17],glass:[15,12,29],can:[13,13,33]}[ty],top=21-w[2]*1.55;
+ g.beginPath();g.moveTo(-w[0],top);if(ty=='bowl'||ty=='tea')g.bezierCurveTo(-w[0],top+w[2],-w[1],20,-w[1]+2,20);else g.lineTo(-w[1],18);g.quadraticCurveTo(0,24,w[1],18);if(ty=='bowl'||ty=='tea')g.bezierCurveTo(w[1],20,w[0],top+w[2],w[0],top);else g.lineTo(w[0],top);g.closePath();
+ g.fillStyle=ty=='glass'?shade(g,-15,0,15,0,[col,col+'dd',col]):shade(g,-w[0],0,w[0],0,[B[1],B[0],B[1],B[2]]);g.fill();
+ g.save();g.clip();g.globalCompositeOperation='multiply';g.globalAlpha=ty=='bowl'||ty=='yunomi'?.55:.16;g.drawImage(nz,-34,-34,68,60);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ if(ty=='yunomi'){g.fillStyle='rgba(240,225,180,.4)';g.fillRect(-30,top,60,9)}if(ty=='tea'){g.strokeStyle='#b03a2a';g.lineWidth=2;g.beginPath();g.ellipse(0,top+7,w[0],5,0,0,Math.PI);g.stroke()}
+ if(ty=='can'){g.fillStyle=shade(g,-13,0,13,0,['#122c4a','#2f69a8','#0d1f36']);g.fillRect(-20,top+5,40,40);g.fillStyle='#ffd42e';g.beginPath();g.moveTo(3,-20);g.lineTo(-7,2);g.lineTo(-1,2);g.lineTo(-4,15);g.lineTo(8,-5);g.lineTo(1,-5);g.closePath();g.fill()}
+ g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(-w[0]*.55,0,2.6,12,.08,0,TAU);g.fill();g.restore();
+ const ry=ty=='can'?3:w[0]*.27;g.fillStyle=ty=='can'?'#c6d0d6':B[0];g.beginPath();g.ellipse(0,top,w[0],ry,0,0,TAU);g.fill();if(ty!='can'){g.fillStyle=shade(g,-w[0],top,w[0],top,[col,col,'#1a0a04']);g.globalAlpha=.95;g.beginPath();g.ellipse(0,top+1,w[0]*.86,ry*.76,0,0,TAU);g.fill();g.globalAlpha=1;g.strokeStyle='rgba(255,226,170,.65)';g.lineWidth=1.1;g.beginPath();g.ellipse(-1,top+1.4,w[0]*.7,ry*.56,0,.3,2.6);g.stroke()}
+ if(t!=null&&!['cola','ener','oolong'].includes(k)){for(let i=0;i<3;i++){g.strokeStyle=`rgba(255,255,255,${.34-.08*i})`;g.lineWidth=3.2;g.lineCap='round';g.beginPath();for(let j=0;j<=9;j++){const yy=top-6-j*3.2,xx=-8+i*8+Math.sin(j*.7-t*2.2+i*2)*(1+j*.42);j?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}
+ if(on){g.strokeStyle='#c5281c';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.ellipse(0,-2,37,37,0,0,TAU);g.stroke();g.setLineDash([])}g.restore()}
+// ---------- 図
+let W=0,H=0,q=1,P={},drag=null,shown=[],t0=5,t1=29;
+const TX=t=>P.l+(t-t0)/(t1-t0)*(P.r-P.l),XT=v=>t0+(v-P.l)/(P.r-P.l)*(t1-t0);
+function draw(ts){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),rw=r.width*d|0,rh=r.height*d|0;if(!rw)return;if(cv.width!=rw||cv.height!=rh){cv.width=rw;cv.height=rh}W=r.width;H=r.height;x.setTransform(d,0,0,d,0,0);const t=still?0:ts/1000;P={l:W<560?34:52,r:W-14,sh:112,b:H-34};
+ // 壁（朝から夜への光）と木の棚
+ x.fillStyle=shade(x,0,0,W,0,['#ffe9ad','#ffdf98','#f8c56a','#d98a4a','#5a3a5a','#241d3c']);x.fillRect(0,0,W,H);x.globalAlpha=.16;x.globalCompositeOperation='multiply';x.drawImage(nz,0,0,W,H);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ const sx=TX(8),g0=x.createRadialGradient(sx,20,4,sx,20,150);g0.addColorStop(0,'rgba(255,255,240,.95)');g0.addColorStop(.14,'rgba(255,248,205,.7)');g0.addColorStop(1,'rgba(255,240,180,0)');x.fillStyle=g0;x.fillRect(0,0,W,P.sh);
+ for(let i=0;i<18;i++){const X=TX(20.5+(i*3.7%8.4)),Y=10+(i*29%84);x.fillStyle=`rgba(255,244,210,${.4+.4*Math.sin(t*1.5+i*2)})`;x.beginPath();x.arc(X,Y,1.1+(i%3)*.4,0,TAU);x.fill()}
+ // 曲線
+ const M=Math.max(160,S.goal*1.6,...Array.from({length:97},(_,i)=>shown[i]||0))*1.14,Yv=v=>P.b-v/M*(P.b-P.sh-24);
+ for(let i=0;i<=96;i++){const v=left(t0+i/4);shown[i]=shown[i]==null||still?v:shown[i]+(v-shown[i])*.22}
+ const top=()=>{for(let i=0;i<=96;i++){const X=TX(t0+i/4),Y=Yv(shown[i])+(shown[i]>2?Math.sin(t*1.7+i*.45)*1.1:0);i?x.lineTo(X,Y):x.moveTo(X,Y)}};
+ x.strokeStyle='rgba(43,19,12,.20)';x.lineWidth=1;x.font='700 13px "Zen Maru Gothic",sans-serif';x.textBaseline='middle';x.textAlign='right';const stp=M>420?200:M>220?100:50;for(let v=stp;v<M*.98;v+=stp){x.beginPath();x.moveTo(P.l,Yv(v));x.lineTo(P.r,Yv(v));x.stroke();x.fillStyle='#4a2415';x.fillText(v,P.l-6,Yv(v))}
+ x.save();x.beginPath();top();x.lineTo(P.r,P.b);x.lineTo(P.l,P.b);x.closePath();x.clip();x.fillStyle=shade(x,0,P.sh,0,P.b,['#b2642c','#74351a','#3a170b','#240c06']);x.fillRect(0,P.sh,W,H);x.globalCompositeOperation='overlay';x.globalAlpha=.5;for(let k=0;k<3;k++)x.drawImage(nz,((k*W/2+t*9)%(W*1.5))-W/2,P.sh,W/2+1,H);x.globalAlpha=1;x.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const u=(i*.137+t*.05*(1+i%3))%1,X=P.l+(i*97.3%(P.r-P.l)),Y=P.b-u*(P.b-P.sh);x.fillStyle='rgba(255,190,110,.18)';x.beginPath();x.arc(X+Math.sin(t+i)*4,Y,1.4+i%4*.8,0,TAU);x.fill()}x.globalCompositeOperation='source-over';
+ x.lineWidth=15;x.strokeStyle='rgba(224,160,92,.72)';x.beginPath();top();x.stroke();x.lineWidth=6;x.strokeStyle='rgba(255,226,170,.9)';x.beginPath();top();x.stroke();x.restore();x.lineWidth=2;x.strokeStyle='#4a2010';x.beginPath();top();x.stroke();
+ // 寝る時刻
+ const bx=TX(S.bed);x.fillStyle='rgba(20,18,52,.5)';x.fillRect(bx,0,W-bx,P.b);x.strokeStyle='#fff3c4';x.lineWidth=2.5;x.beginPath();x.moveTo(bx,34);x.lineTo(bx,P.b);x.stroke();x.save();x.translate(bx,24);const mg0=x.createRadialGradient(0,0,2,0,0,40);mg0.addColorStop(0,'rgba(255,240,180,.8)');mg0.addColorStop(1,'rgba(255,240,180,0)');x.fillStyle=mg0;x.fillRect(-40,-40,80,80);x.fillStyle='#fff0b8';x.beginPath();x.arc(0,0,15,.6,5.2);x.bezierCurveTo(-2,-8,-2,4,12.4,8.5);x.fill();x.restore();
+ // 目標線
+ x.setLineDash([9,7]);x.strokeStyle='#c5281c';x.lineWidth=2.5;x.beginPath();x.moveTo(P.l,Yv(S.goal));x.lineTo(P.r,Yv(S.goal));x.stroke();x.setLineDash([]);const tag=(s,X,Y,bg,fg,al)=>{x.font='900 15px "Zen Maru Gothic",sans-serif';const w=x.measureText(s).width+16;let l=al<0?X-w:X;l=cl(l,4,W-w-4);x.fillStyle=bg;x.beginPath();x.roundRect(l,Y-13,w,26,5);x.fill();x.fillStyle=fg;x.textAlign='left';x.fillText(s,l+8,Y+1)};
+ const v=left(S.bed),vy=Yv(v);tag('目標 '+S.goal+'mg',P.l+6,Yv(S.goal)-(Yv(S.goal)<P.sh+40?-20:0),'#c5281c','#fff',1);
+ x.fillStyle='#fff';x.strokeStyle='#2b130c';x.lineWidth=3;x.beginPath();x.arc(bx,vy,7,0,TAU);x.fill();x.stroke();tag(`${hm(S.bed)}に${Math.round(v)}mg`,bx-12,cl(vy-26,P.sh+20,P.b-20),'#fff8ea','#2b130c',-1);
+ // 時刻
+ x.fillStyle='#2b130c';x.fillRect(0,P.b,W,H-P.b);x.fillStyle='#ffe2a0';x.textAlign='center';x.font='700 14px "Zen Maru Gothic",sans-serif';for(let h=6;h<=28;h+=W<560?6:3){x.fillText((h%24)+'時',TX(h),P.b+18);x.fillRect(TX(h)-1,P.b,2,5)}
+ // 棚とカップ
+ x.fillStyle='rgba(50,20,5,.28)';x.fillRect(0,P.sh+3,W,9);x.fillStyle=shade(x,0,P.sh-9,0,P.sh+4,['#c98a4a','#8a4f22','#5a2e10']);x.fillRect(0,P.sh-9,W,13);x.save();x.beginPath();x.rect(0,P.sh-9,W,13);x.clip();x.globalAlpha=.4;x.globalCompositeOperation='multiply';x.drawImage(nz,0,P.sh-40,W*3,60);x.restore();
+ const o=S.d.map((_,i)=>i).sort((a,b)=>(a==sel)-(b==sel));for(const i of o){const k=S.d[i],X=TX(k[1]);x.strokeStyle=i==sel?'rgba(197,40,28,.8)':'rgba(43,19,12,.35)';x.lineWidth=i==sel?2.5:1.5;x.setLineDash([3,5]);x.beginPath();x.moveTo(X,P.sh);x.lineTo(X,P.b);x.stroke();x.setLineDash([]);cup(x,k[0],X,P.sh-29,.98,t+i,i==sel);x.font='900 14px "Zen Maru Gothic",sans-serif';if(i==sel){const s=hmN(k[1]);tag(s,X-x.measureText(s).width/2-8,P.sh+18,'#2b130c','#ffe2a0',1)}}
+ if(!S.d.length){x.fillStyle='#2b130c';x.textAlign='center';x.font='900 18px "Zen Maru Gothic",sans-serif';x.fillText('下から飲みものを選ぶと、ここに並びます',W/2,P.sh+60)}}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function ui(){const v=left(S.bed),[k,b]=latest(),tot=S.d.reduce((s,d)=>s+mg(d),0),n=D[k[0]][0];
+ $('l1').textContent=`${hmN(S.bed)}に体に残る量`;$('a1').innerHTML=`約${Math.round(v)}<small> mg（コーヒー${(v/90).toFixed(1)}杯ぶん）</small>`;$('a2').innerHTML=b==null?'もう控えめに':b>=S.bed-1.01?'いつでも':`${hm(b)}<small> まで</small>`;$('a3').innerHTML=`${Math.round(tot)}<small> mg</small>`;
+ const s=$('say');s.className=v<=S.goal?'ok':'';let w=S.bed;while(left(w)>S.goal&&w<S.bed+24)w+=.25;const last=S.d.length?S.d.reduce((a,c)=>c[1]>a[1]?c:a):null;let tip='';if(v>S.goal&&last){const m=mg(last),o=v-part(m,S.bed-last[1]);let u=null;for(let q=last[1];q>=5;q-=.25)if(o+part(m,S.bed-q)<=S.goal){u=q;break}tip=u!=null?`最後の${D[last[0]][0]}を${hm(u)}までに飲むか、`:'';tip+=o<=S.goal?`最後の1杯をカフェインレスに替えると、目標に収まります。`:`量を減らすと早く抜けます。`}
+ s.textContent=!S.d.length?'飲んだものを足すと、残る量が出ます。':v<=S.goal?`目標の${S.goal}mg以下です。「次の1杯」は${n}（${k[2]}ml）を足す場合の目安です。`:`目標まで下がるのは${hmN(w)}ごろです。${tip}`;
+ const mx=Math.max(0,...S.d.map(mg));$('day').style.width=cl(tot/400*100,0,100)+'%';$('dayt').textContent=`大人の1日の目安400mgのうち${Math.round(tot)}mg${tot>400?'で、目安を超えています':''}。${mx>200?'1回で200mgを超える飲みものがあります。':''}`;
+ const h=S.half;$('bed').value=S.bed;$('half').value=h;$('goal').value=S.goal;$('bedo').textContent=hmN(S.bed);$('halfo').textContent=h+' 時間';$('goalo').textContent=S.goal+' mg';$('undo').disabled=!hist.length;save();edit()}
+function edit(){const k=S.d[sel],e=$('edit');e.hidden=!k;e.style.display=k?'':'none';if(!k)return;if(e.dataset.k!=sel+k[0]||!e.firstChild){e.dataset.k=sel+k[0];e.innerHTML=`<b></b><label for="tm">時刻<input id="tm" type="time" step="300"></label><label for="ml" style="flex:1 1 210px">量<input id="ml" type="range" min="30" max="500" step="10"><output id="mlo" style="min-width:8.5em"></output></label><button class="rm" id="rm">この1杯を消す</button>`;
+ $('tm').onfocus=snap;$('tm').oninput=()=>{const[a,b]=$('tm').value.split(':').map(Number);if(isNaN(a))return;let t=a+b/60;if(t<5)t+=24;S.d[sel][1]=cl(t,5,28);ui()};$('ml').onpointerdown=snap;$('ml').oninput=()=>{S.d[sel][2]=+$('ml').value;ui()};$('rm').onclick=()=>{snap();const n=D[S.d[sel][0]][0];S.d.splice(sel,1);sel=S.d.length-1;$('msg').textContent=n+'を消しました。';ui()}}
+ e.querySelector('b').textContent=D[k[0]][0];if(document.activeElement!=$('tm'))$('tm').value=hm(k[1]).padStart(5,'0');$('ml').value=k[2];$('mlo').textContent=`${k[2]}ml・${Math.round(mg(k))}mg`}
+// ---------- 操作
+const hit=e=>{const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=-1,m=34;S.d.forEach((k,i)=>{const d=Math.hypot(TX(k[1])-X,(P.sh-29-Y)*.7)-(i==sel?6:0);if(d<m){m=d;b=i}});if(b>=0&&Y<P.sh+30)return['cup',b];if(Math.abs(X-TX(S.bed))<18)return['bed'];return null};
+cv.onpointerdown=e=>{const h=hit(e);if(!h)return;cv.setPointerCapture(e.pointerId);snap();drag=h;cv.style.cursor='grabbing';cv.style.touchAction='none';if(h[0]=='cup'){sel=h[1];ui()}};
+cv.onpointermove=e=>{if(!drag){const h=hit(e);cv.style.cursor=h?'grab':'default';return}const r=cv.getBoundingClientRect(),t=Math.round(XT(e.clientX-r.left)*12)/12;if(drag[0]=='cup')S.d[drag[1]][1]=cl(t,5.25,28);else S.bed=cl(Math.round(t*4)/4,20,27);ui()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor='grab';cv.style.touchAction='pan-y'};cv.addEventListener('touchstart',e=>{const t=e.touches[0];if(hit(t))e.preventDefault()},{passive:false});
+$('menu').innerHTML=Object.entries(D).map(([k,d])=>`<button data-k="${k}"><canvas width="96" height="96"></canvas><span>${d[0]}</span><small>${d[2]}ml・${Math.round(d[1]*d[2]/100)}mg</small></button>`).join('');document.querySelectorAll('#menu canvas').forEach(c=>{const g=c.getContext('2d');cup(g,c.parentNode.dataset.k,46,54,1.55)});
+$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();const n=new Date(),h=n.getHours()+Math.round(n.getMinutes()/5)*5/60;let t=h<5?h+24:h;while(S.d.some(d=>Math.abs(d[1]-t)<.5)&&t<27)t+=1;S.d.push([b.dataset.k,cl(t,5.25,28),D[b.dataset.k][2]]);sel=S.d.length-1;$('msg').textContent=`${D[b.dataset.k][0]}を${hmN(S.d[sel][1])}に足しました。カップを動かすと時刻が変わります。`;ui()};
+for(const k of['bed','half','goal']){$(k).onpointerdown=snap;$(k).onkeydown=e=>{if(e.key.startsWith('Arrow'))snap()};$(k).oninput=()=>{S[k]=+$(k).value;ui()}}
+$('undo').onclick=()=>{const h=hist.pop();if(h){[S,sel]=JSON.parse(h);$('msg').textContent='ひとつ戻しました。';ui()}};$('clear').onclick=()=>{snap();S.d=[];sel=-1;$('msg').textContent='空にしました。「ひとつ戻す」で元に戻せます。';ui()};
+$('ex').innerHTML=Object.keys(EX).map(k=>`<button data-e="${k}">例：${k}</button>`).join('');$('ex').onclick=e=>{const k=e.target.dataset.e;if(!k)return;snap();S.d=EX[k].map(a=>[...a]);sel=S.d.length-1;$('msg').textContent=`例「${k}」を入れました。`;ui()};
+const text=()=>`カフェインの記録\n${[...S.d].sort((a,b)=>a[1]-b[1]).map(d=>`${hmN(d[1])} ${D[d[0]][0]} ${d[2]}ml（${Math.round(mg(d))}mg）`).join('\n')}\n合計 ${Math.round(S.d.reduce((s,d)=>s+mg(d),0))}mg／${hmN(S.bed)}に残る量 約${Math.round(left(S.bed))}mg（半分になる時間 ${S.half}時間）`;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('msg').textContent='結果をコピーしました。'}catch(e){const a=document.createElement('textarea');a.value=text();document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('msg').textContent=ok?'結果をコピーしました。':'コピーできませんでした。'}};
+window.K={left,latest,part,get S(){return S},text,set:o=>{S={...S,...o};sel=S.d.length-1;ui()}};
+ui();const loop=t=>{draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
