@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あかり選びの部屋</title>
+<meta name="claude:search" content="部屋の広さと使い方から、LED電球のルーメン・何形相当・光の色・個数を選ぶツール。電球の位置を動かすと、立体の部屋の明るさと影が変わり、手元の明るさをルクスで調べられます。照明計算、ルーメン計算、電球の選び方。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd95c;--panel:#fffdf6;--ink:#2d2210;--mute:#6b5a35;--line:#dbc88c;--hot:#c8431f;--deep:#3a2c14}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px max(16px,3vw)}
+.home,button,select{font:700 15px/1.25 "Zen Maru Gothic",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--deep);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--deep);color:#ffe9a8}
+.home svg{width:20px;height:20px}
+button:hover{background:#ffeeb4}button[aria-pressed=true]{background:var(--deep);color:#ffe9a8}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1{font:900 clamp(28px,4vw,42px)/1.05 "Zen Maru Gothic",sans-serif;margin:0}
+.lead{margin:0;flex:1 1 300px;font-size:15px;color:#4d3d18}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:18px;max-width:1460px;margin:auto;padding:0 max(16px,3vw) 36px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:14px;align-content:start}
+.view{position:relative;border-radius:14px;overflow:hidden;background:#120d08;box-shadow:0 14px 34px #7a5a0066}
+#c,#o{display:block;width:100%;aspect-ratio:3/2}#o{position:absolute;inset:0;touch-action:none;cursor:pointer}
+section{background:var(--panel);border-radius:14px;padding:14px 18px}
+h2{font:900 19px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 8px}
+.ans{background:var(--deep);color:#fff6da}.ans h2{color:#ffd95c}
+.ans .big{font:900 clamp(26px,3vw,36px)/1.2 "Zen Maru Gothic",sans-serif;margin:0}
+.ans .big span{display:inline-block}.ans p{margin:6px 0 0;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nums div{font-size:13px;color:var(--mute)}.nums b{display:block;font:900 25px/1.25 "Zen Maru Gothic",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.nums small{font-size:14px}
+.gauge{position:relative;height:18px;border-radius:9px;background:#efe3bd;margin:14px 0 24px}.gauge .ok{position:absolute;top:0;bottom:0;background:#ffc21f;border-radius:4px}.gauge .pin{position:absolute;top:-6px;width:6px;height:30px;margin-left:-3px;border-radius:3px;background:var(--hot)}.gauge span{position:absolute;top:22px;font-size:13px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+label{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:8px}label output{font-weight:900}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--hot)}
+select{width:100%}
+.k button{display:inline-flex;align-items:center;gap:8px}.k i{width:18px;height:18px;border-radius:50%;border:2px solid #0003}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute)}td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+#msg{margin:0;padding:11px 16px;border-radius:12px;background:#fff1bf;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>AIの遊び場へ戻る</a>
+<h1>あかり選びの部屋</h1>
+<p class="lead">部屋の広さと使い方から、LED電球の明るさ・色・個数を選びます。電球を動かすと、影と手元の明るさが変わります。</p>
+</header>
+<main>
+<div class="col">
+<div class="view"><canvas id="c"></canvas><canvas id="o" tabindex="0" aria-label="部屋の見本。電球と、明るさを調べる旗を動かせます"></canvas></div>
+<p id="msg" role="status">電球をつまんで動かせます。赤い旗を動かすと、その場所の明るさが分かります。</p>
+<section><h2>部屋全体の明るさ</h2><div class="gauge"><i class="ok" id="gok"></i><i class="pin" id="gpin"></i><span id="g0"></span><span id="g1"></span></div>
+<div class="nums"><div>合計の明るさ<b><span id="n1"></span><small> lm</small></b></div><div>旗の場所<b><span id="n2"></span><small> lx</small></b></div><div>電気代（1日<span id="nh"></span>時間）<b><span id="n3"></span><small> 円/月</small></b></div></div></section>
+<section><h2>電球の箱の読み方</h2><table><thead><tr><th>箱の表示</th><th>E26（ふつうの口金）</th><th>E17（小さい口金）</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note">「◯形相当」は、昔の白熱電球の◯ワットと同じくらいの明るさという意味です。この数字は電球の業界の目安です。</p></section>
+</div>
+<div class="col">
+<section class="ans"><h2>買うならこれ</h2><p class="big" id="a1"></p><p id="a2"></p><div class="row" style="margin-top:12px"><button id="apply">この組み合わせにする</button><button id="copy">買い物メモをコピー</button></div></section>
+<section><h2>部屋</h2><div class="row" id="kind"></div>
+<label for="jo">広さ<output id="joo"></output></label><input id="jo" type="range" min="1" max="16" step="0.5">
+<label for="hc">天井の高さ<output id="hco"></output></label><input id="hc" type="range" min="2.1" max="3.2" step="0.1">
+<label for="wall">壁の色<output id="wallo"></output></label><input id="wall" type="range" min="0.2" max="0.85" step="0.05"></section>
+<section><h2>電球</h2>
+<div class="row"><button id="b26">E26</button><button id="b17">E17</button></div>
+<label for="gt">1個の明るさ<output id="gto"></output></label><input id="gt" type="range" min="0" max="7" step="1">
+<label>光の色<output id="ko"></output></label><div class="row k" id="kel"></div>
+<div class="row" style="margin-top:12px"><button id="plus">1個ふやす</button><button id="minus">1個へらす</button><button id="even">均等に並べる</button><button id="undo">ひとつ戻す</button></div>
+<label for="hr">1日に使う時間<output id="hro"></output></label><input id="hr" type="range" min="1" max="16" step="1">
+<label for="yen">電気の単価<output id="yeno"></output></label><input id="yen" type="range" min="20" max="50" step="1"></section>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const B={E26:[[20,170],[30,325],[40,485],[50,640],[60,810],[80,1160],[100,1520],[150,2400]],E17:[[25,230],[40,440],[50,600],[60,760]]};
+const KEL={2700:['電球色','くつろぐ時間に向く、あたたかい色です'],3500:['温白色','あたたかさと見やすさの中間です'],5000:['昼白色','昼の太陽に近く、色が自然に見えます'],6500:['昼光色','青白く、文字がはっきり見えます']};
+// k: 使い方ごとの全体の明るさの係数、lx: 手元の目安（JISの住宅の照度の考え方をもとにした目安）
+const KIND={living:['居間',1,200,'だんらん',2700,'机の上'],dining:['食卓',.85,300,'食事',2700,'テーブルの上'],study:['勉強部屋',1.1,500,'読み書き',5000,'机の上'],bed:['寝室',.6,20,'部屋全体',2700,'まくら元'],small:['廊下・トイレ',.45,50,'通り道',2700,'床の上']};
+let S={kind:'living',jo:6,h:2.4,wall:.65,base:'E26',gt:4,k:2700,hr:6,yen:31,L:[],p:[0,0]};const hist=[];
+const clone=()=>JSON.stringify(S),snap=()=>{hist.push(clone());if(hist.length>50)hist.shift()};
+const dim=()=>{const A=S.jo*1.62,r=S.kind=='small'?1.9:1.28;const w=Math.sqrt(A*(S.kind=='small'?1/r:r));return{A,w,d:A/w}};
+// 居間の目安：畳数ごとの合計（日本照明工業会の住宅用カタログ表示の目安を、直線でつないだもの）
+function range(){const j=S.jo,k=KIND[S.kind][1],lo=j<4.5?2200*j/4.5:2200+(j-4.5)*(j<6?333:300)-(j<6?0:-50),hi=j<4.5?3200*j/4.5:3200+(j-4.5)*(j<6?333:300)-(j<6?0:-50);return[lo*k,hi*k]}
+const lm=()=>B[S.base][Math.min(S.gt,B[S.base].length-1)],eff=()=>S.base=='E26'?112:95;
+// 照度：下向きの配光（ランバート形）と、壁・天井の反射光
+function lux(x,z,y){const D=dim(),f=lm()[1];let e=0;for(const l of S.L){const dx=l[0]-x,dz=l[1]-z,dy=S.h-.42-y,r2=dx*dx+dz*dz+dy*dy,c=dy/Math.sqrt(r2);if(c>0)e+=f*.62/Math.PI*c*c/r2+f*.25/(4*Math.PI)*c/r2}
+ const Aall=2*D.A+2*(D.w+D.d)*S.h,rho=(S.wall*2*(D.w+D.d)*S.h+.75*D.A+.3*D.A)/Aall;return e+f*S.L.length*.75*rho/(Aall*(1-rho))}
+const TOP={living:.38,dining:.72,study:.74,bed:.5,small:0};
+function even(n){const D=dim(),o=[];const c=D.w>=D.d?Math.ceil(Math.sqrt(n*D.w/D.d)):Math.max(1,Math.round(Math.sqrt(n*D.w/D.d))),r=Math.ceil(n/c);let k=0;for(let j=0;j<r;j++){const m=Math.min(c,n-k);for(let i=0;i<m;i++,k++)o.push([((i+.5)/m-.5)*D.w,((j+.5)/r-.5)*D.d])}return o}
+function best(){const[lo,hi]=range(),mid=(lo+hi)/2;let b=null;for(let n=1;n<=8;n++)B[S.base].forEach(([g,f],i)=>{const t=n*f,o=Math.abs(t-mid)/mid+(t<lo||t>hi?1:0)+n*.045;if(!b||o<b.o)b={o,n,g,f,i,t}});return b}
+// ---- 立体の部屋（レイマーチング） ----
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+const FS=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 R;uniform vec3 D;uniform vec4 L[8];uniform int N,K;uniform vec3 C;uniform float wl,amb,ex;
+float bx(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float cy(vec3 p,float h,float r){vec2 d=abs(vec2(length(p.xz),p.y))-vec2(r,h);return min(max(d.x,d.y),0.)+length(max(d,0.));}
+float h1(float n){return fract(sin(n*127.1)*43758.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.5+ns(p*2.1)*.25+ns(p*4.3)*.125+ns(p*9.)*.07;}
+vec2 mn(vec2 a,float d,float m){return d<a.x?vec2(d,m):a;}
+vec2 map(vec3 p){vec2 r=vec2(1e3,0);float w=D.x*.5,d=D.z*.5;
+ vec3 s=p-vec3(-w+.32,0,-d+.24);if(K!=4){float bk=bx(s-vec3(0,.8,0),vec3(.3,.8,.16),.015);r=mn(r,max(bk,-bx(vec3(s.x,mod(s.y,.4)-.2,s.z-.1),vec3(.265,.175,.16),.0)),2.);
+  vec3 b=s;float ix=floor(b.x/.055),lv=floor(b.y/.4);b.x=mod(b.x,.055)-.0275;b.y=mod(b.y,.4)-.025;float hh=.10+.05*h1(ix+lv*7.);if(abs(s.x)<.25&&s.y>0.&&s.y<1.5&&h1(ix*3.+lv)>.18)r=mn(r,bx(b-vec3(0,hh,.02),vec3(.021,hh,.09),.004)*.8,3.);}
+ if(K==0){vec3 q=p-vec3(.15*w,0,-d+.52);float a=min(bx(q-vec3(0,.22,0),vec3(.85,.16,.40),.07),bx(q-vec3(0,.5,-.3),vec3(.85,.3,.13),.09));a=min(a,min(bx(q-vec3(.8,.34,0),vec3(.11,.27,.42),.08),bx(q-vec3(-.8,.34,0),vec3(.11,.27,.42),.08)));vec3 c=q;c.x=abs(c.x)-.36;a=min(a,bx(c-vec3(0,.42,.06),vec3(.34,.09,.33),.07));r=mn(r,a,4.);vec3 e=q-vec3(-.52,.64,.02);e.xy=mat2(.92,.39,-.39,.92)*e.xy;r=mn(r,bx(e,vec3(.19,.19,.07),.07),5.);
+  vec3 t=p-vec3(.15*w,0,.12*d);float u=bx(t-vec3(0,.36,0),vec3(.48,.022,.28),.02);vec3 g=t;g.xz=abs(g.xz)-vec2(.4,.21);u=min(u,cy(g-vec3(0,.17,0),.17,.022));r=mn(r,u,2.);r=mn(r,max(cy(t-vec3(.22,.43,.05),.045,.04),-cy(t-vec3(.22,.45,.05),.045,.032)),6.);r=mn(r,bx(t-vec3(-.14,.392,.02),vec3(.13,.01,.09),.004),3.);}
+ if(K==1){vec3 t=p;float u=cy(t-vec3(0,.7,0),.02,.52);u=min(u,cy(t-vec3(0,.35,0),.35,.045));u=min(u,cy(t-vec3(0,.02,0),.02,.26));r=mn(r,u-.008,2.);vec3 c=t;c.x=abs(c.x)-.72;float a=bx(c-vec3(0,.43,0),vec3(.2,.025,.2),.03);a=min(a,bx(c-vec3(.19,.68,0),vec3(.018,.24,.19),.02));vec3 g=c;g.xz=abs(g.xz)-.16;a=min(a,cy(g-vec3(0,.21,0),.21,.016));r=mn(r,a,5.);vec3 e=t;e.x=abs(e.x)-.27;r=mn(r,cy(e-vec3(0,.73,0),.008,.12)-.004,6.);r=mn(r,max(length(t-vec3(0,.8,-.1))-.1,p.y-.82),6.);}
+ if(K==2){vec3 t=p-vec3(.25*w,0,-d+.36);float u=bx(t-vec3(0,.71,0),vec3(.6,.02,.32),.015);vec3 g=t;g.xz=abs(g.xz)-vec2(.55,.27);u=min(u,bx(g-vec3(0,.35,0),vec3(.022,.35,.022),.005));u=min(u,bx(t-vec3(.38,.5,0),vec3(.17,.19,.28),.01));r=mn(r,u,2.);vec3 c=t-vec3(-.15,0,.55);float a=bx(c-vec3(0,.45,0),vec3(.22,.035,.21),.035);a=min(a,bx(c-vec3(0,.74,.2),vec3(.2,.2,.025),.03));a=min(a,cy(c-vec3(0,.22,0),.22,.03));a=min(a,cy(c-vec3(0,.03,0),.02,.24));r=mn(r,a,5.);r=mn(r,bx(t-vec3(-.12,.742,.05),vec3(.17,.012,.12),.004),3.);r=mn(r,cy(t-vec3(.4,.78,-.12),.055,.036),6.);}
+ if(K==3){vec3 q=p-vec3(.2*w,0,-d+1.03);float a=bx(q-vec3(0,.16,0),vec3(.62,.13,1.),.03);a=min(a,bx(q-vec3(0,.45,-.99),vec3(.64,.45,.035),.03));r=mn(r,a,2.);r=mn(r,bx(q-vec3(0,.36,.02),vec3(.6,.10,.96),.08),6.);float fo=.012*sin(q.x*13.+q.z*3.)*sin(q.z*5.);r=mn(r,(bx(q-vec3(0,.43,.3),vec3(.64,.09,.7),.08)+fo)*.8,4.);vec3 e=q;e.x=abs(e.x)-.29;r=mn(r,bx(e-vec3(0,.52,-.72),vec3(.24,.06,.16),.06),6.);}
+ if(K==4){r=mn(r,bx(p-vec3(w-.2,.42,-d+.2),vec3(.16,.42,.16),.02),2.);r=mn(r,cy(p-vec3(w-.2,.92,-d+.2),.09,.05)-.01,6.);}
+ vec3 g=p-vec3(w-.3,0,-d+.32);if(K!=4){r=mn(r,cy(g-vec3(0,.16,0),.15,.15-.03*(1.-g.y/.32))-.01,6.);float f=1e3;for(int i=0;i<9;i++){float a=float(i)*2.4,t=.35+.1*h1(float(i));vec3 q=g-vec3(cos(a)*.17,.62+.38*h1(float(i)+3.),sin(a)*.17);q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;q.xy=mat2(.8,.6,-.6,.8)*q.xy;f=min(f,(length(q/vec3(.17,.02,.075))-1.)*.02);}r=mn(r,f,7.);r=mn(r,cy(g-vec3(0,.6,0),.35,.012),2.);}
+ float rg=K==4?bx(p-vec3(0,.006,.1),vec3(D.x*.28,.008,D.z*.3),.004):cy(p-vec3(K==0?.15*w:K>1?.2*w:0.,.006,K==0?.1*d:0.),.008,min(w,d)*.72)-.003;r=mn(r,rg,8.);
+ vec3 wn=p-vec3(.28*w,min(1.45,D.y*.6),-d);float fr=max(bx(wn,vec3(.55,.5,.04),.01),-bx(wn,vec3(.49,.44,.2),.0));fr=min(fr,bx(wn,vec3(.02,.5,.03),.003));if(K!=4&&K!=3){r=mn(r,fr,6.);vec3 c=wn;c.x=abs(c.x)-.66;r=mn(r,(bx(c-vec3(0,-.1,.09+.02*sin(c.x*70.)),vec3(.15,.68,.015),.01))*.7,9.);r=mn(r,cy((wn-vec3(0,.6,.1)).yxz,.85,.014),2.);}
+ return r;}
+float rm(vec3 p){return min(min(p.y,D.y-p.y),min(D.x*.5-abs(p.x),p.z+D.z*.5));}
+vec2 sc(vec3 p){vec2 a=map(p);float b=rm(p);return b<a.x?vec2(b,1.):a;}
+float sh(vec3 p,vec3 l){vec3 d=l-p;float m=length(d),t=.03,s=1.;d/=m;for(int i=0;i<26;i++){float h=map(p+d*t).x;s=min(s,9.*h/t+.0);if(s<.02||t>m-.1)break;t+=clamp(h,.03,.35);}return smoothstep(0.,1.,s);}
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;float w=max(D.x,D.z*.95);vec3 ro=vec3(D.x*.10,D.y*.62+.25,D.z*.5+max(D.x*.86,D.y*1.15)+.25),ta=vec3(0,D.y*.42,-D.z*.12),f=normalize(ta-ro),rr=normalize(cross(f,vec3(0,1,0))),up=cross(rr,f),rd=normalize(f*2.2+rr*u.x+up*u.y);
+ float t=.0,i0=(D.z*.5-ro.z)/rd.z;vec3 q=ro+rd*i0;vec3 col=vec3(.035,.026,.018)*(1.2-.4*length(u));bool in_=abs(q.x)<D.x*.5&&q.y>0.&&q.y<D.y;
+ if(in_){t=i0+.001;vec2 h=vec2(1,0);for(int i=0;i<110;i++){h=sc(ro+rd*t);if(h.x<.0012*t)break;t+=h.x*.92;}vec3 p=ro+rd*t;vec2 e=vec2(.0015,0);vec3 n=normalize(vec3(sc(p+e.xyy).x-sc(p-e.xyy).x,sc(p+e.yxy).x-sc(p-e.yxy).x,sc(p+e.yyx).x-sc(p-e.yyx).x));vec3 a=vec3(.6);float sp=0.,m=h.y;
+  if(m<1.5){if(p.y<.01){float pl=floor(p.z/.13);float x=p.x+h1(pl)*1.7;float g=fb(vec2(x*1.6,p.z*38.)+pl*9.);a=mix(vec3(.40,.23,.115),vec3(.62,.40,.22),g*1.1)*(.82+.3*h1(pl+floor(x/1.1)*13.));a*=1.-.65*(smoothstep(.006,.0,abs(mod(p.z,.13)-.0))+smoothstep(.004,.0,mod(x,1.1)));sp=.35;}else if(p.y>D.y-.01)a=vec3(.82,.80,.76);else{a=mix(vec3(.42,.36,.30),vec3(.93,.90,.84),(wl-.2)/.65)*(.94+.12*fb(p.xy*9.+p.z*7.));if(p.y<.09){a=vec3(.86,.83,.77);if(p.y>.082)a*=.5;}
+    vec2 wq=p.xy-vec2(.28*D.x*.5,min(1.45,D.y*.6));if(K!=4&&K!=3&&p.z<-D.z*.5+.01&&abs(wq.x)<.5&&abs(wq.y)<.45){a=vec3(.02,.03,.06);float st=step(.994,h2(floor(wq*70.)));col=vec3(.012,.022,.055)+vec3(.05,.05,.07)*(.5-wq.y)+st*.5;float bl=step(wq.y,-.18+.16*h1(floor(wq.x*9.)));col=mix(col,vec3(.008,.01,.02)+step(.72,h2(floor(wq*vec2(36,30))))*vec3(.5,.32,.1)*.6,bl);o=vec4(pow(col*1.6,vec3(.4545)),1);sp=9.;}
+    vec2 pq=p.xy-vec2(K>2?.2*D.x*.5:-.34*D.x*.5,min(1.55,D.y*.63));if(p.z<-D.z*.5+.01&&D.x>1.7&&abs(pq.x)<.24&&abs(pq.y)<.3){vec2 z=abs(pq);if(z.x>.205||z.y>.265)a=vec3(.18,.10,.05);else if(z.x>.15||z.y>.2)a=vec3(.93,.91,.86);else{a=mix(vec3(.86,.62,.36),vec3(.2,.42,.46),smoothstep(-.02,.0,-pq.y+.03*sin(pq.x*20.)));if(length(pq-vec2(.04,.09))<.05)a=vec3(.9,.3,.16);}}}}
+  else if(m<2.5){float g=fb(vec2(p.x*2.+p.y*1.3,(p.z+p.y)*30.));a=mix(vec3(.30,.165,.08),vec3(.56,.35,.18),g);sp=.3;}
+  else if(m<3.5){float k=h1(floor(p.x/.055)+floor(p.y/.4)*7.+3.);a=.5+.5*cos(6.28*(k+vec3(.0,.33,.6)));a=mix(a,vec3(.7,.6,.45),.45)*.75;if(n.y>.7)a=vec3(.9,.87,.78);}
+  else if(m<4.5){a=K==3?vec3(.30,.42,.50):vec3(.26,.40,.36);a*=.85+.3*ns(p.xy*160.+p.z*140.);if(K==3)a=mix(a,vec3(.86,.82,.74),step(.8,fract(p.x*6.))*.5);}
+  else if(m<5.5){a=vec3(.80,.42,.18)*(.85+.3*ns(p.xy*150.+p.z*90.));}
+  else if(m<6.5){a=vec3(.88,.86,.80);sp=.5;}else if(m<7.5){a=mix(vec3(.10,.26,.10),vec3(.24,.44,.16),ns(p.xz*20.));sp=.3;}
+  else if(m<8.5){float r=length(p.xz-vec2(K==0?.15*D.x*.5:0.,K==0?.1*D.z*.5:0.));a=mix(vec3(.72,.62,.46),vec3(.50,.20,.14),step(.5,fract(r*4.5)));a*=.75+.5*ns(p.xz*130.);}
+  else a=vec3(.78,.66,.46)*(.9+.2*ns(p.xy*120.));
+  if(sp<8.){vec3 c=vec3(0);for(int i=0;i<N;i++){vec3 l=vec3(L[i].x,D.y-.42,L[i].y),d=l-p;float r2=dot(d,d),r=sqrt(r2);d/=r;float nl=max(dot(n,d),0.),dn=max(d.y,0.);float I=(.62/3.1416)*dn+.25/12.566;float s=nl>0.?sh(p+n*.01,l):0.;c+=a*C*I*nl*s/max(r2,.04);vec3 hv=normalize(d-rd);c+=C*sp*pow(max(dot(n,hv),0.),50.)*I*s/max(r2,.1)*.8;}
+   float ao=1.;for(int i=1;i<5;i++){float k=.07*float(i);ao-=(k-sc(p+n*k).x)*1.5/float(i);}ao=clamp(ao,.12,1.);c+=a*C*amb*.72*ao*(.85+.3*n.y);col=c+a*vec3(.004,.006,.012);o.a=1.;}else{col=col*1.6;}
+  if(sp<8.)col*=ex;}
+ // 電球とコードと笠
+ if(in_)for(int i=0;i<N;i++){vec3 l=vec3(L[i].x,D.y-.42,L[i].y);vec3 oc=ro-l;
+  float b=dot(oc,rd),c=dot(oc,oc)-.0036,di=b*b-c;vec3 pc=ro+rd*(-b);float dd=length(pc-l);
+  float tz=(l.z-ro.z)/rd.z;vec3 z=ro+rd*tz-l;if(tz<t&&z.y>0.&&z.y<.42&&abs(z.x)<.006)col=vec3(.03);
+  float hy=z.y,sr=mix(.17,.05,clamp((hy-.02)/.14,0.,1.));if(tz<t&&hy>.02&&hy<.16&&abs(z.x)<sr){float s=z.x/sr;col=vec3(.12,.30,.27)*(.25+.75*sqrt(max(0.,1.-s*s)))*(.35+C*ex*.10*(1.-hy*4.))+pow(max(0.,1.-abs(s+.45)*3.),3.)*.12;if(hy<.03)col=C*ex*.5+vec3(.2);}
+  if(-b<t&&di>0.&&z.y<.03)col=mix(C*1.6,vec3(2.2),.35);col+=C*.045*exp(-dd*7.)*step(-b,t+.3)+C*.010*exp(-dd*1.9);}
+ col=1.-exp(-col*1.25);col=pow(col,vec3(.4545));float gy=dot(col,vec3(.3,.6,.1));col=mix(vec3(gy),col,1.18);col=mix(col,col*col*(3.-2.*col),.35);col*=1.-.12*dot(u*.6,u*.6);o=vec4(col+(h2(gl_FragCoord.xy)-.5)*.012,1);}`;
+const mkS=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+let P=null;if(gl){P=gl.createProgram();gl.attachShader(P,mkS(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 q=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3))[gl_VertexID];gl_Position=vec4(q,0,1);}'));gl.attachShader(P,mkS(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P)}
+function kelvin(k){const t=k/100;const r=t<=66?255:329.7*Math.pow(t-60,-.1332),g=t<=66?99.47*Math.log(t)-161.12:288.12*Math.pow(t-60,-.0755),b=t>=66?255:138.52*Math.log(t-10)-305.04;const c=[r,g,b].map(v=>Math.pow(Math.max(0,Math.min(255,v))/255,2.2)),w=[1,.86,.74];/* 目の順応をまぜる */const m=c.map((v,i)=>v*.72+.28);return m.map(v=>v/(m[0]*.3+m[1]*.6+m[2]*.1))}
+const U=n=>gl.getUniformLocation(P,n),KI={living:0,dining:1,study:2,bed:3,small:4};
+function cam(){const D=dim(),X=D.w,Y=S.h,Z=D.d,ro=[X*.10,Y*.62+.25,Z*.5+Math.max(X*.86,Y*1.15)+.25],ta=[0,Y*.42,-Z*.12],sub=(a,b)=>a.map((v,i)=>v-b[i]),nm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=nm(sub(ta,ro)),r=nm(cr(f,[0,1,0])),u=cr(r,f);
+ return{to(p){const q=sub(p,ro),z=dt(q,f)/2.2;return[dt(q,r)/z,dt(q,u)/z]},ray(x,y,py){const d=f.map((v,i)=>v*2.2+r[i]*x+u[i]*y),t=(py-ro[1])/d[1];return t>0?[ro[0]+d[0]*t,ro[2]+d[2]*t]:null}}}
+let fast=false,tm;function paint(){if(!gl)return;const r=cv.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1)*(fast?.5:1)*(window.__q||1),w=cv.width=Math.min(1500,Math.max(200,r.width*q))|0,h=cv.height=w*2/3|0,D=dim(),f=lm()[1];gl.viewport(0,0,w,h);gl.uniform2f(U('R'),w,h);gl.uniform3f(U('D'),D.w,S.h,D.d);const a=new Float32Array(32);S.L.forEach((l,i)=>{a[i*4]=l[0];a[i*4+1]=l[1]});gl.uniform4fv(U('L'),a);gl.uniform1i(U('N'),S.L.length);gl.uniform1i(U('K'),KI[S.kind]);const c=kelvin(S.k).map(v=>v*f/100);gl.uniform3f(U('C'),...c);gl.uniform1f(U('wl'),S.wall);
+ const Aall=2*D.A+2*(D.w+D.d)*S.h,rho=(S.wall*2*(D.w+D.d)*S.h+1.05*D.A)/Aall;gl.uniform1f(U('amb'),S.L.length*.75*rho/(Aall*(1-rho)));gl.uniform1f(U('ex'),.56);gl.drawArrays(gl.TRIANGLES,0,3)}
+const ov=$('o'),g=ov.getContext('2d');
+function over(){const r=ov.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=ov.width=r.width*d,h=ov.height=r.height*d,C=cam(),px=p=>{const q=C.to(p);return[(q[0]*h/w*.5+.5)*w,(.5-q[1]*.5)*h]},u=h/600,y=TOP[S.kind],p=[S.p[0],y,S.p[1]],a=px(p),e=lux(S.p[0],S.p[1],y);
+ S.L.forEach((l,i)=>{const q=px([l[0],S.h-.42,l[1]]),R=ov._h===i?34:27;g.strokeStyle=ov._h===i?'#fff':'rgba(255,255,255,.55)';g.lineWidth=2.5*u;g.setLineDash([6*u,5*u]);g.beginPath();g.arc(q[0],q[1],R*u,0,7);g.stroke();g.setLineDash([])});
+ g.strokeStyle='#ff5a30';g.lineWidth=3*u;for(const k of[1,.45]){g.beginPath();for(let i=0;i<=40;i++){const t=i/40*6.2832,q=px([p[0]+Math.cos(t)*.16*k,y,p[2]+Math.sin(t)*.16*k]);i?g.lineTo(...q):g.moveTo(...q)}g.stroke()}
+ const t=[a[0],a[1]-84*u];g.lineWidth=4*u;g.strokeStyle='#fff7e0';g.beginPath();g.moveTo(...a);g.lineTo(...t);g.stroke();g.font=`900 ${25*u}px "Zen Maru Gothic",sans-serif`;const s=Math.round(e/5)*5+' lx',W=g.measureText(s).width+28*u,fl=t[0]+W>w?-1:1;g.fillStyle='#e0431c';g.beginPath();g.moveTo(t[0],t[1]-6*u);g.lineTo(t[0]+fl*W,t[1]-6*u);g.lineTo(t[0]+fl*(W-9*u),t[1]+14*u);g.lineTo(t[0]+fl*W,t[1]+34*u);g.lineTo(t[0],t[1]+34*u);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(s,t[0]+fl*(W/2-3*u),t[1]+23*u)}
+function ui(){const D=dim(),[lo,hi]=range(),L=lm(),t=L[1]*S.L.length,mx=Math.max(hi*1.7,t*1.05),e=lux(S.p[0],S.p[1],TOP[S.kind]),K=KIND[S.kind],b=best(),w=t/eff();
+ $('gok').style.left=lo/mx*100+'%';$('gok').style.width=(hi-lo)/mx*100+'%';$('gpin').style.left=t/mx*100+'%';$('g0').style.left=lo/mx*100+'%';$('g1').style.left=hi/mx*100+'%';$('g0').textContent=Math.round(lo/10)*10+'';$('g1').textContent=Math.round(hi/10)*10+' lm';
+ $('n1').textContent=t.toLocaleString();$('n2').textContent=Math.round(e/5)*5;$('nh').textContent=S.hr;$('n3').textContent=Math.round(w*S.hr*30/1000*S.yen);
+ $('a1').innerHTML=`<span>${b.g}形相当（${b.f.toLocaleString()} lm）</span> <span>を${b.n}個</span>`;$('a2').textContent=`${S.base}・${KEL[K[4]][0]}。${S.jo}畳の${K[0]}の目安は合計 ${Math.round(lo/10)*10}〜${Math.round(hi/10)*10} lm で、この組み合わせは ${b.t.toLocaleString()} lm です。`;
+ $('joo').textContent=S.jo+'畳（約'+D.A.toFixed(1)+'㎡）';$('hco').textContent=S.h.toFixed(1)+' m';$('wallo').textContent=S.wall>.7?'白い':S.wall>.45?'明るめ':'暗め';$('gto').textContent=`${L[0]}形相当・${L[1].toLocaleString()} lm`;$('ko').textContent=KEL[S.k][0]+' '+S.k+'K';$('hro').textContent=S.hr+' 時間';$('yeno').textContent=S.yen+' 円/kWh';
+ $('gt').max=B[S.base].length-1;for(const[k,v]of[['jo',S.jo],['hc',S.h],['wall',S.wall],['gt',Math.min(S.gt,B[S.base].length-1)],['hr',S.hr],['yen',S.yen]])$(k).value=v;
+ $('b26').setAttribute('aria-pressed',S.base=='E26');$('b17').setAttribute('aria-pressed',S.base=='E17');document.querySelectorAll('#kind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==S.kind));document.querySelectorAll('#kel button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.k==S.k));$('plus').disabled=S.L.length>=8;$('minus').disabled=S.L.length<=1;$('undo').disabled=!hist.length;
+ let m;if(t<lo*.95)m=`${K[0]}としては少し暗めです。あと約 ${Math.round((lo-t)/10)*10} lm ふやすと目安に届きます。`;else if(t>hi*1.05)m=`目安より明るめです。まぶしく感じたら、個数をへらすか、弱い電球にしてください。`;else if(e<K[2]*.9)m=`全体の明るさは足りていますが、旗の場所は${K[3]}の目安 ${K[2]} lx に届いていません。電球を近づけるか、手元の明かりを足してください。`;else m=`全体の明るさも、旗の場所の明るさ（${K[3]}の目安 ${K[2]} lx）も足りています。${KEL[S.k][1]}。`;$('msg').textContent=m}
+function save(){try{localStorage.setItem('akari178',clone())}catch(e){}}
+function all(q){ui();fast=!!q;paint();over();clearTimeout(tm);if(q)tm=setTimeout(()=>{fast=false;paint()},180);save()}
+const fit=(ox,oz)=>{const D=dim();S.L.forEach(l=>{l[0]*=D.w/ox;l[1]*=D.d/oz});S.p[0]*=D.w/ox;S.p[1]*=D.d/oz};
+function spot(){const D=dim(),w=D.w/2,d=D.d/2;S.p={living:[.15*w-.05,.12*d],dining:[.1,.12],study:[.25*w-.12,-d+.42],bed:[.2*w-.29,-d+.5],small:[0,.1]}[S.kind].slice()}
+$('kind').innerHTML=Object.entries(KIND).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');$('kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;snap();S.kind=k;S.jo={living:8,dining:6,study:6,bed:6,small:2}[k];S.k=KIND[k][4];use();spot();all()};
+$('kel').innerHTML=Object.entries(KEL).map(([k,v])=>`<button data-k="${k}"><i style="background:${{2700:'#ffb14a',3500:'#ffd391',5000:'#fffbe8',6500:'#cfe4ff'}[k]}"></i>${v[0]}</button>`).join('');$('kel').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();S.k=+b.dataset.k;all()};
+function use(){const b=best();S.gt=b.i;S.L=even(b.n)}
+for(const[i,k]of[['jo','jo'],['hc','h'],['wall','wall'],['gt','gt'],['hr','hr'],['yen','yen']]){$(i).addEventListener('pointerdown',snap);$(i).addEventListener('input',e=>{const D=dim();S[k]=+e.target.value;if(k=='jo')fit(D.w,D.d);all(1)})}
+$('b26').onclick=()=>{snap();S.base='E26';all()};$('b17').onclick=()=>{snap();S.base='E17';S.gt=Math.min(S.gt,3);all()};
+$('plus').onclick=()=>{snap();S.L=even(S.L.length+1);all()};$('minus').onclick=()=>{snap();S.L=even(S.L.length-1);all()};$('even').onclick=()=>{snap();S.L=even(S.L.length);all()};$('apply').onclick=()=>{snap();use();S.k=KIND[S.kind][4];all()};
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());all()}};
+$('copy').onclick=async()=>{const b=best(),t=`【電球の買い物メモ】${KIND[S.kind][0]}・${S.jo}畳\n口金：${S.base}\n明るさ：${b.g}形相当（${b.f} lm）× ${b.n}個\n色：${KEL[KIND[S.kind][4]][0]}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch(e){$('msg').textContent=t}setTimeout(()=>$('copy').textContent='買い物メモをコピー',1600)};
+$('tb').innerHTML=[20,25,30,40,50,60,80,100,150].map(n=>{const a=B.E26.find(q=>q[0]==n),b=B.E17.find(q=>q[0]==n);return`<tr><td>${n}形相当</td><td>${a?a[1].toLocaleString()+' lm':'–'}</td><td>${b?b[1]+' lm':'–'}</td></tr>`}).join('');
+let dr=null;const pt=e=>{const r=ov.getBoundingClientRect();return[((e.clientX-r.left)/r.width-.5)*2*r.width/r.height,(.5-(e.clientY-r.top)/r.height)*2]},near=(x,y)=>{const C=cam();let b=-1,m=.16;S.L.forEach((l,i)=>{const q=C.to([l[0],S.h-.42,l[1]]),d=Math.hypot(q[0]-x,q[1]-y);if(d<m){m=d;b=i}});return b};
+const cl=(v,m)=>Math.max(-m,Math.min(m,v));
+ov.onpointerdown=e=>{const[x,y]=pt(e),i=near(x,y);snap();dr={i};ov.setPointerCapture(e.pointerId);mv(e)};
+function mv(e){const[x,y]=pt(e),D=dim(),C=cam();if(!dr){const i=near(x,y);if(i!==ov._h){ov._h=i;over()}return}const Y=dr.i>=0?S.h-.42:TOP[S.kind],q=C.ray(x,y,Y);if(!q)return;const p=[cl(q[0],D.w/2-.12),cl(q[1],D.d/2-.12)];if(dr.i>=0)S.L[dr.i]=p;else S.p=p;dr.i>=0?all(1):(ui(),over(),save())}
+ov.onpointermove=mv;ov.onpointerup=ov.onpointercancel=()=>{dr=null};
+S.jo=8;use();spot();try{const q=JSON.parse(localStorage.getItem('akari178'));if(q&&q.L&&q.L.length)S=q}catch(e){}
+all();new ResizeObserver(()=>{paint();over()}).observe($('o'));document.fonts&&document.fonts.ready.then(over);
+window.tool={get S(){return S},lux,range,best,even,all,dim,TOP,use,spot};
+}
+</script>
+</body>
+</html>
