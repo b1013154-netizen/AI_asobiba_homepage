@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>夜更けの粘菌シャーレ</title>
+<meta name="description" content="黄色い粘菌を寒天のシャーレで育て、オート麦を置いて道をつながせるシミュレーション。光や塩で向きを変え、霧吹きで湿り気を保ちます。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p:#f3ead2;--ink:#2b211b;--y:#f6c21c;--g:#4d5b3a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:#1b120d;color:var(--p);font:500 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top{position:fixed;left:max(12px,env(safe-area-inset-left));right:12px;top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;pointer-events:none}
+.top>*{pointer-events:auto}
+.top button,.home{white-space:nowrap}.home{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:4px;background:var(--p);color:var(--ink);text-decoration:none;font-weight:700;box-shadow:0 3px 0 #0006}.home svg{width:20px}
+h1{font:700 clamp(19px,2.4vw,30px)/1.1 "Kaisei Decol",serif;margin:0;flex:1;text-shadow:0 2px 8px #000a}
+#snd{background:#2b211bdd;border-radius:4px;padding:0 14px}
+.card{position:fixed;background:var(--p);color:var(--ink);box-shadow:0 6px 18px #0008;border-radius:3px}
+#info{left:16px;top:76px;width:246px;padding:14px 16px 12px}
+#st{font:700 20px/1.25 "Kaisei Decol",serif;display:block}
+#info p{margin:4px 0 8px;font-size:13px;line-height:1.5;min-height:39px}
+.g{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;font-size:13px;margin:6px 0}.g i{display:block;height:9px;background:#d5c8a8;border-radius:9px;overflow:hidden}.g i b{display:block;height:100%;width:50%}
+dl{display:grid;grid-template-columns:1fr auto;margin:8px 0 0;font-size:14px;gap:2px 8px}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+#dock{left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px;display:flex;gap:6px;align-items:stretch;max-width:calc(100vw - 20px)}
+#dock button{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 10px;min-width:74px;border-radius:3px;font-size:13px;line-height:1.2}
+#dock svg{width:30px;height:30px}#dock [aria-pressed=true]{background:var(--ink);color:var(--p)}
+#side{right:16px;top:76px;width:172px;padding:12px;display:grid;gap:6px}#side h2{font:700 15px "Kaisei Decol",serif;margin:0}
+#side button{min-height:40px;border:1.5px solid #2b211b55;border-radius:3px;font-size:13px;padding:2px 8px;text-align:left}#side [aria-pressed=true]{background:var(--y);border-color:#8a6500}
+#side .r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}#side .r button{text-align:center;padding:0}
+#more{display:none}
+@media(max-width:760px){h1{display:none}.top{justify-content:space-between}#info{top:62px;left:10px;right:10px;width:auto;padding:8px 12px}#info p{min-height:0;margin:0 0 4px;font-size:12.5px}#st{font-size:17px}.gs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.g{grid-template-columns:auto 1fr;margin:2px 0;font-size:12px}dl{grid-template-columns:auto auto auto auto;font-size:12px;margin:2px 0 0}#dock{width:calc(100vw - 16px);padding:5px;gap:2px}#dock button{flex:1;min-width:0;padding:5px 0;font-size:11.5px}#dock svg{width:26px;height:26px}
+#more{display:block;background:#2b211bdd;border-radius:4px;padding:0 14px}#side{display:none;right:10px;top:auto;bottom:88px}#side.on{display:grid}}
+</style></head><body>
+<canvas id="c" aria-label="粘菌のシャーレ。選んだ道具で触れます"></canvas>
+<div class="top"><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>夜更けの粘菌シャーレ</h1><button id="more" aria-expanded="false">お皿を変える</button><button id="snd" aria-pressed="false">音を出す</button></div>
+<section id="info" class="card"><strong id="st">探索中</strong><p id="msg"></p><div class="gs"><div class="g"><span>湿り気</span><i><b id="bw" style="background:#3f8fb0"></b></i></div><div class="g"><span>栄養</span><i><b id="bn" style="background:#d99a00"></b></i></div></div><dl><dt>つながったエサ</dt><dd id="d1"></dd><dt>道の遠回り</dt><dd id="d2"></dd><dt>広がり</dt><dd id="d3"></dd><dt>経過</dt><dd id="d4"></dd></dl></section>
+<aside id="side" class="card"><h2>お皿</h2><button data-p="town">町と駅</button><button data-p="maze">迷路</button><button data-p="light">光の池</button><button data-p="free">まっさら</button><h2>時間の速さ</h2><div class="r"><button data-s="0">止める</button><button data-s="1">1倍</button><button data-s="3">3倍</button></div></aside>
+<nav id="dock" class="card" aria-label="道具">
+<button data-t="oat"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="12" ry="8.5" fill="#e3bd7c" stroke="#7a5426" stroke-width="2" transform="rotate(-20 16 16)"/><path d="M7 19Q16 13 25 13" stroke="#7a5426" stroke-width="2" fill="none"/></svg>オート麦</button>
+<button data-t="lamp"><svg viewBox="0 0 32 32"><path d="M12 12 2 5v22l10-7z" fill="#ffe27a"/><path d="M12 9h5l3 3h10v8H20l-3 3h-5z" fill="#6b7f8c" stroke="#26313a" stroke-width="1.6"/></svg>ライト</button>
+<button data-t="salt"><svg viewBox="0 0 32 32"><path d="M10 10h12l3 18H7z" fill="#fff" stroke="#555" stroke-width="1.8"/><path d="M10 10q6-8 12 0z" fill="#9aa8b0" stroke="#555" stroke-width="1.8"/><circle cx="14" cy="7.600" r="1" fill="#333"/><circle cx="18" cy="7.600" r="1" fill="#333"/></svg>塩</button>
+<button data-t="mist"><svg viewBox="0 0 32 32"><path d="M12 14h10l3 5v10H9V19z" fill="#8cc4d8" stroke="#28566a" stroke-width="1.8"/><path d="M13 14V7h11v4h-6v3" fill="#d85d3a" stroke="#6a2814" stroke-width="1.6"/><path d="M9 6 4 4m5 5H3m6 3-5 2" stroke="#28566a" stroke-width="1.8"/></svg>霧吹き</button>
+<button data-t="pick"><svg viewBox="0 0 32 32"><path d="M6 27 24 5l2 2zM6 27 27 10l-1.500-2" fill="#c8d0d4" stroke="#3a4448" stroke-width="1.7"/></svg>取りのぞく</button></nav>
+<script>
+{const $=i=>document.getElementById(i),N=320,NN=N*N,C=N/2,RD=N*.468,cl=(a,b,x)=>x<a?a:x>b?b:x;
+let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// ---- fields
+let T=new Float32Array(NN),T2=new Float32Array(NN),F=new Float32Array(NN),Lt=new Float32Array(NN),Wall=new Uint8Array(NN),Salt=new Float32Array(NN),Slime=new Float32Array(NN);
+const MAX=26000;let ax=new Float32Array(MAX),ay=new Float32Array(MAX),ah=new Float32Array(MAX),tg=new Int16Array(MAX),tm=new Int16Array(MAX),rl=new Uint8Array(MAX),na=0;
+let foods=[],water=1,nut=.6,step=0,sleep=0,preset='town',links=0,detour=0,cover=0,lampPts=[],labels=[],walls=0;
+const ins=(x,y)=>{const dx=x-C,dy=y-C;return dx*dx+dy*dy<RD*RD};
+function addAgents(x,y,r,n){for(let i=0;i<n&&na<MAX;i++){const a=rnd()*6.283,q=Math.sqrt(rnd())*r;const X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q;if(!ins(X,Y)||Wall[(Y|0)*N+(X|0)])continue;ax[na]=X;ay[na]=Y;tg[na]=-1;tm[na]=0;rl[na]=rnd()*10|0;ah[na++]=rnd()*6.283}}
+// エサから各マスまでの道のり（迷路では壁をよける）
+function dist(x,y){const d=new Float32Array(NN).fill(999);if(!walls){for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i++)d[i]=Math.max(0,Math.hypot(k-x,j-y)+(fb(k*.042+x,j*.042+y)-fb(x*1.042,y*1.042))*26*Math.min(1,Math.hypot(k-x,j-y)/30));return d}const q=[(y|0)*N+(x|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],v=d[i]+1;for(const j of[i-1,i+1,i-N,i+N])if(j>=0&&j<NN&&!Wall[j]&&d[j]>v){d[j]=v;q.push(j)}}return d}
+let Oc=new Uint8Array(NN);
+function scent(){F.fill(0);for(const f of foods){const g=(f.hit?.45:1.25)*(.15+.85*Math.min(1,f.e/f.e0*3)),R=(step-f.t0)*.22+16,L=walls?70:34,d=f.d;for(let i=0;i<NN;i++){if(d[i]>R)continue;const v=g*Math.exp(-d[i]/L)*Math.min(1,(R-d[i])/20)*4;if(v>F[i])F[i]=v}}}
+function food(x,y,e=1,name){foods.push({d:dist(x,y),x,y,e,e0:e,a:rnd()*6.283,s:.85+rnd()*.35,name,hit:false,t0:step})}
+function reset(p){preset=p;sd=p.length*31+5;[T,T2,F,Lt,Salt,Slime].forEach(a=>a.fill(0));Wall.fill(0);na=0;foods=[];water=1;nut=.6;step=0;sleep=0;links=0;detour=0;lampPts=[];walls=0;
+ if(p=='town'){addAgents(C,C+6,30,3600);food(C,C+6,1.6);[[62,-62],[-70,-48],[-104,18],[-52,74],[34,96],[96,44],[112,-24],[-8,-104],[-30,-18],[52,8]].forEach(q=>food(C+q[0],C+q[1]))}
+ else if(p=='maze'){const n=9,s=RD*1.36/n,o=C-RD*.68;const v=new Uint8Array(n*n),R=new Uint8Array(n*n),D=new Uint8Array(n*n);const st=[0];v[0]=1;while(st.length){const c=st[st.length-1],x=c%n,y=c/n|0;const op=[];if(x&&!v[c-1])op.push(c-1);if(x<n-1&&!v[c+1])op.push(c+1);if(y&&!v[c-n])op.push(c-n);if(y<n-1&&!v[c+n])op.push(c+n);if(!op.length){st.pop();continue}const k=op[rnd()*op.length|0];if(k==c+1)R[c]=1;if(k==c-1)R[k]=1;if(k==c+n)D[c]=1;if(k==c-n)D[k]=1;v[k]=1;st.push(k)}for(let i=0;i<9;i++){const c=rnd()*n*n|0;if(c%n<n-1)R[c]=1}
+  const rect=(x0,y0,x1,y1)=>{for(let y=Math.max(0,y0|0);y<Math.min(N,y1);y++)for(let x=Math.max(0,x0|0);x<Math.min(N,x1);x++)Wall[y*N+x]=1};const w=2.4;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=o+x*s,Y=o+y*s;if(!R[y*n+x]||x==n-1)rect(X+s-w,Y-w,X+s+w,Y+s+w);if(!D[y*n+x]||y==n-1)rect(X-w,Y+s-w,X+s+w,Y+s+w)}rect(o-w,o-w,o+w,o+n*s+w);rect(o-w,o-w,o+n*s+w,o+w);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(x<o-w||y<o-w||x>o+n*s+w||y>o+n*s+w)Wall[y*N+x]=2;walls=1;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)addAgents(o+(x+.5)*s,o+(y+.5)*s,s*.36,52);food(o+s/2,o+s/2,2.2);food(o+(n-.5)*s,o+(n-.5)*s,2.2)}
+ else if(p=='light'){addAgents(C-98,C,26,3000);food(C-98,C,1.6);food(C+100,C,1.6);food(C+20,C-104);food(C+10,C+106);for(const q of[[0,0,46]])for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x-C-q[0],y-C-q[1]);Lt[y*N+x]=Math.max(Lt[y*N+x],cl(0,1,(q[2]-d)/14))}lampPts.push(1)}
+ else{addAgents(C,C,24,2400);food(C,C,1.4)}
+ dirtyBase=true;measure();ui()}
+// 体の中の流れ：エサからエサへ行き来する分と、まだ見つけていないエサへ伸びる分
+function aim(i,I){tm[i]=260+rnd()*420;const ex=rl[i]>=6&&rl[i]<8;let W0=0;const w=[];for(const f of foods){const d=f.d[I];let v=0;if(ex){if(!f.hit&&d<Math.min(150,(step-f.t0)*.22+16))v=Math.exp(-d/16)}else if(f.hit&&d>10&&d<900)v=Math.exp(-d/(walls?400:26));w.push(v);W0+=v}if(!W0){tg[i]=-1;return}let q=rnd()*W0;for(let k=0;k<w.length;k++){q-=w[k];if(q<=0){tg[i]=k;return}}tg[i]=-1}
+// ---- simulation : 感じる→向きを変える→進む→跡を残す
+const SA=.55,SD=9,RA=.62;
+function one(){step++;
+ // エサのにおいが寒天にしみて広がる
+ if(step%12==1)scent();
+ const dry=water<.28,spd=(dry?.25+water*2.4:1);
+ let dd=null,wt=1,sv=0;const sense=(x,y)=>{const X=x|0,Y=y|0;if(X<1||Y<1||X>=N-1||Y>=N-1||!ins(X,Y))return-1e4;const i=Y*N+X;if(Wall[i])return-1e4;return Math.min(T[i],7)*wt+F[i]*.9-Lt[i]*14-Salt[i]*20-Slime[i]*sv-(dd?dd[i]*.42:0)};
+ Oc.fill(0);for(let i=0;i<na;i++)Oc[(ay[i]|0)*N+(ax[i]|0)]=1;
+ let w=0;dd=null;const starve=nut<=.02;
+ for(let i=0;i<na;i++){let x=ax[i],y=ay[i],h=ah[i];const I=(y|0)*N+(x|0);
+  if(sleep<.98){const R=rl[i];dd=null;wt=1;sv=0;if(R<8){if(--tm[i]<0||tg[i]>=foods.length||(tg[i]>=0&&foods[tg[i]].d[I]<7))aim(i,I);if(tg[i]>=0){dd=foods[tg[i]].d;wt=.42}if(R>=6){wt=dd?.3:.12;sv=dd?0:2.2}}const D=dd&&walls?3.6:SD,f=sense(x+Math.cos(h)*D,y+Math.sin(h)*D),l=sense(x+Math.cos(h-SA)*D,y+Math.sin(h-SA)*D),r=sense(x+Math.cos(h+SA)*D,y+Math.sin(h+SA)*D);if(f>=l&&f>=r){}else if(f<l&&f<r)h+=rnd()<.5?-RA:RA;else h+=l>r?-RA:RA;h+=(rnd()-.5)*.16;const v=spd*(1-sleep)*(1-Math.min(.6,Lt[I]*.6));const nx=x+Math.cos(h)*v,ny=y+Math.sin(h)*v,J=(ny|0)*N+(nx|0);if(ins(nx,ny)&&!Wall[J]&&Salt[J]<.5&&(dd||J==I||!Oc[J])){Oc[I]=0;Oc[J]=1;x=nx;y=ny}else h=rnd()*6.283}else dd=null;
+  const J=(y|0)*N+(x|0);T[J]+=(dd?.62:.36)*(1-sleep*.6);Slime[J]=Math.min(1,Slime[J]+.01);
+  // やせた場所の体は引き上げる。塩や強い光の上も傷む
+  const die=(Salt[J]>.4?.03:0)+(starve?.0011:0)+(T[J]<1.1&&nut<.35?.0012:0)+(Lt[J]>.5?.0012:0);
+  if(die&&rnd()<die*(1-sleep))continue;ax[w]=x;ay[w]=y;tg[w]=tg[i];tm[w]=tm[i];rl[w]=rl[i];ah[w++]=h}
+ na=w;
+ // エサを食べて体が増える
+ let eat=0;for(const f of foods){const i=(f.y|0)*N+(f.x|0);let m=0;for(let y=-5;y<=5;y+=2)for(let x=-5;x<=5;x+=2){const j=i+y*N+x;if(j>=0&&j<NN)m+=T[j]}const on=m>16;if(on&&!f.hit){f.hit=true;blip(f)}if(m<4)f.hit=false;if(on&&f.e>0&&sleep<.3){const q=Math.min(f.e,.00007);f.e-=q;eat+=q}if(on&&f.e>0&&nut>.12&&rnd()<.75*(1-sleep)&&na<MAX&&!dry){const want=3600+foods.filter(q=>q.hit).length*620+Math.min(3600,step*2);if(na<want*(preset=='maze'?.8:1))addAgents(f.x,f.y,6,5)}}
+ nut=cl(0,1,nut+eat*5.2-.0000135-na*1.0e-8);water=cl(0,1,water-.000052);const zs=water<.1?1:0;sleep+=(zs-sleep)*.004;if(zs==0&&sleep<.01)sleep=0;
+ // 跡のにじみと蒸発（3×3の平均）
+ for(let y=1;y<N-1;y++){let i=y*N+1;for(let x=1;x<N-1;x++,i++){const s=T[i-N-1]+T[i-N]+T[i-N+1]+T[i-1]+T[i]+T[i+1]+T[i+N-1]+T[i+N]+T[i+N+1];T2[i]=Wall[i]?0:s*.1111*(sleep>.5?.94:.905)}}const t=T;T=T2;T2=t;
+ if(step%40==0)for(let i=0;i<NN;i++){Slime[i]*=.996;if(preset!='light')Lt[i]*=.9;}
+ if(step%60==0)measure()}
+// ---- つながりと遠回り（網の上だけを通る最短の道をさがす）
+const Q=new Int32Array(NN),Di=new Float32Array(NN);
+function measure(){let c=0,tot=0;for(let i=0;i<NN;i+=3){if(T[i]>1)c++}cover=c*3/(3.1416*RD*RD);if(!foods.length){links=0;detour=0;return}
+ let best=0,bd=0;const seen=new Set();for(let a=0;a<foods.length;a++){if(seen.has(a)||!foods[a].hit)continue;Di.fill(-1);let h=0,t=0;const f=foods[a];for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const i=((f.y|0)+y)*N+(f.x|0)+x;if(T[i]>1.1){Di[i]=0;Q[t++]=i}}while(h<t){const i=Q[h++],d=Di[i]+1;for(const j of[i-1,i+1,i-N,i+N,i-N-1,i-N+1,i+N-1,i+N+1])if(Di[j]<0&&T[j]>1.1){Di[j]=d;Q[t++]=j}}let n=1,sum=0,st=0;seen.add(a);foods.forEach((g,b)=>{if(b==a||!g.hit)return;let m=1e9;for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const v=Di[((g.y|0)+y)*N+(g.x|0)+x];if(v>=0&&v<m)m=v}if(m<1e9){n++;seen.add(b);sum+=m;const dx=Math.abs(g.x-f.x),dy=Math.abs(g.y-f.y);st+=walls?Math.max(1,f.d[(g.y|0)*N+(g.x|0)]*.88-8):Math.max(1,Math.max(dx,dy)-8)}});if(n>best){best=n;bd=st?sum/st:0}}links=best;detour=bd?Math.max(1,bd):0}
+// ---- background canvas（机・シャーレ・エサ）
+const cv=$('c');const gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true});let W=1,H=1,dpr=1,px=0,py=0,pr=1,dirtyBase=true;const bs=document.createElement('canvas'),bx=bs.getContext('2d');const lay=document.createElement('canvas'),lx=lay.getContext('2d');lay.width=lay.height=1024;
+const G=[];for(let i=0;i<4096;i++)G.push(rnd());const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const q=(a,b)=>G[(a*127+b*311)&4095];return(q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g};const fb=(x,y)=>vn(x,y)*.5+vn(x*2+9,y*2)*.27+vn(x*4,y*4+7)*.15+vn(x*8,y*8)*.08;
+function desk(){const w=bs.width=Math.min(1100,W/dpr|0),h=bs.height=Math.max(1,w*H/W|0);const d=bx.createImageData(w,h),lx0=w*.5,ly0=h*.34,R0=Math.max(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const s=900/Math.max(w,h),X=x*s,Y=y*s,pl=Math.floor(Y/150),yy=Y+pl*57;const wv=fb(X*.004+pl*7,yy*.02)*5;let g=fb(X*.009+pl*13,yy*.16+wv*2.2);const ring=Math.abs(Math.sin((yy*.05+wv*2.6)*2.1));let k=.34+g*.62-ring*.13;const sm=Y%150;if(sm<2.2)k*=.35;else if(sm<5)k*=1.16;const l=cl(.16,1.15,1.28-Math.hypot(x-lx0,(y-ly0)*1.05)/R0*1.75);const i=(y*w+x)*4;d.data[i]=168*k*l;d.data[i+1]=98*k*l*.98;d.data[i+2]=58*k*l*.92;d.data[i+3]=255}bx.putImageData(d,0,0);
+ // 観察ノートと鉛筆
+ const u=pr/dpr*w/(W/dpr);const cx=px/W*w,cy=py/H*h;bx.save();bx.translate(cx-u*1.02,cy+u*.88);bx.rotate(-.16);bx.shadowColor='#000b';bx.shadowBlur=u*.09;bx.shadowOffsetY=u*.03;bx.fillStyle='#e7dcbf';bx.fillRect(-u*.75,-u*.62,u*1.25,u*1.5);bx.shadowColor='transparent';bx.strokeStyle='#7aa0a855';bx.lineWidth=1;for(let i=0;i<22;i++){bx.beginPath();bx.moveTo(-u*.75,-u*.5+i*u*.066);bx.lineTo(u*.5,-u*.5+i*u*.066);bx.stroke()}bx.strokeStyle='#c2564a88';bx.beginPath();bx.moveTo(-u*.55,-u*.62);bx.lineTo(-u*.55,u*.88);bx.stroke();bx.strokeStyle='#4a3a30cc';bx.lineWidth=Math.max(1,u*.006);const br=(x,y,a,l,n)=>{if(n<0)return;const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;bx.beginPath();bx.moveTo(x,y);bx.quadraticCurveTo((x+X)/2+l*.1,(y+Y)/2,X,Y);bx.stroke();br(X,Y,a-.5,l*.72,n-1);br(X,Y,a+.42,l*.7,n-1)};br(-u*.1,u*.1,-1.6,u*.12,4);br(-u*.1,u*.1,.6,u*.1,3);bx.restore();
+ bx.save();bx.translate(cx+u*1.02,cy-u*.72);bx.rotate(.9);bx.shadowColor='#000a';bx.shadowBlur=u*.05;bx.shadowOffsetY=u*.03;let q=bx.createLinearGradient(0,-u*.035,0,u*.035);q.addColorStop(0,'#f0b63a');q.addColorStop(.5,'#c97f1c');q.addColorStop(1,'#7e460f');bx.fillStyle=q;bx.fillRect(-u*.5,-u*.035,u*.9,u*.07);bx.shadowColor='transparent';bx.fillStyle='#e8c79a';bx.beginPath();bx.moveTo(u*.4,-u*.035);bx.lineTo(u*.54,0);bx.lineTo(u*.4,u*.035);bx.fill();bx.fillStyle='#2a2422';bx.beginPath();bx.moveTo(u*.5,-u*.01);bx.lineTo(u*.54,0);bx.lineTo(u*.5,u*.01);bx.fill();bx.fillStyle='#b9b4a8';bx.fillRect(-u*.56,-u*.036,u*.07,u*.072);bx.fillStyle='#c8605a';bx.fillRect(-u*.63,-u*.034,u*.07,u*.068);bx.restore()}
+// オート麦の粒（不揃いなひだと影）
+const oats=[];function mkOat(i){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),d=g.createImageData(96,96);for(let y=0;y<96;y++)for(let x=0;x<96;x++){const u=(x-48)/36,v=(y-48)/26,a=Math.atan2(v,u),r=Math.hypot(u,v)*(1+.24*(vn(Math.cos(a)*1.8+i*9+5,Math.sin(a)*1.8+5)-.5));const h=(p,q)=>{const uu=(p-48)/36,vv=(q-48)/26,rr=Math.hypot(uu,vv);return(1-rr*rr)*.55+fb(uu*3+i*7+20,vv*4+20)*.5-Math.exp(-Math.pow((vv-.12*Math.sin(uu*3))*9,2))*.28};const l=cl(0,1.25,.62+(h(x+1,y+1)-h(x-1,y-1))*-3.4);const n=fb(u*7+30,v*7+i*3+30),k=(y*96+x)*4;d.data[k]=(212+34*n)*l;d.data[k+1]=(166+34*n)*l;d.data[k+2]=(104+30*n)*l;d.data[k+3]=255*cl(0,1,(1-r)*14)}g.putImageData(d,0,0);return c}for(let i=0;i<5;i++)oats.push(mkOat(i));
+function layer(){lx.clearRect(0,0,1024,1024);const k=1024/N;for(const f of foods){lx.save();lx.translate(f.x*k,f.y*k);lx.globalAlpha=1;const s=.95*f.s*(.62+.38*f.e/f.e0);lx.save();lx.shadowColor='rgba(70,40,10,.7)';lx.shadowBlur=9;lx.shadowOffsetX=4;lx.shadowOffsetY=7;lx.rotate(f.a);lx.scale(s,s);const pop=Math.min(1,(performance.now()-(f.b||0))/220);lx.scale(1.5-.5*pop,1.5-.5*pop);lx.filter=f.e<=0?'grayscale(.7) brightness(.6)':'none';lx.drawImage(oats[(f.a*7|0)%5],-48,-48);lx.restore();lx.restore()}}
+// 塩の粒と壁はデータ用テクスチャへ
+const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}',FS=`precision highp float;varying vec2 v;uniform vec2 res,ctr;uniform float R,t,wet,slp,aMap;uniform sampler2D dsk,sim,obj;uniform vec3 lamp;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec4 s4(vec2 u){return texture2D(sim,u);}
+float hi(vec2 u){vec4 s=s4(u);float m=s.r;return m*1.05+n(u*420.)*.05*m+n(u*150.)*.07*m;}
+void main(){vec2 fc=vec2(v.x,1.-v.y)*res;vec2 q=(fc-ctr)/R;float r=length(q);vec3 c=texture2D(dsk,vec2(v.x,1.-v.y)).rgb;
+ float sh=smoothstep(1.22,.96,length(q-vec2(.03,.07)));c*=1.-.62*sh;
+ vec2 L2=normalize(vec2(-.5,-.75));
+ if(r<1.0){vec2 u=q*.468+.5;float e=1./320.;vec4 s=s4(u);
+  float g=n(u*9.)*.5+n(u*24.)*.3+n(u*90.)*.2;float li=1.12-length(q-vec2(-.12,-.3))*.42;
+  vec3 ag=mix(vec3(.80,.70,.50),vec3(.93,.87,.68),g*.5+.35);ag=mix(ag*vec3(1.,.93,.8),ag,wet);ag*=li;
+  float wl=smoothstep(.35,.65,s.a);
+  // 迷路の壁：厚い寒天ではなく乾いた板
+  float wx=s4(u+vec2(e*1.3,0.)).a-s4(u-vec2(e*1.3,0.)).a,wy=s4(u+vec2(0.,e*1.3)).a-s4(u-vec2(0.,e*1.3)).a;
+  float ws=smoothstep(.2,.8,s4(u+L2*e*3.).a)*(1.-wl);ag*=1.-.42*ws;
+  // 粘菌の影
+  float shd=max(0.,s4(u+L2*e*3.2).r-s.r*.6);ag*=1.-shd*.62*vec3(.6,.85,1.2);
+  // すべった跡（粘液）
+  float th=s.r;vec3 col=ag;
+  // 濡れた寒天のつや
+  vec2 gn=vec2(n(u*40.+3.)-.5,n(u*40.+17.)-.5);float sp=pow(max(0.,1.-length(q-vec2(-.3,-.52)+gn*.25)*1.7),5.);col+=sp*wet*.5*vec3(1.,.95,.82);
+  // 本体
+  float hx=hi(u+vec2(e,0.))-hi(u-vec2(e,0.)),hy=hi(u+vec2(0.,e))-hi(u-vec2(0.,e));vec3 nn=normalize(vec3(-hx*3.4,-hy*3.4,.62));vec3 l=normalize(vec3(L2*.9,.72));float df=max(0.,dot(nn,l));float spc=pow(max(0.,dot(reflect(-l,nn),vec3(0.,0.,1.))),26.);
+  float film=smoothstep(.045,.2,th),vein=smoothstep(.2,.75,th);float pul=.5+.5*sin(t*1.9-length(u-.5)*34.+n(u*7.)*5.);
+  vec3 yl=mix(vec3(.93,.72,.16),vec3(1.,.80,.05),vein);yl=mix(yl,vec3(1.,.90,.32),vein*pul*.38*(1.-slp));yl=mix(yl,vec3(.86,.45,.03),smoothstep(.02,.4,abs(hx)+abs(hy))*.42);yl=mix(yl,vec3(.72,.38,.10),slp*.8);
+  vec3 body=yl*(.42+df*.86)*li+spc*vec3(1.,.97,.8)*.75*(1.-slp*.85);col=mix(col,body,film*(.42+.56*vein));
+  // 塩
+  float sl=s.b;if(sl>.02){float k=0.;vec2 id=floor(u*330.);vec2 f=fract(u*330.)-.5;float hh=h(id);float on=step(1.-sl*.92,hh);float cb=smoothstep(.46,.36,max(abs(f.x+hh*.2-.1),abs(f.y)));k=on*cb;col*=1.-on*.18;col=mix(col,vec3(.98,.98,1.)*(.68+.5*step(f.x+f.y,0.)),k);}
+  // 壁
+  vec3 wc=mix(vec3(.30,.24,.22),vec3(.42,.35,.30),n(u*vec2(60.,300.)))*li;wc*=1.+clamp((wx*L2.x+wy*L2.y)*-1.1,-.5,.9);col=mix(col,wc,wl);
+  // エサ
+  vec4 o=texture2D(obj,u);float cv=film*vein*.55;col=mix(col,mix(o.rgb/max(o.a,.01)*li,yl*(.6+df*.5),cv*.7),o.a);
+  // 当てた光
+  col+=col*s.g*vec3(1.05,.95,.62)*.75+s.g*vec3(.10,.09,.04);
+  // 水滴
+  vec2 id=floor(u*46.);float dh=h(id+3.);vec2 dp=fract(u*46.)-.5-(vec2(h(id),h(id+9.))-.5)*.5;float dr=.10+.2*dh;float dd=length(dp);if(dh>.86&&dd<dr&&aMap>.01){float a=aMap*smoothstep(dr,dr*.8,dd);vec2 k=dp/dr;col=mix(col,col*(1.06-.35*dot(k,-L2))+.05,a);col+=a*smoothstep(.34,.1,length(k-L2*.5))*.75;}
+  col*=smoothstep(1.02,.90,r)*.28+.72;c=col;}
+ // ガラスの縁
+ float rim=smoothstep(.035,.0,abs(r-1.02));float ang=atan(q.y,q.x);float gls=pow(.5+.5*cos(ang+2.15),7.)+.55*pow(.5+.5*cos(ang-1.0),16.);
+ c=mix(c,c*.62+vec3(.16,.17,.16),rim*.75);c+=vec3(1.,.96,.86)*(smoothstep(.010,.0,abs(r-1.043))*(.22+gls)+smoothstep(.008,.0,abs(r-.985))*(.14+gls*.8)+smoothstep(.03,.0,abs(r-1.02))*gls*.3);
+ if(r<1.0){float st=smoothstep(.05,.0,abs(length(q-vec2(.42,.46))-1.30))*smoothstep(-.2,-.75,q.x+q.y*.4);c+=st*.10;}
+ if(lamp.z>0.){float d=length(fc-lamp.xy)/R;c+=vec3(1.,.88,.5)*exp(-d*d*16.)*.30*lamp.z;}
+ vec2 vv=v-.5;c*=1.-dot(vv,vv)*.55;c+=(h(fc+t)-.5)*.018;gl_FragColor=vec4(pow(max(c,0.),vec3(.96)),1.);}`;
+let pg,U={},tx=[];if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pg,o)};pg=gl.createProgram();sh(gl.VERTEX_SHADER,VS);sh(gl.FRAGMENT_SHADER,FS);gl.linkProgram(pg);gl.useProgram(pg);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pg,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);for(const k of['res','ctr','R','t','wet','slp','aMap','dsk','sim','obj','lamp'])U[k]=gl.getUniformLocation(pg,k);for(let i=0;i<3;i++){const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const[k,q]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,q);tx.push(x)}gl.uniform1i(U.dsk,0);gl.uniform1i(U.sim,1);gl.uniform1i(U.obj,2)}else $('msg').textContent='このブラウザではWebGLが使えないため、表示できません。';
+const S8=new Uint8Array(NN*4);let vis=new Float32Array(NN);
+function draw(t){if(!gl)return;if(dirtyBase){desk();gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bs);dirtyBase=false}
+ for(let i=0,j=0;i<NN;i++,j+=4){const m=T[i];vis[i]+=(m-vis[i])*.22;const k=vis[i];S8[j]=255*(1-Math.exp(-k*.17));S8[j+1]=255*Math.min(1,Lt[i]);S8[j+2]=255*Math.min(1,Salt[i]);S8[j+3]=Wall[i]==1?255:0}
+ gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,S8);layer();gl.activeTexture(gl.TEXTURE2);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lay);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.viewport(0,0,W,H);gl.uniform2f(U.res,W,H);gl.uniform2f(U.ctr,px,py);gl.uniform1f(U.R,pr);gl.uniform1f(U.t,t%1000);gl.uniform1f(U.wet,water);gl.uniform1f(U.slp,sleep);gl.uniform1f(U.aMap,cl(0,1,(water-.45)*2.2));gl.uniform3f(U.lamp,ptr.x*dpr,ptr.y*dpr,ptr.on&&tool=='lamp'?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
+function size(){dpr=Math.min(devicePixelRatio||1,innerWidth>1400?1.25:1.75);W=cv.width=innerWidth*dpr|0;H=cv.height=innerHeight*dpr|0;const m=innerWidth<=760;const a=m?0:0,top=m?196:64,bot=m?84:92,ph=innerHeight-top-bot;const pw=m?innerWidth-20:innerWidth-(innerWidth>1000?460:40);pr=Math.max(90,Math.min(pw,ph)/2/1.05)*dpr;px=W/2+(!m&&innerWidth>1000?28*dpr:0);py=(top+ph/2)*dpr;dirtyBase=true}
+// ---- 道具
+let tool='oat',ptr={x:0,y:0,on:false},speed=1;const sim=(x,y)=>[(x*dpr-px)/pr*.468*N+C,(y*dpr-py)/pr*.468*N+C];
+const say=s=>{$('msg').textContent=s;hold=performance.now()+4200};let hold=0;
+function near(x,y,r){let b=-1,d=r;foods.forEach((f,i)=>{const q=Math.hypot(f.x-x,f.y-y);if(q<d){d=q;b=i}});return b}
+function use(x,y,first){if(tool=='mist'){if(first||rnd()<.12){water=Math.min(1,water+(first?.09:.03));hiss(.25);say(water>=1?'もう十分に湿っています。':'霧を吹きました。湿ると、また動きはじめます。')}return}const[X,Y]=sim(x,y);if(!ins(X,Y))return;const I=(Y|0)*N+(X|0);
+ if(tool=='oat'){if(!first)return;if(Wall[I]){say('壁の上には置けません。');return}if(near(X,Y,9)>=0){say('すぐ近くにもうエサがあります。少し離して置いてください。');return}food(X,Y);foods[foods.length-1].b=performance.now();tok(330);say('オート麦を置きました。においが届くと、そちらへ伸びていきます。')}
+ else if(tool=='lamp'){for(let y=-26;y<=26;y++)for(let x=-26;x<=26;x++){const a=(X|0)+x,b=(Y|0)+y;if(a<0||b<0||a>=N||b>=N)continue;const d=Math.hypot(x,y);if(d<26)Lt[b*N+a]=Math.max(Lt[b*N+a],cl(0,1,(26-d)/12))}if(first)say('粘菌は強い光が苦手です。照らした場所からは逃げていきます。')}
+ else if(tool=='salt'){for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const a=(X|0)+x,b=(Y|0)+y;const d=Math.hypot(x,y);if(d<6&&a>=0&&b>=0&&a<N&&b<N&&!Wall[b*N+a])Salt[b*N+a]=Math.min(1,Salt[b*N+a]+(1-d/6)*.55)}if(rnd()<.4)hiss(.05,5000);if(first)say('塩の線はほとんど越えられません。触れたところは引いていきます。')}
+ else if(tool=='pick'){const i=near(X,Y,11);if(i>=0){foods.splice(i,1);tg.fill(-1);tok(220);say('エサを取りのぞきました。使われない道は細くなっていきます。')}else{let c=0;for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){if(x*x+y*y>81)continue;const j=((Y|0)+y)*N+(X|0)+x;if(j>=0&&j<NN){c+=Salt[j];Salt[j]=0;if(preset=='light')Lt[j]=0}}let w=0;for(let k=0;k<na;k++){if(Math.hypot(ax[k]-X,ay[k]-Y)<6){T[(ay[k]|0)*N+(ax[k]|0)]*=.3;continue}ax[w]=ax[k];ay[w]=ay[k];tg[w]=tg[k];tm[w]=tm[k];rl[w]=rl[k];ah[w++]=ah[k]}na=w;if(first){tok(180);say('触れたところを切り取りました。どこからつなぎ直すか見てみましょう。')}}}}
+cv.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY,on:true};try{cv.setPointerCapture(e.pointerId)}catch(_){}use(e.clientX,e.clientY,true)});
+cv.addEventListener('pointermove',e=>{if(!ptr.on)return;const n=Math.ceil(Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y)/6)||1;const a=ptr.x,b=ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;for(let i=1;i<=n;i++)use(a+(ptr.x-a)*i/n,b+(ptr.y-b)*i/n,false)});
+for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>ptr.on=false);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;press()});document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{reset(b.dataset.p);hold=0;press();$('side').classList.remove('on')});document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;press()});
+$('more').onclick=()=>{const o=$('side').classList.toggle('on');$('more').setAttribute('aria-expanded',o)};
+function press(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==preset));document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s==speed))}
+// ---- 音
+let ac,mg,nb;$('snd').onclick=()=>{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;for(const f of[73.4,110,146.8]){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.03;l.frequency.value=.07+f*.0004;lg.gain.value=.018;l.connect(lg).connect(g.gain);o.connect(g).connect(mg);o.start();l.start()}}ac.resume();const on=$('snd').getAttribute('aria-pressed')!='true';$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'音を止める':'音を出す';mg.gain.setTargetAtTime(on?.8:0,ac.currentTime,.1)};
+function tok(f,g=.25,d=.16){if(!ac)return;const o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f*1.5,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e).connect(mg);o.start();o.stop(t+d)}
+function hiss(d,f=2600){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),e=ac.createGain(),t=ac.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;e.gain.setValueAtTime(.22,t);e.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(e).connect(mg);s.start(t,Math.random());s.stop(t+d)}
+function blip(f){const n=foods.indexOf(f);tok([392,440,523,587,659,784][n%6],.16,1.1)}
+// ---- 表示
+let told='';function state(){const hit=foods.filter(f=>f.hit).length;if(na<60)return['消えてしまいました','体がなくなりました。右の「お皿」からやり直せます。'];if(sleep>.6)return['かたまって休眠中','乾いたので動きを止めました。霧吹きで湿らせると目を覚まします。'];if(water<.28)return['乾いて動きが鈍い','寒天が乾いてきました。霧吹きを使ってください。'];if(nut<.06)return['おなかがすいて縮小中','栄養が足りず、体を引き上げています。新しいオート麦を置いてみましょう。'];if(foods.length>1&&links==foods.length)return detour<1.35&&detour>0?['近道の網が完成',preset=='maze'?'行き止まりから引き上げ、2つのエサをつなぐ道が残りました。':'すべてのエサがつながりました。使われる道ほど太くなります。']:['すべてつながった','全部のエサに届きました。使われない道が細くなるのを待ちましょう。'];if(hit>1)return['道を太らせ中','見つけたエサどうしを管でつないでいます。脈を打つように中身が流れます。'];return['探索中',preset=='maze'?'迷路いっぱいに広がっています。行き止まりから少しずつ引いていきます。':'扇のように広がって、エサのにおいを探しています。']}
+function ui(){const s=state();$('st').textContent=s[0];if(performance.now()>hold)$('msg').textContent=s[1];$('bw').style.width=water*100+'%';$('bn').style.width=nut*100+'%';$('d1').textContent=foods.length?`${links} / ${foods.length}`:'なし';$('d2').textContent=links>1&&detour?detour.toFixed(2)+'倍':'まだ';$('d3').textContent=Math.round(cover*100)+'%';const m=step*.4|0;$('d4').textContent=`${m/60|0}時間${m%60}分`}
+let last=0,acc=0,fr=0,cost=8;function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-last);last=t;acc+=dt*speed*.06;let n=0;const a=performance.now();while(acc>=1&&n<4&&performance.now()-a<26){one();acc--;n++}if(acc>4)acc=0;if(ptr.on&&(tool=='lamp'||tool=='mist'))use(ptr.x,ptr.y,false);draw(t/1000);if(++fr%10==0)ui()}
+addEventListener('resize',size);size();reset('town');press();for(let i=0;i<260;i++)one();vis.set(T);measure();
+window.LAB={one,reset,run:n=>{for(let i=0;i<n;i++)one();vis.set(T);measure();ui()},get s(){return{na,water,nut,sleep,links,n:foods.length,detour,cover,step,st:state()[0]}},setWater:v=>water=v,food,Salt,Lt,mass:(x0,x1,y0=0,y1=N)=>{let m=0;for(let i=0;i<na;i++)if(ax[i]>=x0&&ax[i]<x1&&ay[i]>=y0&&ay[i]<y1)m++;return m},draw,stop:()=>speed=0,N};
+requestAnimationFrame(loop)}
+</script></body></html>
