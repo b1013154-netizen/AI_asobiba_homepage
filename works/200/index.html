@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>はり紙の文字の大きさ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="はり紙やスライドの文字が、何メートル先から読めるかを確かめて、実物大で印刷できるツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1b1f2a;--sub:#525a6b;--y:#ffd21f;--pa:#fff;--ln:#c9ced8;--bl:#1c49c2;--rd:#c9281c}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}body{background:var(--pa);color:var(--ink);font:400 16px/1.55 "BIZ UDPGothic","Hiragino Sans",sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100vh}
+#st{position:sticky;top:0;height:100vh;background:#8d8478;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:ew-resize}
+.bar{position:absolute;top:14px;left:14px;right:14px;pointer-events:none;display:flex}.bar>*{pointer-events:auto}
+button,.home{font:700 15px/1.2 "BIZ UDPGothic",sans-serif;min-height:44px;border-radius:6px;border:2px solid var(--ln);background:#fff;color:var(--ink);padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}.home{border-color:#fff;box-shadow:0 2px 9px rgba(0,0,0,.35)}button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--bl);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+svg{width:18px;height:18px;flex:none}
+#pn{padding:26px clamp(18px,3vw,42px) 44px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(27px,2.9vw,38px);line-height:1.15;margin:0}h2{font-size:16px;margin:0 0 7px}p{margin:0}
+#ans{background:var(--y);padding:16px 20px 18px;border-radius:6px}#ans strong{font-size:clamp(46px,5vw,68px);line-height:1.1;font-variant-numeric:tabular-nums}#ans b{font-size:24px;margin-left:4px}#ver{font-weight:700;font-size:18px;margin-top:4px}#ans.no{background:var(--rd);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 auto}[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+textarea{width:100%;font:700 18px/1.5 "BIZ UDPGothic",sans-serif;border:2px solid var(--ln);border-radius:6px;padding:9px 12px;resize:vertical;min-height:84px;color:var(--ink);background:#fff}
+.f{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.f label{font-weight:700}.f output{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}.f input{grid-column:1/-1}
+input[type=range]{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bl) var(--v,50%),#d8dce5 var(--v,50%))}input::-moz-range-track{height:8px;border-radius:4px;background:#d8dce5}input::-moz-range-progress{height:8px;border-radius:4px;background:var(--bl)}input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--bl)}input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--bl)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 4px;text-align:right;border-bottom:1px solid var(--ln)}td:first-child,th:first-child{text-align:left}tr.on td{background:#fff3b8;font-weight:700}.sm{font-size:14px;color:var(--sub)}
+#pr{display:none}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#st{position:relative;height:min(62vh,520px)}#pn{padding-top:20px}}
+@media print{main{display:none}#pr{display:block;white-space:pre-wrap;color:#000;font-weight:700;font-family:"BIZ UDPGothic",sans-serif;text-align:center;line-height:1.35}}
+</style><style id="pg"></style></head><body>
+<main><div id="st"><canvas id="cv" role="img" aria-label="ろうかの壁に貼った紙を、離れた所から見た様子。左右に動かすと見る人の距離が変わります"></canvas><div class="bar"><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a></div></div>
+<div id="pn"><h1>はり紙の文字の大きさ</h1>
+<div id="ans" aria-live="polite"><p id="lead">楽に読めるのは</p><p><strong id="big"></strong><b>m先まで</b></p><p id="ver"></p></div>
+<div><h2>何に書きますか</h2><div class="row" id="use"></div></div>
+<div><h2><label for="tx">書く文</label></h2><textarea id="tx" rows="3" maxlength="140"></textarea></div>
+<div class="f"><label for="sz">文字の大きさ</label><output id="osz"></output><input id="sz" type="range" min="0" max="1000"></div>
+<div class="f"><label for="ds">読む人までの距離</label><output id="ods"></output><input id="ds" type="range" min="0" max="1000"></div>
+<div class="f"><label for="va">読む人の視力（めがねをかけた状態）</label><output id="ova"></output><input id="va" type="range" min="2" max="15"></div>
+<div class="row"><button id="fit">この距離に合わせる</button><button id="full">紙いっぱいにする</button><button id="undo">ひとつ戻す</button></div>
+<div><h2>紙の向き</h2><div class="row" id="ori"><button data-o="0">たて</button><button data-o="1">よこ</button></div></div>
+<div><h2>距離ごとの文字の大きさ</h2><table><thead><tr><th>距離</th><th>なんとか読める</th><th>楽に読める</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="row"><button id="print">実物大で印刷</button><button id="copy">結果をコピー</button></div>
+<p class="sm">漢字は画数が多いので、ひらがなや数字より大きめに見積もります。明るい部屋で、白地に黒い文字を正面から見たときの目安です。暗い場所や斜めから読む所では、ひとまわり大きくしてください。スライドは「画面の横幅」を2mとして計算します。印刷は倍率100％で行ってください。</p>
+</div></main><div id="pr"></div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d'),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const USE=[['A4の紙',210,297,'mm'],['A3の紙',297,420,'mm'],['A2ポスター',420,594,'mm'],['A5の値札',148,210,'mm'],['名札',55,91,'mm'],['スライド',1125,2000,'mm']];
+const DEF={u:0,o:1,t:'本日の受付は\n午後3時までです',s:30,d:4,v:7};let S,hist=[];try{S={...DEF,...JSON.parse(localStorage.getItem('harigami')||'{}')}}catch(e){S={...DEF}}if(!USE[S.u])S.u=0;
+// 視角（分）：視力1.0の人がなんとか読める高さ。漢字の割合で変える
+const LIM={k:10.5,h:7.5,a:6};function minutes(t){const c=[...t.replace(/\s/g,'')];if(!c.length)return LIM.k;const k=c.some(q=>/[\u3400-\u9fff々]/.test(q)),h=c.some(q=>/[\u3040-\u30ff]/.test(q));return k?LIM.k:h?LIM.h:LIM.a}
+const need=(d,v,t)=>d*1000*Math.tan(minutes(t)/60*Math.PI/180)/(v/10),reach=(s,v,t)=>s*(v/10)/(1000*Math.tan(minutes(t)/60*Math.PI/180)),EASY=2;
+const SZ=[3,400],DS=[.3,40],toS=(q,r)=>r[0]*Math.pow(r[1]/r[0],q/1000),fromS=(v,r)=>Math.round(1000*Math.log(v/r[0])/Math.log(r[1]/r[0]));
+const paper=()=>{const[,a,b]=USE[S.u];return S.o?[b,a]:[a,b]};
+function lines(s){const[w]=paper(),m=w*.06,W=w-2*m,out=[];x.font='700 100px "BIZ UDPGothic"';for(const p of S.t.split('\n')){let l='';for(const c of[...p]){if(l&&x.measureText(l+c).width/100*s>W){out.push(l);l=c}else l+=c}out.push(l)}return out}
+const fits=s=>{const[w,h]=paper(),l=lines(s);return l.length*s*1.35<=h*.92&&l.every(q=>x.measureText(q).width/100*s<=w*.89)&&l.length<=S.t.split('\n').length};const okH=s=>lines(s).length*s*1.35<=paper()[1]*.94;
+const maxS=()=>{let a=2,b=600;for(let i=0;i<24;i++){const m=(a+b)/2;fits(m)?a=m:b=m}return a};
+const f1=v=>v>=10?Math.round(v)+'':v.toFixed(1),mm=v=>v<10?v.toFixed(1)+'mm':v<100?Math.round(v)+'mm':(v/10).toFixed(1)+'cm',pt=v=>Math.round(v/.3528)+'pt';
+const save=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();$('undo').disabled=false};
+$('use').innerHTML=USE.map((u,i)=>`<button data-u="${i}">${u[0]}</button>`).join('');
+function ui(first){const R=reach(S.s,S.v,S.t),E=R/EASY,ov=!okH(S.s);$('big').textContent=f1(E);const a=$('ans');let m;if(ov)m='文が紙に入りきりません。大きい紙にするか、文を短くしましょう。';else if(S.d<=E*1.005)m=`${f1(S.d)}m先の人も、楽に読めます。`;else if(S.d<=R)m=`${f1(S.d)}m先では、目をこらせば読めます。楽に読むには${mm(need(S.d,S.v,S.t)*EASY)}以上です。`;else m=`${f1(S.d)}m先からは読めません。${mm(need(S.d,S.v,S.t)*EASY)}以上にしましょう。`;$('ver').textContent=m;a.className=ov||S.d>R?'no':'';
+ $('osz').textContent=mm(S.s)+'（'+pt(S.s)+'）';$('ods').textContent=S.d<1?Math.round(S.d*100)+'cm':S.d.toFixed(1)+'m';$('ova').textContent=(S.v/10).toFixed(1);
+ $('sz').value=fromS(S.s,SZ);$('ds').value=fromS(S.d,DS);$('va').value=S.v;for(const i of['sz','ds','va']){const e=$(i);e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%')}
+ document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u==S.u));document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==S.o));if(document.activeElement!==$('tx')||first)$('tx').value=S.t;
+ const D=[1,2,3,5,8,10,15,20];let bi=0;D.forEach((d,i)=>{if(Math.abs(Math.log(d/S.d))<Math.abs(Math.log(D[bi]/S.d)))bi=i});$('tb').innerHTML=D.map((d,i)=>`<tr${i==bi?' class="on"':''}><td>${d}m</td><td>${mm(need(d,S.v,S.t))}</td><td>${mm(need(d,S.v,S.t)*EASY)}</td></tr>`).join('');
+ try{localStorage.setItem('harigami',JSON.stringify(S))}catch(e){}draw()}
+// ==== 見え方の絵：ろうかを目の高さから見る
+let tex,W,H,dp;const off=document.createElement('canvas'),ox=off.getContext('2d');
+function noise(){tex=document.createElement('canvas');tex.width=tex.height=512;const c=tex.getContext('2d');let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#808080';c.fillRect(0,0,512,512);for(let i=0;i<16000;i++){const g=r()<.5?60+r()*50:150+r()*60;c.fillStyle=`rgba(${g},${g},${g},.10)`;c.fillRect(r()*512,r()*512,1+r()*3,1+r()*3)}for(let i=0;i<260;i++){const X=r()*512,Y=r()*512,q=20+r()*60,g=c.createRadialGradient(X,Y,0,X,Y,q);const k=r()<.5?0:255;g.addColorStop(0,`rgba(${k},${k},${k},.05)`);g.addColorStop(1,`rgba(${k},${k},${k},0)`);c.fillStyle=g;c.fillRect(0,0,512,512)}}
+function drawPaper(c,X,Y,w,h,k){const[pw]=paper(),slide=S.u==5;c.save();c.shadowColor='rgba(30,22,14,.5)';c.shadowBlur=w*.05;c.shadowOffsetX=w*.012;c.shadowOffsetY=w*.022;c.fillStyle=slide?'#f6f9ff':'#fffef9';c.fillRect(X,Y,w,h);c.restore();const g=c.createLinearGradient(X,Y,X+w,Y+h);g.addColorStop(0,'rgba(255,244,214,.35)');g.addColorStop(1,'rgba(90,84,110,.16)');c.fillStyle=g;c.fillRect(X,Y,w,h);
+ const L=lines(S.s),s=S.s*k;c.save();c.beginPath();c.rect(X,Y,w,h);c.clip();c.fillStyle='#15171d';c.textAlign='center';c.textBaseline='middle';c.font=`700 ${s}px "BIZ UDPGothic"`;const y0=Y+h/2-(L.length-1)*s*1.35/2;L.forEach((l,i)=>c.fillText(l,X+w/2,y0+i*s*1.35));c.restore();
+ if(!slide){for(const q of[-1,1]){const cx=X+w/2+q*w*.44,cy=Y+h*.03+w*.012,r=Math.max(1.5,w*.014);const p=c.createRadialGradient(cx-r*.3,cy-r*.4,0,cx,cy,r);p.addColorStop(0,'#ffb0a0');p.addColorStop(.4,'#d23a24');p.addColorStop(1,'#7d1508');c.fillStyle='rgba(40,25,15,.35)';c.beginPath();c.arc(cx+r*.5,cy+r*.7,r,0,7);c.fill();c.fillStyle=p;c.beginPath();c.arc(cx,cy,r,0,7);c.fill()}}}
+function draw(){const b=cv.getBoundingClientRect();if(!b.width)return;dp=Math.min(devicePixelRatio||1,2);if(cv.width!=Math.round(b.width*dp)||cv.height!=Math.round(b.height*dp)){cv.width=Math.round(b.width*dp);cv.height=Math.round(b.height*dp)}W=b.width;H=b.height;x.setTransform(dp,0,0,dp,0,0);if(!tex)noise();
+ const eye=1.5,ceil=2.75,hw=1.35,d=S.d,F=H*.62,vy=H*.36,vx=W*.5;const P=(X,Y,Z)=>[vx+X/Z*F,vy-(Y-eye)/Z*F];const zb=d,z0=.35;
+ const quad=(a,b,c,e,f)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.lineTo(...c);x.lineTo(...e);x.closePath();x.fillStyle=f;x.fill()};const lg=(a,b,c1,c2)=>{const g=x.createLinearGradient(...a,...b);g.addColorStop(0,c1);g.addColorStop(1,c2);return g};
+ const A=(X,Y)=>P(X,Y,zb),N=(X,Y)=>P(X,Y,z0);x.fillStyle='#d9cdb4';x.fillRect(0,0,W,H);
+ quad(N(-hw,ceil),N(hw,ceil),A(hw,ceil),A(-hw,ceil),lg([0,0],[0,A(0,ceil)[1]],'#e9e0cc','#cfc5b0'));
+ quad(N(-hw,0),N(-hw,ceil),A(-hw,ceil),A(-hw,0),lg([0,0],[A(-hw,0)[0],0],'#b9a988','#d8caab'));quad(N(hw,0),N(hw,ceil),A(hw,ceil),A(hw,0),lg([W,0],[A(hw,0)[0],0],'#cdbd9b','#e8dcc0'));
+ quad(N(-hw,0),N(hw,0),A(hw,0),A(-hw,0),lg([0,A(0,0)[1]],[0,H],'#a87446','#6f4526'));
+ // 床板
+ x.save();x.beginPath();x.moveTo(...N(-hw,0));x.lineTo(...N(hw,0));x.lineTo(...A(hw,0));x.lineTo(...A(-hw,0));x.clip();for(let i=0;i<=12;i++){const X=-hw+i*hw/6;const a=P(X,0,z0),b2=P(X,0,zb);x.strokeStyle='rgba(50,24,8,.45)';x.lineWidth=1.3;x.beginPath();x.moveTo(...a);x.lineTo(...b2);x.stroke();if(i<12){for(let j=0;j<40;j++){const z=z0+((i*1.37)%1.8)+j*1.8;if(z>zb)break;const s=((i*7+j*13)%9)/9;const z2=Math.min(zb,z+1.8);quad(P(X,0,z),P(X+hw/6,0,z),P(X+hw/6,0,z2),P(X,0,z2),`rgba(${s>.5?255:30},${s>.5?200:12},${s>.5?140:0},${.05+.10*Math.abs(s-.5)*2})`);x.strokeStyle='rgba(50,24,8,.4)';x.beginPath();x.moveTo(...P(X,0,z));x.lineTo(...P(X+hw/6,0,z));x.stroke()}}}
+ const gl2=x.createLinearGradient(vx,A(0,0)[1],vx,H);gl2.addColorStop(0,'rgba(255,240,205,.55)');gl2.addColorStop(.5,'rgba(255,236,200,.10)');gl2.addColorStop(1,'rgba(255,236,200,0)');x.fillStyle=gl2;const gw=A(hw*.55,0)[0]-vx;x.beginPath();x.moveTo(vx-gw,A(0,0)[1]);x.lineTo(vx+gw,A(0,0)[1]);x.lineTo(vx+gw*2.2+40,H);x.lineTo(vx-gw*2.2-40,H);x.fill();x.restore();
+ // 窓と光（左の壁）・腰板
+ for(let z=1.6;z<zb-.6;z+=3){const a=P(-hw,2.25,z),b1=P(-hw,2.25,Math.min(zb-.2,z+1.4)),c=P(-hw,1.05,Math.min(zb-.2,z+1.4)),e=P(-hw,1.05,z);quad(a,b1,c,e,lg(a,e,'#fffaf0','#cfe3ea'));x.strokeStyle='#7a5a3a';x.lineWidth=Math.max(1,F/z*.045);x.stroke();const m1=P(-hw,2.25,z+.7),m2=P(-hw,1.05,z+.7);x.beginPath();x.moveTo(...m1);x.lineTo(...m2);x.stroke();quad(P(-hw*.6,0,z),P(-hw*.6,0,Math.min(zb,z+1.4)),P(hw*.35,0,Math.min(zb,z+1.9)),P(hw*.35,0,z+.5>zb?zb:z+.5),'rgba(255,238,190,.26)')}
+ for(const q of[-1,1]){quad(P(q*hw,.12,z0),P(q*hw,.12,zb),P(q*hw,0,zb),P(q*hw,0,z0),'#6a4526')}
+ for(let z=2.4;z<zb+.1;z+=3.4){const s=F/z;const a=P(-.5,ceil,z),b1=P(.5,ceil,z),c=P(.5,ceil,z+1),e=P(-.5,ceil,z+1);if(z+1<zb)quad(a,b1,c,e,'#fffdf2')}
+ // 奥の壁
+ const w1=A(-hw,ceil),w2=A(hw,0);const wg=x.createRadialGradient(vx,vy,0,vx,vy,Math.max(60,w2[0]-w1[0])*.75);wg.addColorStop(0,'#f1e6cd');wg.addColorStop(1,'#cbbb97');x.fillStyle=wg;x.fillRect(w1[0],w1[1],w2[0]-w1[0],w2[1]-w1[1]);x.fillStyle='#6a4526';x.fillRect(w1[0],A(0,.12)[1],w2[0]-w1[0],w2[1]-A(0,.12)[1]);
+ const[pw,ph]=paper(),k=F/zb/1000;drawPaper(x,vx-pw*k/2,vy-ph*k/2,pw*k,ph*k,k);
+ x.globalAlpha=.42;x.globalCompositeOperation='overlay';x.drawImage(tex,0,0,W,W);if(H>W)x.drawImage(tex,0,W,W,W);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+ // 目のしくみに合わせてぼかした拡大
+ const bw=Math.min(W*.80,430,(H*.40)*Math.max(.9,Math.min(1.7,pw/ph))),bh=Math.min(H*.36,bw*ph/pw),sc=Math.min(bw/pw,bh/ph),iw=pw*sc,ih=ph*sc,ix=vx-iw/2,iy=H-ih-54;const amin=1/(S.v/10),blur=d*1000*Math.tan(amin/60*Math.PI/180)*.80*sc;
+ off.width=Math.round(iw*dp);off.height=Math.round(ih*dp);ox.setTransform(dp,0,0,dp,0,0);ox.fillStyle='#fff';ox.fillRect(0,0,iw,ih);drawPaper(ox,0,0,iw,ih,sc);
+ x.save();x.shadowColor='rgba(20,10,0,.6)';x.shadowBlur=26;x.shadowOffsetY=8;x.fillStyle='#fff';x.fillRect(ix-7,iy-7,iw+14,ih+14);x.restore();x.save();x.beginPath();x.rect(ix,iy,iw,ih);x.clip();x.fillStyle='#fdfaf2';x.fillRect(ix,iy,iw,ih);const n=26;if(blur<.25)x.drawImage(off,ix,iy,iw,ih);else{for(let i=0;i<n;i++){const r=Math.sqrt((i+.5)/n)*blur*1.15,a=i*2.39996;x.globalAlpha=1/(i+1);x.drawImage(off,ix+Math.cos(a)*r,iy+Math.sin(a)*r,iw,ih)}x.globalAlpha=1}x.restore();
+ x.strokeStyle='#1b1f2a';x.lineWidth=2;x.strokeRect(ix-7,iy-7,iw+14,ih+14);const lb=`${d<1?Math.round(d*100)+'cm':d.toFixed(1)+'m'}先の見え方を拡大（視力${(S.v/10).toFixed(1)}）`;x.font='700 14px "BIZ UDPGothic"';const lw=x.measureText(lb).width+22;x.fillStyle='#1b1f2a';x.fillRect(vx-lw/2,H-39,lw,28);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(lb,vx,H-24.5)}
+// ==== 操作
+let held='';const slide=(i,f)=>{const e=$(i);e.oninput=()=>{if(held!=i){save();held=i}f(+e.value);ui()};e.onchange=()=>{held=''}};slide('sz',v=>S.s=toS(v,SZ));slide('ds',v=>S.d=toS(v,DS));slide('va',v=>S.v=v);
+$('tx').onfocus=save;$('tx').oninput=e=>{S.t=e.target.value;ui()};
+$('use').onclick=e=>{const b=e.target.closest('button');if(!b)return;save();S.u=+b.dataset.u;S.o=[1,1,0,1,1,1][S.u];if(!okH(S.s)||!fits(S.s))S.s=cl(maxS()*.95,...SZ);ui()};$('ori').onclick=e=>{const b=e.target.closest('button');if(!b)return;save();S.o=+b.dataset.o;ui()};
+$('fit').onclick=()=>{save();S.s=cl(Math.ceil(need(S.d,S.v,S.t)*EASY*10)/10,...SZ);ui()};$('full').onclick=()=>{save();S.s=cl(maxS(),...SZ);ui()};
+$('undo').onclick=()=>{const q=hist.pop();if(q)S=JSON.parse(q);$('undo').disabled=!hist.length;$('tx').blur();ui(1)};$('undo').disabled=true;
+$('copy').onclick=async()=>{const t=`${USE[S.u][0]}・文字${mm(S.s)}（${pt(S.s)}）：楽に読めるのは${f1(reach(S.s,S.v,S.t)/EASY)}m先まで（視力${(S.v/10).toFixed(1)}の人）。${f1(S.d)}m先から読むなら${mm(need(S.d,S.v,S.t)*EASY)}以上。`;let ok=1;try{await navigator.clipboard.writeText(t)}catch(e){ok=0}$('copy').textContent=ok?'コピーしました':'コピーできませんでした';setTimeout(()=>$('copy').textContent='結果をコピー',1800)};
+function prep(){const[w,h]=paper();$('pg').textContent=`@page{size:${w}mm ${h}mm;margin:0}@media print{#pr{width:${w}mm;height:${(h-1).toFixed(1)}mm;font-size:${S.s.toFixed(2)}mm;padding:0 ${(w*.055).toFixed(1)}mm;display:flex!important;align-items:center;justify-content:center;overflow:hidden}}`;$('pr').textContent=lines(S.s).join('\n')}
+$('print').onclick=()=>{prep();print()};addEventListener('beforeprint',prep);
+let g=null;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);save();g=[e.clientX,fromS(S.d,DS)]};cv.onpointermove=e=>{if(g){S.d=toS(cl(g[1]+(e.clientX-g[0])*1.6,0,1000),DS);ui()}};cv.onpointerup=cv.onpointercancel=()=>g=null;
+new ResizeObserver(draw).observe($('st'));document.fonts.load('700 20px "BIZ UDPGothic"','本日の受付は午後時まで').then(()=>ui()).catch(()=>{});ui(1);window.T={need,reach,maxS,okH,fits,lines,ui,get S(){return S}};
+}
+</script></body></html>
