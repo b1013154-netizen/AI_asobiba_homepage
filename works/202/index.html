@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>靴ひもの長さと通し方</title>
+<meta name="description" content="穴の数と間隔から、買う靴ひもの長さを出し、4つの通し方の順番を靴の絵で見せるツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fbfbf8;color:#1b2430;font:500 16px/1.6 "M PLUS 1p",sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+#st{position:sticky;top:0;height:100vh;background:#2c5f8f;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.home,button{font:800 14px/1.2 "M PLUS 1p",sans-serif;min-height:44px;border-radius:8px;padding:0 14px;border:2px solid #1b2430;background:#fff;color:#1b2430;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}
+.home{position:absolute;left:14px;top:14px;z-index:2}.home svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+:focus-visible{outline:3px solid #e2592b;outline-offset:2px}button[aria-pressed=true]{background:#ffc83d}
+#play{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:center;background:#fffffff0;padding:8px 12px;border-radius:12px}#play input{flex:1}
+.tx{padding:clamp(20px,3.4vw,48px);display:grid;gap:22px;align-content:start}
+h1{font-weight:800;font-size:clamp(26px,3vw,38px);line-height:1.15;margin:0}h2{font-size:18px;font-weight:800;margin:0 0 8px}p{margin:0}
+.big{background:#ffc83d;border-radius:14px;padding:16px 20px;display:grid;gap:2px}.big b{font-size:clamp(46px,6vw,72px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.big b small{font-size:.42em;margin-left:4px}
+.f{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.2em;gap:10px;align-items:center;min-height:44px}.f output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:#e2592b;margin:0}select,input[type=number]{font:inherit;font-size:16px;min-height:44px;border:2px solid #1b2430;border-radius:8px;background:#fff;color:#1b2430;padding:0 10px;width:100%}
+.pt{display:grid;gap:7px}.pt button{display:grid;grid-template-columns:7.4em minmax(0,1fr) 5em;text-align:left;justify-content:stretch;gap:10px;min-height:50px;width:100%}.pt i{height:12px;border-radius:6px;background:#dfe5ea;overflow:hidden}.pt i u{display:block;height:100%;background:#2c5f8f}.pt em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.rw{display:flex;flex-wrap:wrap;gap:8px}.sw{width:44px;padding:0}.sm{font-size:14px;color:#46525f}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#st{position:relative;height:66vh;min-height:430px}.f{grid-template-columns:7em minmax(0,1fr) 4.6em}}
+</style>
+</head>
+<body>
+<main><section id="st" aria-label="靴の絵"><canvas id="cv" role="img" aria-label="ひもを通す途中の靴。穴をつまんで動かすと間隔が変わります"></canvas><a class="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+<div id="play"><button id="pl">通す</button><input id="pr" type="range" min="0" max="1000" value="1000" aria-label="通す順番"><span id="stp" class="sm"></span></div></section>
+<section class="tx"><div><h1>靴ひもの長さと通し方</h1><p>絵の穴をつまんで、手元の靴に合わせてください。</p></div>
+<div class="big"><span>買うひもの長さ</span><b id="L"></b><span id="Ln"></span></div>
+<div><h2>靴を測る</h2>
+<div class="f"><label for="n">穴の組数</label><input id="n" type="range" min="2" max="10"><output id="no"></output></div>
+<div class="f"><label for="v">上下の間隔</label><input id="v" type="range" min="8" max="35"><output id="vo"></output></div>
+<div class="f"><label for="w">左右の間隔</label><input id="w" type="range" min="15" max="90"><output id="wo"></output></div>
+<div class="f" style="grid-template-columns:8.2em minmax(0,1fr)"><label for="k">結び方</label><select id="k"><option value="200">小さめの蝶結び</option><option value="250">ふつうの蝶結び</option><option value="310">ほどけにくい二重の蝶結び</option><option value="90">結び目を中にかくす</option></select></div></div>
+<div><h2>通し方を選ぶ</h2><div class="pt" id="pt"></div><p class="sm" id="pn" style="margin-top:8px"></p></div>
+<div><h2>手持ちのひもで足りるか</h2><div class="f" style="grid-template-columns:minmax(0,9em) minmax(0,1fr)"><input id="h" type="number" min="20" max="300" step="5" inputmode="numeric" aria-label="手持ちのひもの長さ（センチ）"><span id="ho"></span></div></div>
+<div><h2>色を合わせる</h2><div class="rw" id="cl"></div></div>
+<div class="rw"><button id="cp">買い物メモをコピー</button><button id="un">ひとつ戻す</button><button id="rs">はじめの靴に戻す</button></div>
+<p class="sm">計算は、穴から穴までの長さに、革の厚み（1穴3mm）とたるみ（4%）、結ぶ分を足した目安です。太いひもは5〜10cm長めが安心です。</p></section></main>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),KEY='kutsuhimo1';
+const SOLD=[45,60,75,90,100,110,120,130,140,150,160,180,200,220,240,260,300];
+const DEF={n:6,v:20,w:42,k:250,p:0,h:110,lc:0,sc:0};let s={...DEF};try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let hist=[];const LC=[['生成り','#f3ead7'],['黒','#2a2b30'],['朱','#d9482b'],['青','#2f6fb5'],['黄','#f2bd2c']],SC=[['茶の革','#9a5a2e'],['黒の革','#34363d'],['赤茶の革','#7a2c24'],['砂色の革','#c9a26c']];
+const PN=['交差','平行','店のジグザグ','はしご'],PT=['いちばん多い通し方です。ゆるめやすく、毎日はく靴に向きます。','表に横線だけが並びます。革靴に似合います。穴が奇数組のときは、最後だけ裏で斜めに渡します。','片方のひもが裏で下から上まで一気に渡ります。両端の長さがそろうように、始めにずらしておきます。','縦のひもの下に横のひもをくぐらせます。ゆるみにくく、長い靴に向きます。'];
+// 経路：[側(0左1右), 段] の並び。各区間に表(1)裏(0)
+function paths(p,n){const A=[[0,0]],B=[[1,0]],a=[],b=[];const go=(P,f,x,y,o)=>{P.push([x,y]);f.push(o);};
+ if(p===0)for(let i=1;i<n;i++){go(A,a,i%2,i,1);go(B,b,1-i%2,i,1);}
+ if(p===1){const run=(P,f,side,st)=>{let x=side,y=0;for(let r=st;r<n-1;r+=2){go(P,f,x,r,0);go(P,f,1-x,r,1);x=1-x;y=r;}return x;};const xa=run(A,a,0,1),xb=run(B,b,1,2);let ta=xa,tb=1-xa;go(A,a,ta,n-1,0);go(B,b,tb,n-1,0);}
+ if(p===2){let x=0;for(let i=1;i<n;i++){go(A,a,1-0,i,0);go(A,a,0,i,1);}A.splice(0,A.length,[1,0]);a.length=0;for(let i=1;i<n;i++){go(A,a,0,i,0);go(A,a,1,i,1);}B.splice(0,B.length,[0,0]);b.length=0;go(B,b,0,n-1,0);A.pop();a.pop();}
+ if(p===3)for(let i=1;i<n;i++){const l=(i-1)%2;go(A,a,l,i,1);go(A,a,1-l,i,1);go(B,b,1-l,i,1);go(B,b,l,i,1);}
+ return{A,B,a,b};}
+function calc(p,o=s){const P=paths(p,o.n);let L=o.w,holes=2;for(const Q of[P.A,P.B])for(let i=1;i<Q.length;i++){L+=Math.hypot((Q[i][0]-Q[i-1][0])*o.w,(Q[i][1]-Q[i-1][1])*o.v);holes++;}const thr=L*1.04+holes*3;return{thr,total:thr+2*o.k};}
+const sold=mm=>SOLD.find(x=>x*10>=mm-10)||Math.ceil(mm/100)*10;window.K={calc,paths,sold,get s(){return s}};
+const push=()=>{hist.push(JSON.stringify(s));if(hist.length>60)hist.shift();};const set=(o,h=true)=>{if(h)push();Object.assign(s,o);ui();};
+function ui(){for(const k of['n','v','w','k','h'])if(document.activeElement!==$(k)||k!=='h')$(k).value=s[k];$('no').textContent=s.n+'組';$('vo').textContent=s.v+'mm';$('wo').textContent=s.w+'mm';const c=PN.map((_,i)=>calc(i)),m=Math.max(...c.map(x=>x.total)),t=c[s.p],b=sold(t.total);$('L').innerHTML=b+'<small>cm</small>';$('Ln').textContent=`計算では約${Math.round(t.total/10)}cm。通す分が${Math.round(t.thr/10)}cm、結ぶ分が左右${s.k/10}cmずつです。`;
+ $('pt').innerHTML=PN.map((x,i)=>`<button data-p="${i}" aria-pressed="${i===s.p}"><span>${x}</span><i style="align-self:center"><u style="width:${c[i].total/m*100}%"></u></i><em>約${Math.round(c[i].total/10)}cm</em></button>`).join('');$('pn').textContent=PT[s.p];const e=(s.h*10-t.thr)/2;$('ho').textContent=!(s.h>0)?'長さを入れてください。':e<60?`足りません。あと約${Math.ceil((t.thr+2*Math.min(s.k,200)-s.h*10)/10)}cm必要です。`:`左右に${Math.round(e/10)}cmずつ残ります。`+(e<s.k-30?'選んだ結び方には短めです。':e>s.k+90?'長すぎて、輪が地面に近づくかもしれません。':'ちょうどよい長さです。');
+ $('cl').innerHTML=LC.map((x,i)=>`<button class="sw" data-l="${i}" aria-label="ひも ${x[0]}" aria-pressed="${i===s.lc}" style="background:${x[1]};${i===s.lc?'box-shadow:0 0 0 3px #ffc83d,0 0 0 6px #1b2430':''}"></button>`).join('')+'<span style="width:10px"></span>'+SC.map((x,i)=>`<button class="sw" data-s="${i}" aria-label="${x[0]}" aria-pressed="${i===s.sc}" style="background:${x[1]};border-radius:50%;${i===s.sc?'box-shadow:0 0 0 3px #ffc83d,0 0 0 6px #1b2430':''}"></button>`).join('');$('un').disabled=!hist.length;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}dr=true;}
+/* 絵 */
+const cv=$('cv'),g=cv.getContext('2d');let W,H,D,dr=true,pr=1,playing=false,tex={},geo;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function leather(col){if(tex[col])return tex[col];const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),b=hex(col);let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;const pts=Array.from({length:520},()=>[R()*n,R()*n]);const gr=Array.from({length:16},()=>Array.from({length:16},()=>[]));pts.forEach(p=>gr[p[1]/16|0][p[0]/16|0].push(p));const ht=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=99,d=99;for(let q=-1;q<=1;q++)for(let k=-1;k<=1;k++){const gx=(i/16|0)+k,gy=(j/16|0)+q;for(const p of gr[(gy+16)%16][(gx+16)%16]){let dx=Math.abs(i-p[0]),dy=Math.abs(j-p[1]);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);const e=Math.hypot(dx,dy);if(e<a){d=a;a=e;}else if(e<d)d=e;}}ht[j*n+i]=Math.min(1,(d-a)/3.4);}for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=ht[j*n+i],l=ht[((j+1)%n)*n+(i+1)%n]-h,sh=.80+.20*h-l*.30+(R()-.5)*.05;for(let k=0;k<3;k++)im.data[(j*n+i)*4+k]=b[k]*sh;im.data[(j*n+i)*4+3]=255;}x.putImageData(im,0,0);return tex[col]=c;}
+const pat=c=>{const p=g.createPattern(leather(c),'repeat');p.setTransform(new DOMMatrix().scale(.7));return p;};
+const G=()=>{const top=88,bot=96,avail=H-top-bot-40;const sc=Math.min((W*.40)/Math.max(s.w,30),avail*.60/((s.n-1)*s.v),6.4);const hh=(s.n-1)*s.v*sc,cy=top+34+(avail*.62-hh)/2+hh;return{sc,cx:W/2,y0:cy,pt:(x,y)=>[W/2+(x-.5)*s.w*sc,cy-y*s.v*sc]};};
+function lace(P,wd,c,under){g.save();g.lineCap='round';g.lineJoin='round';const l=()=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));};if(under){g.globalAlpha=.34;l();g.setLineDash([wd*.7,wd*.9]);g.lineWidth=wd*.55;g.strokeStyle=c;g.stroke();g.restore();return;}
+ g.shadowColor='#000a';g.shadowBlur=wd*.7;g.shadowOffsetX=wd*.28;g.shadowOffsetY=wd*.38;l();g.lineWidth=wd;g.strokeStyle=c;g.stroke();g.shadowColor='transparent';const b=hex(c),dk=`rgba(${b.map(x=>x*.45|0)},.55)`;l();g.lineWidth=wd;g.strokeStyle=dk;g.stroke();l();g.lineWidth=wd*.82;g.strokeStyle=c;g.stroke();g.setLineDash([1.6,2.6]);g.lineCap='butt';l();g.lineWidth=wd*.8;g.strokeStyle=`rgba(${b.map(x=>x*.55|0)},.35)`;g.stroke();g.setLineDash([]);g.lineCap='round';g.translate(-wd*.14,-wd*.16);l();g.lineWidth=wd*.22;g.strokeStyle='rgba(255,255,255,.35)';g.stroke();g.restore();}
+function draw(){geo=G();const{sc,cx,pt,y0}=geo;g.setTransform(D,0,0,D,0,0);
+ // 敷物
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#3d78ab');bg.addColorStop(1,'#1f4568');g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.globalAlpha=.13;g.strokeStyle='#fff';g.lineWidth=1;for(let i=-H;i<W;i+=7){g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke();}g.globalAlpha=.10;g.strokeStyle='#001';for(let i=0;i<W+H;i+=7){g.beginPath();g.moveTo(i,0);g.lineTo(i-H,H);g.stroke();}g.restore();
+ const top=y0-(s.n-1)*s.v*sc,hw=Math.min(W*.46,Math.max(s.w*sc*.5+62,W*.30)),ty=Math.max(18,top-70),toe=Math.min(H-24,y0+Math.max(150,hw*1.12));const col=SC[s.sc][1],b=hex(col),sh=k=>'#'+b.map(x=>(cl(x*k,0,255)|0).toString(16).padStart(2,'0')).join('');
+ const body=e=>{const w=hw+e,t=ty-e,q=toe+e;g.beginPath();g.moveTo(cx-w*.80,t);g.bezierCurveTo(cx-w*1.0,top+20,cx-w*1.08,y0,cx-w*.97,y0+(q-y0)*.42);g.bezierCurveTo(cx-w*.86,q-4,cx-w*.38,q,cx,q);g.bezierCurveTo(cx+w*.38,q,cx+w*.80,q-4,cx+w*.93,y0+(q-y0)*.42);g.bezierCurveTo(cx+w*1.06,y0,cx+w*1.0,top+20,cx+w*.80,t);g.closePath();};
+ g.save();g.shadowColor='#0009';g.shadowBlur=34;g.shadowOffsetX=18;g.shadowOffsetY=24;body(9);g.fillStyle='#2b1c12';g.fill();g.restore();body(9);g.strokeStyle='#c8a071';g.lineWidth=2;g.setLineDash([6,4]);g.save();g.clip();g.stroke();g.restore();g.setLineDash([]);body(6);g.fillStyle='#5f4026';g.fill();
+ body(0);g.fillStyle=pat(col);g.fill();g.save();body(0);g.clip();let r=g.createRadialGradient(cx-hw*.35,y0+(toe-y0)*.42,8,cx,y0,hw*2.1);r.addColorStop(0,'rgba(255,240,215,.42)');r.addColorStop(.32,'rgba(255,230,200,.06)');r.addColorStop(1,'rgba(10,4,0,.62)');g.fillStyle=r;g.fillRect(0,0,W,H);
+ g.lineWidth=20;g.strokeStyle='rgba(0,0,0,.22)';body(4);g.stroke();
+ // つま先の切り替え
+ const ky=y0+(toe-y0)*.46;const cap=o=>{g.beginPath();g.moveTo(cx-hw*1.1,ky+30+o);g.quadraticCurveTo(cx,ky-34+o,cx+hw*1.1,ky+30+o);};cap(3);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4;g.stroke();cap(0);g.strokeStyle='rgba(255,235,205,.30)';g.lineWidth=1.6;g.stroke();for(const o of[9,15]){cap(o);g.setLineDash([5,3.5]);g.strokeStyle='#ead2a6';g.lineWidth=1.7;g.stroke();}g.setLineDash([]);
+ g.strokeStyle='rgba(0,0,0,.20)';g.lineWidth=2.4;for(let i=0;i<3;i++){g.beginPath();g.moveTo(cx-hw*.6,ky-26-i*13);g.quadraticCurveTo(cx,ky-46-i*15,cx+hw*.6,ky-27-i*13);g.stroke();}
+ // 舌革
+ const inn=s.w*sc*.5-Math.min(17,s.w*sc*.2);const op=(e)=>{g.beginPath();g.moveTo(cx-inn-6-e,ty-30);g.lineTo(cx-inn-e,top);g.lineTo(cx-inn-e,y0+4);g.quadraticCurveTo(cx-inn*.9-e,y0+36+e,cx,y0+38+e);g.quadraticCurveTo(cx+inn*.9+e,y0+36+e,cx+inn+e,y0+4);g.lineTo(cx+inn+e,top);g.lineTo(cx+inn+6+e,ty-30);g.closePath();};
+ op(0);g.fillStyle=pat(sh(.70));g.fill();g.save();op(0);g.clip();r=g.createLinearGradient(cx-inn,0,cx+inn,0);r.addColorStop(0,'rgba(0,0,0,.72)');r.addColorStop(.22,'rgba(0,0,0,.18)');r.addColorStop(.45,'rgba(255,235,210,.14)');r.addColorStop(.85,'rgba(0,0,0,.12)');r.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=r;g.fillRect(0,0,W,H);op(-1);g.lineWidth=16;g.strokeStyle='rgba(0,0,0,.36)';g.stroke();g.restore();op(1);g.lineWidth=2.4;g.strokeStyle='rgba(255,232,200,.34)';g.stroke();for(const e of[7]){op(e);g.setLineDash([5,3.5]);g.strokeStyle='#ead2a6';g.lineWidth=1.6;g.stroke();}op(Math.min(17,s.w*sc*.2)+22);g.stroke();g.setLineDash([]);g.restore();
+ // 穴
+ const er=cl(sc*3.1,6,12),lw=cl(sc*4.4,7,17);const eye=()=>{for(let i=0;i<s.n;i++)for(const x of[0,1]){const[a,q]=pt(x,i);const e=g.createLinearGradient(a-er,q-er,a+er,q+er);e.addColorStop(0,'#fff6d8');e.addColorStop(.45,'#b98d45');e.addColorStop(1,'#5a3c17');g.save();g.shadowColor='#0008';g.shadowBlur=4;g.shadowOffsetY=2;g.beginPath();g.arc(a,q,er*1.45,0,7);g.fillStyle=e;g.fill();g.restore();g.beginPath();g.arc(a,q,er*.86,0,7);g.fillStyle='#0d0805';g.fill();}};eye();
+ // ひも
+ const P=paths(s.p,s.n),c=LC[s.lc][1],sg=[];const N=Math.max(P.a.length,P.b.length);const add=(Q,f)=>f.map((o,i)=>({a:Q[i],b:Q[i+1],o,k:0}));const A=add(P.A,P.a),B=add(P.B,P.b);let st=[];if(s.p===2)st=[...B,...A];else for(let i=0;i<N;i++){A[i]&&st.push(A[i]);B[i]&&st.push(B[i]);}const tot=st.length+1.4,pos=pr*tot;const parts=[];parts.push({p:[pt(0,0),pt(1,0)],o:1,f:cl(pos/.8,0,1)});st.forEach((q,i)=>parts.push({p:[pt(...q.a),pt(...q.b)],o:q.o,f:cl(pos-.8-i,0,1),i}));
+ const cut=q=>[q.p[0],[q.p[0][0]+(q.p[1][0]-q.p[0][0])*q.f,q.p[0][1]+(q.p[1][1]-q.p[0][1])*q.f]];for(const q of parts)if(q.f>0&&!q.o)lace(cut(q),lw,c,true);const ov=parts.filter(q=>q.f>0&&q.o);
+ if(s.p===3){const vt=q=>Math.abs(q.p[0][0]-q.p[1][0])<2;ov.filter(q=>!vt(q)).forEach((q,i)=>{const z=cut(q);const o=i%2?lw*.42:-lw*.42;if(i>0)z.forEach(p=>p[1]+=o);lace(z,lw*.86,c);});ov.filter(vt).forEach(q=>lace(cut(q),lw,c));}else ov.forEach(q=>lace(cut(q),lw,c));
+ // 端と蝶結び
+ const f=cl(pos-.8-st.length,0,.6)/.6,ends=[pt(...P.A.at(-1)),pt(...P.B.at(-1))].sort((a,b)=>a[0]-b[0]);if(f>0&&s.k>90){const y=ends[0][1]-Math.min(26,s.v*sc*.5+9),K=[cx,y],R=cl(s.k*.24,46,78)*Math.min(1,W/480);const bez=(p,n=22)=>Array.from({length:Math.max(2,Math.ceil(n*f)+1)},(_,i)=>{const t=Math.min(f,i/n),u=1-t;return[0,1].map(k=>u*u*u*p[0][k]+3*u*u*t*p[1][k]+3*u*t*t*p[2][k]+t*t*t*p[3][k]);});for(const d of[-1,1]){lace(bez([ends[d<0?0:1],[cx+d*s.w*sc*.3,y+4],[cx+d*18,y],K]),lw,c);lace(bez([K,[cx+d*R*.6,y+20],[cx+d*R*.9,y+R*.8],[cx+d*R*.75,y+R*1.25]]),lw*.9,c);}for(const d of[-1,1])lace(bez([K,[cx+d*R*1.1,y-R*.95],[cx+d*R*1.75,y+R*.35],[K[0]+d*4,K[1]+4]],30),lw,c);if(f>.9){g.save();g.shadowColor='#0009';g.shadowBlur=6;g.shadowOffsetY=3;g.beginPath();g.ellipse(cx,y+1,lw*.85,lw*.72,.2,0,7);g.fillStyle=c;g.fill();g.restore();lace([[cx-lw*.35,y-lw*.35],[cx+lw*.35,y+lw*.4]],lw*.8,c);}}
+ // 寸法線
+ g.font='800 15px "M PLUS 1p",sans-serif';g.textAlign='center';g.textBaseline='middle';const tag=(t,x,y)=>{const w=g.measureText(t).width+16;g.fillStyle='#ffc83d';g.beginPath();g.roundRect(x-w/2,y-13,w,26,7);g.fill();g.fillStyle='#1b2430';g.fillText(t,x,y+1);};const ln=(a,b,c2,d)=>{g.strokeStyle='#ffc83d';g.lineWidth=2.5;g.beginPath();g.moveTo(a,b);g.lineTo(c2,d);g.stroke();for(const[x,y]of[[a,b],[c2,d]]){g.beginPath();g.arc(x,y,4,0,7);g.fillStyle='#ffc83d';g.fill();}};
+ const[a0,b0]=pt(0,0),[a1]=pt(1,0);ln(a0,b0+er*2+14,a1,b0+er*2+14);tag(s.w+'mm',cx,b0+er*2+14);const j=Math.min(1,s.n-1);const[ax,ay]=pt(1,0),[,by]=pt(1,j);const xx=Math.min(W-34,ax+er*2+22);ln(xx,ay,xx,by);tag(s.v+'mm',Math.min(W-36,xx+8),(ay+by)/2);
+ const now=Math.floor(pos-.8);$('stp').textContent=pr>=1?'できあがり':pr<=0?'はじめ':`${cl(now+2,1,st.length+1)}／${st.length+1}手`;$('stp').style.minWidth='5em';}
+const size=()=>{const r=$('st').getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;dr=true;};new ResizeObserver(size).observe($('st'));
+let lt=0;(function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(playing){const P=paths(s.p,s.n);pr+=dt/((P.a.length+P.b.length)*.5+1);if(pr>=1){pr=1;playing=false;$('pl').textContent='通す';}$('pr').value=pr*1000;dr=true;}if(dr&&W){dr=false;draw();}requestAnimationFrame(loop);})(0);
+document.fonts&&document.fonts.ready.then(()=>dr=true);
+$('pl').onclick=()=>{if(playing){playing=false;}else{if(pr>=1)pr=0;playing=true;}$('pl').textContent=playing?'止める':'通す';};$('pr').oninput=e=>{pr=e.target.value/1000;playing=false;$('pl').textContent='通す';dr=true;};
+for(const k of['n','v','w']){$(k).addEventListener('pointerdown',push);$(k).addEventListener('keydown',push);$(k).oninput=e=>set({[k]:+e.target.value},false);}$('k').onchange=e=>set({k:+e.target.value});$('h').oninput=e=>set({h:+e.target.value});
+$('pt').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.p;set({p:i});pr=0;playing=true;$('pl').textContent='止める';$('pt').children[i].focus();}};$('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.l?set({lc:+b.dataset.l}):set({sc:+b.dataset.s});};
+$('un').onclick=()=>{if(hist.length){s=JSON.parse(hist.pop());ui();}};$('rs').onclick=()=>set({...DEF});
+$('cp').onclick=async()=>{const c=calc(s.p),t=`靴ひも ${sold(c.total)}cm（${PN[s.p]}・穴${s.n}組・上下${s.v}mm・左右${s.w}mm）`;let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove();}$('cp').textContent=ok?'コピーしました':'コピーできませんでした';setTimeout(()=>$('cp').textContent='買い物メモをコピー',1600);};
+let d=null;const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+cv.addEventListener('pointerdown',e=>{const[x,y]=loc(e);let m=30,h=null;for(let i=0;i<s.n;i++)for(const q of[0,1]){const p=geo.pt(q,i),r=Math.hypot(p[0]-x,p[1]-y);if(r<m){m=r;h={q,i};}}if(h){push();d={x,y,...h,w:s.w,v:s.v,sc:geo.sc};cv.setPointerCapture(e.pointerId);}});cv.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=loc(e);set({w:cl(Math.round(d.w+(x-d.x)*(d.q?2:-2)/d.sc),15,90),v:d.i?cl(Math.round(d.v-(y-d.y)/d.sc/d.i),8,35):s.v},false);});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>d=null);cv.addEventListener('touchstart',e=>{const r=cv.getBoundingClientRect(),t=e.touches[0];for(let i=0;i<s.n;i++)for(const q of[0,1]){const p=geo.pt(q,i);if(Math.hypot(p[0]-t.clientX+r.left,p[1]-t.clientY+r.top)<30)e.preventDefault();}},{passive:false});
+window.K.setP=x=>{pr=x;playing=false;dr=true;};window.K.set=set;ui();
+}
+</script>
+</body>
+</html>
