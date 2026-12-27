@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>有給の連休さがし</title>
+<meta name="description" content="使える有給の日数から、どこで休むといちばん長い連休になるかをカレンダーで探すツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d3140;--paper:#fffdf6;--sun:#ffd23f;--red:#d8372c;--leave:#ff6b3d;--sea:#0d6f78;--deep:#07474f}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .12 0 0 0 0 .14 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{padding-top:16px;color:#fff}.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+a.home,button{font:700 15px/1.1 inherit;font-family:inherit;min-height:44px;padding:0 15px;border-radius:10px;border:2px solid var(--deep);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:7px;cursor:pointer;text-decoration:none}
+button:hover,a.home:hover{background:#fff3c4}:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--sun)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.1;font-weight:900;margin:18px 0 4px}#sum{font-size:clamp(17px,2.3vw,22px);font-weight:700;margin:0 0 16px;color:#ffeaa3}
+.ctl{color:var(--ink);background:var(--paper);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px 24px;box-shadow:0 6px 0 var(--deep)}
+.ctl h2{font-size:15px;margin:0 0 6px;font-weight:900}.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.row button{padding:0 11px}.wk button{width:38px;padding:0;justify-content:center;min-height:44px}
+input[type=range]{width:100%;height:36px;accent-color:var(--leave);margin:0}#n{font-size:34px;font-weight:900;line-height:1}select{font:700 16px inherit;font-family:inherit;min-height:44px;border-radius:10px;border:2px solid var(--deep);padding:0 10px;background:#fff;color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:22px;margin-top:22px;align-items:start}
+#cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 16px}
+.m{position:relative;background:linear-gradient(#fffdf6,#fbf4e2);border-radius:4px 4px 10px 10px;padding:17px 9px 11px;box-shadow:0 1px 0 #d9cfb6,0 3px 0 #f4ecd8,0 4px 0 #cfc3a6,0 12px 18px #04323a88}
+.m::before{content:"";position:absolute;left:9px;right:9px;top:-9px;height:19px;background:repeating-linear-gradient(90deg,transparent 0 11px,#dfe5e6 11px 13px,#7f8c90 13px 15px,transparent 15px 26px);border-radius:3px;filter:drop-shadow(0 2px 1px #0005)}
+.m h3{margin:0 4px 4px;font-size:21px;font-weight:900;line-height:1;display:flex;justify-content:space-between;align-items:baseline}.m h3 small{font-size:13px;font-weight:700;color:#5b6b70}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px}.g i{font-weight:700;font-size:13px;font-style:normal;text-align:center;color:#5b6b70}.g i:first-child{color:var(--red)}.g i:last-child{color:#1c62a8}
+.d{all:unset;position:relative;height:38px;display:grid;place-items:center;font-weight:700;font-size:16px;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}.d:hover{background:#0d6f7822}.d:focus-visible{outline:3px solid var(--sea);outline-offset:-3px;box-shadow:none}
+.d.off{color:var(--red)}.d.sat{color:#1c62a8}.d.br{background:linear-gradient(#ffdf6d,#ffcd34)}.d.bs{border-radius:12px 0 0 12px}.d.be{border-radius:0 12px 12px 0}.d.bs.be{border-radius:12px}
+.d.lv{color:#fff}.d.lv::before{content:"";position:absolute;width:33px;height:33px;border-radius:47% 53% 50% 50%;background:radial-gradient(circle at 36% 28%,#ff9a6b,#f4562a 62%,#c93a14);box-shadow:0 2px 3px #7a2a0a88,inset 0 -2px 3px #8f240055}.d span{position:relative}.d.no{color:#8d8a80;text-decoration:line-through}.d.no::after{content:"";position:absolute;inset:6px;border:2px solid #8d8a80;border-radius:6px}.d.past{opacity:.38}
+.d b{position:absolute;right:1px;top:-6px;background:var(--ink);color:#fff;border-radius:9px;font-size:13px;line-height:18px;padding:0 6px;z-index:2;white-space:nowrap}
+aside{background:var(--paper);border-radius:14px;padding:16px;box-shadow:0 6px 0 var(--deep);position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}aside h2{margin:0 0 8px;font-size:20px;font-weight:900}
+ol{list-style:none;margin:0;padding:0}li button{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;background:none;border:0;border-bottom:2px dotted #c9bf9f;border-radius:0;padding:9px 2px;font-weight:500;line-height:1.35}li strong{font-size:29px;font-weight:900;line-height:1;color:var(--red)}li strong small{font-size:14px}li em{font-style:normal;font-weight:700;display:block}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.act button{justify-content:center;padding:0 6px}#msg{min-height:1.5em;font-weight:700;margin:8px 0 0;font-size:15px}
+footer{color:#e8f6f4;padding-top:24px;padding-bottom:36px;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff;margin:16px 0 0;font-weight:700;font-size:15px}.key span{display:flex;align-items:center;gap:6px}.key u{width:22px;height:18px;border-radius:7px;background:var(--sun)}.key u.l{background:var(--leave);border-radius:50%;width:20px;height:20px}.key u.n{background:none;border:2px solid #fff}
+@media(max-width:1080px){#cal{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1;max-height:none}}@media(max-width:560px){#cal{grid-template-columns:minmax(0,1fr)}.d{height:44px}}
+@media print{body{background:#fff}header .bar,.ctl,.act,footer{display:none}header{color:#000}#sum{color:#000}}
+</style></head><body>
+<header><div class="bar"><a class="home" href="/"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><div class="row"><label for="yr">年</label><select id="yr"></select><button id="undo" disabled>ひとつ戻す</button></div></div>
+<h1>有給の連休さがし</h1><p id="sum" aria-live="polite"></p>
+<div class="ctl"><section><h2>使える有給</h2><div class="row"><span id="n"></span><span>日</span></div><input type="range" id="N" min="0" max="20" aria-label="使える有給の日数"></section>
+<section><h2>休み方</h2><div class="row" id="sty"><button data-s="long">まとめて長く</button><button data-s="mid">ほどよく分ける</button><button data-s="many">回数を多く</button></div><div class="row" style="margin-top:7px"><button id="go" style="background:var(--leave);color:#1d0f05">おすすめを組む</button><button id="clr">有給を全部はずす</button></div></section>
+<section><h2>毎週の休み</h2><div class="row wk" id="wk"></div></section>
+<section><h2>会社の休み</h2><div class="row"><button id="ny">年末年始 12/29〜1/3</button><button id="bon">お盆 8/13〜15</button></div></section></div>
+<div class="key"><span><u class="l"></u>有給</span><span><u></u>3日以上の連休</span><span><u class="n"></u>休めない日</span><span>日付を押すと、有給 → 休めない → 元に戻る、の順に変わります</span></div></header>
+<main><div class="wrap"><div id="cal"></div><aside><h2>できる連休</h2><ol id="list"></ol><div class="act"><button id="copy">予定をコピー</button><button id="ics">カレンダー用に保存</button></div><p id="msg" role="status"></p></aside></div></main>
+<footer>祝日は、いまの祝日法のルールと春分・秋分の計算式から求めています。春分の日と秋分の日は前の年の2月に正式に決まります。会社の休みは、勤め先のカレンダーで確かめてください。設定はこの端末の中だけに保存されます。</footer>
+<script>
+{
+const $=i=>document.getElementById(i),WD='日月火水木金土',pad=n=>String(n).padStart(2,'0'),D=(y,m,d)=>new Date(y,m-1,d),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const now=new Date(),today=key(now);
+function holidays(y){const H={},p=(m,d,n)=>H[key(D(y,m,d))]=n,mon=(m,k)=>{const w=D(y,m,1).getDay();return 1+(8-w)%7+7*(k-1)};
+ p(1,1,'元日');p(1,mon(1,2),'成人の日');p(2,11,'建国記念の日');p(2,23,'天皇誕生日');p(3,Math.floor(20.8431+.242194*(y-1980))-Math.floor((y-1980)/4),'春分の日');p(4,29,'昭和の日');p(5,3,'憲法記念日');p(5,4,'みどりの日');p(5,5,'こどもの日');p(7,mon(7,3),'海の日');p(8,11,'山の日');p(9,mon(9,3),'敬老の日');p(9,Math.floor(23.2488+.242194*(y-1980))-Math.floor((y-1980)/4),'秋分の日');p(10,mon(10,2),'スポーツの日');p(11,3,'文化の日');p(11,23,'勤労感謝の日');
+ for(const k of Object.keys(H)){let d=new Date(k+'T00:00');if(d.getDay()===0){do d=plus(d,1);while(H[key(d)]);H[key(d)]='振替休日'}}
+ for(let d=D(y,1,2);d.getFullYear()===y;d=plus(d,1)){const k=key(d);if(!H[k]&&d.getDay()&&H[key(plus(d,-1))]&&H[key(plus(d,1))]&&H[key(plus(d,-1))]!=='国民の休日')H[k]='国民の休日'}return H}
+const defY=now.getMonth()>=10?now.getFullYear()+1:now.getFullYear();
+let S={y:defY,N:10,sty:'mid',wk:[1,0,0,0,0,0,1],ny:true,bon:false,lv:{},no:{}},hist=[];
+try{const q=JSON.parse(localStorage.getItem('yukyu-1'));if(q&&q.wk&&q.lv&&q.y>=now.getFullYear())S={...S,...q}}catch(e){}
+const save=()=>{try{localStorage.setItem('yukyu-1',JSON.stringify(S))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('undo').disabled=false};
+let H={},days=[];
+// その年と、年始につながる前年末・年末につながる翌年初めの日も見る
+function base(){H={...holidays(S.y-1),...holidays(S.y),...holidays(S.y+1)};days=[];for(let d=D(S.y-1,12,20);d<=D(S.y+1,1,15);d=plus(d,1)){const k=key(d),m=d.getMonth()+1,q=d.getDate();const co=(S.ny&&((m===12&&q>=29)||(m===1&&q<=3)))||(S.bon&&m===8&&q>=13&&q<=15);days.push({d,k,w:d.getDay(),in:d.getFullYear()===S.y,h:H[k]||'',co,off:!!(S.wk[d.getDay()]||H[k]||co)})}}
+function breaks(set=S.lv){const R=[];let i=0;while(i<days.length){if(days[i].off||set[days[i].k]){let j=i,c=0;while(j<days.length&&(days[j].off||set[days[j].k])){if(!days[j].off)c++;j++}R.push({i,j:j-1,len:j-i,c,in:days.slice(i,j).some(x=>x.in)});i=j}else i++}return R}
+// 有給を何日どこに置くか：連休の候補を作り、重ならない組み合わせを動的計画法で選ぶ
+const EXP={long:2.1,mid:1.35,many:.55};
+function spread(N){const lv={};let left=N;const can=x=>x.in&&!S.no[x.k]&&x.k>=today;while(left>0){const B=breaks(lv).filter(b=>b.len>=3).map(b=>(b.i+b.j)/2);let best=null;for(let i=1;i<days.length-1;i++){if(days[i-1].off||lv[days[i-1].k])continue;let c=0;for(let j=i;j<days.length-1;j++){if(!days[j].off){if(!can(days[j])||lv[days[j].k])break;if(++c>Math.min(2,left))break}if(days[j+1].off||lv[days[j+1].k])continue;const L=j-i+1;if(L<3||!c||L>6)continue;const m=(i+j)/2,gap=Math.min(45,...B.map(q=>Math.abs(q-m)));const v=(gap/45*2.2+(L-3)*.9+(L>3?.3:0))/c;if(!best||v>best[0]+1e-9)best=[v,i,j,c]}}if(!best||best[0]<.2)break;for(let k=best[1];k<=best[2];k++)if(!days[k].off)lv[days[k].k]=1;left-=best[3]}return lv}
+function plan(N){if(S.sty==='many')return spread(N);const n=days.length,E=EXP[S.sty],cap=S.sty==='many'?2:S.sty==='mid'?4:20;const can=i=>days[i].in&&!S.no[days[i].k]&&days[i].k>=today;const val=L=>L<3?0:S.sty==='many'?1+(L-3)*.22:Math.pow(L-1.4,E);
+ const best=Array.from({length:n+1},()=>new Float64Array(N+1)),from=Array.from({length:n+1},()=>new Array(N+1).fill(null));
+ for(let i=n-1;i>=0;i--)for(let r=0;r<=N;r++){best[i][r]=best[i+1][r];from[i][r]=null;if(i&&days[i-1].off)continue;let c=0;for(let j=i;j<n;j++){if(!days[j].off){if(!can(j))break;c++;if(c>r||c>cap)break}if(j+1<n&&days[j+1].off)continue;const L=j-i+1;if(L<3)continue;const pure=c===0;const v=val(L)-(pure?0:.02*c)+best[Math.min(n,j+2)][r-c];if(v>best[i][r]+1e-9){best[i][r]=v;from[i][r]=[j,c]}}}
+ const lv={};let i=0,r=N;while(i<n){const f=from[i][r];if(!f){i++;continue}for(let k=i;k<=f[0];k++)if(!days[k].off)lv[days[k].k]=1;r-=f[1];i=f[0]+2}return lv}
+const md=d=>(d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）';
+const mine=()=>Object.keys(S.lv).filter(k=>k.startsWith(S.y+'-')&&days.some(x=>x.k===k&&!x.off)).sort();
+function draw(){base();save();const B=breaks(),bm={};B.forEach(b=>{if(b.len>=3)for(let i=b.i;i<=b.j;i++)bm[days[i].k]=[b,i===b.i,i===b.j]});
+ $('yr').value=S.y;$('N').value=S.N;$('n').textContent=S.N;for(const b of $('sty').children)b.setAttribute('aria-pressed',b.dataset.s===S.sty);$('ny').setAttribute('aria-pressed',S.ny);$('bon').setAttribute('aria-pressed',S.bon);[...$('wk').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!S.wk[i]));
+ const by=Object.fromEntries(days.map(x=>[x.k,x]));
+ $('cal').replaceChildren(...Array.from({length:12},(_,m)=>{const s=document.createElement('section');s.className='m';const h=document.createElement('h3');h.textContent=(m+1)+'月';const last=D(S.y,m+2,0).getDate();const sm=document.createElement('small');let off=0;for(let q=1;q<=last;q++){const x=by[key(D(S.y,m+1,q))];if(x.off||S.lv[x.k])off++}sm.textContent='休み '+off+'日';h.append(sm);const g=document.createElement('div');g.className='g';for(const w of WD){const i=document.createElement('i');i.textContent=w;g.append(i)}
+  for(let i=0;i<D(S.y,m+1,1).getDay();i++)g.append(document.createElement('span'));
+  for(let q=1;q<=last;q++){const x=by[key(D(S.y,m+1,q))],b=document.createElement('button');b.className='d';b.dataset.k=x.k;const sp=document.createElement('span');sp.textContent=q;b.append(sp);const lv=S.lv[x.k]&&!x.off;if(x.h||x.co||x.w===0&&x.off)b.classList.add('off');else if(x.w===6&&x.off)b.classList.add('sat');else if(x.off)b.classList.add('off');if(lv)b.classList.add('lv');if(S.no[x.k]&&!x.off)b.classList.add('no');if(x.k<today)b.classList.add('past');const r=bm[x.k];if(r){b.classList.add('br');if(r[1]||x.w===0||q===1)b.classList.add('bs');if(r[2]||x.w===6||q===last)b.classList.add('be');if(r[2]&&r[0].len>=3){const t=document.createElement('b');t.textContent=r[0].len+'連休';b.append(t)}}
+   const nm=x.h||(x.co?'会社の休み':'');b.title=nm;b.setAttribute('aria-label',`${m+1}月${q}日 ${WD[x.w]}曜 ${nm||(x.off?'休み':lv?'有給':S.no[x.k]?'休めない日':'出勤')}`);g.append(b)}
+  s.append(h,g);return s}));
+ const L=B.filter(b=>b.in&&b.len>=3).sort((p,q)=>q.len-p.len||p.i-q.i),used=mine().length;
+ $('list').replaceChildren(...L.slice(0,14).map(b=>{const li=document.createElement('li'),bt=document.createElement('button');const st=document.createElement('strong');st.textContent=b.len;const sm=document.createElement('small');sm.textContent='連休';st.append(sm);const v=document.createElement('span'),em=document.createElement('em');em.textContent=md(days[b.i].d)+'〜'+md(days[b.j].d);const lv=days.slice(b.i,b.j+1).filter(x=>!x.off).map(x=>(x.d.getMonth()+1)+'/'+x.d.getDate());v.append(em,lv.length?'有給 '+lv.join('、'):'有給なし');bt.append(st,v);bt.onclick=()=>{const f=days.slice(b.i,b.j+1).find(x=>x.in);document.querySelector(`[data-k="${f.k}"]`).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})};li.append(bt);return li}));
+ const over=used-S.N,long=L[0];$('sum').textContent=(long?`有給${used}日で、いちばん長い休みは${long.len}連休。3日以上の連休は${L.length}回あります。`:'3日以上の連休はまだありません。')+(over>0?` 使える日数を${over}日こえています。`:used<S.N?` あと${S.N-used}日残っています。`:'')}
+const change=f=>{push();f();draw()};
+for(let y=now.getFullYear();y<now.getFullYear()+4;y++){const o=document.createElement('option');o.value=y;o.textContent=y;$('yr').append(o)}
+for(let i=0;i<7;i++){const b=document.createElement('button');b.textContent=WD[i];b.setAttribute('aria-label',WD[i]+'曜を休みにする');b.onclick=()=>change(()=>{S.wk[i]=S.wk[i]?0:1});$('wk').append(b)}
+const auto=()=>{base();for(const k of Object.keys(S.lv))if(k.startsWith(S.y+'-'))delete S.lv[k];Object.assign(S.lv,plan(S.N))};
+$('yr').onchange=()=>change(()=>{S.y=+$('yr').value;base();if(!mine().length)auto()});
+let sl=false;$('N').oninput=()=>{if(!sl){push();sl=true}S.N=+$('N').value;auto();draw()};$('N').onchange=()=>sl=false;
+$('sty').onclick=e=>{const s=e.target.dataset.s;if(s)change(()=>{S.sty=s;auto()})};$('go').onclick=()=>change(auto);$('clr').onclick=()=>change(()=>{for(const k of mine())delete S.lv[k]});
+$('ny').onclick=()=>change(()=>S.ny=!S.ny);$('bon').onclick=()=>change(()=>S.bon=!S.bon);
+$('cal').onclick=e=>{const b=e.target.closest('.d');if(!b)return;const k=b.dataset.k,x=days.find(q=>q.k===k);if(x.off){$('msg').textContent=md(x.d)+'は'+(x.h||(x.co?'会社の休み':'毎週の休み'))+'です。';return}change(()=>{if(S.lv[k]){delete S.lv[k];S.no[k]=1}else if(S.no[k])delete S.no[k];else S.lv[k]=1});document.querySelector(`[data-k="${k}"]`).focus({preventScroll:true})};
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());$('undo').disabled=!hist.length;draw()}};
+const text=()=>{const L=breaks().filter(b=>b.in&&b.len>=3&&b.c);return S.y+'年の有給の予定（'+mine().length+'日）\n'+L.map(b=>`${md(days[b.i].d)}〜${md(days[b.j].d)} ${b.len}連休　有給：${days.slice(b.i,b.j+1).filter(x=>!x.off).map(x=>(x.d.getMonth()+1)+'/'+x.d.getDate()).join('、')}`).join('\n')};
+$('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);$('msg').textContent='コピーしました。'}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('msg').textContent=ok?'コピーしました。':'コピーできませんでした。'}};
+const ics=()=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//asobiba//yukyu//JA',...mine().flatMap(k=>{const d=new Date(k+'T00:00'),f=x=>key(x).replace(/-/g,'');return['BEGIN:VEVENT','UID:yukyu-'+k+'@asobiba','DTSTAMP:'+f(now)+'T000000Z','DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(plus(d,1)),'SUMMARY:有給','END:VEVENT']}),'END:VCALENDAR'].join('\r\n');
+$('ics').onclick=()=>{if(!mine().length){$('msg').textContent='有給の日がまだありません。';return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='yukyu-'+S.y+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('msg').textContent='カレンダーに読み込めるファイルを保存しました。'};
+base();if(!mine().length&&!Object.keys(S.lv).length)auto();draw();
+window.YK={holidays,plan,breaks,get S(){return S},set S(v){S=v},base,draw,text,ics,mine,get days(){return days}};
+}
+</script></body></html>
