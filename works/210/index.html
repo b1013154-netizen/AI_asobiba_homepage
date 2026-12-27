@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>充電の間に合い表</title>
+<meta name="description" content="スマホやノートPCの残りと充電器の強さから、出かける時刻に何％まで充電できるかが分かるツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1f2b26;--dim:#5a665f;--paper:#f7f3e8;--line:#cfc6ae;--go:#1f8a5b;--warn:#c2481f;--sun:#f2b632;--desk:#7a4b2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--desk);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+h1{font-weight:800;font-size:clamp(22px,3.4vw,34px);line-height:1.1;margin:0;color:#fff7e4;text-shadow:0 2px 5px #0009}
+#top{position:relative;height:clamp(400px,60vh,560px);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#bar{position:absolute;inset:0 0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:max(12px,env(safe-area-inset-top)) 18px 0;pointer-events:none}#bar>*{pointer-events:auto}
+.home{display:inline-flex;gap:7px;align-items:center;min-height:44px;padding:4px 15px;background:#fff7e4;color:var(--ink);font-weight:800;text-decoration:none;border-radius:22px;box-shadow:0 3px 8px #0007}.home svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#res{position:relative;background:#20332b;color:#f4f1e4;padding:14px 18px 16px}
+#res .in{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 28px;align-items:center}
+#head{font-weight:800;font-size:clamp(20px,2.6vw,28px);line-height:1.3}#head.ng{color:#ffc49f}#sub{color:#c9d6cb}
+#tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800}
+main{background:var(--paper);background-image:radial-gradient(#d9cfb855 1px,transparent 1.4px);background-size:7px 9px;padding:18px max(18px,calc(50vw - 590px)) 40px}
+.set{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:14px}
+label{font-size:14px;color:var(--dim);display:block}
+input,select,button{font:inherit;color:inherit}input:not([type=range]),select{display:block;height:44px;font-size:16px;font-weight:800;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:8px;background:#fffdf6;padding:0 10px;width:100%;color:var(--ink)}
+button{min-height:44px;border:0;border-radius:8px;background:#e3dac2;font-weight:800;padding:4px 14px;cursor:pointer;box-shadow:0 2px 0 #b3a88a}button:hover{background:#eee5cd}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2f7de0;outline-offset:2px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--go)}#res input[type=range]{accent-color:var(--sun)}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#list{display:grid;gap:10px}
+.d{display:grid;grid-template-columns:44px minmax(8em,1.1fr) minmax(9em,1.5fr) minmax(6em,.6fr) minmax(10em,1.1fr) auto;gap:8px 14px;align-items:center;background:#fffdf6;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.d .n{font-weight:800;font-size:18px;line-height:1.25}.d small{display:block;font-size:13px;font-weight:500;color:var(--dim)}.d .r{font-weight:800}.d .r b{font-size:24px}.ok{color:var(--go)}.ng{color:var(--warn)}
+.ord{display:grid;gap:4px}.ord button{min-height:32px;width:44px;padding:0;font-size:15px}.x{min-width:44px;padding:0}
+#pb{margin-top:20px;border-top:3px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:8px 24px;align-items:center}#pb h2{font-size:21px;margin:0;font-weight:800;grid-column:1/-1}
+.note{font-size:14px;color:var(--dim);margin:18px 0 0;max-width:60em}
+#cells{display:grid;gap:6px}.cr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}.cr i{display:block;height:16px;border-radius:4px;background:repeating-linear-gradient(90deg,#1f8a5b 0 var(--w),#fffdf6 var(--w) calc(var(--w) + 3px));max-width:100%}.cr b{text-align:right}
+@media(max-width:820px){#res .in{grid-template-columns:minmax(0,1fr)}.d{grid-template-columns:44px minmax(0,1fr) auto}.d>.pct,.d>.goal,.d>.r{grid-column:1/-1}.d>.x{grid-column:3;grid-row:1}#pb{grid-template-columns:minmax(0,1fr)}h1{flex-basis:100%}#top{height:440px}}
+</style></head><body>
+<div id="top"><canvas id="c" role="img" aria-label="机の上で充電中の機器"></canvas><div id="bar"><a class="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>充電の間に合い表</h1></div></div>
+<section id="res"><div class="in"><div><div id="head" role="status"></div><div id="sub"></div></div><div id="tl"><span id="t0"></span><input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="時刻を動かして、充電の進み方を見る"><span id="t1"></span></div></div></section>
+<main><div class="set"><label for="now">つなぐ時刻<input id="now" type="time"></label><label for="go">出かける時刻<input id="go" type="time"></label><label for="ch">充電器の合計の強さ<select id="ch"><option value="5">5W（古い小型）</option><option value="12">12W</option><option value="20">20W</option><option value="30">30W</option><option value="45">45W</option><option value="65">65W</option><option value="100">100W</option></select></label><button id="nowb">いまの時刻にする</button><button id="undo">ひとつ戻す</button><button id="copy">結果をコピー</button></div>
+<div class="add" id="add" role="group" aria-label="機器を足す"></div><div id="list"></div>
+<section id="pb"><h2>モバイルバッテリーなら何回分？</h2><label for="mah">容量（mAh）<input id="mah" type="number" inputmode="numeric" min="1000" max="50000" step="500"></label><div id="cells"></div></section>
+<p class="note">計算の目安：電池が80％をこえると、受け取る力がだんだん弱まるものとしています。熱などで1割5分ほど失われ、使いながらの充電は含みません。上に並べた機器から順に力を回します。電池の大きさは種類ごとのおおよその値なので、分かる場合は「電池」の数字を直してください。</p></main>
+<script>
+{
+const $=i=>document.getElementById(i),K={phone:['スマホ',15,25],big:['大きいスマホ',19,30],pad:['タブレット',32,30],pc:['ノートPC',56,65],ear:['イヤホン',2,4],game:['携帯ゲーム機',16,18],cam:['カメラ',15,12],watch:['腕時計',1.2,3]};
+const EFF=.85,KEY='charge-plan-v1';let id=1;const mk=(k,p,g)=>({id:id++,k,p,g,wh:K[k][1]});
+const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(((m%1440)+1440)%1440/60))+':'+pad(Math.round(m)%60),mins=s=>{const[a,b]=(s||'0:0').split(':').map(Number);return a*60+b};
+let st={now:'07:00',go:'07:45',ch:30,mah:10000,d:[mk('phone',18,80),mk('ear',30,100),mk('pc',42,80)]},undo=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.d)&&s.d.every(x=>K[x.k])){st=s;id=Math.max(0,...s.d.map(x=>x.id))+1}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}},snap=()=>{undo.push(JSON.stringify(st));if(undo.length>40)undo.shift()};
+/* 1分ごとに、上の機器から順に力を配る */
+function run(s,limit=1440){const l=s.d.map(d=>d.p/100*d.wh),h=[l.map((x,i)=>x/s.d[i].wh*100)],w=[],fin=s.d.map(d=>d.p>=d.g?0:null);for(let m=1;m<=limit;m++){let left=+s.ch;const ww=[];s.d.forEach((d,i)=>{const q=l[i]/d.wh,top=K[d.k][2]*Math.max(.10,q<.8?1:1-(q-.8)/.2*.9),need=q>=1?0:Math.min(top,left);ww.push(need);left-=need;l[i]=Math.min(d.wh,l[i]+need*EFF/60);if(fin[i]===null&&l[i]/d.wh*100>=d.g-.001)fin[i]=m});w.push(ww);h.push(l.map((x,i)=>x/s.d[i].wh*100))}return{h,w,fin}}
+let R,span=45,T=1;
+function calc(){span=((mins(st.go)-mins(st.now))%1440+1440)%1440||1440;R=run(st);save();
+ const late=st.d.map((d,i)=>[d,R.fin[i],R.h[span][i]]).filter(x=>x[1]===null||x[1]>span);const h=$('head');h.className=late.length?'ng':'';
+ if(!st.d.length){h.textContent='機器をひとつ足してください。';$('sub').textContent=''}
+ else if(!late.length){const e=Math.max(...R.fin);h.textContent=`${st.go}までに、全部間に合います。`;$('sub').textContent=`いちばん遅い機器も ${hm(mins(st.now)+e)} に目標へ届きます。余裕は${dur(span-e)}です。`}
+ else{h.textContent=`${late.map(x=>K[x[0].k][0]).join('と')}が、${st.go}に間に合いません。`;$('sub').textContent=tip(late)}
+ $('t0').textContent=st.now;$('undo').disabled=!undo.length}
+const dur=m=>m<60?`${m}分`:`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`;
+function tip(late){for(const c of[12,20,30,45,65,100])if(c>st.ch){const r=run({...st,ch:c},span);if(r.fin.every(x=>x!==null))return`充電器を${c}Wにすると、全部間に合います。`}
+ const need=Math.max(...late.map(x=>x[1]??1440));for(let i=0;i<st.d.length;i++){const d=[...st.d],x=late[0][0],j=d.indexOf(x);if(j<=i)break;d.splice(j,1);d.splice(i,0,x);if(run({...st,d},span).fin.every(v=>v!==null))return`${K[x.k][0]}を${i+1}番目に上げると、全部間に合います。`}
+ return need<1440?`全部そろうのは ${hm(mins(st.now)+need)}。${dur(need-span)}早くつなぐと間に合います。`:'目標を下げるか、充電器を増やしてください。'}
+function el(t,a={},...c){const e=document.createElement(t);for(const k in a)k in e&&k!='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e}
+function list(){const L=$('list');L.replaceChildren(...st.d.map((d,i)=>{
+ const v=el('output',{textContent:d.p+'%'}),g=el('select',{id:'g'+d.id},...[50,60,70,80,90,100].map(x=>el('option',{value:x,textContent:x+'%',selected:x==d.g}))),r=el('input',{id:'p'+d.id,type:'range',min:0,max:100,value:d.p}),w=el('input',{id:'w'+d.id,type:'number',min:.3,max:200,step:.1,value:d.wh,inputMode:'decimal'});
+ r.onpointerdown=snap;r.oninput=()=>{d.p=+r.value;v.textContent=d.p+'%';calc();rows()};g.onchange=()=>{snap();d.g=+g.value;calc();rows()};w.onchange=()=>{snap();const n=Math.min(200,Math.max(.3,+w.value||K[d.k][1]));w.value=d.wh=n;calc();rows();bank()};
+ const mv=(s,t)=>el('button',{textContent:t,ariaLabel:`${K[d.k][0]}の順番を${s<0?'上げる':'下げる'}`,disabled:!st.d[i+s],onclick(){snap();st.d.splice(i,1);st.d.splice(i+s,0,d);all()}});
+ return el('div',{className:'d'},el('div',{className:'ord'},mv(-1,'↑'),mv(1,'↓')),el('div',{className:'n'},K[d.k][0],el('small',{textContent:`最大${K[d.k][2]}Wで受け取る`})),el('div',{className:'pct'},el('label',{htmlFor:'p'+d.id},'いまの残り ',v),r),el('div',{className:'goal'},el('label',{htmlFor:'g'+d.id},'目標'),g,el('label',{htmlFor:'w'+d.id},'電池（Wh）'),w),el('div',{className:'r',id:'r'+d.id}),el('button',{className:'x',textContent:'×',ariaLabel:K[d.k][0]+'を外す',onclick(){snap();st.d.splice(i,1);all()}}))}));rows()}
+function rows(){st.d.forEach((d,i)=>{const e=$('r'+d.id),f=R.fin[i],o=f!==null&&f<=span;e.className='r '+(o?'ok':'ng');e.replaceChildren(el('b',{textContent:Math.floor(R.h[span][i]+.001)+'%'}),` ${st.go}の時点`,el('small',{textContent:f===0?'もう目標に届いています':f===null?'1日では目標に届きません':`${d.g}%になるのは ${hm(mins(st.now)+f)}（${dur(f)}後）`}))})}
+function bank(){const wh=st.mah*3.7/1000*.65;const ks=[...new Set(st.d.map(d=>d.k))];$('cells').replaceChildren(...(ks.length?ks:['phone']).map(k=>{const d=st.d.find(x=>x.k==k)||{wh:K[k][1]},n=wh/d.wh,i=el('i');i.style.width=Math.min(100,n/8*100)+'%';i.style.setProperty('--w',Math.max(6,100/Math.max(n,.01)>100?400:0)+'px');const row=el('div',{className:'cr'},el('span',{textContent:K[k][0]}),i,el('b',{textContent:n<.1?'わずか':n.toFixed(1)+'回'}));return row}));for(const i of document.querySelectorAll('.cr i')){i.style.background='linear-gradient(#35a877,#176c45)'}}
+function all(){calc();list();bank();$('now').value=st.now;$('go').value=st.go;$('ch').value=st.ch;$('mah').value=st.mah;scr()}
+function scr(){T=$('scrub').value/1000;$('t1').textContent=hm(mins(st.now)+Math.round(span*T))}
+$('scrub').oninput=scr;for(const k of['now','go'])$(k).onchange=e=>{if(!e.target.value)return;snap();st[k]=e.target.value;all()};$('ch').onchange=e=>{snap();st.ch=+e.target.value;all()};$('mah').onchange=e=>{snap();st.mah=Math.min(50000,Math.max(1000,+e.target.value||10000));all()};
+$('nowb').onclick=()=>{snap();const d=new Date;st.now=pad(d.getHours())+':'+pad(d.getMinutes());all()};$('undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());all()}};
+$('copy').onclick=async()=>{const t=[$('head').textContent,...st.d.map((d,i)=>`・${K[d.k][0]}：${st.now}に${d.p}% → ${st.go}に${Math.floor(R.h[span][i]+.001)}%（目標${d.g}%）`)].join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch{prompt('コピーしてください',t)}setTimeout(()=>$('copy').textContent='結果をコピー',1600)};
+for(const k in K)$('add').append(el('button',{textContent:'＋ '+K[k][0],onclick(){if(st.d.length>=6){$('sub').textContent='一度に並べられるのは6台までです。';return}snap();st.d.push(mk(k,20,k=='ear'||k=='watch'?100:80));all()}}));
+/* ---- 机の絵 ---- */
+const c=$('c'),g=c.getContext('2d');let W,H,D,bgc,lv=[];
+const rnd=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},nz=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return(rnd(i,j)*(1-u)+rnd(i+1,j)*u)*(1-v)+(rnd(i,j+1)*(1-u)+rnd(i+1,j+1)*u)*v};
+function bg(){bgc=document.createElement('canvas');const s=2,w=Math.ceil(W/s),h=Math.ceil(H/s);bgc.width=w;bgc.height=h;const q=bgc.getContext('2d'),im=q.createImageData(w,h),d=im.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*s,Y=y*s,pl=Math.floor(Y/118),e=Y%118,f=nz(X*.004+pl*7,Y*.045+pl*5)*.6+nz(X*.012,Y*.12+pl)*.4,r=.5+.5*Math.sin(f*30+Y*.05),k=nz(X*.03,Y*1.1);let l=.72+.22*r+.16*(k-.5)+.10*(rnd(pl,2)-.5);if(e<2)l*=.45;else if(e<4)l*=1.12;const lx=(X-W*.22)/W,ly=(Y-H*.05)/H,L=1.18*Math.exp(-(lx*lx*1.1+ly*ly*.9))+.22;l*=L;const o=(y*w+x)*4;d[o]=196*l;d[o+1]=128*l;d[o+2]=76*l;d[o+3]=255}q.putImageData(im,0,0)}
+function size(){D=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;bg()}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function shade(fn){g.save();g.shadowColor='#1a0b0299';g.shadowBlur=22*D;g.shadowOffsetX=10*D;g.shadowOffsetY=14*D;fn();g.restore();g.save();g.shadowColor='#1a0b02cc';g.shadowBlur=4*D;g.shadowOffsetX=2*D;g.shadowOffsetY=3*D;fn();g.restore()}
+function lin(x,y,x2,y2,...s){const q=g.createLinearGradient(x,y,x2,y2);s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q}
+const hue=p=>p<20?['#ff8a5c','#d6401f']:p<50?['#ffd666','#e09a1c']:['#7be0a5','#1c9a60'];
+/* 画面の中：液体のような残量 */
+function screen(x,y,w,h,r,p,t,on,goal){g.save();rr(x,y,w,h,r);g.clip();g.fillStyle=lin(x,y,x+w,y+h,'#1c2a35','#0b1218');g.fillRect(x,y,w,h);const L=y+h*(1-p/100),[a,b]=hue(p);g.fillStyle=lin(0,L,0,y+h,a,b);g.beginPath();g.moveTo(x,y+h);for(let i=0;i<=24;i++)g.lineTo(x+w*i/24,L+(on?Math.sin(i*.55+t*2.2)*h*.008+Math.sin(i*.9-t*1.5)*h*.005:0));g.lineTo(x+w,y+h);g.fill();
+ if(on)for(let i=0;i<9;i++){const u=(t*.22+rnd(i,4))%1,bx=x+w*(.1+.8*rnd(i,7)),by=y+h-u*(y+h-L);g.fillStyle='#ffffff55';g.beginPath();g.arc(bx,by,Math.max(1.2,w*.012*(1+rnd(i,1)*2)),0,7);g.fill()}
+ if(goal){const gy=y+h*(1-goal/100);g.strokeStyle='#ffffffb0';g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(x,gy);g.lineTo(x+w,gy);g.stroke();g.setLineDash([])}
+ g.fillStyle='#ffffff16';g.beginPath();g.moveTo(x,y);g.lineTo(x+w*.62,y);g.lineTo(x+w*.12,y+h);g.lineTo(x,y+h);g.fill();g.restore()}
+function num(x,y,p,s){g.font=`800 ${s}px "M PLUS Rounded 1c",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=s*.16;g.lineJoin='round';g.strokeStyle='#07131add';g.strokeText(Math.floor(p+.001)+'%',x,y);g.fillStyle='#fff';g.fillText(Math.floor(p+.001)+'%',x,y)}
+const SZ={phone:[.46,.94],big:[.52,1.04],pad:[.80,1.06],pc:[1.32,1.0],ear:[.52,.46],game:[1.25,.56],cam:[.86,.62],watch:[.42,.95]};
+function dev(d,x,y,u,p,t,on){const[wr,hr]=SZ[d.k],w=wr*u,h=hr*u;x-=w/2;y-=h/2;const met=lin(x,y,x+w,y+h,'#f2f4f3','#9da5a6','#d9dedd','#6e7678');
+ if(d.k=='phone'||d.k=='big'||d.k=='pad'){const r=u*.075;shade(()=>{g.fillStyle=met;rr(x,y,w,h,r);g.fill()});g.fillStyle='#07090b';rr(x+u*.012,y+u*.012,w-u*.024,h-u*.024,r*.86);g.fill();screen(x+u*.028,y+u*.028,w-u*.056,h-u*.056,r*.7,p,t,on,d.g);g.fillStyle='#05080a';g.beginPath();g.arc(x+w/2,y+u*.062,u*.014,0,7);g.fill()}
+ else if(d.k=='pc'){shade(()=>{g.fillStyle=met;rr(x,y+h*.60,w,h*.40,u*.03);g.fill()});shade(()=>{g.fillStyle='#2b3033';rr(x+w*.03,y,w*.94,h*.62,u*.03);g.fill()});screen(x+w*.05,y+h*.025,w*.90,h*.55,u*.015,p,t,on,d.g);g.fillStyle='#3a4042';g.fillRect(x+w*.05,y+h*.60,w*.9,h*.018);for(let r=0;r<4;r++)for(let i=0;i<13;i++){const kw=w*.86/13;g.fillStyle=lin(0,y+h*(.64+r*.05),0,y+h*(.68+r*.05),'#3b4245','#1c2123');rr(x+w*.07+i*kw,y+h*(.645+r*.05),kw*.86,h*.040,2);g.fill()}g.fillStyle='#00000018';rr(x+w*.35,y+h*.87,w*.3,h*.10,4);g.fill()}
+ else if(d.k=='ear'){shade(()=>{g.fillStyle=lin(x,y,x+w,y+h,'#ffffff','#e4e7e6','#b7bebd');rr(x,y,w,h,h*.42);g.fill()});g.strokeStyle='#0002';g.lineWidth=1.5;g.beginPath();g.moveTo(x+3,y+h*.34);g.lineTo(x+w-3,y+h*.34);g.stroke();screen(x+w*.16,y+h*.44,w*.68,h*.36,h*.12,p,t,on)}
+ else if(d.k=='game'){shade(()=>{g.fillStyle='#25292b';rr(x,y,w,h,h*.2);g.fill()});for(const s of[0,1]){g.fillStyle=lin(x,y,x,y+h,s?'#e9c869':'#a58fd0',s?'#b8902c':'#66509a');rr(x+(s?w*.82:0),y,w*.18,h,h*.2);g.fill();g.fillStyle='#15181a';g.beginPath();g.arc(x+w*(s?.91:.09),y+h*(s?.62:.30),h*.12,0,7);g.fill();g.fillStyle='#454c50';g.beginPath();g.arc(x+w*(s?.91:.09)-h*.015,y+h*(s?.62:.30)-h*.02,h*.085,0,7);g.fill();for(let i=0;i<4;i++){const a=i*Math.PI/2;g.fillStyle='#1b1f21';g.beginPath();g.arc(x+w*(s?.91:.09)+Math.cos(a)*h*.09,y+h*(s?.28:.66)+Math.sin(a)*h*.09,h*.038,0,7);g.fill()}}screen(x+w*.20,y+h*.07,w*.60,h*.86,4,p,t,on,d.g)}
+ else if(d.k=='cam'){shade(()=>{g.fillStyle=lin(x,y,x,y+h,'#4a4f52','#16191b');rr(x,y+h*.14,w,h*.86,h*.1);g.fill();rr(x+w*.3,y,w*.4,h*.3,h*.08);g.fill()});screen(x+w*.06,y+h*.28,w*.68,h*.62,4,p,t,on,d.g);g.fillStyle='#2f3437';for(let i=0;i<4;i++){g.beginPath();g.arc(x+w*.87,y+h*(.34+i*.16),h*.05,0,7);g.fill()}}
+ else{shade(()=>{g.fillStyle=lin(x,y,x+w,y,'#24505e','#3d7f92','#1b3d48');rr(x+w*.24,y,w*.52,h,w*.12);g.fill()});shade(()=>{g.fillStyle=met;rr(x,y+h*.27,w,h*.46,w*.2);g.fill()});screen(x+w*.07,y+h*.30,w*.86,h*.40,w*.15,p,t,on)}
+ const ny=d.k=='pc'?y+h*.30:d.k=='ear'?y+h*.62:d.k=='cam'?y+h*.59:y+h/2,nx=d.k=='cam'?x+w*.40:x+w/2;num(nx,ny,p,u*(d.k=='ear'||d.k=='watch'?.115:d.k=='phone'||d.k=='big'?.14:.17))}
+function cable(x0,y0,x1,y1,pw,t,i){const mx=(x0+x1)/2+(rnd(i,5)-.5)*60,b=[x0,y0,x0+(x1-x0)*.1,y0-H*.10-20,mx,y1+H*.24,x1,y1];const path=()=>{g.beginPath();g.moveTo(b[0],b[1]);g.bezierCurveTo(...b.slice(2))};g.save();g.lineCap='round';g.save();g.translate(4,7);g.strokeStyle='#2009';g.lineWidth=8;path();g.stroke();g.restore();g.strokeStyle='#c9c7bd';g.lineWidth=7;path();g.stroke();g.strokeStyle='#fffef6';g.lineWidth=3;path();g.stroke();
+ if(pw>.2){const n=6;for(let k=0;k<n;k++){const u=(t*(.12+pw*.012)+k/n)%1,v=1-u,X=v*v*v*b[0]+3*v*v*u*b[2]+3*v*u*u*b[4]+u*u*u*b[6],Y=v*v*v*b[1]+3*v*v*u*b[3]+3*v*u*u*b[5]+u*u*u*b[7],r=5+pw*.12,q=g.createRadialGradient(X,Y,0,X,Y,r*2.2);q.addColorStop(0,'#fff6c8');q.addColorStop(.3,'#ffc93d');q.addColorStop(1,'#ffc93d00');g.fillStyle=q;g.beginPath();g.arc(X,Y,r*2.2,0,7);g.fill()}}g.restore()}
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(ms){const t=RM?1:ms/1000;g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=true;g.drawImage(bgc,0,0,W,H);
+ const m=span*T,i0=Math.floor(m),i1=Math.min(1440,i0+1),n=st.d.length,per=W<620?Math.min(3,Math.max(1,n)):Math.max(1,n),rn=Math.ceil(n/per)||1,tot=st.d.reduce((a,d)=>a+SZ[d.k][0]+.22,0),area=H-(W<620?118:78)-92,u=Math.min(area/rn*.90,(W-40)/(rn>1?Math.max(...Array.from({length:rn},(_,r)=>st.d.slice(r*per,r*per+per).reduce((a,d)=>a+SZ[d.k][0]+.22,0))):tot||1),W<620?200:330);
+ const top=W<620?122:84,cxp=W/2,cy=H-46,cw=Math.min(300,W*.62);const place=[];for(let r=0;r<rn;r++){const row=st.d.slice(r*per,r*per+per),w=row.reduce((a,d)=>a+SZ[d.k][0]+.22,0)*u;let x=W/2-w/2;for(const d of row){const q=(SZ[d.k][0]+.22)*u;place.push([d,x+q/2,top+area/rn*(r+.5)]);x+=q}}
+ place.forEach(([d,x,y],i)=>{const w=(R.w[Math.min(1439,i0)]||[])[i]||0;cable(cxp-cw*.38+cw*.76*(n>1?i/(n-1):.5),cy-16,x,y+SZ[d.k][1]*u/2-3,w,t,i)});
+ place.forEach(([d,x,y],i)=>{const a=R.h[i0][i],p=a+(R.h[i1][i]-a)*(m-i0);lv[d.id]=(lv[d.id]??p)+(p-(lv[d.id]??p))*.2;dev(d,x,y,u,Math.min(100,Math.abs(lv[d.id]-p)<.05?p:lv[d.id]),t,((R.w[Math.min(1439,i0)]||[])[i]||0)>.2)});
+ // 充電器
+ shade(()=>{g.fillStyle=lin(0,cy-24,0,cy+26,'#fbfaf4','#d8d5c8','#aaa695');rr(cxp-cw/2,cy-24,cw,50,13);g.fill()});for(let i=0;i<Math.max(1,n);i++){const x=cxp-cw*.38+cw*.76*(n>1?i/(n-1):.5);g.fillStyle='#26292a';rr(x-9,cy-20,18,8,4);g.fill()}
+ const use=((R.w[Math.min(1439,i0)]||[]).reduce((a,b)=>a+b,0)||0);g.fillStyle='#17201c';rr(cxp-cw*.40,cy-3,cw*.80,20,5);g.fill();g.fillStyle=lin(cxp-cw*.4,0,cxp+cw*.4,0,'#2fae74','#f2b632','#ee6d38');g.save();rr(cxp-cw*.40,cy-3,cw*.80,20,5);g.clip();g.fillRect(cxp-cw*.4,cy-3,cw*.8*Math.min(1,use/st.ch),20);g.restore();g.font='800 14px "M PLUS Rounded 1c",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='#0c1411';const tx=`${hm(mins(st.now)+Math.round(m))}　${use.toFixed(0)}W / ${st.ch}W`;g.strokeText(tx,cxp,cy+8);g.fillStyle='#fff';g.fillText(tx,cxp,cy+8);
+ const v=g.createRadialGradient(W*.25,H*.1,50,W*.45,H*.4,Math.max(W,H)*.8);v.addColorStop(0,'#fff1c81c');v.addColorStop(.6,'#0000');v.addColorStop(1,'#1207006e');g.fillStyle=v;g.fillRect(0,0,W,H);requestAnimationFrame(draw)}
+all();size();let q;new ResizeObserver(()=>{clearTimeout(q);q=setTimeout(size,80)}).observe(c);window.CH={run,get st(){return st},set(o){st={...st,...o};all()},mk,get R(){return R},get span(){return span}};requestAnimationFrame(draw);
+}
+</script></body></html>
