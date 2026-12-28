@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>のし袋の書き方帳</title>
+<meta name="description" content="用事と間柄から、のし袋の種類・表書き・金額の書き方・包み方が分かり、実物大の下書きを印刷できるツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#4a3c78;--c2:#5d4d92;--d:#2b2150;--p:#f6f4fb;--ink:#241b40;--acc:#d3283f;--ln:#cfc8e4}
+*{box-sizing:border-box;min-width:0;margin:0}html{color-scheme:light}
+body{background:var(--c);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Shippori Mincho B1",serif;font-weight:800;line-height:1.2}
+.app{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);min-height:100vh}
+.stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#fff;background:radial-gradient(120% 80% at 32% 12%,#7a68b4 0,#574792 38%,#3a2e66 100%)}
+.stage:before{content:"";position:absolute;inset:0;opacity:.32;background:repeating-linear-gradient(0deg,#0000 0 2px,#1a1038 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#fff1 2px 3px)}
+.stage>*{position:relative}
+.bar{display:flex;gap:10px;padding:14px 18px 0;align-items:center}
+.home{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:#2b2150;color:#fff;text-decoration:none;font-weight:700;font-size:15px}.home:hover{background:#1e163c}
+.bag{flex:1;min-height:0;display:grid;place-items:center;padding:4px 10px}
+#env{height:100%;width:100%;max-height:78vh;cursor:pointer;transition:transform .2s ease-in}
+#env.fl{transform:scaleX(.02)}
+.tabs{display:flex;justify-content:center;gap:8px;padding:0 14px 18px;flex-wrap:wrap}
+button,select,input{font:inherit}
+.tabs button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #fff6;background:#2b215088;color:#fff;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--d)}
+:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
+.form{background:var(--p);padding:clamp(20px,3vw,42px) clamp(16px,3vw,44px) 40px}
+h1{font-size:clamp(30px,3.6vw,44px)}h2{font-size:21px;margin:30px 0 10px}
+.lead{margin:8px 0 20px}
+.row{display:grid;gap:6px;margin-bottom:16px}.row>b,.row>label{font-weight:700}
+.ch{display:flex;flex-wrap:wrap;gap:7px}
+.ch button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer;font-weight:700;font-size:15px}
+.ch button:hover{border-color:var(--c)}.ch button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=text]{width:100%;min-height:46px;border-radius:8px;border:1px solid var(--ln);background:#fff;color:var(--ink);padding:0 12px;font-size:16px}
+.amt{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:center}.amt button{height:48px;border-radius:8px;border:1px solid var(--ln);background:#fff;color:var(--ink);font-size:22px;cursor:pointer}.amt output{font:800 30px/1.1 "Shippori Mincho B1",serif}
+.hint{font-size:15px}.warn{color:#a3152b;font-weight:700}
+dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);border-top:2px solid var(--ink)}dt,dd{padding:11px 0;border-bottom:1px solid var(--ln)}dt{font-weight:700}dd small{display:block;font-size:14px;color:#50466f}
+.wrap{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:18px;align-items:center}.wrap svg{width:100%;background:#e3ddf3;border-radius:8px}
+.go{min-height:46px;padding:0 18px;border-radius:8px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}.go:hover{background:#b51d33}.go.s{background:var(--d)}.go.s:hover{background:#1e163c}
+.acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+.note{font-size:14px;margin-top:22px;color:#50466f}
+#pr{display:none}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:relative;height:min(82vh,640px)}#env{max-height:none}.wrap{grid-template-columns:minmax(0,150px) minmax(0,1fr)}}
+@media print{@page{size:A4;margin:10mm}.app{display:none}body{background:#fff}#pr{display:block}#pr svg{width:190mm;height:auto;display:block}}
+@media(prefers-reduced-motion:reduce){#env{transition:none}}
+</style></head><body>
+<div class="app"><section class="stage" aria-label="のし袋の見本"><div class="bar"><a class="home" href="/"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 10 3l7.5 6.5M4.8 8v9h10.4V8M8.2 17v-5h3.6v5"/></svg>AIの遊び場へ戻る</a></div>
+<div class="bag"><svg id="env" viewBox="0 0 420 640" role="img" aria-label="のし袋"></svg></div>
+<div class="tabs" id="tabs"></div></section>
+<main class="form"><h1>のし袋の書き方帳</h1><p class="lead">用事を選ぶと、袋の見本と書く文字がそろいます。袋を押すと裏返ります。</p>
+<div class="row"><b>用事</b><div class="ch" id="ev"></div></div>
+<div class="row" id="relRow"><b>宗教・宗派</b><div class="ch" id="rel"></div></div>
+<div class="row"><b>間柄</b><div class="ch" id="who"></div></div>
+<div class="row"><b>包む金額</b><div class="amt"><button id="dn" aria-label="金額を下げる">−</button><output id="am"></output><button id="up" aria-label="金額を上げる">＋</button></div><p class="hint" id="ah" role="status"></p></div>
+<div class="two"><div class="row"><label for="nm">名前（連名は読点で区切る）</label><input type="text" id="nm" maxlength="40"></div><div class="row"><label for="co">会社名（なくてもよい）</label><input type="text" id="co" maxlength="20"></div></div>
+<div class="row"><label for="ad">中袋に書く住所</label><input type="text" id="ad" maxlength="40"></div>
+<h2>この袋の決まりごと</h2><dl id="dl"></dl>
+<h2>ふくさの包み方</h2><div class="wrap"><svg id="fk" viewBox="0 0 240 240" role="img" aria-label="ふくさの包み方の図"></svg><div><p id="ft"></p><p style="margin-top:10px"><button class="go s" id="fn">次の手順</button></p></div></div>
+<div class="acts"><button class="go" id="print">実物大の下書きを印刷</button><button class="go s" id="copy">内容をコピー</button><button class="go s" id="undo">ひとつ戻す</button></div>
+<p class="note">金額や作法は一般的な目安です。地域や家のしきたりで違うことがあるので、迷ったら身近な人に確かめてください。最初に入っている名前と住所は見本です。</p></main></div><div id="pr"></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WHO=['友人・知人','職場の人','きょうだい','親','祖父母','おじ・おば','おい・めい','近所の人'];
+// [min,max] in yen, by WHO index
+const EV={
+ wed:{n:'結婚祝い',t:'寿',alt:'「御結婚御祝」でもよい',m:'awaji',c:'gold',noshi:1,ink:'濃い墨',k:1,a:[[30000,30000],[30000,30000],[50000,100000],[100000,100000],[50000,100000],[50000,100000],[50000,100000],[10000,30000]],why:'一度きりであってほしいことなので、ほどけない結び切り（あわじ結び）です。'},
+ baby:{n:'出産祝い',t:'御出産御祝',alt:'「御祝」でもよい',m:'cho',c:'red',noshi:1,ink:'濃い墨',k:1,a:[[5000,10000],[3000,5000],[10000,30000],[0,0],[0,0],[10000,10000],[10000,30000],[3000,5000]],why:'何度あってもうれしいことなので、結び直せる蝶結びです。'},
+ sch:{n:'入学・卒業祝い',t:'御入学御祝',alt:'卒業は「御卒業御祝」、両方なら「御祝」',m:'cho',c:'red',noshi:1,ink:'濃い墨',k:1,a:[[3000,5000],[3000,5000],[5000,10000],[0,0],[0,0],[5000,10000],[10000,30000],[3000,3000]],why:'何度あってもうれしいことなので、結び直せる蝶結びです。'},
+ home:{n:'新築祝い',t:'御新築御祝',alt:'中古やマンションは「御新居御祝」',m:'cho',c:'red',noshi:1,ink:'濃い墨',k:1,a:[[5000,10000],[3000,5000],[30000,50000],[30000,50000],[10000,30000],[10000,30000],[10000,30000],[3000,5000]],why:'何度あってもうれしいことなので、結び直せる蝶結びです。'},
+ sick:{n:'お見舞い',t:'御見舞',alt:'水引のない、白い封筒でもよい',m:'awaji',c:'red',noshi:0,ink:'濃い墨',k:1,a:[[3000,5000],[3000,5000],[5000,10000],[10000,10000],[5000,10000],[5000,10000],[5000,10000],[3000,3000]],why:'くり返さないように、結び切りです。のし（右上の飾り）は付けません。'},
+ kou:{n:'通夜・葬儀',m:'awaji',c:'black',noshi:0,ink:'薄い墨',k:0,a:[[5000,10000],[5000,10000],[30000,50000],[50000,100000],[10000,30000],[10000,30000],[10000,30000],[3000,5000]],why:'くり返さないように、結び切りです。のしは付けません。'},
+ hou:{n:'法事',m:'awaji',c:'black',noshi:0,ink:'濃い墨',k:0,a:[[5000,10000],[5000,10000],[10000,30000],[10000,50000],[10000,30000],[10000,30000],[10000,30000],[3000,5000]],why:'くり返さないように、結び切りです。のしは付けません。'},
+ rei:{n:'お礼',t:'御礼',alt:'目上の人へは「謹謝」も使う',m:'cho',c:'red',noshi:1,ink:'濃い墨',k:1,a:null,why:'何度あってもよいことなので、結び直せる蝶結びです。'}};
+const REL={any:['わからない'],bud:['仏式'],shin:['浄土真宗'],shinto:['神式'],chr:['キリスト教']};
+const TT={kou:{any:['御香典','宗派が分からないときに使いやすい表書きです'],bud:['御霊前','四十九日を過ぎたら「御仏前」'],shin:['御仏前','浄土真宗では「御霊前」を使いません'],shinto:['御玉串料','「御榊料」でもよい。蓮の絵の袋は避けます'],chr:['御花料','水引のない白い袋か、十字架・ゆりの絵の袋']},hou:{any:['御供物料','「御仏前」は仏式のときに'],bud:['御仏前','「御香料」でもよい'],shin:['御仏前','「御香料」でもよい'],shinto:['御玉串料','「御神饌料」でもよい'],chr:['御花料','水引のない白い袋か、十字架・ゆりの絵の袋']}};
+const AM=[1000,2000,3000,5000,7000,10000,20000,30000,40000,50000,70000,80000,100000,200000,300000];
+const DEF={ev:'wed',rel:'any',who:0,amt:30000,nm:'山田 花子',co:'',ad:'東京都みどり市若葉町1-2-3',view:0};let st={...DEF},hist=[],fs=0;
+try{const s=JSON.parse(localStorage.getItem('noshi220'));if(s&&EV[s.ev]&&REL[s.rel]&&AM.includes(s.amt)&&WHO[s.who])st={...DEF,...s,view:0}}catch(e){}
+const set=(o,keep)=>{if(!keep){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()}st={...st,...o};try{localStorage.setItem('noshi220',JSON.stringify(st))}catch(e){}draw()};
+const daiji=n=>{const K={1:'壱',2:'弐',3:'参',4:'四',5:'伍',6:'六',7:'七',8:'八',9:'九'};const m=n/10000|0,s=(n%10000)/1000|0;let r='';if(m){if(m>=10)r+=K[m/10|0]+'拾'+(m%10?K[m%10]:'');else r+=K[m];r+='萬'}if(s)r+=K[s]+'仟';return'金'+r+'円'};
+const yen=n=>n>=10000?(n/10000)+'万円':n.toLocaleString()+'円';
+const E=()=>EV[st.ev],title=()=>E().t||TT[st.ev][st.rel][0],alt=()=>E().alt||TT[st.ev][st.rel][1],isC=()=>!E().k,noCord=()=>isC()&&st.rel=='chr';
+const names=()=>st.nm.split(/[、,，]/).map(s=>s.trim()).filter(Boolean);
+// ---------- drawing helpers
+const cat=(P,n=12)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,q=[0,1].map(m=>.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t*t+(3*b[m]-a[m]-3*c[m]+d[m])*t*t*t));o.push(q)}}o.push(P[P.length-1]);return o};
+function cords(P,n,col,w=2.5){const L=cat(P);let s='';const seg=k=>{const off=(k-(n-1)/2)*w;return L.map((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;return(i?'L':'M')+(p[0]-dy/d*off).toFixed(1)+' '+(p[1]+dx/d*off).toFixed(1)}).join('')};
+ s+=`<path d="${seg((n-1)/2)}" stroke="#1a103855" stroke-width="${n*w+3}" transform="translate(1.6 3.2)"/>`;for(let k=0;k<n;k++){const d=seg(k),c=typeof col=='function'?col(k):col;s+=`<path d="${d}" stroke="${c[1]}" stroke-width="${w}"/><path d="${d}" stroke="${c[0]}" stroke-width="${w*.52}" transform="translate(-.25 -.35)"/>`}return s}
+const COL={red:[['#fffdf8','#c9c0b2'],['#e2364a','#94142a']],gold:[['#f2f2f2','#9b9ba3'],['#f3d47a','#a87c22']],black:[['#f7f7f8','#b4b4bd'],['#4b4b55','#0f0f16']],silver:[['#f0f0f3','#9a9aa4'],['#f0f0f3','#9a9aa4']]};
+function mizu(cx,cy,hw){const e=E();if(noCord())return'';const heavy=st.amt>=50000;const C=COL[isC()&&heavy?'silver':e.c],n=e.m=='awaji'&&st.ev=='wed'?10:5,w=n==10?1.75:2.7;const mir=P=>P.map(([x,y])=>[-x,y]);let s=`<g transform="translate(${cx} ${cy})" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+ if(e.m=='awaji'){const A=[[-hw,0],[-70,0],[-22,-7],[14,-29],[42,-31],[56,-8],[40,15],[10,17],[-14,1],[-30,-30],[-52,-66]];const B=mir(A);s+=cords(A,n,C[0],w)+cords(B,n,C[1],w)+cords([[-46,-1],[-22,-7],[14,-29],[30,-32]],n,C[0],w)+cords([[24,17],[10,17],[-14,1],[-26,-22]],n,C[0],w)+cords(mir([[-14,1],[-30,-30],[-52,-66]]),n,C[1],w)}
+ else{const A=[[-hw,0],[-60,0],[0,0]],B=mir(A);s+=cords(A,n,C[0],w)+cords(B,n,C[1],w);const T=[[2,4],[-16,30],[-44,70],[-54,96]],Lp=[[0,0],[-34,-32],[-78,-46],[-98,-22],[-76,4],[-32,6],[0,0]];s+=cords(T,n,C[0],w)+cords(mir(T),n,C[1],w)+cords(Lp,n,C[0],w)+cords(mir(Lp),n,C[1],w)+cords([[-1,-12],[3,0],[-1,13]],n,C[1],w+1)}
+ return s+'</g>'}
+const noshi=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0 22-7 44 0 38 66 22 76 6 66Z" fill="#1a103833" transform="translate(2 3)"/><path d="M0 0 22-7 44 0 38 66 22 76 6 66Z" fill="#fffdfa" stroke="#d8cfc4" stroke-width=".7"/><path d="M4 4 20-3 20 72 8 65Z" fill="#dc2f45"/><path d="M40 4 24-3 24 72 36 65Z" fill="#e8475a"/><path d="M4 4 20-3 14 70 8 65Z" fill="#b81c33"/><path d="M19-6 25-6 25 74 22 76 19 74Z" fill="#f0c95e"/><path d="M19-6 21-6 21 75 19 74Z" fill="#c9982f"/><path d="M2 30 42 30 41 39 3 39Z" fill="#fffdfa" stroke="#e2d6ca" stroke-width=".6"/><path d="M2 33.5h40" stroke="#dc2f45" stroke-width="1.6"/></g>`;
+const VC={'ー':1,'-':1,'−':1,'（':1,'）':1,'(':1,')':1,'～':1};
+function vt(s,x,y,sz,sp,op=1){return[...s].map((c,i)=>{const yy=y+i*sz*sp;return c==' '||c=='　'?'':`<text x="${x}" y="${yy.toFixed(1)}" font-size="${sz}" text-anchor="middle" dominant-baseline="central" ${VC[c]?`transform="rotate(90 ${x} ${yy.toFixed(1)})"`:''}>${esc(c)}</text>`}).join('')}
+const ink=()=>E().ink=='薄い墨'?'#77757d':'#17131c';
+const defs=`<defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefb"/><stop offset=".55" stop-color="#f7f3ec"/><stop offset="1" stop-color="#e6dfd6"/></linearGradient><filter id="ws" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .16" numOctaves="4" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 .45 0 0 0 0 .40 0 0 0 0 .34 0 0 0 .55 -.18"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter><filter id="sh" x="-20%" y="-20%" width="150%" height="150%"><feGaussianBlur stdDeviation="11"/></filter><linearGradient id="fd" x1="0" x2="1"><stop offset="0" stop-color="#6b5c4a" stop-opacity=".30"/><stop offset="1" stop-color="#6b5c4a" stop-opacity="0"/></linearGradient></defs>`;
+const paper=(x,y,w,h,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="url(#pp)" filter="url(#ws)" ${t}/>`;
+const X=66,Y=34,W=288,HH=560,CX=X+W/2,MY=Y+HH*.52;
+function front(){const n=names(),t=title(),many=n.length>3,co=st.co.trim();const ts=t.length>4?37:t.length>3?43:t.length==1?74:50;let s=`<rect x="${X+10}" y="${Y+16}" width="${W}" height="${HH}" fill="#150c30" opacity=".55" filter="url(#sh)"/>`+paper(X,Y,W,HH);
+ s+=`<rect x="${X+W*.70}" y="${Y}" width="${W*.30}" height="${HH}" fill="#fff" opacity=".25"/><rect x="${X+W*.70}" y="${Y}" width="12" height="${HH}" fill="url(#fd)"/><path d="M${X+W*.70} ${Y}v${HH}" stroke="#b9ad9d" stroke-width=".9"/><rect x="${X+W*.34}" y="${Y}" width="10" height="${HH}" fill="url(#fd)" opacity=".6"/>`;
+ if(noCord())s+=`<g fill="none" stroke="#b7b2c0" stroke-width="5" opacity=".75"><path d="M${X+48} ${Y+44}v88M${X+22} ${Y+72}h52"/></g>`;
+ if(E().noshi)s+=noshi(X+W-66,Y+26);
+ s+=`<g font-family="'Yuji Syuku','Shippori Mincho B1',serif" fill="${ink()}">`+vt(t,CX,Y+48+ts/2+(t.length==1?26:0),ts,t.length>4?1.02:1.1);
+ const ny=MY+(E().m=='cho'?92:52),av=Y+HH-ny-26;const put=(a,x,cap=33)=>{const c=[...a];const z=Math.min(cap,av/(c.length*1.08));return vt(a,x,ny+z/2,z,1.08)};
+ if(!n.length)s+='';else if(many)s+=put(n[0],CX)+`${put('外一同',CX-34,22)}`;else n.forEach((a,i)=>{s+=put(a,CX+(n.length-1)*20-i*40+(n.length==1?0:0),n.length>1?29:33)});if(co)s+=put(co,CX+(n.length>1&&!many?(n.length-1)*20:0)+36,19);
+ return s+'</g>'+mizu(CX,MY-4,W/2+1)}
+function back(){const k=E().k;let s=`<rect x="${X+10}" y="${Y+16}" width="${W}" height="${HH}" fill="#150c30" opacity=".55" filter="url(#sh)"/>`+paper(X,Y,W,HH);const top=`<rect x="${X}" y="${Y+2}" width="${W}" height="172" fill="#2a1a10" opacity=".28" transform="translate(0 5)"/>`+paper(X,Y,W,172),bot=`<rect x="${X}" y="${Y+HH-190}" width="${W}" height="188" fill="#2a1a10" opacity=".28" transform="translate(0 -5)"/>`+paper(X,Y+HH-190,W,190);
+ // overlapping flaps, drawn so that they meet
+ const T=`<g transform="translate(0 0)">${top.replaceAll('172','292')}</g>`,Bt=`<g>${bot.replaceAll('190','300').replaceAll('188','298')}</g>`;s+=k?T+Bt:Bt+T;const y=k?Y+HH-300:Y+292;s+=`<path d="M${X} ${y}h${W}" stroke="#a7998a" stroke-width="1"/>`;
+ if(!noCord()){const C=COL[isC()&&st.amt>=50000?'silver':E().c],n=st.ev=='wed'?10:5,w=n==10?1.75:2.7,m=y+(k?44:-44);s+=`<g fill="none">`+cords([[X-1,m],[CX,m]],n,C[1],w)+cords([[CX,m],[X+W+1,m]],n,C[0],w)+'</g>'}
+ s+=`<g fill="#fff" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" font-size="17" text-anchor="middle"><rect x="${CX-116}" y="${Y+HH-86}" width="232" height="42" rx="6" fill="#2b2150"/><text x="${CX}" y="${Y+HH-59}">${k?'下の折り返しが上に重なる':'上の折り返しが上に重なる'}</text></g>`;return s}
+function inner(){const w=176,h=360,y=132,F=`font-family="'Yuji Syuku','Shippori Mincho B1',serif"`,ps=(x)=>`<rect x="${x+7}" y="${y+11}" width="${w}" height="${h}" fill="#150c30" opacity=".5" filter="url(#sh)"/>`+paper(x,y,w,h);const d=daiji(st.amt),z=Math.min(46,(h-80)/(d.length*1.12));const a=[...st.ad],az=Math.min(17,(h-92)/(a.length*1.06)),nn=names()[0]||'',nz=Math.min(25,190/((nn.length||1)*1.1));
+ let s=ps(22)+ps(222)+`<path d="M222 ${y+34}h${w}" stroke="#b9ad9d"/><path d="M222 ${y} l${w/2} 0" stroke="none"/><rect x="222" y="${y}" width="${w}" height="34" fill="#cbbfae" opacity=".28"/>`;
+ s+=`<g ${F} fill="${ink()}">`+vt(d,22+w/2,y+40+z/2+(h-80-d.length*z*1.12)/2,z,1.12)+vt(st.ad,222+w/2+26,y+62+az/2,az,1.06)+vt(nn,222+w/2-26,y+130+nz/2,nz,1.1)+'</g>';
+ return s+`<g fill="#fff" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" font-size="17" text-anchor="middle"><text x="${22+w/2}" y="${y-16}">中袋の表</text><text x="${222+w/2}" y="${y-16}">中袋の裏</text></g>`}
+const FK={1:['左','上','下','右'],0:['右','下','上','左']};
+function fukusa(){const k=E().k,o=FK[k],c=k?['#c8324a','#a92039','#e0536a']:['#3d4d7c','#2c3a63','#5a6c9f'],S=100,M=[120,120],P={'左':[-1,0],'右':[1,0],'上':[0,-1],'下':[0,1]};let s=`<path d="M120 14 226 120 120 226 14 120Z" fill="${c[0]}"/><path d="M120 22 218 120 120 218 22 120Z" fill="none" stroke="${c[2]}" stroke-width="1.2"/>`;const off=k?8:-8;if(fs<4)s+=`<g transform="translate(${120+off} 120)"><rect x="-26" y="-50" width="54" height="102" fill="#0004"/><rect x="-28" y="-52" width="54" height="102" fill="#fbf8f2"/><path d="M-28 0H26" stroke="${k?'#d3283f':'#333'}" stroke-width="5"/></g>`;
+ for(let i=0;i<fs;i++){const d=P[o[i]],v=d[0]?`M120 14 L120 226 L${120-d[0]*52} 120Z`:`M14 120 L226 120 L120 ${120-d[1]*40}Z`;const X0=d[0]*34;if(d[0]){const x=120+d[0]*42;s+=`<path d="M${x} 62 L${x} 178 L${120-d[0]*46} 120Z" fill="#0003" transform="translate(2 3)"/><path d="M${x} 62 L${x} 178 L${120-d[0]*46} 120Z" fill="${c[i%2?1:2]}" stroke="${c[1]}"/>`}else{const y=120+d[1]*60;s+=`<path d="M78 ${y} L162 ${y} L162 ${y-d[1]*46} L120 ${y-d[1]*78} L78 ${y-d[1]*46}Z" fill="#0003" transform="translate(2 3)"/><path d="M78 ${y} L162 ${y} L162 ${y-d[1]*46} L120 ${y-d[1]*78} L78 ${y-d[1]*46}Z" fill="${c[i%2?1:2]}" stroke="${c[1]}"/>`}}
+ // cover unfolded cloth outside once folded
+ let mask='';for(let i=0;i<fs;i++){const d=P[o[i]];mask+=d[0]?`<path d="M${120+d[0]*42} 0 H${d[0]>0?240:0} V240 H${120+d[0]*42}Z" fill="#e3ddf3"/>`:`<path d="M0 ${120+d[1]*60} V${d[1]>0?240:0} H240 V${120+d[1]*60}Z" fill="#e3ddf3"/>`}
+ $('fk').innerHTML=s+mask;$('ft').textContent=fs?`${fs}．${o[fs-1]}の角を折ります。`+(fs==4?(k?'右の角から開く「右開き」が、お祝いの包み方です。':'左の角から開く「左開き」が、お悔やみの包み方です。'):''):`角を上にして広げ、袋を中央より少し${k?'左':'右'}に置きます。`;if(fs==0)$('ft').textContent=`角を上にして広げ、袋を中央に置きます。${o.join('、')}の順に折ります。`;$('fn').textContent=fs==4?'はじめから見る':'次の手順'}
+function amtHint(){const e=E(),a=e.a&&e.a[st.who],n=st.amt,l=+String(n)[0];let s='',w='';if(a&&a[0])s=`${WHO[st.who]}への目安は${a[0]==a[1]?yen(a[0]):yen(a[0])+'から'+yen(a[1])}です。`;else if(e.a)s='この間柄では、決まった目安はありません。';else s='金額は、相手とお世話になった内容に合わせて決めます。';
+ if(l==4||l==9)w=e.k?'「4」や「9」は避けるのが一般的です。':'「4」や「9」は避けるのが一般的です。';else if(st.ev=='wed'&&l%2==0)w=l==2?'2万円は、1万円札1枚と5千円札2枚の3枚にする方法もあります。':l==8?'':'割り切れる数字は、結婚祝いでは避ける人もいます。';else if(st.ev=='kou'&&l==2)w='偶数は避ける人もいます。';
+ if(a&&a[1]&&n>a[1]*2)w+='目安よりかなり多めです。相手がお返しに気をつかうことがあります。';$('ah').innerHTML=esc(s)+(w?`<br><span class="warn">${esc(w)}</span>`:'')}
+function info(){const e=E(),k=e.k;const mz=noCord()?['水引なし','白い無地の袋か、十字架・ゆりの絵の袋を使います。']:[(e.m=='cho'?'蝶結び':'結び切り（あわじ結び）')+'・'+(isC()?(st.amt>=50000?'銀一色':'黒と白'):e.c=='gold'?'金と銀、または紅白・10本':'紅白・5本'),e.why];
+ return[['表書き',title(),alt()],['水引',...mz],['のし',e.noshi?'付ける':'付けない',''],['墨の色',e.ink,e.ink=='薄い墨'?'地域によっては濃い墨で書きます。中袋は読みやすい濃さで。':'筆か筆ペンで。ボールペンは避けます。'],['金額の書き方',daiji(st.amt),'書きかえを防ぐ、昔からの漢数字です。'],['お札',k?(st.ev=='sick'?'新しすぎず、きれいなお札':'新札'):'新札は避ける',k?'人物が表の上側に来るように入れます。':'新札なら一度折り目を付け、人物が裏の下側に来るように入れます。'],['裏の重ね方',k?'下の折り返しを、上に重ねる':'上の折り返しを、上に重ねる',k?'喜びを受け止める形です。':'悲しみを流す形です。'],['ふくさの色',k?'赤・えんじ・紫':'紺・灰色・紫','紫はお祝いにもお悔やみにも使えます。']]}
+const TB=['表','裏','中袋'];
+function draw(){const e=E();$('env').innerHTML=defs+[front,back,inner][st.view]();$('env').setAttribute('aria-label',`${e.n}ののし袋、${TB[st.view]}。表書きは${title()}`);
+ $('tabs').innerHTML=TB.map((t,i)=>`<button data-v="${i}" aria-pressed="${i==st.view}">${t}</button>`).join('');const ch=(id,L,c)=>$(id).innerHTML=L.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==c}">${n}</button>`).join('');
+ ch('ev',Object.entries(EV).map(([k,v])=>[k,v.n]),st.ev);ch('rel',Object.entries(REL).map(([k,v])=>[k,v[0]]),st.rel);$('relRow').hidden=!isC();$('relRow').style.display=isC()?'':'none';ch('who',WHO.map((n,i)=>[i,n]),st.who);$('am').textContent=yen(st.amt);amtHint();
+ for(const k of['nm','co','ad'])if($(k)!==document.activeElement)$(k).value=st[k];$('dl').innerHTML=info().map(([a,b,c])=>`<dt>${a}</dt><dd>${esc(b)}${c?`<small>${esc(c)}</small>`:''}</dd>`).join('');fukusa();$('undo').disabled=!hist.length;$('undo').style.opacity=hist.length?1:.5}
+const near=(ev,who)=>{const a=EV[ev].a&&EV[ev].a[who];return a&&a[0]?{amt:a[0]}:{}};
+const refocus=(id,k)=>{const b=$(id).querySelector(`[data-k="${k}"]`);b&&b.focus()};
+$('ev').onclick=e=>{const k=e.target.dataset.k;if(k){fs=0;set({ev:k,...near(k,st.who)});refocus('ev',k)}};$('rel').onclick=e=>{const k=e.target.dataset.k;if(k){set({rel:k});refocus('rel',k)}};$('who').onclick=e=>{const k=e.target.dataset.k;if(k!=null){set({who:+k,...near(st.ev,+k)});refocus('who',k)}};
+const bump=d=>{const i=AM.indexOf(st.amt)+d;if(AM[i])set({amt:AM[i]})};$('up').onclick=()=>bump(1);$('dn').onclick=()=>bump(-1);
+for(const k of['nm','co','ad']){$(k).onfocus=()=>{hist.push(JSON.stringify(st))};$(k).oninput=e=>set({[k]:e.target.value},true)}
+const turn=v=>{$('env').classList.add('fl');setTimeout(()=>{set({view:v},true);$('env').classList.remove('fl')},190)};$('tabs').onclick=e=>{const v=e.target.dataset.v;if(v!=null&&+v!=st.view)turn(+v)};$('env').onclick=()=>turn(st.view==0?1:0);
+$('fn').onclick=()=>{fs=(fs+1)%5;fukusa()};$('undo').onclick=()=>{const h=hist.pop();if(h){const v=st.view;st={...JSON.parse(h),view:v};document.activeElement.blur();set({},true)}};
+const txt=()=>`【${E().n}】${WHO[st.who]}へ ${yen(st.amt)}\n`+info().map(([a,b,c])=>`${a}：${b}${c?`（${c.replace(/。$/,'')}）`:''}`).join('\n')+`\nふくさ：${FK[E().k].join('→')}の順に折る`;
+$('copy').onclick=async()=>{const t=txt();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}$('copy').textContent=ok?'コピーしました':'コピーできませんでした';setTimeout(()=>$('copy').textContent='内容をコピー',1800)};
+// print: 190mm wide sheet, 1 unit = 1mm
+function sheet(){const n=names(),t=title(),F=`font-family="'Yuji Syuku',serif" fill="#111"`;const box=(x,y,w,h,l)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#777" stroke-width=".25" stroke-dasharray="2 1.4"/><text x="${x}" y="${y-2.5}" font-size="4" font-family="sans-serif" fill="#333">${l}</text>`;const ts=t.length>4?12.5:t.length==1?25:16;let s=box(4,14,100,185,'上包みの表（10 × 18.5センチ）')+`<g ${F}>`+vt(t,54,30+ts/2,ts,1.05);n.slice(0,3).forEach((a,i,A)=>{const z=Math.min(11,68/([...a].length*1.08));s+=vt(a,54+(A.length-1)*6.5-i*13,126+z/2,z,1.08)});if(st.co.trim())s+=vt(st.co.trim(),54+12+(Math.min(3,n.length)-1)*6.5,126+3,Math.min(6,66/(st.co.length*1.08)),1.08);
+ const d=daiji(st.amt),z=Math.min(14,96/(d.length*1.1));s+='</g>'+box(114,14,72,118,'中袋の表（7.2 × 11.8センチ）')+`<g ${F}>`+vt(d,150,26+z/2,z,1.1)+'</g>'+box(114,144,72,118,'中袋の裏');const az=Math.min(5.5,92/([...st.ad].length*1.06)),a=n[0]||'',nz=Math.min(8,62/(([...a].length||1)*1.1));s+=`<g ${F}>`+vt(st.ad,162,158+az/2,az,1.06)+vt(a,142,182+nz/2,nz,1.1)+'</g>';
+ return`<svg viewBox="0 0 190 266">${s}<text x="4" y="214" font-size="4.2" font-family="sans-serif">拡大・縮小なし（100％）で印刷し、</text><text x="4" y="221" font-size="4.2" font-family="sans-serif">袋の下に敷いて、すかして書きます。</text><text x="4" y="228" font-size="4.2" font-family="sans-serif">この線が5センチなら実物大です。</text><path d="M4 234h50M4 232v4M54 232v4" stroke="#111" stroke-width=".4"/></svg>`}
+$('print').onclick=()=>{$('pr').innerHTML=sheet();window.print()};addEventListener('beforeprint',()=>$('pr').innerHTML=sheet());
+window.noshi={daiji,get st(){return st},set,sheet,EV,info};draw();
+}</script></body></html>
