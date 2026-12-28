@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>洗濯表示の読み合わせ</title>
+<meta name="description" content="服のタグの記号をえらぶと意味が分かり、何枚かをいっしょに洗えるか、洗濯機の設定まで出るツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#1f6fb2;--deep:#123f6b;--ink:#132a40;--sub:#4a6075;--sun:#ffcf3f;--cloth:#fff;--line:#c9d9e6;--no:#c8322b;--ok:#17724a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+header{position:relative;background:linear-gradient(#1a5f9e,#2f86c6);color:#fff;padding:14px max(4vw,16px) 0;overflow:hidden}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.home,button{font:700 15px/1.25 "Zen Maru Gothic",sans-serif;min-height:44px;border-radius:22px;padding:0 16px;cursor:pointer;border:2px solid var(--sky);background:#fff;color:var(--deep)}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-color:#fff}.home svg{width:20px;height:20px}.home:hover,button:hover{background:#e2f0fa}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1{font-weight:900;font-size:clamp(28px,4.6vw,46px);line-height:1.1;margin:16px 0 4px}header p{margin:0;max-width:34em}
+#rope{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:30px 4px 24px;margin-top:4px;position:relative}
+#rope button{flex:0 0 124px;height:150px;background:none;border:0;border-radius:12px;padding:0;color:#fff;position:relative}#rope svg{width:124px;height:118px;display:block;overflow:visible}#rope span{display:block;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rope button[aria-pressed=true] span{background:var(--sun);color:#3a2a00;border-radius:12px;padding:2px 6px}#rope .out{opacity:.45}
+.line{position:absolute;left:0;right:0;top:33px;height:4px;background:#fff3;border-top:2px solid #fff;min-width:100%}
+main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0}
+section{padding:22px max(4vw,16px) 30px}#edit{background:#eaf3fa}
+h2{font-weight:900;font-size:23px;line-height:1.25;margin:0 0 12px}h3{font-size:16px;font-weight:700;margin:0 0 6px}
+.tag{background:var(--cloth);border-radius:4px 4px 14px 14px;box-shadow:0 10px 22px #123f6b22;padding:20px 18px 16px;position:relative;background-image:repeating-linear-gradient(0deg,#0000 0 3px,#dfe8ef55 3px 4px),repeating-linear-gradient(90deg,#0000 0 3px,#dfe8ef44 3px 4px)}
+.tag::before{content:"";position:absolute;left:10px;right:10px;top:7px;border-top:2px dashed #7f9bb3}
+#now{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 12px}#now button{background:none;border:2px solid transparent;border-radius:10px;padding:4px;min-height:74px}#now button[aria-pressed=true]{border-color:var(--sky);background:#e2f0fa}#now svg{width:100%;max-width:58px;height:52px}#now small{display:block;font-size:13px;color:var(--sub)}
+#opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}#opts button{border-radius:12px;border-color:var(--line);padding:8px 4px;min-height:104px;font-size:13px;line-height:1.3}#opts svg{width:54px;height:48px;display:block;margin:0 auto 3px}#opts button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+svg.s{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}.f button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+input[type=text]{font:700 16px "Zen Maru Gothic",sans-serif;min-height:44px;border:2px solid var(--sky);border-radius:12px;padding:0 12px;width:100%;color:var(--ink);background:#fff}
+dl{margin:14px 0 0}dl div{padding:9px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:0;color:var(--sub)}
+.panel{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--deep);border:2px solid var(--deep);border-radius:14px;overflow:hidden;margin:0 0 14px}.panel div{background:#0f3558;color:#fff;padding:12px 14px}.panel small{display:block;color:#b7d6ee;font-size:13px}.panel b{font-weight:900;font-size:24px;line-height:1.2;color:var(--sun)}.panel .w{grid-column:1/-1}
+.load{border-left:0;background:#f3f8fc;border-radius:12px;padding:12px 14px;margin:0 0 10px}.load b{font-weight:900}ul{margin:6px 0 0;padding-left:1.2em}li{margin:3px 0}
+.bad{color:var(--no);font-weight:700}.good{color:var(--ok);font-weight:700}
+#find{background:var(--sun);color:#2b2100}#book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 22px}#book div{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #0003}#book svg{width:54px;height:48px}#book b{display:block;font-weight:700;line-height:1.35}#book span{font-size:14px;line-height:1.45;display:block}
+#find input{max-width:360px;border-color:#2b2100;margin-bottom:12px}.note{color:var(--sub);font-size:14px}#msg{min-height:1.6em;font-weight:700}
+@media(max-width:820px){main{grid-template-columns:1fr}#rope button{flex-basis:104px}}
+@media print{header p,.home,#rope,#edit,#find,.f{display:none}main{display:block}}
+</style></head><body>
+<header><div class="top"><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><button id="snd" aria-pressed="false">音：オフ</button></div>
+<h1>洗濯表示の読み合わせ</h1><p>服のタグを見て、同じ記号をえらびます。いっしょに洗える組と、洗濯機の設定が出ます。</p>
+<div id="rope"></div></header>
+<main><section id="edit"><h2 id="et"></h2><div class="tag"><div id="now"></div><h3 id="ct"></h3><div id="opts"></div></div>
+<div class="f" id="col"></div><div class="f"><input type="text" id="nm" maxlength="12" aria-label="服の名前" style="flex:1 1 180px"><button id="dup">同じ表示で追加</button><button id="del">この服を外す</button></div>
+<dl id="mean"></dl></section>
+<section id="res"><h2 id="rt"></h2><div id="loads"></div>
+<div class="f"><button id="copy">結果をコピー</button><button id="undo">ひとつ戻す</button><button id="reset">見本に戻す</button><button id="pr">印刷</button></div><p id="msg" role="status"></p>
+<p class="note">記号は、日本で2016年12月から使われている新しい表示です。アイロンの温度は目安です。タグに書かれた注意書きがあるときは、そちらを優先してください。</p></section></main>
+<section id="find"><h2>記号から引く</h2><input type="text" id="q" placeholder="例：日陰、漂白、40" aria-label="記号をさがす"><div id="book"></div></section>
+<script>
+{const $=i=>document.getElementById(i);
+const tub='<path d="M5 14 11 44H49L55 14"/><path d="M6 19q6-6 12 0t12 0 12 0 12 0"/>',X='<path d="M10 7 50 47M50 7 10 47"/>',b1='<path d="M14 50H46"/>',b2=b1+'<path d="M14 55H46"/>',tx=(t,y=39,s=17)=>`<text x="30" y="${y}" text-anchor="middle" font-size="${s}" font-weight="900" fill="currentColor" stroke="none" font-family="sans-serif">${t}</text>`;
+const tri='<path d="M30 8 54 46H6Z"/>',sq='<rect x="9" y="7" width="42" height="42"/>',ci='<circle cx="30" cy="28" r="20"/>',dot=(n,y)=>Array.from({length:n},(_,i)=>`<circle cx="${30+(i-(n-1)/2)*9}" cy="${y}" r="2.6" fill="currentColor" stroke="none"/>`).join('');
+const iron='<path d="M4 44H55L50 22Q49 14 41 14H20M50 27H22Q9 28 4 44"/>',hand='<path d="M17 32V20q3-3 5 0v7l14-3q4 0 4 4l-1 6-7 5H22Z" stroke-width="2.4"/>',sd='<path d="M9 21 23 7"/>',v1='<path d="M30 15V42"/>',v2='<path d="M24 15V42M36 15V42"/>',h_1='<path d="M17 28H43"/>',h_2='<path d="M17 24H43M17 33H43"/>';
+const C=[{k:'wash',n:'洗い方',o:[]},{k:'bl',n:'漂白',o:[['any',tri,'塩素系も酸素系も使える','どちらの漂白剤でもよい'],['oxy',tri+'<path d="M25 46 39 22M35 46 44 31"/>','酸素系だけ使える','塩素系は色や生地をいためるので使わない'],['no',tri+X,'漂白できない','漂白剤入りの洗剤も避ける']]},
+{k:'td',n:'乾燥機',o:[['80',sq+ci+dot(2,28),'高温で乾燥できる','排気の温度は80℃まで'],['60',sq+ci+dot(1,28),'低温で乾燥できる','排気の温度は60℃まで'],['no',sq+ci+X,'乾燥機は使えない','縮みや傷みのもとになる']]},
+{k:'dry',n:'干し方',o:[['h',sq+v1,'つり干し','脱水してから、日なたでも干せる'],['hs',sq+v1+sd,'日陰のつり干し','脱水してから、日の当たらない所に干す'],['w',sq+v2,'ぬれつり干し','脱水せず、ぬれたままつるす'],['ws',sq+v2+sd,'日陰のぬれつり干し','脱水せず、日陰でつるす'],['f',sq+h_1,'平干し','脱水してから、平らに広げて干す'],['fs',sq+h_1+sd,'日陰の平干し','脱水してから、日陰で平らに干す'],['wf',sq+h_2,'ぬれ平干し','脱水せず、平らに広げて干す'],['wfs',sq+h_2+sd,'日陰のぬれ平干し','脱水せず、日陰で平らに干す']]},
+{k:'ir',n:'アイロン',o:[['3',iron+dot(3,36),'高温でかけられる','底の温度は200℃くらいまで'],['2',iron+dot(2,36),'中温でかけられる','底の温度は150℃くらいまで'],['1',iron+dot(1,36),'低温でかけられる','底の温度は110℃くらいまで。スチームは使わない'],['no',iron+X,'アイロンは使えない','熱で溶けたり、てかったりする']]},
+{k:'cl',n:'クリーニング',o:[['P',ci+tx('P',35,20),'ドライクリーニングできる','お店で、ふつうの処理ができる'],['Pw',ci+tx('P',35,20)+'<path d="M14 53H46"/>','弱いドライクリーニング','お店で、弱い処理をしてもらう'],['F',ci+tx('F',35,20),'石油系のドライクリーニング','お店で、石油系の溶剤を使う'],['Fw',ci+tx('F',35,20)+'<path d="M14 53H46"/>','石油系の弱いドライ','お店で、石油系の溶剤で弱く処理する'],['W',ci+tx('W',35,18),'ウエットクリーニングできる','お店の専門的な水洗い'],['no',ci+X,'ドライクリーニングできない','店に出すときも水洗いで相談する']]}];
+for(const t of[95,70,60,50,40,30])for(const s of[0,1,2]){if((t==95&&s)||(t>40&&s==2))continue;C[0].o.push([`${t}-${s}`,tub+tx(t)+[ '',b1,b2][s],`${t}℃まで・${['ふつう','弱く','とても弱く'][s]}`,`水温は${t}℃まで。洗濯機で${['標準の強さで洗える','弱い水流で洗う','とても弱い水流で洗う'][s]}`])}
+C[0].o.push(['hand',tub+hand,'手洗いだけ','水温は40℃まで。洗濯機の標準コースでは洗えない'],['no',tub+X,'家では洗えない','水洗いができない。クリーニングの記号を見る']);
+const sv=d=>`<svg class="s" viewBox="0 0 60 58" aria-hidden="true">${d}</svg>`,get=(k,id)=>C.find(c=>c.k==k).o.find(o=>o[0]==id);
+const CO=[['w','白','#fff'],['l','うすい色','#bfe0d4'],['d','こい色','#27466b'],['n','新しいデニムなど色が落ちる','#2b3f8f']];
+const demo=()=>[{n:'白いシャツ',s:'shirt',c:'w',wash:'40-0',bl:'oxy',td:'no',dry:'h',ir:'2',cl:'P'},{n:'バスタオル',s:'towel',c:'l',wash:'60-0',bl:'oxy',td:'80',dry:'h',ir:'2',cl:'no'},{n:'紺のニット',s:'knit',c:'d',wash:'hand',bl:'no',td:'no',dry:'fs',ir:'1',cl:'Fw'},{n:'黒いズボン',s:'pants',c:'d',wash:'30-1',bl:'no',td:'no',dry:'hs',ir:'1',cl:'P'}];
+let L=demo(),sel=0,cat=0,hist=[],snd=false,ac;try{const v=JSON.parse(localStorage.getItem('sentaku')||'null');if(Array.isArray(v)&&v.length&&v.every(g=>C.every(c=>get(c.k,g[c.k]))))L=v}catch(e){}
+const save=()=>{try{localStorage.setItem('sentaku',JSON.stringify(L))}catch(e){}},push=()=>{hist.push(JSON.stringify([L,sel]));if(hist.length>60)hist.shift()},click=()=>{if(!snd)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(880,t+.07);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start();o.stop(t+.17)};
+const SH={shirt:'M38 24 50 20Q62 30 74 20L86 24 108 42 97 60 88 54V112H36V54L27 60 16 42Z',knit:'M40 24Q62 34 84 24L104 40 110 86H96L88 58V110H36V58L28 86H14L20 40Z',pants:'M40 20H84L92 114H68L62 52 56 114H32Z',towel:'M30 20H94V108H30Z'};
+const colr=c=>CO.find(x=>x[0]==c)[2];
+const pic=(g,i)=>{const c=colr(g.c),dk=g.c=='d'||g.c=='n';return`<svg viewBox="0 0 124 118" style="transform:rotate(${[-1.6,1.2,-.6,1.8][i%4]}deg)" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#001a33" stop-opacity=".34"/></linearGradient></defs><path d="${SH[g.s]}" fill="${c}"/><path d="${SH[g.s]}" fill="url(#g${i})"/>${g.s=='shirt'?`<path d="M62 27V112M50 20l12 12 12-12" fill="none" stroke="#123f6b" stroke-opacity=".4" stroke-width="2"/>`+[44,60,76,92].map(y=>`<circle cx="62" cy="${y}" r="2" fill="#7b95ab"/>`).join(''):g.s=='towel'?'<path d="M30 88H94M30 94H94" stroke="#fff" stroke-width="3"/>':g.s=='knit'?`<path d="M36 103H88M38 60V108M46 60V108M54 60V108M62 60V108M70 60V108M78 60V108" stroke="${dk?'#fff':'#123f6b'}" stroke-opacity=".22" stroke-width="2" fill="none"/>`:'<path d="M62 20V52M41 30H83" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>'}<path d="M40 12V28M84 12V28" stroke="#ffcf3f" stroke-width="6" stroke-linecap="round"/></svg>`};
+// ---------- 組分け：洗い方と色で、いっしょに洗える組を作る
+const wv=g=>{const[a,b]=g.wash.split('-');return{t:+a,s:+b}};
+const kind=g=>g.wash=='no'?'out':g.wash=='hand'?'hand':'m';
+function plan(){const out=[],mk=(t,f)=>{const m=L.filter(f);if(m.length)out.push({t,m})};const cn={w:'白いもの',l:'うすい色',d:'こい色',n:'色が落ちるもの'};const M=L.filter(g=>kind(g)=='m');
+ const groups=[['白と、うすい色',g=>'wl'.includes(g.c)],['こい色',g=>g.c=='d'],['色が落ちるもの（単独で洗う）',g=>g.c=='n']];const r=[];for(const[t,f]of groups){const a=M.filter(f);if(!a.length)continue;const soft=a.filter(g=>wv(g).s==2),rest=a.filter(g=>wv(g).s<2);if(rest.length)r.push({t,m:rest,k:'m'});if(soft.length)r.push({t:t+'・とても弱く洗うもの',m:soft,k:'m'})}
+ const H=L.filter(g=>kind(g)=='hand');if(H.length)r.push({t:'手洗いするもの',m:H,k:'hand'});const O=L.filter(g=>kind(g)=='out');if(O.length)r.push({t:'クリーニングに出すもの',m:O,k:'out'});
+ return r.map(x=>{const w=x.m.map(wv),n=[];const q={...x};if(x.k=='m'){q.temp=Math.min(...w.map(v=>v.t));q.s=Math.max(...w.map(v=>v.s));const lim=x.m.filter(g=>wv(g).t==q.temp),st=x.m.filter(g=>wv(g).s==q.s);if(x.m.length>1&&lim.length<x.m.length)n.push(`水温は「${lim.map(g=>g.n).join('」「')}」に合わせます。`);if(q.s&&st.length<x.m.length)n.push(`水流は「${st.map(g=>g.n).join('」「')}」に合わせます。`)}else if(x.k=='hand'){q.temp=40;if(new Set(x.m.map(g=>g.c)).size>1)n.push('色がちがうものは、1枚ずつ洗います。')}
+  if(x.k!='out'){const b=x.m.some(g=>g.bl=='no')?'使わない':x.m.some(g=>g.bl=='oxy')?'酸素系だけ':'どちらでも';q.bl=b;const noD=x.m.filter(g=>g.td=='no');q.td=noD.length==x.m.length?'使わない':noD.length?`「${noD.map(g=>g.n).join('」「')}」を先に出す`:x.m.some(g=>g.td=='60')?'低温':'高温まで';const wet=x.m.filter(g=>g.dry[0]=='w');if(wet.length)n.push(`「${wet.map(g=>g.n).join('」「')}」は、脱水の前に取り出します。`);const fl=x.m.filter(g=>g.dry.includes('f'));if(fl.length)n.push(`「${fl.map(g=>g.n).join('」「')}」は、平らに干します。`);const sh=x.m.filter(g=>g.dry.endsWith('s'));if(sh.length)n.push(`「${sh.map(g=>g.n).join('」「')}」は、日陰に干します。`);if(x.m.some(g=>g.s=='knit'))n.push('ニットは、洗濯ネットに入れると傷みにくくなります。');if(x.t.startsWith('白')&&new Set(x.m.map(g=>g.c)).size>1)n.push('まっ白に保ちたい服は、白だけで洗うと安心です。')}
+  else for(const g of x.m)n.push(`「${g.n}」：${get('cl',g.cl)[2]}`);
+  const ir=new Set(x.m.map(g=>g.ir).filter(v=>v!='no'));q.ir=ir.size<2?'':x.m.slice().sort((a,b)=>(a.ir=='no'?9:+a.ir)-(b.ir=='no'?9:+b.ir)).filter(g=>g.ir!='no').map(g=>g.n+'（'+['','低温','中温','高温'][+g.ir]+'）').join(' → ');q.note=n;return q})}
+const course=q=>q.k=='hand'?'手洗い':['標準コース','弱い水流','手洗い・おしゃれ着コース'][q.s];
+function render(){save();const g=L[sel];
+ $('rope').innerHTML='<div class="line"></div>'+L.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==sel}">${pic(x,i)}<span></span></button>`).join('')+['shirt','knit','pants','towel'].map(s=>'').join('')+'<button id="add"><svg viewBox="0 0 124 118" aria-hidden="true"><path d="M30 26H94V104H30Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 7"/><path d="M62 48V82M45 65H79" stroke="#ffcf3f" stroke-width="7" stroke-linecap="round"/></svg><span>服を追加</span></button>';
+ $('rope').querySelectorAll('[data-i]').forEach(b=>{b.querySelector('span').textContent=L[b.dataset.i].n;b.onclick=()=>{sel=+b.dataset.i;click();render()}});
+ $('add').onclick=()=>{if(L.length>=20){$('msg').textContent='一度に並べられるのは20枚までです。';return}push();const s=['shirt','knit','pants','towel'][L.length%4];L.push({n:'服'+(L.length+1),s,c:'l',wash:'40-0',bl:'oxy',td:'no',dry:'h',ir:'2',cl:'P'});sel=L.length-1;cat=0;click();render()};
+ $('et').textContent=`「${g.n}」のタグ`;$('nm').value=g.n;$('del').disabled=L.length<2;$('undo').disabled=!hist.length;
+ $('now').innerHTML=C.map((c,i)=>`<button data-c="${i}" aria-pressed="${i==cat}" aria-label="${c.n}：${get(c.k,g[c.k])[2]}">${sv(get(c.k,g[c.k])[1])}<small>${c.k=='cl'?'お店で':c.n}</small></button>`).join('');$('now').style.gridTemplateColumns=innerWidth<520?'repeat(3,1fr)':'repeat(6,1fr)';$('now').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;render()});
+ const c=C[cat];$('ct').textContent=c.n+'の記号をえらぶ';$('opts').innerHTML=c.o.map((o,i)=>`<button data-o="${i}" aria-pressed="${o[0]==g[c.k]}">${sv(o[1])}${o[2].replace('・','<br>')}</button>`).join('');$('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{push();g[c.k]=c.o[b.dataset.o][0];click();render()});
+ $('col').innerHTML='<b>色</b>'+CO.map(x=>`<button data-k="${x[0]}" aria-pressed="${x[0]==g.c}">${x[1]}</button>`).join('')+'<b style="flex-basis:100%;height:0"></b><b>形</b>'+[['shirt','シャツ'],['knit','ニット'],['pants','ズボン'],['towel','タオル']].map(x=>`<button data-s="${x[0]}" aria-pressed="${x[0]==g.s}">${x[1]}</button>`).join('');$('col').querySelectorAll('button').forEach(b=>b.onclick=()=>{push();if(b.dataset.k)g.c=b.dataset.k;else g.s=b.dataset.s;click();render()});
+ $('mean').innerHTML=C.map(c=>`<div><dt>${c.n}：${get(c.k,g[c.k])[2]}</dt><dd>${get(c.k,g[c.k])[3]}</dd></div>`).join('');
+ const P=plan();const mc=P.filter(p=>p.k=='m').length;$('rt').textContent=P.length==1?(P[0].k=='m'?`${L.length}枚とも、いっしょに洗えます`:P[0].t):`${L.length}枚は、${P.length}回に分けます`;
+ $('loads').textContent='';P.forEach(q=>{const d=document.createElement('div');d.className='load';const h=document.createElement('h3');h.textContent=q.t;const w=document.createElement('div');w.textContent=q.m.map(g=>g.n).join('、');d.append(h,w);if(q.k!='out'){const p=document.createElement('div');p.className='panel';p.style.marginTop='10px';[['水温',q.temp+'℃まで'],['洗い方',course(q)],['漂白剤',q.bl],['乾燥機',q.td]].forEach(([a,b])=>{const e=document.createElement('div');if((a=='漂白剤'||a=='乾燥機')&&q.td.length>9||(a=='水温'||a=='洗い方')&&course(q).length>9)e.className='w';const s=document.createElement('small'),v=document.createElement('b');s.textContent=a;v.textContent=b;if(b.length>12)v.style.fontSize='17px';e.append(s,v);p.append(e)});d.append(p)}
+  const u=document.createElement('ul');[...q.note,q.ir&&q.k!='out'?'アイロンは温度の低い順に：'+q.ir:''].filter(Boolean).forEach(t=>{const l=document.createElement('li');l.textContent=t;u.append(l)});if(u.children.length)d.append(u);$('loads').append(d)})}
+function book(){const q=$('q').value.trim();$('book').innerHTML=C.flatMap(c=>c.o.filter(o=>!q||(c.n+o[2]+o[3]).includes(q)).map(o=>`<div>${sv(o[1])}<p style="margin:0"><b>${o[2]}</b><span>${o[3]}</span></p></div>`)).join('')||'<p>見つかりませんでした。「日陰」「酸素」「30」などで試してください。</p>'}
+$('q').oninput=book;$('nm').onchange=e=>{push();L[sel].n=e.target.value.trim()||'服';render()};
+$('dup').onclick=()=>{if(L.length>=20)return;push();L.push({...L[sel],n:L[sel].n.slice(0,10)+'2'});sel=L.length-1;render()};$('del').onclick=()=>{if(L.length<2)return;push();const n=L[sel].n;L.splice(sel,1);sel=Math.min(sel,L.length-1);render();$('msg').textContent=`「${n}」を外しました。「ひとつ戻す」で戻せます。`};
+$('undo').onclick=()=>{if(!hist.length)return;[L,sel]=JSON.parse(hist.pop());render();$('msg').textContent='ひとつ前に戻しました。'};$('reset').onclick=()=>{push();L=demo();sel=0;render();$('msg').textContent='見本の4枚に戻しました。'};$('pr').onclick=()=>print();
+$('copy').onclick=async()=>{const t=plan().map(q=>`【${q.t}】${q.m.map(g=>g.n).join('、')}\n`+(q.k=='out'?'':`水温：${q.temp}℃まで／洗い方：${course(q)}／漂白剤：${q.bl}／乾燥機：${q.td}\n`)+q.note.map(n=>'・'+n).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);$('msg').textContent='結果をコピーしました。'}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();$('msg').textContent=ok?'結果をコピーしました。':'コピーできませんでした。'}};
+$('snd').onclick=()=>{snd=!snd;if(snd)(ac=ac||new(window.AudioContext||window.webkitAudioContext)()).resume();$('snd').textContent='音：'+(snd?'オン':'オフ');$('snd').setAttribute('aria-pressed',snd);click()};
+window.tool={plan,get L(){return L},set L(v){L=v;sel=0;render()},C,render};book();render();addEventListener('resize',()=>{$('now').style.gridTemplateColumns=innerWidth<520?'repeat(3,1fr)':'repeat(6,1fr)'})}
+</script></body></html>
