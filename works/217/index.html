@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月待ちの枯山水</title>
+<meta name="description" content="熊手で砂に筋を引き、石を据え、水をまいて庭を整える枯山水のシミュレーション。乾いた砂はくずれ、しめった砂は筋がよく立ちます。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sumi:#20231f;--pan:#2a2e28;--ink:#f1eee2;--sub:#b8b8a6;--koke:#a9bf62;--kaki:#e58b4a;--line:rgba(230,226,200,.18)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--sumi);color:var(--ink);font:500 15px/1.6 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;overflow:hidden}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;overflow:hidden}#gl{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.home,#snd{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));min-height:44px;background:rgba(28,31,27,.8);border:1px solid var(--line);border-radius:4px;color:var(--ink)}
+.home{left:14px;display:inline-flex;align-items:center;gap:8px;padding:0 15px 0 11px;text-decoration:none;font-weight:700}.home svg{width:20px;height:20px}.home:hover{background:#444b3e}
+#snd{right:14px}
+h1{position:absolute;right:26px;top:74px;margin:0;font:400 38px/1.1 "Yuji Syuku",serif;writing-mode:vertical-rl;letter-spacing:.1em;color:#fffbe9;text-shadow:0 1px 12px rgba(0,0,0,.75);pointer-events:none}
+#say{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(92%,540px);text-align:center;padding:9px 16px;background:rgba(28,31,27,.82);border-radius:4px;pointer-events:none}
+#pan{background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:16px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+h2{font:400 20px/1.3 "Yuji Syuku",serif;margin:20px 0 8px;color:#dfe6b4}h2:first-child{margin-top:0}
+button{font:700 15px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#3b4137;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{background:#505848}button[aria-pressed=true]{background:var(--koke);color:#1b2010;border-color:#d8e59a}:focus-visible{outline:3px solid var(--kaki);outline-offset:2px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.tool{display:grid;justify-items:center;align-content:center;gap:3px;min-height:68px;padding:6px 2px;font-size:14px}.tool svg{width:28px;height:28px}#tools .tool:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px}#rk h2{margin-top:20px}
+.m{display:grid;grid-template-columns:6.6em 1fr 4.6em;gap:10px;align-items:center;margin:6px 0;font-size:14px}.m b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#171a15;overflow:hidden;border-radius:4px}.bar i{display:block;height:100%;width:0;background:var(--koke)}
+label{display:grid;grid-template-columns:1fr auto;margin-top:8px;font-size:14px}label output{color:var(--koke);font-weight:700}input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--koke)}
+small{color:var(--sub);font-size:13px}
+@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:54% 46%}#pan{border-left:0;border-top:1px solid var(--line);padding-top:12px}h1{font-size:26px;right:16px;top:66px}#say{bottom:8px;font-size:14px;padding:6px 10px}.tool{min-height:58px}}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="gl" aria-label="枯山水の庭"></canvas>
+<a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+<button id="snd" aria-pressed="false">音：オフ</button><h1>月待ちの枯山水</h1><div id="say" role="status"></div></div>
+<div id="pan"><h2>道具</h2><div class="g3" id="tools"></div>
+<div id="rk"><h2>熊手</h2><div class="g3" id="size"></div><div class="g3" id="mode" style="margin-top:7px"></div>
+<label for="pow">押さえる力<output id="opow"></output><input type="range" id="pow" min="20" max="100" value="70"></label></div>
+<h2>庭のようす</h2>
+<div class="m"><span>筋の立ち</span><div class="bar"><i id="b0"></i></div><b id="v0"></b></div>
+<div class="m"><span>引いた広さ</span><div class="bar"><i id="b1"></i></div><b id="v1"></b></div>
+<div class="m"><span>砂のしめり</span><div class="bar"><i id="b2"></i></div><b id="v2"></b></div>
+<div class="m"><span>落ち葉</span><div class="bar"><i id="b3" style="background:var(--kaki)"></i></div><b id="v3"></b></div>
+<h2>空もよう</h2>
+<label for="hour">時刻<output id="ohour"></output><input type="range" id="hour" min="5" max="22" step="0.25" value="16.5"></label>
+<label for="wind">風<output id="owind"></output><input type="range" id="wind" min="0" max="100" value="12"></label>
+<div class="g2" style="margin-top:8px"><button id="rain" aria-pressed="false">雨をふらせる</button><button id="view">縁側の眺めに戻す</button></div>
+<h2>手入れ</h2><div class="g2"><button id="undo">ひとつ戻す</button><button id="addst">石をひとつ足す</button><button id="lay">石組みを変える</button><button id="flat">全部ならす</button><button id="shot">写真に残す</button><button id="delst">石をひとつ減らす</button></div>
+<p><small>砂の上をなぞると、道具が動きます。ゆっくり引くほど筋がそろいます。「眺める」では、なぞると見る向きが変わり、ホイールや2本指で近づけます。</small></p>
+</div></div>
+<script>
+{const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+let sd=7;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// ---------- 庭：12m×7.5m の砂を高さの格子で持つ
+const NX=960,NY=600,W=12,H=7.5,DX=W/NX,N=NX*NY;const h=new Float32Array(N),wet=new Float32Array(N),st=new Float32Array(N),ms=new Float32Array(N),mk=new Uint8Array(N);
+const gx=x=>(x+W/2)/DX,gy=y=>(y+H/2)/DX,ix=(i,j)=>j*NX+i;
+const ns=new Float32Array(65536);for(let i=0;i<65536;i++)ns[i]=rnd();
+const vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const p=(q,r)=>ns[((r&255)<<8)|(q&255)];return mix(mix(p(a,b),p(a+1,b),u),mix(p(a,b+1),p(a+1,b+1),u),v)};
+const fb=(x,y)=>vn(x,y)*.55+vn(x*2.1+9,y*2.1)*.28+vn(x*4.3,y*4.3+5)*.17;
+let D=null;const dirt=(a,b,c,d)=>{a=Math.max(0,a|0);b=Math.max(0,b|0);c=Math.min(NX-1,Math.ceil(c));d=Math.min(NY-1,Math.ceil(d));if(c<a||d<b)return;D=D?[Math.min(D[0],a),Math.min(D[1],b),Math.max(D[2],c),Math.max(D[3],d)]:[a,b,c,d]};
+let act=[];const wake=(x0,y0,x1,y1,n=26)=>{act.push({a:Math.max(1,x0|0),b:Math.max(1,y0|0),c:Math.min(NX-2,Math.ceil(x1)),d:Math.min(NY-2,Math.ceil(y1)),n});if(act.length>60)act.splice(0,act.length-60)};
+// 安息角：しめった砂ほど急な斜面が保てる
+const slump=(a,b,c,d,k=.24)=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const q=j*NX+i;if(st[q]>0)continue;const lim=(.60+.75*cl(wet[q]*1.4))*DX;for(const o of[1,NX]){const p=q+o;if(st[p]>0)continue;const e=h[q]-h[p];if(e>lim){const m=(e-lim)*k;h[q]-=m;h[p]+=m}else if(e<-lim){const m=(-e-lim)*k;h[q]+=m;h[p]-=m}}}};
+// ---------- 石
+let stones=[];const LAY=[[[-3.3,.9,.78,1.15,.5],[-2.35,1.25,.36,.42,2],[-3.95,.05,.3,.24,1],[1.0,-.75,.56,.42,1.3],[1.85,-.45,.3,.24,.2],[3.7,1.7,.66,.86,2.2],[4.45,1.2,.32,.3,.7]],[[0,.7,.85,1.05,.4],[-1.05,.15,.42,.38,1.2],[1.1,.35,.34,.52,2.4],[-4.1,-1.3,.46,.34,.3],[4.0,-1.0,.52,.40,2]],[[-4.2,1.9,.6,.8,1],[-1.6,-.9,.5,.36,.2],[1.3,1.5,.72,.98,2.6],[2.1,1.0,.33,.3,.8],[4.4,-1.6,.42,.44,1.7]]];let lay=0;
+const stH=(s,x,y)=>{const c=Math.cos(s.a),q=Math.sin(s.a),dx=x-s.x,dy=y-s.y,u=(dx*c+dy*q)/s.r,v=(-dx*q+dy*c)/(s.r*.74);let R=Math.hypot(u,v);if(R>1.35)return-1;const an=Math.atan2(v,u);R/=.88+.26*fb(3+Math.cos(an)*1.3+s.k,3+Math.sin(an)*1.3);if(R>=1)return-1;
+ const tilt=.22*u;let z=s.h*(Math.pow(1-Math.pow(R,2.6),.62)*(.84+tilt));const f=fb(x*3.1+s.k*7,y*3.1),g=fb(x*8+s.k*3,y*8);const st=Math.floor(z/(s.h*.24)+f*1.6);z=mix(z,Math.min(z,(st-f*1.6+1)*s.h*.24),.38)+(f-.5)*.13*s.h+(g-.5)*.05*Math.min(1,s.h*2);return Math.max(.012,z)};
+function stamp(){st.fill(0);ms.fill(0);for(const s of stones){const r=s.r*1.7+.35,a=Math.max(0,gx(s.x-r)|0),c=Math.min(NX-1,gx(s.x+r)|0),b=Math.max(0,gy(s.y-r)|0),d=Math.min(NY-1,gy(s.y+r)|0);for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const x=i*DX-W/2,y=j*DX-H/2,z=stH(s,x,y),q=j*NX+i;if(z>0&&z+(s.lift||0)>st[q])st[q]=z+(s.lift||0);const e=Math.hypot(x-s.x,y-s.y)/s.r,n=fb(x*2.6+3,y*2.6+s.k);if(s.r>.4&&!s.lift)ms[q]=Math.max(ms[q],sm(1.42,1.12,e+(n-.5)*.75))}}stDirty=true}
+let stDirty=true;const mkSt=e=>({x:e[0],y:e[1],r:e[2],h:e[3],a:e[4],k:rnd()*20});
+const setLay=k=>{lay=k%LAY.length;stones=LAY[lay].map(mkSt);stamp()};
+// 石を抜いた跡のくぼみ
+const pit=s=>{const r=s.r*1.1;const a=Math.max(0,gx(s.x-r)|0),c=Math.min(NX-1,gx(s.x+r)|0),b=Math.max(0,gy(s.y-r)|0),d=Math.min(NY-1,gy(s.y+r)|0);for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const R=Math.hypot(i*DX-W/2-s.x,j*DX-H/2-s.y)/r;const q=j*NX+i;h[q]=mix(h[q],-.05*sm(1,.55,R)+.03*Math.exp(-((R-.93)**2)/.006),sm(1.1,.9,R));mk[q]=0}dirt(a,b,c,d);wake(a-6,b-6,c+6,d+6,40)};
+// ---------- 熊手：歯の数と間隔に合わせた山と谷を、砂をよせて作る
+const RK=[{n:'細目',w:.50,t:7},{n:'中目',w:.84,t:8},{n:'荒目',w:1.25,t:8}];let rk=1;
+function rake(x0,y0,x1,y1,spd,pw=$('pow').value/100){const L=Math.hypot(x1-x0,y1-y0);if(L<1e-4)return;const R=RK[rk],tx=(x1-x0)/L,ty=(y1-y0)/L,hw=R.w/2,sp=R.w/R.t,rough=cl((spd-1.3)/2.6);
+ const m=hw+.07,a=Math.max(0,gx(Math.min(x0,x1)-m)|0),c=Math.min(NX-1,gx(Math.max(x0,x1)+m)|0),b=Math.max(0,gy(Math.min(y0,y1)-m)|0),d=Math.min(NY-1,gy(Math.max(y0,y1)+m)|0);
+ for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const q=j*NX+i;if(st[q]>0||ms[q]>.45)continue;const px=i*DX-W/2-x0,py=j*DX-H/2-y0,s=px*tx+py*ty,v=-px*ty+py*tx;if(s<-.02||s>L+.02||Math.abs(v)>m)continue;
+  const w=wet[q],A=pw*sp*(.155+.10*cl(w*1.4)),e=sm(hw+.015,hw-.02,Math.abs(v)),ph=v/sp+(R.t%2?0:.5);const jit=rough*(fb((i+j)*.11,(i-j)*.13)-.5)*1.7;const c0=Math.cos(6.2832*(ph+jit));const pr=-A*(c0>0?c0*1.12:c0*.86)*(1-.45*rough*vn(i*.3,j*.3));
+  const rim=A*.75*Math.exp(-(((Math.abs(v)-hw-.018)/.02)**2));h[q]=mix(h[q],pr,e*.92)+rim*(1-e)*.18;if(e>.5)mk[q]=1}
+ dirt(a-2,b-2,c+2,d+2);wake(a-2,b-2,c+2,d+2,14)}
+function board(x0,y0,x1,y1){const L=Math.hypot(x1-x0,y1-y0)||1e-4,m=.62,a=Math.max(0,gx(Math.min(x0,x1)-m)|0),c=Math.min(NX-1,gx(Math.max(x0,x1)+m)|0),b=Math.max(0,gy(Math.min(y0,y1)-m)|0),d=Math.min(NY-1,gy(Math.max(y0,y1)+m)|0);const tx=(x1-x0)/L,ty=(y1-y0)/L;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const q=j*NX+i;if(st[q]>0)continue;const px=i*DX-W/2-x0,py=j*DX-H/2-y0,s=cl(px*tx+py*ty,0,L),e=Math.hypot(px-tx*s,py-ty*s),k=sm(.6,.42,e);if(k>0){h[q]=mix(h[q],(fb(i*.05,j*.05)-.5)*.004,k*.8);if(k>.5)mk[q]=0}}dirt(a,b,c,d)}
+function water(x,y,dt){const r=.55,a=Math.max(0,gx(x-r)|0),c=Math.min(NX-1,gx(x+r)|0),b=Math.max(0,gy(y-r)|0),d=Math.min(NY-1,gy(y+r)|0);for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const e=Math.hypot(i*DX-W/2-x,j*DX-H/2-y)/r;if(e<1)wet[j*NX+i]=Math.min(1,wet[j*NX+i]+dt*1.1*(1-e*e)*(.5+vn(i*.35,j*.35)))}dirt(a,b,c,d)}
+const dimple=(x,y,r,p)=>{const a=gx(x)|0,b=gy(y)|0,n=Math.ceil(r*2/DX);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const u=a+i,v=b+j;if(u<1||v<1||u>NX-2||v>NY-2)continue;const e=Math.hypot(i,j)*DX/r,q=v*NX+u;if(st[q]>0)continue;h[q]+=p*(-Math.exp(-e*e*1.8)+.62*Math.exp(-((e-1.25)**2)*7))}dirt(a-n,b-n,a+n,b+n)};
+// ---------- 落ち葉
+let leaves=[];const addLeaf=(o={})=>leaves.push({x:(rnd()-.5)*W*.96,y:(rnd()-.5)*H*.94,z:0,a:rnd()*6.28,t:rnd()*.5-.25,s:.085+rnd()*.05,c:rnd(),vx:0,vy:0,w:0,...o});
+const groundAt=(x,y)=>{const i=cl(Math.round(gx(x)),0,NX-1),j=cl(Math.round(gy(y)),0,NY-1),q=j*NX+i;return Math.max(h[q],st[q])};
+// ---------- 一歩進める
+let raining=false,rainA=0,gust=0,time=0,row=0,wsum=.2;const drops=[];
+function step(dt){time+=dt;const wd=+$('wind').value/100;gust=wd*(.55+.45*Math.sin(time*.7)*Math.sin(time*.31+2)+.25*Math.sin(time*2.3));rainA+=((raining?1:0)-rainA)*Math.min(1,dt*.7);
+ for(const s of act){slump(s.a,s.b,s.c,s.d);s.n--;dirt(s.a,s.b,s.c,s.d)}act=act.filter(s=>s.n>0);
+ // 風と雨と乾き：帯ごとに順番に
+ const rows=Math.max(4,Math.round(NY*dt/.9));const hr=+$('hour').value,sunK=cl(Math.sin((hr-6)/12*Math.PI)),dry=(rows>0?.9:0)*(.004+.010*sunK+.014*wd)*(1-rainA);
+ for(let n=0;n<rows;n++){row=(row+1)%NY;const j=row;if(j<1||j>NY-2)continue;const er=cl((wd-.28)*1.4)*.10+rainA*.028;for(let i=1;i<NX-1;i++){const q=j*NX+i;wet[q]=cl(wet[q]-dry*(.4+wet[q])+rainA*.075);if(er>0&&st[q]<=0){const k=er*(1-.88*cl(wet[q]*1.6)*(rainA>.3?0:1));if(k>.0005){const m=(h[q-1]+h[q+1]+h[q-NX]+h[q+NX])*.25;h[q]+=(m-h[q])*k}}}}
+ dirt(0,Math.max(0,row-rows),NX,row);if(row<rows)dirt(0,NY-rows,NX,NY);
+ if(rainA>.05){const n=Math.floor(rainA*90*dt+rnd());for(let i=0;i<n;i++){const x=(rnd()-.5)*W,y=(rnd()-.5)*H;dimple(x,y,.018+rnd()*.016,.0035+.004*rnd());if(drops.length<140)drops.push({x,y,t:0})}}for(const d of drops)d.t+=dt;while(drops.length&&drops[0].t>.35)drops.shift();
+ if(rnd()<dt*(.02+.75*wd*wd)*(leaves.length>70?.15:1))addLeaf({z:1.8+rnd()*1.2,x:-W/2+rnd()*W*.9,w:2});
+ for(const l of leaves){const g=groundAt(l.x,l.y);if(l.z>g+.012){l.z-=dt*(.55+.25*Math.sin(time*3+l.a));l.vx+=(gust*2.4+.5*Math.sin(time*2.7+l.c*9)-l.vx)*dt*2;l.vy+=(.35*Math.sin(time*2.1+l.c*20)-l.vy)*dt*2;l.w=2.2;l.t=.6*Math.sin(time*3.3+l.c*30);if(l.z<=g+.012){l.z=g+.01;l.vx*=.3;l.vy*=.3;l.t*=.4}}
+  else{const lift=gust*(1-.8*cl(wetAt(l.x,l.y)))-.52;if(lift>0){l.vx+=lift*dt*7;l.vy+=(rnd()-.5)*lift*dt*8}const f=Math.exp(-dt*(3.5+3*cl(wetAt(l.x,l.y))));l.vx*=f;l.vy*=f;l.w=l.vx*3;l.z=g+.01}
+  l.x+=l.vx*dt;l.y+=l.vy*dt;l.a+=l.w*dt*.7}leaves=leaves.filter(l=>Math.abs(l.x)<W/2+.1&&Math.abs(l.y)<H/2+.1);
+ for(const s of stones){const t=s.hold?.42:0;s.lv=(s.lv||0)+((t-(s.lift||0))*90-(s.lv||0)*13)*dt;const o=s.lift||0;s.lift=Math.max(0,(s.lift||0)+s.lv*dt);if(!s.hold&&o>0&&s.lift<.004){s.lift=0;s.lv=0;land(s)}if(Math.abs(o-s.lift)>.0005||s.mv){s.mv=false;stamp()}}
+ if(auto)autoStep(dt)}
+const wetAt=(x,y)=>wet[cl(Math.round(gy(y)),0,NY-1)*NX+cl(Math.round(gx(x)),0,NX-1)];
+function land(s){const r=s.r*1.25,a=gx(s.x-r)|0,c=gx(s.x+r)|0,b=gy(s.y-r)|0,d=gy(s.y+r)|0;for(let j=Math.max(1,b);j<=Math.min(NY-2,d);j++)for(let i=Math.max(1,a);i<=Math.min(NX-2,c);i++){const R=Math.hypot(i*DX-W/2-s.x,j*DX-H/2-s.y)/s.r;h[j*NX+i]+=.028*s.h*Math.exp(-((R-1.02)**2)/.012)}dirt(a,b,c,d);wake(a-5,b-5,c+5,d+5,30);snd.thud(s.r);say('石が据わりました。まわりの砂が少し盛り上がっています。')}
+// ---------- 石のまわりの輪（道具が自分で回る）
+let auto=null;const ring=s=>{const R=RK[rk];auto={s,r:s.r*(s.r>.4?1.42:1.12)+R.w/2+.03,a:-1.57,n:0,p:null}};
+function autoStep(dt){const o=auto,v=1.15*dt/o.r;o.a+=v;o.n+=v;const x=o.s.x+Math.cos(o.a)*o.r,y=o.s.y+Math.sin(o.a)*o.r;if(o.p)rake(o.p[0],o.p[1],x,y,1);tool.x=x;tool.y=y;tool.dx=-Math.sin(o.a);tool.dy=Math.cos(o.a);tool.on=1;tool.sp=1.15;o.p=[x,y];if(o.n>6.34){auto=null;tool.on=0;say('輪がひとつ閉じました。外側にもう一度引くと、波紋が広がります。')}}
+// ---------- ひとつ戻す
+const hist=[];const snap=()=>{hist.push({h:h.slice(),m:mk.slice(),s:stones.map(s=>({...s,hold:false,lift:0,lv:0})),l:leaves.map(l=>({...l}))});if(hist.length>6)hist.shift()};
+// ---------- 描画
+const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+const VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`#version 300 es
+precision highp float;precision highp sampler2D;out vec4 o;uniform vec2 R;uniform sampler2D S,T,Nz;uniform vec3 cp,cr,cu,cf,sun,sc,sk,gd;uniform float fv,tm,nt,rn;uniform vec4 tl;uniform vec4 td;
+const vec2 G=vec2(12.,7.5);
+vec4 nz(vec2 p){return texture(Nz,p);}
+float n1(vec2 p){return nz(p).r;}
+float fb(vec2 p){return nz(p).r*.55+nz(p*2.13+.3).r*.28+nz(p*4.7+.7).r*.17;}
+vec2 uvo(vec2 p){return p/G+.5;}
+vec2 sand(vec2 p){return texture(S,uvo(p)).rg;}
+vec2 rock(vec2 p){vec2 u=uvo(p);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec2(0.);return texture(T,u).rg;}
+float top(vec2 p){return max(rock(p).r,sand(p).r);}
+float shadow(vec3 p,float j){float s=1.;float t=.02+.02*j;for(int i=0;i<26;i++){vec3 q=p+sun*t;if(q.z>1.45||abs(q.x)>6.||abs(q.y)>3.75)break;float d=q.z-rock(q.xy).r;s=min(s,.5+d*(9./(.25+t)));if(s<=0.)return 0.;t+=.018+t*.13;}return clamp(s,0.,1.);}
+vec3 sky(vec3 d){float y=max(d.z,0.);vec3 c=mix(gd,sk,smoothstep(0.,.55,y));float n=fb(vec2(d.x/(d.z+.25)*.12+tm*.0012,1./(d.z+.25)*.12));c=mix(c,mix(gd*1.15,sc*.32+sk*.4,.5),smoothstep(.48,.72,n)*(.55-.3*nt)+rn*.5);float s=max(dot(d,sun),0.);c+=sc*(pow(s,60.)*.12*(1.-nt)+pow(s,8.)*.05);
+ if(nt>.05){vec3 m=normalize(vec3(-.13,.95,.108));float k=dot(d,m);float a=smoothstep(.99925,.99935,k);vec2 q=(d.xz-m.xz)*22.;c=mix(c,vec3(1.,.95,.80)*(1.05-.35*smoothstep(.45,.65,fb(q*.06+.2))),a*nt*(1.-rn*.8));c+=vec3(.45,.45,.38)*pow(max(k,0.),180.)*.35*nt;vec2 g=floor(d.xz*140.);float h=fract(sin(dot(g,vec2(12.9,78.2)))*43758.5);c+=step(.9965,h)*smoothstep(.5,.1,length(fract(d.xz*140.)-.5))*nt*(1.-rn)*.8;}return c;}
+void main(){vec2 q=(gl_FragCoord.xy*2.-R)/R.y;vec3 rd=normalize(cf*fv+cr*q.x+cu*q.y);vec3 c;float jt=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
+ vec3 amb=mix(sk*.55+gd*.35,vec3(.05,.06,.09),nt*.4);
+ // 奥の土塀と木立
+ float tw=(4.35-cp.y)/rd.y;vec3 w=cp+rd*tw;bool hit=false;float t=1e5;vec3 p,n,al;float sp=0.,ao=1.;int id=0;
+ if(rd.z<0.){float t1=cp.z/-rd.z;vec3 g=cp+rd*t1;
+  // 石：高い所から順に進める
+  float ta=max(0.,(cp.z-1.7)/-rd.z),dt=(t1-ta)/64.;float tt=ta+dt*jt*.5;float tp=ta;bool f=false;for(int i=0;i<64;i++){vec3 r=cp+rd*tt;if(r.z<rock(r.xy).r){f=true;break;}tp=tt;tt+=dt;}
+  if(f){float a=tp,b=tt;for(int i=0;i<6;i++){float m=.5*(a+b);vec3 r=cp+rd*m;if(r.z<rock(r.xy).r)b=m;else a=m;}t=b;id=1;}
+  else{t=t1;for(int i=0;i<3;i++){vec3 r=cp+rd*t;if(abs(r.x)<6.&&abs(r.y)<3.75)t=(cp.z-sand(r.xy).r)/-rd.z;}id=2;}}
+ if(tw>0.&&tw<t){float z=w.z;if(z<1.62){t=tw;id=3;}else if(z<1.98){t=tw;id=4;}}
+ if(id==0||(id==2&&tw>0.&&tw<t)){ // 木立と空
+  c=sky(rd);vec2 e=vec2(w.x,w.z);for(int k=0;k<3;k++){float fk=float(k);float tp=4.5-fk*.62+1.5*(fb(vec2(e.x*.030+fk*.31,fk*.2))-.5)*1.6+.5*n1(vec2(e.x*.16,fk*.3+.1));vec2 sw=e+vec2(.03*sin(tm*1.1+e.x*2.+fk),0.);float lf=fb(sw*.30+fk*.3),l2=nz(sw*.85+fk*.17).g;float a=smoothstep(.10,-.06,e.y-tp+(lf-.5)*1.5+(l2-.5)*.35);float hue=fb(vec2(e.x*.028+fk*.23,fk*.4+.1));vec3 gr=mix(vec3(.045,.085,.03),vec3(.13,.17,.05),l2),rd2=mix(vec3(.26,.055,.02),vec3(.46,.17,.03),l2);vec3 tc=mix(gr,rd2,smoothstep(.50,.62,hue+(lf-.5)*.35));tc*=(.25+1.5*lf*(.5+l2))*(sc*.34*max(sun.z+.25,.12)+amb*.9)*mix(.55,1.1,smoothstep(1.9,tp,e.y));tc=mix(tc,gd*.6,.30-.13*fk);c=mix(c,tc,a*.97*step(1.9,e.y));}
+ }else{p=cp+rd*t;
+ if(id==1){vec2 e=vec2(.014,0.);float a=rock(p.xy).r;vec3 nn=normalize(vec3(rock(p.xy-e.xy).r-rock(p.xy+e.xy).r,rock(p.xy-e.yx).r-rock(p.xy+e.yx).r,.030));vec3 b=abs(nn);float f=fb(p.xy*.23)*b.z+fb(p.yz*.23)*b.x+fb(p.xz*.23)*b.y;float g=fb(p.xy*1.1)*b.z+fb(p.yz*1.1)*b.x+fb(p.xz*1.1)*b.y;n=normalize(nn+(vec3(g,nz(p.xy*1.3+.4).r,nz(p.yz*1.2).r)-.5)*.75);al=mix(vec3(.10,.105,.11),vec3(.30,.285,.25),smoothstep(.3,.75,f*.6+g*.5));al=mix(al,vec3(.42,.40,.33),smoothstep(.62,.78,g)*.5);float m=smoothstep(.50,.66,f+.32*nn.z-.10-p.z*.12);al=mix(al,vec3(.10,.145,.028)*(.6+g),m*.85);float wt=max(sand(p.xy).g*.0,rn);al*=1.-.45*wt;sp=wt*.5+.06;ao=smoothstep(-.05,.35,p.z)*.55+.45;}
+ else if(id==2){bool inn=abs(p.x)<6.&&abs(p.y)<3.75;if(inn){vec2 e=vec2(.0125,0.);vec2 s=sand(p.xy);float hx=sand(p.xy+e.xy).r-sand(p.xy-e.xy).r,hy=sand(p.xy+e.yx).r-sand(p.xy-e.yx).r;float px=t/R.y*1.6;float dk=smoothstep(.02,.004,px);
+   vec4 g=nz(p.xy*1.9),g2=nz(p.xy*4.1+.37);n=normalize(vec3(-hx*1.25,-hy*1.25,.025)+vec3(g.g-.5,g2.b-.5,0.)*.020*dk);
+   al=vec3(.66,.635,.57)*(.80+.40*mix(.5,g2.g,dk));al=mix(al,vec3(.30,.29,.27),step(.80,g.b)*.6*dk);al=mix(al,vec3(.80,.72,.58),step(.84,g2.r)*.45*dk);al*=1.-.16*(fb(p.xy*.05)-.5);al*=mix(1.,.44,smoothstep(0.,.75,s.g));sp=s.g*.22;
+   float av=0.;for(int i=0;i<6;i++){float a=float(i)*1.047+jt;av+=sand(p.xy+vec2(cos(a),sin(a))*.045).r;}ao=clamp(1.-(av/6.-s.r)*26.,.35,1.12);float rs=0.;for(int i=0;i<8;i++){float a=float(i)*.785+jt;float r=.10+.06*float(i%4);rs+=max(rock(p.xy+vec2(cos(a),sin(a))*r).r,0.)/r;}ao*=1./(1.+rs*.09);
+   float m=rock(p.xy).g;if(m>.02){float g3=fb(p.xy*.9),k=smoothstep(.35,.6,m+(g3-.5)*.55);vec3 mc=mix(vec3(.055,.085,.016),vec3(.21,.27,.05),g3*g3*2.)*(.7+.6*g.g);al=mix(al,mc,k);n=normalize(mix(n,normalize(vec3((nz(p.xy*.7).gb-.5)*1.7,1.)),k*.8));sp*=1.-k;}
+   float bd=min(6.-abs(p.x),3.75-abs(p.y));al*=mix(.7,1.,smoothstep(0.,.10,bd));}
+  else{ // 縁石と砂利
+   float bd=max(abs(p.x)-6.,abs(p.y)-3.75);vec2 g=abs(p.x)-6.>abs(p.y)-3.75?p.yx:p.xy;if(bd<.2){float u=fract(g.x*.72+.2*floor(p.y));al=vec3(.25,.245,.23)*(.6+.8*fb(p.xy*.4));al*=smoothstep(0.,.03,min(u,1.-u))*.7+.3;n=normalize(vec3((nz(p.xy*.8).rg-.5)*.6,1.));}else if(p.y<-3.9){float u=fract(p.y*2.6);al=mix(vec3(.17,.10,.055),vec3(.30,.19,.10),fb(vec2(p.x*.05,p.y*1.4)))*(.4+.6*smoothstep(0.,.05,min(u,1.-u)));n=vec3(0.,0.,1.);sp=.12;}else{vec4 k=nz(p.xy*.55);al=vec3(.14,.135,.125)*(.45+1.2*k.g);n=normalize(vec3((k.rb-.5)*1.6,1.));}}
+ }else if(id==3){n=vec3(0.,-1.,0.);float f=fb(vec2(p.x,p.z)*.12),g=fb(vec2(p.x*.5,p.z*.09)+.3);al=mix(vec3(.46,.31,.17),vec3(.62,.46,.28),f);al=mix(al,vec3(.25,.18,.11),smoothstep(.42,.95,g+.28*smoothstep(.8,1.6,p.z)));al*=.75+.4*nz(p.xz*.9).g;al=mix(al,vec3(.24,.23,.2),smoothstep(.24,.20,p.z+.03*f));n=normalize(n+vec3(nz(p.xz*.6).r-.5,0.,nz(p.xz*.6+.4).r-.5)*.35);ao=mix(.4,1.,smoothstep(0.,.4,p.z))*mix(.35,1.,smoothstep(1.62,1.25,p.z));}
+ else{float u=p.x*4.2;float r=fract(u);float cv2=sqrt(max(0.,1.-pow(r*2.-1.,2.)));float cp2=floor((p.z-1.62)/.13);al=vec3(.15,.155,.165)*(.6+.5*fb(p.xz*.3)+.25*fract(sin(floor(u)*7.1+cp2*3.3)*91.));n=normalize(vec3((r*2.-1.)*1.1,-.75,.75));ao=.35+.65*cv2;sp=.16+.4*rn;al*=.6+.4*smoothstep(0.,.1,fract((p.z-1.62)/.13));}
+ float sh=id==3||id==4?smoothstep(-.1,.4,-sun.y+.5):shadow(p+n*.012,jt);float nl=max(dot(n,sun),0.);
+ // 塀からの照り返し
+ float bw=exp(-max(4.3-p.y,0.)*.9)*step(p.y,4.2);vec3 l=sc*nl*sh+amb*(.55+.45*n.z)*ao+sc*vec3(.5,.34,.18)*bw*.10*ao;c=al*l*mix(1.,ao,.35);
+ vec3 hv=normalize(sun-rd);c+=sc*sh*sp*pow(max(dot(n,hv),0.),42.)*1.2+sky(reflect(rd,n))*sp*.35*pow(1.-max(dot(-rd,n),0.),3.);
+ // 道具の影と本体
+ if(td.w>.01&&id==2){vec2 v=p.xy-tl.xy;float s=dot(v,td.xy),u=dot(v,vec2(-td.y,td.x));vec2 so=v+sun.xy/max(sun.z,.2)*.08;float s2=dot(so,td.xy),u2=dot(so,vec2(-td.y,td.x));c*=1.-.45*td.w*smoothstep(.05,.0,abs(s2))*smoothstep(.02,0.,abs(u2)-tl.z);}
+ c=mix(c,gd*.8,(1.-exp(-t*.010))*(1.+rn));}
+ c=mix(c,c*vec3(.92,.97,1.06),nt*.6);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));vec2 v=gl_FragCoord.xy/R-.5;c*=1.-.55*dot(v,v);o=vec4(c+(jt-.5)*.012,1.);}`;
+// 葉・道具・雨は、同じカメラで上から描き足す
+const VL=`#version 300 es
+in vec3 p;in vec4 c;in vec2 u;out vec4 C;out vec2 U;uniform vec3 cp,cr,cu,cf;uniform float fv,as;void main(){vec3 d=p-cp;float z=dot(d,cf);gl_Position=vec4(dot(d,cr)*fv/as,dot(d,cu)*fv,0.,z);C=c;U=u;}`;
+const FL=`#version 300 es
+precision highp float;in vec4 C;in vec2 U;out vec4 o;void main(){float a=C.a;vec3 c=C.rgb;if(U.x>-5.){float an=atan(U.y,U.x),r=length(U);float k=.62+.38*cos(an*5.);k=mix(k,1.,.12)*(1.-.25*smoothstep(2.2,3.14,abs(an)));float e=k*(1.+.07*cos(an*35.));a*=smoothstep(0.,.05,e-r);float v=abs(sin(an*2.5));c*=.72+.45*r;c=mix(c,c*1.5+.03,smoothstep(.10,.0,v)*step(r,.8));if(a<.02)discard;}o=vec4(c,a);}`;
+if(!gl||!gl.getExtension('EXT_color_buffer_float'))$('say').textContent='この端末では、庭の立体表示が動かないかもしれません。';
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);const u={};return{p,u:n=>u[n]??=gl.getUniformLocation(p,n)}};
+const P1=prog(VS,FS),P2=prog(VL,FL);const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const vb=gl.createVertexArray(),bb=gl.createBuffer();gl.bindVertexArray(vb);gl.bindBuffer(gl.ARRAY_BUFFER,bb);[['p',3,0],['c',4,12],['u',2,28]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(P2.p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,36,o)});
+const mkT=(u,i,f,t,w,H2,d,wr)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,H2,0,f,t,d);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,wr?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,wr?gl.REPEAT:gl.CLAMP_TO_EDGE);if(wr)gl.generateMipmap(gl.TEXTURE_2D);return x};
+mkT(0,gl.RG16F,gl.RG,gl.FLOAT,NX,NY,null);mkT(1,gl.RG16F,gl.RG,gl.FLOAT,NX,NY,null);{const n=256,d=new Uint8Array(n*n*4);const oc=(x,y,f,s)=>{const a=x/n*f,b=y/n*f,i=Math.floor(a),j=Math.floor(b);let u=a-i,v=b-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(p,q)=>ns[((q%f)*131+(p%f)*7+s*977)&65535];return mix(mix(g(i,j),g(i+1,j),u),mix(g(i,j+1),g(i+1,j+1),u),v)};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4;let a=0;for(let k=0;k<5;k++)a+=oc(x,y,8<<k,k)*.5**k;d[q]=cl(a/1.94*1.5-.25)*255;d[q+1]=(oc(x,y,64,9)*.5+oc(x,y,128,11)*.5)*255;d[q+2]=oc(x,y,128,13)*255;d[q+3]=255}mkT(2,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,n,n,d,1)}
+const up=new Float32Array(N*2);function upload(){gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);if(D){const[a,b,c,d]=D,w=c-a+1,hh=d-b+1;let k=0;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const q=j*NX+i;up[k++]=h[q];up[k++]=wet[q]}gl.activeTexture(gl.TEXTURE0);gl.texSubImage2D(gl.TEXTURE_2D,0,a,b,w,hh,gl.RG,gl.FLOAT,up,0);D=null}
+ if(stDirty){for(let q=0;q<N;q++){up[q*2]=st[q];up[q*2+1]=ms[q]}gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,NX,NY,gl.RG,gl.FLOAT,up);stDirty=false}}
+const cam={az:0,el:.365,d:8.5,tx:0,ty:.35};const nrm=v=>{const l=Math.hypot(...v);return v.map(e=>e/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+let CM;const camera=()=>{const as=cv.width/cv.height,k=as<1.25?1+.62*(1.25-as):1,dd=cam.d*k,e=cam.el+(as<1?.10:0);const t=[cam.tx,cam.ty,.28],p=[t[0]+Math.sin(cam.az)*Math.cos(e)*dd,t[1]-Math.cos(cam.az)*Math.cos(e)*dd,Math.max(.5,t[2]+Math.sin(e)*dd)],f=nrm([t[0]-p[0],t[1]-p[1],t[2]-p[2]]),r=nrm(crs(f,[0,0,1])),u=crs(r,f);return CM={p,f,r,u,fv:1.75,as}};
+const pick=(cx,cy)=>{const b=cv.getBoundingClientRect(),x=((cx-b.left)/b.width*2-1)*CM.as,y=1-(cy-b.top)/b.height*2,d=nrm([0,1,2].map(i=>CM.f[i]*CM.fv+CM.r[i]*x+CM.u[i]*y));if(d[2]>-.02)return null;let hs=null;const t1=CM.p[2]/-d[2];for(let i=0;i<=160&&!hs;i++){const t=t1*i/160,X=CM.p[0]+d[0]*t,Y=CM.p[1]+d[1]*t,Z=CM.p[2]+d[2]*t;if(Z<1.8&&Math.abs(X)<W/2&&Math.abs(Y)<H/2&&Z<st[(gy(Y)|0)*NX+(gx(X)|0)])hs=[X,Y]}return{x:CM.p[0]+d[0]*t1,y:CM.p[1]+d[1]*t1,s:hs}};
+const light=()=>{const hr=+$('hour').value,a=(hr-6)/12*Math.PI,day=sm(-.06,.16,Math.sin(a)),nt=1-day;const el=Math.sin(a);let s,c;if(day>.02||hr<6){s=nrm([Math.cos(a)*1.05,-.30-.25*el+.55*(1-el),Math.max(.10,el*.9)]);const w=sm(0,.55,el);c=[4.1,mix(1.9,3.75,w),mix(.75,3.2,w)].map(v=>v*day*.86)}else{s=[0,0,1];c=[0,0,0]}
+ const mo=nrm([-.42,.70,.50]);if(nt>.5){s=mo;c=[.36,.45,.66].map(v=>v*(nt-.5)*2*1.25)}const g=1-.62*rainA;c=c.map(v=>v*(1-.86*rainA));const w=sm(0,.5,el);let sk=[mix(.16,.17,w),mix(.17,.33,w),mix(.30,.62,w)].map((v,i)=>mix([.014,.022,.058][i],v,day)),gd=[mix(.95,.62,w),mix(.52,.68,w),mix(.30,.70,w)].map((v,i)=>mix([.045,.06,.11][i],v*.8,day));const gr=day*.30+.03;sk=sk.map(v=>mix(v,gr,rainA*.8));gd=gd.map(v=>mix(v,gr*1.15,rainA*.8));return{s,c,sk,gd,nt}};
+const tool={x:0,y:0,dx:0,dy:1,on:0,sp:0,vis:0};const buf=[];const tri=(a,b,c,col,u)=>{[a,b,c].forEach((q,i)=>buf.push(...q,...col,...(u?u[i]:[-9,0])))};
+const LC=[[.62,.10,.03],[.72,.24,.04],[.55,.05,.04],[.68,.38,.07]];
+function bar3(a,b,w,col){const d=nrm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),v=nrm([a[0]-CM.p[0],a[1]-CM.p[1],a[2]-CM.p[2]]),s=crs(d,v);const l=Math.hypot(...s)||1;for(let k=0;k<3;k++){const o=(k-1.5)*2/3*w,o2=(k-.5)*2/3*w,q=[.62,1.15,.45][k];const P=(p,m)=>[p[0]+s[0]/l*m,p[1]+s[1]/l*m,p[2]+s[2]/l*m];const c=[...col.map(e=>e*q),1];tri(P(a,o),P(b,o),P(b,o2),c);tri(P(a,o),P(b,o2),P(a,o2),c)}}
+function draw(){const w=Math.round(cv.clientWidth*Q),hh=Math.round(cv.clientHeight*Q);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}camera();const L=light();upload();gl.viewport(0,0,w,hh);gl.disable(gl.BLEND);gl.useProgram(P1.p);gl.bindVertexArray(va);const u=P1.u,U3=(n,v)=>gl.uniform3f(u(n),...v);gl.uniform1i(u('S'),0);gl.uniform1i(u('T'),1);gl.uniform1i(u('Nz'),2);gl.uniform2f(u('R'),w,hh);U3('cp',CM.p);U3('cr',CM.r);U3('cu',CM.u);U3('cf',CM.f);U3('sun',L.s);U3('sc',L.c);U3('sk',L.sk);U3('gd',L.gd);gl.uniform1f(u('fv'),CM.fv);gl.uniform1f(u('tm'),time);gl.uniform1f(u('nt'),L.nt);gl.uniform1f(u('rn'),rainA);
+ const hw=cur=='rake'?RK[rk].w/2:cur=='board'?.5:cur=='broom'?.3:.0;gl.uniform4f(u('tl'),tool.x,tool.y,hw,0);gl.uniform4f(u('td'),tool.dx,tool.dy,0,hw?tool.vis:0);gl.drawArrays(gl.TRIANGLES,0,3);
+ buf.length=0;const br=e=>{const s=[0,1,2].map(i=>L.c[i]*.30*Math.max(.25,L.s[2])+(L.sk[i]*.55+L.gd[i]*.35));return e.map((v,i)=>Math.pow(Math.min(1,v*s[i]*1.5),1/2.2))};
+ for(const l of leaves){const c=Math.cos(l.a),s=Math.sin(l.a),z=l.z+.012,q=l.s*1.15;const P=(x,y,k=1)=>[l.x+(x*c-y*s)*q,l.y+(x*s+y*c)*q,z+(x*Math.sin(l.t)+.25*Math.abs(y))*q*.8*k];const sx=L.s[0]/Math.max(.25,L.s[2])*(l.z-groundAt(l.x,l.y)+.02),sy=L.s[1]/Math.max(.25,L.s[2])*(l.z-groundAt(l.x,l.y)+.02);const SP=(x,y)=>[l.x+(x*c-y*s)*q-sx,l.y+(x*s+y*c)*q-sy,groundAt(l.x,l.y)+.006];const k=[0,0,0,.38*(1-rainA*.6)];const a=[-1,-1],b=[1,-1],d=[1,1],e=[-1,1];tri(SP(...a),SP(...b),SP(...d),k,[a,b,d]);tri(SP(...a),SP(...d),SP(...e),k,[a,d,e]);const co=[...br(LC[l.c*4|0]),1];tri(P(...a),P(...b),P(...d),co,[a,b,d]);tri(P(...a),P(...d),P(...e),co,[a,d,e])}
+ if(tool.vis>.02&&hw){const nx=-tool.dy,ny=tool.dx,x=tool.x,y=tool.y,z=.05+(1-tool.on)*.10;const wd=br([.62,.46,.26]),dk=br([.40,.27,.14]);bar3([x+nx*hw,y+ny*hw,z],[x-nx*hw,y-ny*hw,z],cur=='broom'?.05:.035,wd);if(cur=='rake'){const R=RK[rk];for(let i=0;i<R.t;i++){const o=(i+.5-R.t/2)*R.w/R.t;bar3([x+nx*o,y+ny*o,z],[x+nx*o,y+ny*o,z-.075],.013,dk)}}if(cur=='broom')for(let i=0;i<26;i++){const o=(i/25-.5)*2*hw,j=Math.sin(i*7.3)*.05;bar3([x+nx*o*.35,y+ny*o*.35,z+.28],[x+nx*o-tool.dx*(.05+j*.6)*tool.on,y+ny*o-tool.dy*(.05+j)*tool.on,.012],.007,i%3?dk:wd)}
+  let hx=CM.p[0]-x,hy=CM.p[1]-y;const hl=Math.hypot(hx,hy)||1;hx/=hl;hy/=hl;const b0=cur=='broom'?.28:0;bar3([x,y,z+b0],[x+hx*1.1+.25,y+hy*1.1,z+1.15+b0],.022,wd)}
+ if(cur=='water'&&tool.on)for(let i=0;i<34;i++){const t=((time*2.4+i*.137)%1),r=.36*Math.sqrt((i*.618)%1),a=i*2.4,X=tool.x+Math.cos(a)*r,Y=tool.y+Math.sin(a)*r,z=.95*(1-t*t);bar3([X,Y,z+.05],[X,Y,z],.004,br([1.2,1.4,1.6]))}
+ if(rainA>.03){const n=Math.round(170*rainA);for(let i=0;i<n;i++){const f=(time*(2.1+(i%5)*.16)+i*.6180)%1,X=((i*7.31)%12.6)-6.3+gust*.3,Y=((i*3.77)%8)-4.2,z=3.6*(1-f);const g=br([1.1,1.2,1.3]);tri([X,Y,z],[X+.004,Y,z],[X-gust*.12,Y,z+.30],[...g,.34])}for(const d of drops){const r=.02+d.t*.22;for(let i=0;i<8;i++){const a=i*.785;tri([d.x+Math.cos(a)*r,d.y+Math.sin(a)*r,.012],[d.x+Math.cos(a+.7)*r,d.y+Math.sin(a+.7)*r,.012],[d.x+Math.cos(a+.35)*(r+.012),d.y+Math.sin(a+.35)*(r+.012),.02],[...br([1.1,1.2,1.3]),.35*(1-d.t/.35)])}}}
+ if(buf.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(P2.p);for(const[n,v]of[['cp',CM.p],['cr',CM.r],['cu',CM.u],['cf',CM.f]])gl.uniform3f(P2.u(n),...v);gl.uniform1f(P2.u('fv'),CM.fv);gl.uniform1f(P2.u('as'),CM.as);gl.bindVertexArray(vb);gl.bindBuffer(gl.ARRAY_BUFFER,bb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(buf),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,buf.length/9)}}
+// ---------- 音
+const snd={c:null,on:false,init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();const n=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=n;this.m=c.createGain();this.m.gain.value=.7;this.m.connect(c.destination);const ch=(f,q,t='bandpass')=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b).connect(g).connect(this.m);s.start(0,Math.random()*2);return{g,b}};this.r=ch(3100,.7);this.r2=ch(900,.8);this.w=ch(420,.5);this.a=ch(5200,.4,'highpass');this.wt=ch(2300,.9)},
+ set(o,v,k=.06){if(this.c)o.g.gain.setTargetAtTime(v,this.c.currentTime,k)},tick(){if(!this.c||!this.on)return;const v=tool.on?cl(tool.sp/2.4):0,k={rake:1,board:.6,broom:.9}[auto?'rake':cur]||0;this.set(this.r,v*k*.22);this.set(this.r2,v*k*.13);this.set(this.w,.015+gust*.20,.4);this.set(this.a,rainA*.05,.4);this.set(this.wt,cur=='water'&&tool.on?.10:0)},
+ hit(f,d,g,ty='sine'){if(!this.on||!this.c)return;const c=this.c,o=c.createOscillator(),e=c.createGain(),t=c.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e).connect(this.m);o.start();o.stop(t+d)},
+ thud(r){this.hit(105-r*45,.30,.6);this.hit(260,.07,.18,'triangle')},leaf(){this.hit(1900,.05,.05,'triangle')}};
+$('snd').onclick=()=>{snd.init();snd.on=!snd.on;snd.c.resume();snd.m.gain.setTargetAtTime(snd.on?.7:0,snd.c.currentTime,.05);$('snd').setAttribute('aria-pressed',snd.on);$('snd').textContent='音：'+(snd.on?'オン':'オフ')};
+// ---------- 操作
+let msg='',msT=0;const say=(m,t=5)=>{msg=m;msT=t};let cur='rake',mode='free';
+const ic={rake:'M12 2v12M4 14h16M5 14v6M9 14v6M12 14v6M15 14v6M19 14v6',board:'M12 2v13M3 15h18v4H3z',broom:'M12 2v8M9 10h6l3 11H6zM10 13l-1 8M14 13l1 8',stone:'M3 19c0-6 3-11 8-13 5 0 9 6 10 13zM8 12l4-2',leaf:'M12 21v-7M12 14 5 16l2-4-4-3 5-1 1-4 3 4 3-4 1 4 5 1-4 3 2 4z',water:'M4 9h10v10H4zM14 12l6-5M18 5l4 3M6 9c0-4 6-4 6 0',look:'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
+const TB=[['rake','熊手'],['board','ならし板'],['broom','竹ぼうき'],['stone','石を動かす'],['leaf','葉を拾う'],['water','水をまく'],['look','眺める']];const TIP={rake:'砂の上をゆっくりなぞると、筋が残ります。',board:'なぞった所の筋が消えて、平らになります。',broom:'落ち葉をまとめて掃けます。強く掃くと筋も乱れます。',stone:'石をつまんで、好きな場所へ運べます。抜いた所にはくぼみが残ります。',leaf:'落ち葉にふれると、1枚ずつ拾えます。筋はくずれません。',water:'水をまくと砂がしまり、筋が深く立ちます。',look:'なぞると見る向きが変わります。'};
+const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));const setTool=k=>{cur=k;auto=null;press('tools',k);$('rk').style.display=k=='rake'?'':'none';say(TIP[k]);cv.style.cursor=k=='look'?'grab':'crosshair'};
+for(const[k,n]of TB){const b=document.createElement('button');b.className='tool';b.dataset.v=k;b.id='t-'+k;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ic[k]}"/></svg>${n}`;b.onclick=()=>setTool(k);$('tools').append(b)}
+RK.forEach((r,i)=>{const b=document.createElement('button');b.dataset.v=i;b.id='s-'+i;b.textContent=r.n;b.onclick=()=>{rk=i;press('size',i)};$('size').append(b)});
+[['free','手のまま'],['line','まっすぐ'],['ring','石の輪']].forEach(([k,n])=>{const b=document.createElement('button');b.dataset.v=k;b.id='m-'+k;b.textContent=n;b.onclick=()=>{mode=k;press('mode',k);say({free:TIP.rake,line:'なぞり始めた向きのまま、まっすぐ引けます。',ring:'石をおすと、熊手がまわりをひと回りします。'}[k])};$('mode').append(b)});press('size',rk);press('mode',mode);
+let dn=null,grab=null,pts=new Map(),pz=0;
+const down=(x,y)=>{const p=pick(x,y);if(!p)return;if(cur=='stone'){const q=p.s||[p.x,p.y];let b=null,bd=9;for(const s of stones){const d=Math.hypot(s.x-q[0],s.y-q[1])/s.r;if(d<1.15&&d<bd){b=s;bd=d}}if(b){snap();pit(b);b.hold=true;grab={s:b,ox:b.x-p.x,oy:b.y-p.y};say('石を持ち上げました。置きたい所まで運びます。')}else say('石の上から始めると、つまめます。');return}
+ if(cur=='leaf'){pickLeaf(p);dn={x:p.x,y:p.y};return}if(cur=='rake'&&mode=='ring'){const q=p.s||[p.x,p.y];const s=stones.slice().sort((a,b)=>Math.hypot(a.x-q[0],a.y-q[1])-Math.hypot(b.x-q[0],b.y-q[1]))[0];if(s&&Math.hypot(s.x-q[0],s.y-q[1])<s.r+1.1){snap();ring(s);say('石のまわりに輪を引いています。')}else say('輪を引きたい石をおしてください。');return}
+ snap();auto=null;dn={x:p.x,y:p.y,sx:p.x,sy:p.y,t:performance.now(),ax:null};tool.x=p.x;tool.y=p.y};
+const move=(x,y,now=performance.now())=>{const p=pick(x,y);if(!p)return;if(grab){grab.s.x=cl(p.x+grab.ox,-5.4,5.4);grab.s.y=cl(p.y+grab.oy,-3.2,3.2);grab.s.mv=true;return}if(!dn)return;if(cur=='leaf'){pickLeaf(p);return}
+ if(cur=='rake'&&mode=='line'){const dx=p.x-dn.sx,dy=p.y-dn.sy;if(!dn.ax&&Math.hypot(dx,dy)>.16){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/8))*(Math.PI/8);dn.ax=[Math.cos(a),Math.sin(a)]}if(!dn.ax)return;const s=dx*dn.ax[0]+dy*dn.ax[1];p.x=dn.sx+dn.ax[0]*s;p.y=dn.sy+dn.ax[1]*s}
+ const L=Math.hypot(p.x-dn.x,p.y-dn.y),min=cur=='rake'?.055:.03;if(L<min)return;const dt=Math.max(.008,(now-dn.t)/1000),v=L/dt;tool.sp=mix(tool.sp,v,.4);tool.on=1;let nx=(p.x-dn.x)/L,ny=(p.y-dn.y)/L;const f=cur=='rake'&&dn.d?Math.exp(-L/.12):0;if(dn.d){nx=mix(nx,dn.d[0],f);ny=mix(ny,dn.d[1],f);const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}
+ const n=Math.max(1,Math.ceil(L/.05));let ox=dn.x,oy=dn.y;for(let i=1;i<=n;i++){const X=dn.x+(p.x-dn.x)*i/n,Y=dn.y+(p.y-dn.y)*i/n;stroke(ox,oy,X,Y,tool.sp,nx,ny);ox=X;oy=Y}
+ tool.x=p.x;tool.y=p.y;tool.dx=nx;tool.dy=ny;dn.x=p.x;dn.y=p.y;dn.t=now;dn.d=[nx,ny];if(cur=='rake'&&tool.sp>3&&msT<2)say('引くのが速すぎて、筋が乱れています。ゆっくりどうぞ。')};
+function stroke(a,b,c,d,v,nx,ny){if(cur=='rake')rake(a,b,a+nx*Math.hypot(c-a,d-b),b+ny*Math.hypot(c-a,d-b),v);else if(cur=='board')board(a,b,c,d);else if(cur=='broom'){for(const l of leaves){const x=l.x-c,y=l.y-d,s=x*nx+y*ny,u=-x*ny+y*nx;if(Math.abs(u)<.42&&s>-.1&&s<.22&&l.z<.8){l.vx+=nx*Math.min(3,v)*.55;l.vy+=ny*Math.min(3,v)*.55;l.w=(rnd()-.5)*9}}const pw=cl((v-.6)/3)*.5+.10,q=[(rnd()-.5)*.3,(rnd()-.5)*.3];const A=Math.max(1,gx(c-.32)|0),C=Math.min(NX-2,gx(c+.32)|0),B=Math.max(1,gy(d-.32)|0),E=Math.min(NY-2,gy(d+.32)|0);for(let j=B;j<=E;j++)for(let i=A;i<=C;i++){const k=j*NX+i;if(st[k]>0)continue;const e=Math.hypot(i*DX-W/2-c,j*DX-H/2-d)/.32;if(e<1)h[k]=mix(h[k],(vn((-(i)*ny+j*nx)*.9,7)-.5)*.007,pw*.28*(1-e))}dirt(A,B,C,E)}}
+function pickLeaf(p){const n=leaves.length;leaves=leaves.filter(l=>Math.hypot(l.x-p.x,l.y-p.y)>.17);if(leaves.length<n){snd.leaf();say(leaves.length?`葉を拾いました。残りは${leaves.length}枚です。`:'落ち葉がなくなりました。すっきりしましたね。')}}
+const end=()=>{if(grab){grab.s.hold=false;grab=null}dn=null;tool.on=0};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){end();const v=[...pts.values()];pz=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);return}if(cur!='look')down(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o){const p=CM&&pick(e.clientX,e.clientY);if(p&&!auto&&e.pointerType=='mouse'){tool.x=cl(p.x,-6,6);tool.y=cl(p.y,-3.75,3.75);tool.hv=1}return}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const v=[...pts.values()],n=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pz>0)cam.d=cl(cam.d*pz/n,2.6,13);pz=n;cam.az-=(e.clientX-o[0])*.002;return}
+ if(cur=='look'){cam.az=cl(cam.az-(e.clientX-o[0])*.005,-1.25,1.25);cam.el=cl(cam.el+(e.clientY-o[1])*.004,.16,1.42)}else for(const q of(e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]))move(q.clientX,q.clientY,q.timeStamp||performance.now())});
+for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{pts.delete(e.pointerId);pz=0;end()});cv.addEventListener('pointerleave',()=>tool.hv=0);cv.addEventListener('wheel',e=>{e.preventDefault();cam.d=cl(cam.d*Math.exp(e.deltaY*.001),2.6,13)},{passive:false});
+$('rain').onclick=()=>{raining=!raining;$('rain').setAttribute('aria-pressed',raining);$('rain').textContent=raining?'雨をやませる':'雨をふらせる';say(raining?'雨がふりだしました。砂がしめり、筋は少しずつやわらぎます。':'雨があがります。しめった砂は、筋を引くのに向いています。')};
+$('view').onclick=()=>Object.assign(cam,{az:0,el:.365,d:8.5,tx:0});$('undo').onclick=()=>{const s=hist.pop();if(!s)return say('戻せる手入れはもうありません。');auto=null;h.set(s.h);mk.set(s.m);stones=s.s;leaves=s.l;stamp();dirt(0,0,NX,NY);say('ひとつ前の庭に戻しました。')};
+$('addst').onclick=()=>{snap();for(let i=0;i<60;i++){const e=[(rnd()-.5)*9.5,(rnd()-.5)*5.2,.3+rnd()*.42,.25+rnd()*.7,rnd()*3];if(stones.every(s=>Math.hypot(s.x-e[0],s.y-e[1])>s.r+e[2]+.35)){const s=mkSt(e);s.lift=.9;stones.push(s);say('石がひとつ運ばれてきました。');return}}hist.pop();say('もう置ける場所がありません。')};
+$('delst').onclick=()=>{if(!stones.length)return say('石はもうありません。');snap();pit(stones.pop());stamp();say('石を抜きました。跡のくぼみは、ならし板で平らにできます。')};
+$('lay').onclick=()=>{snap();setLay(lay+1);say('石組みを変えました。')};$('flat').onclick=()=>{snap();auto=null;for(let i=0;i<N;i++)h[i]=(fb((i%NX)*.05,(i/NX|0)*.05)-.5)*.004;mk.fill(0);dirt(0,0,NX,NY);say('砂を平らにしました。はじめから引けます。')};
+$('shot').onclick=()=>{draw();const a=document.createElement('a');a.download='karesansui.png';a.href=cv.toDataURL('image/png');a.click();say('いまの庭を画像で保存しました。')};
+const lab=()=>{const t=+$('hour').value;$('ohour').textContent=`${t|0}時${String(Math.round(t%1*60)).padStart(2,'0')}分`;const w=+$('wind').value;$('owind').textContent=w<8?'なし':w<30?'そよ風':w<60?'木の葉がゆれる':'強い風';$('opow').textContent=$('pow').value+'％'};for(const k of['hour','wind','pow'])$(k).addEventListener('input',lab);lab();
+// ---------- ようす
+const stat=()=>{let a=0,n=0,m=0,w=0,c=0;for(let j=3;j<NY-3;j+=5)for(let i=3;i<NX-3;i+=5){const q=j*NX+i;if(st[q]>0)continue;c++;w+=wet[q];if(mk[q]){m++;const e=(h[q-2]+h[q+2]+h[q-2*NX]+h[q+2*NX])/4-h[q];a+=Math.abs(e)}}return{relief:m?a/m*1000:0,cover:m/c,wet:w/c,leaves:leaves.length,stones:stones.length}};
+const mood=s=>{if(auto)return'石のまわりに輪を引いています。';if(rainA>.4)return'雨の庭です。石と砂の色が深くなっています。';if(gust>.55)return'風が強く、乾いた砂の筋がくずれていきます。';if(s.leaves>25)return'落ち葉が増えてきました。掃くか、拾うかして整えましょう。';if(s.cover<.25)return'まっさらな砂です。熊手で筋を引いてみましょう。';if(s.wet<.12&&s.relief<2.2)return'砂が乾いて、筋が浅くなっています。水をまくと立ちます。';if(s.cover>.8&&s.leaves<4)return'庭がととのいました。しばらく眺めてみてください。';return'砂がしっとりして、筋がきれいに立っています。'.replace('砂がしっとりして、',s.wet>.3?'砂がしっとりして、':'')};
+const ui=()=>{const s=stat(),b=(i,k,t)=>{$('b'+i).style.width=cl(k)*100+'%';$('v'+i).textContent=t};b(0,s.relief/7,(s.relief*2).toFixed(0)+' mm');b(1,s.cover,Math.round(s.cover*100)+'％');b(2,s.wet,Math.round(s.wet*100)+'％');b(3,s.leaves/40,s.leaves+' 枚');$('say').textContent=msT>0?msg:mood(s)};
+// ---------- はじまりの庭
+function first(){for(let i=0;i<N;i++){h[i]=(fb((i%NX)*.05,(i/NX|0)*.05)-.5)*.004;wet[i]=.24+.1*fb((i%NX)*.012,(i/NX|0)*.012)}setLay(0);rk=1;for(let k=0;k<9;k++){const y=-H/2+.42+k*.84;for(let x=-6;x<6;x+=.1)rake(x,y,x+.1,y,1,.75)}for(const s of stones.filter(s=>s.r>.5))for(let q=0;q<(s.r>.6?2:1);q++){const r=s.r*1.42+RK[1].w/2+.03+q*.84;for(let a=0;a<6.3;a+=.05)rake(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r,s.x+Math.cos(a+.05)*r,s.y+Math.sin(a+.05)*r,1,.75)}act=[];slump(1,1,NX-2,NY-2);for(let i=0;i<9;i++)addLeaf();leaves.forEach(l=>l.z=groundAt(l.x,l.y)+.01);dirt(0,0,NX,NY)}
+first();setTool('rake');say('右手前の砂から、熊手で引いてみましょう。',7);
+let Q=Math.min(devicePixelRatio||1,1.5),last=0,uiT=0,slow=0,man=false;const frame=t=>{if(!man){const dt=Math.min(.05,(t-last)/1000||.016);if(last){if(t-last>42)slow++;else slow=Math.max(0,slow-1);if(slow>24&&Q>.6){Q=Math.max(.6,Q*.82);slow=0}}last=t;step(dt);msT-=dt;tool.vis+=((tool.on||tool.hv?1:0)-tool.vis)*.2;if(!dn&&!auto)tool.on=0;if(dn&&cur=='water'){const w=dt;water(tool.x,tool.y,w);tool.on=1}uiT-=dt;if(uiT<0){uiT=.25;ui()}snd.tick();draw()}requestAnimationFrame(frame)};
+// 水は押したままでも出る
+cv.addEventListener('pointermove',e=>{if(dn&&cur=='water'){const p=pick(e.clientX,e.clientY);if(p){tool.x=p.x;tool.y=p.y}}});
+Object.assign(window,{garden:{stat,step,rake,water,board,stones:()=>stones,leaves:()=>leaves,set:(k,v)=>{$(k).value=v;lab()},cam,draw,ui,pickLeaf,tool,setTool,ring,setMan:v=>man=v,run:(s,d=1/30)=>{for(let i=0;i<s/d;i++)step(d);return stat()},q:v=>Q=v,rain:v=>{if(raining!==v)$('rain').click()}}});
+requestAnimationFrame(frame);}
+</script></body></html>
