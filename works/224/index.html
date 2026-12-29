@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>かるたの読み手</title>
+<meta name="description" content="いろはかるたの読み札を声で読み上げるツール。間のとり方、お手つき、取った枚数、取り札の印刷つき。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3261e;--ink:#2a1a14;--washi:#f6ecd6;--mat:#6f8a4e;--mat2:#5f7a42;--deep:#33451f}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}body{margin:0;color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New",sans-serif;background:var(--mat);overflow-x:clip}
+.tatami{background:repeating-linear-gradient(0deg,#0000 0 3px,#3f552a30 3px 4px),repeating-linear-gradient(90deg,#fff1 0 1px,#0000 1px 9px),linear-gradient(100deg,#8aa262,#6f8a4e 60%,#5a743d);position:relative}
+.tatami:before,.tatami:after{content:"";position:absolute;top:0;bottom:0;width:clamp(10px,2.2vw,30px);background:repeating-linear-gradient(0deg,#23301c 0 18px,#2f4026 18px 21px,#23301c 21px 30px)}.tatami:before{left:0}.tatami:after{right:0}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px clamp(24px,5vw,60px) 4px;position:relative;z-index:2}
+.home{display:flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 11px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:4px;box-shadow:0 2px 0 #701510}.home svg{width:20px}
+h1{font:900 clamp(24px,3.6vw,38px)/1.1 "Zen Old Mincho",serif;margin:0;color:#fffbe9;text-shadow:0 2px 0 #33451f88}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(16px,3vw,44px);max-width:1240px;margin:auto;padding:14px clamp(24px,5vw,60px) 34px;align-items:center;position:relative;z-index:1}
+.desk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,3vw,40px);align-items:center;min-height:min(62vh,560px)}
+.pile{width:clamp(74px,11vw,132px);aspect-ratio:52/73;position:relative}.pile i{position:absolute;inset:0;border-radius:6px;background:radial-gradient(circle at 50% 50%,#d9a93b 0 13%,#0000 14%),repeating-conic-gradient(from 45deg,#8f1b16 0 25%,#a3231d 0 50%) 0 0/16px 16px;border:3px solid #6c120e;box-shadow:0 2px 3px #0006}.pile b{position:absolute;left:0;right:0;bottom:-34px;text-align:center;color:#fffbe9;font-weight:700}
+.card{justify-self:center;width:min(100%,clamp(210px,34vw,372px));aspect-ratio:52/73;position:relative;border:clamp(7px,1.1vw,13px) solid var(--red);border-radius:9px;background:var(--washi);box-shadow:0 1px 0 #fff9 inset,0 4px 0 #cdbb93,0 7px 0 #7c1813,0 22px 34px #1b260fa8;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.card canvas{position:absolute;inset:0;width:100%;height:100%}.card p{position:relative;margin:0;writing-mode:vertical-rl;font:400 clamp(27px,4.6vw,52px)/1.42 "Yuji Syuku","Zen Old Mincho",serif;max-height:90%;letter-spacing:.03em;white-space:pre}
+.card.go{animation:deal .45s cubic-bezier(.2,.8,.3,1.12)}@keyframes deal{from{transform:translate(-60%,-6%) rotate(-13deg);opacity:.2}}
+.card .n{position:absolute;right:10px;bottom:6px;writing-mode:horizontal-tb;font:700 13px "Zen Kaku Gothic New";color:#8a6a4a}
+.side{display:grid;gap:12px}button{font:700 16px/1.15 "Zen Kaku Gothic New",sans-serif;min-height:46px;padding:8px 16px;border-radius:6px;border:0;background:#fbf4e2;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #b9a67a}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.5}button.big{background:var(--red);color:#fff;box-shadow:0 3px 0 #701510;font-size:20px;min-height:62px}:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wait{height:10px;border-radius:5px;background:#33451f66;overflow:hidden}.wait i{display:block;height:100%;width:0;background:#ffd35c}
+#msg{min-height:3.2em;color:#fffbe9;font-weight:700;margin:0;text-shadow:0 1px 2px #23301c}
+.score{background:#fbf4e2;border-top:6px solid var(--red)}.in{max-width:1240px;margin:auto;padding:26px clamp(20px,5vw,60px) 34px}h2{font:900 clamp(22px,2.6vw,30px)/1.2 "Zen Old Mincho",serif;margin:0 0 6px}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}.pl>div{background:#fff;border-radius:8px;padding:12px;box-shadow:0 0 0 1px #d9c79d}.pl input{width:100%;border:0;border-bottom:2px solid #cdbb93;font:700 17px "Zen Kaku Gothic New";background:none;height:38px;color:inherit}.pl strong{font:900 44px/1.1 "Zen Old Mincho",serif;font-variant-numeric:tabular-nums}.pl strong small{font-size:16px;margin-left:3px}.stk{height:26px;position:relative;margin:4px 0 10px}.stk i{position:absolute;bottom:0;width:15px;height:21px;border:2px solid var(--red);background:var(--washi);border-radius:2px}.pl .two button{min-height:44px;padding:6px 8px;font-size:15px}.got{background:var(--deep);color:#fff;box-shadow:0 2px 0 #1c2811}
+.set{background:var(--deep);color:#f3f0da}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 30px;margin-top:14px}label{font-weight:700;display:block}label output{float:right;font-weight:500}input[type=range]{width:100%;height:34px;accent-color:#ffd35c}select{width:100%;height:46px;font:500 16px "Zen Kaku Gothic New";border-radius:6px;border:0;padding:0 10px;background:#fbf4e2;color:var(--ink)}.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:#ffd35c}
+.list{background:var(--washi)}#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:0 26px;margin-top:10px}#all button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;padding:9px 0;border-bottom:1px solid #d5c194;min-height:50px;line-height:1.35}#all button:focus-visible{outline:3px solid #b3261e}#all b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid var(--red);font:400 21px "Yuji Syuku",serif;background:#fff}#all small{display:block;color:#6d5238;font-size:14px}#all .done{opacity:.42}#all .now b{background:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}textarea{width:100%;min-height:120px;font:500 16px/1.6 "Zen Kaku Gothic New";border:2px solid #cdbb93;border-radius:6px;padding:10px;background:#fff;color:inherit}details{margin-top:18px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#sheet{display:none}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}.desk{min-height:0;padding-bottom:30px}}
+@media(prefers-reduced-motion:reduce){.card.go{animation:none}}
+@media print{@page{size:A4;margin:9mm}body{background:#fff}body>*:not(#sheet){display:none!important}#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.t{height:55mm;border:.3mm dashed #999;padding:2.5mm;break-inside:avoid}.t div{height:100%;border:1.6mm solid #b3261e;border-radius:2mm;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}.t b{position:absolute;right:1.5mm;top:1.5mm;width:13mm;height:13mm;border-radius:50%;border:.5mm solid #000;display:grid;place-items:center;font:400 8mm "Yuji Syuku",serif;background:#fff}.t p{position:absolute;left:3mm;top:3mm;bottom:3mm;margin:0;writing-mode:vertical-rl;font:400 4.6mm/1.35 "Yuji Syuku",serif;color:#444;max-height:44mm}.t.y p{position:static;height:100%;width:100%;display:flex;align-items:center;justify-content:center;color:#000;font-size:7mm;max-height:none;white-space:pre}.t.y b{display:none}}
+</style></head><body>
+<div class="tatami"><header><a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a><h1>かるたの読み手</h1></header>
+<main class="play"><div class="desk"><div class="pile" id="pile"></div><div class="card" id="card"><canvas id="paper" width="520" height="730"></canvas><p id="yomi"></p><span class="n" id="cn"></span></div></div>
+<div class="side"><p id="msg" role="status"></p><button class="big" id="go">はじめる</button><div class="wait"><i id="bar"></i></div><div class="two"><button id="again">もう一度読む</button><button id="next">次の札へ</button><button id="undo">ひとつ戻す</button><button id="mix">切り直す</button></div></div></main></div>
+<section class="score"><div class="in"><h2>取った枚数</h2><p style="margin:0">札を取った人の「取った」を押すと、次の札へ進みます。お手つきは1枚へらします。</p><div class="pl" id="pl"></div><div class="bar"><button id="addp">人をふやす</button><button id="delp">人をへらす</button><button id="copy">結果をコピー</button></div></div></section>
+<section class="set"><div class="in"><h2>読み方</h2><div class="g"><div><label for="voice">声</label><select id="voice"></select></div><div><label for="rate">読む速さ<output id="orate"></output></label><input id="rate" type="range" min="5" max="14" value="8"></div><div><label for="gap">次の札までの間<output id="ogap"></output></label><input id="gap" type="range" min="3" max="40" value="12"></div><div><label class="ck"><input type="checkbox" id="auto" checked>間があいたら自動で次を読む</label><label class="ck"><input type="checkbox" id="twice" checked>1枚を2回くり返して読む</label><label class="ck"><input type="checkbox" id="hide">読み終わるまで文字をかくす</label></div></div></div></section>
+<section class="list"><div class="in"><h2 id="lt">札の一覧</h2><p style="margin:0">押すと、その札だけを読みます。文句は江戸のいろはかるたがもとで、地域や本により少し違います。取り札は印刷すると真ん中が白いので、絵を描きこめます。</p><div id="all"></div>
+<div class="bar"><button id="ptori">取り札を印刷</button><button id="pyomi">読み札を印刷</button></div>
+<details><summary>自分の札に入れかえる</summary><p style="margin:0 0 8px">1行に1枚。「頭の文字、文句」の順に、読点かタブで区切ります。</p><textarea id="own" aria-label="自分の札"></textarea><div class="bar"><button id="use">この札で遊ぶ</button><button id="std">いろはかるたに戻す</button></div></details></div></section>
+<div id="sheet"></div>
+<script>
+{const $=i=>document.getElementById(i);
+const STD=`い|犬も歩けば|棒に当たる|いぬもあるけば、ぼうにあたる|出歩くと、思わぬ目にあう
+ろ|論より|証拠|ろんより、しょうこ|言い合うより、証拠を見せるのが早い
+は|花より|団子|はなより、だんご|見た目より、役に立つもの
+に|憎まれっ子|世にはばかる|にくまれっこ、よにはばかる|きらわれ者ほど、幅をきかせる
+ほ|骨折り損の|くたびれ儲け|ほねおりぞんの、くたびれもうけ|苦労ばかりで、残るのは疲れだけ
+へ|屁をひって|尻つぼめる|へをひって、しりつぼめる|しくじった後で、ごまかす
+と|年寄りの|冷や水|としよりの、ひやみず|年に合わない無茶をする
+ち|ちりも積もれば|山となる|ちりもつもれば、やまとなる|小さなことも、重なれば大きい
+り|律義者の|子沢山|りちぎものの、こだくさん|まじめな人は家庭も円満
+ぬ|盗人の|昼寝|ぬすびとの、ひるね|何をするにも、わけがある
+る|瑠璃も玻璃も|照らせば光る|るりもはりも、てらせばひかる|光るものは、照らせばすぐ分かる
+を|老いては|子に従え|おいては、こにしたがえ|年をとったら、子にまかせる
+わ|割れ鍋に|綴じ蓋|われなべに、とじぶた|だれにでも、似合いの相手がいる
+か|かわいい子には|旅をさせよ|かわいいこには、たびをさせよ|かわいいなら、世間の苦労もさせる
+よ|葦の髄から|天井を覗く|よしのずいから、てんじょうをのぞく|せまい見方で、全体を決めつける
+た|旅は道連れ|世は情け|たびはみちづれ、よはなさけ|助け合うのが、いちばん心強い
+れ|良薬は|口に苦し|りょうやくは、くちににがし|ためになる言葉は、聞きづらい
+そ|総領の|甚六|そうりょうの、じんろく|一番上の子は、おっとりしている
+つ|月夜に|釜を抜く|つきよに、かまをぬく|ひどく油断をする
+ね|念には|念を入れ|ねんには、ねんをいれ|注意した上にも、注意する
+な|泣き面に|蜂|なきつらに、はち|悪いことが重なる
+ら|楽あれば|苦あり|らくあれば、くあり|楽の後には、苦労もある
+む|無理が通れば|道理引っ込む|むりがとおれば、どうりひっこむ|無理が通ると、正しいことが通らない
+う|嘘から出た|まこと|うそからでた、まこと|うそが、いつのまにか本当になる
+ゐ|芋の煮えたも|御存じないか|いものにえたも、ごぞんじないか|世間のことを、まるで知らない
+の|喉元過ぎれば|熱さを忘れる|のどもとすぎれば、あつさをわすれる|つらさは、過ぎると忘れる
+お|鬼に|金棒|おにに、かなぼう|強いものが、もっと強くなる
+く|臭いものに|蓋をする|くさいものに、ふたをする|まずいことを、かくしてすませる
+や|安物買いの|銭失い|やすものかいの、ぜにうしない|安さで選ぶと、かえって損をする
+ま|負けるが|勝ち|まけるが、かち|ゆずるほうが、得になることもある
+け|芸は|身を助ける|げいは、みをたすける|身につけた芸が、いざという時に役立つ
+ふ|文はやりたし|書く手は持たぬ|ふみはやりたし、かくてはもたぬ|恋文を出したいのに、字が書けない
+こ|子は三界の|首枷|こはさんがいの、くびかせ|子を思う気持ちに、親はしばられる
+え|得手に|帆を揚げる|えてに、ほをあげる|得意なことで、張り切る
+て|亭主の好きな|赤烏帽子|ていしゅのすきな、あかえぼし|家の主の好みに、みなが合わせる
+あ|頭隠して|尻隠さず|あたまかくして、しりかくさず|かくしたつもりで、丸見え
+さ|三遍回って|煙草にしょ|さんべんまわって、たばこにしょ|よく見回ってから、休む
+き|聞いて極楽|見て地獄|きいてごくらく、みてじごく|話に聞くのと、見るのは大ちがい
+ゆ|油断|大敵|ゆだん、たいてき|気のゆるみが、いちばんこわい
+め|目の上の|たんこぶ|めのうえの、たんこぶ|いつもじゃまに思う人
+み|身から出た|錆|みからでた、さび|自分のしたことで、自分が困る
+し|知らぬが|仏|しらぬが、ほとけ|知らないから、平気でいられる
+ゑ|縁は異なもの|味なもの|えんはいなもの、あじなもの|人の縁は、ふしぎでおもしろい
+ひ|貧乏|暇なし|びんぼう、ひまなし|暮らしに追われて、休みがない
+も|門前の小僧|習わぬ経を読む|もんぜんのこぞう、ならわぬきょうをよむ|見聞きするうちに、自然に覚える
+せ|背に腹は|代えられぬ|せにはらは、かえられぬ|大事のためには、ほかを犠牲にする
+す|粋は|身を食う|すいは、みをくう|遊びに通じるほど、身をほろぼす
+京|京の夢|大坂の夢|きょうのゆめ、おおさかのゆめ|夢の話の前にとなえる言葉`.split('\n').map(l=>{const[k,a,b,r,m]=l.split('|');return{k,a,b,r,m}});
+const KEY='karuta-yomite-1';let S={deck:null,order:[],pos:-1,pl:[{n:'赤組',g:0,o:0},{n:'白組',g:0,o:0}],rate:8,gap:12,auto:true,twice:true,hide:false,voice:''};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};const deck=()=>S.deck||STD;let hist=[],run=false,tm=0,wEnd=0,wLen=1,raf=0,token=0,showing=null;
+const shuffle=()=>{const a=deck().map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.order=a;S.pos=-1};if(S.order.length!=deck().length)shuffle();
+// washi: fibres and flecks, drawn once
+{const c=$('paper'),x=c.getContext('2d'),im=x.createImageData(520,730);let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<520*730;i++){const v=(r()-.5)*11,y=(i/520|0)/730;im.data.set([246+v-6*y,236+v-9*y,214+v-14*y,255],i*4)}x.putImageData(im,0,0);x.lineCap='round';for(let i=0;i<260;i++){x.strokeStyle=r()<.5?'rgba(255,253,240,.55)':'rgba(150,118,70,.16)';x.lineWidth=.6+r()*1.3;const a=r()*520,b=r()*730,q=r()*6.3,l=14+r()*46;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+Math.cos(q)*l*.5+r()*9,b+Math.sin(q)*l*.5+r()*9,a+Math.cos(q+.5)*l,b+Math.sin(q+.5)*l);x.stroke()}
+ for(let i=0;i<90;i++){const g=r();x.fillStyle=`rgba(${196+g*50|0},${150+g*50|0},${60+g*30|0},${.25+.5*r()})`;x.save();x.translate(r()*520,(r()<.5?r()*110:620+r()*110));x.rotate(r()*3);x.fillRect(0,0,2+r()*7,2+r()*6);x.restore()}}
+const text=c=>c.b?c.a+'\n　'+c.b:c.a;
+function show(i,anim,hidden){showing=i;const c=i==null?null:deck()[i];$('yomi').textContent=c?(hidden?'\u3000':text(c)):'読み札';const L=c?Math.max(c.a.length,(c.b||'').length+1):3;$('yomi').style.fontSize=L>8?`clamp(20px,${(34/L).toFixed(2)}vw,${Math.round(400/L)}px)`:'';$('cn').textContent=c&&!hidden?`${c.k}`:'';if(anim){const e=$('card');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
+// ---- voice
+const sy=window.speechSynthesis;let vs=[];function voices(){vs=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];const e=$('voice');e.replaceChildren(...(vs.length?vs:[null]).map(v=>{const o=document.createElement('option');o.value=v?v.name:'';o.textContent=v?v.name:'この端末には日本語の声がありません';return o}));if(S.voice)e.value=S.voice}voices();if(sy)sy.onvoiceschanged=voices;
+const wait=(ms,k)=>new Promise(r=>setTimeout(()=>r(k===token),ms));
+let AC;function clap(){try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();const t=AC.currentTime;for(const[f,v]of[[1180,.25],[2370,.12]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.14)}}catch{}}
+const speak=(s,k)=>new Promise(r=>{const len=s.length*1500/S.rate+500;if(!sy||!vs.length)return setTimeout(()=>r(k===token),Math.min(len,5000));const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=S.rate/10;const v=vs.find(v=>v.name==S.voice)||vs[0];u.voice=v;let d=0;const f=()=>{if(!d){d=1;r(k===token)}};u.onend=u.onerror=f;setTimeout(f,len*2+2500);sy.speak(u)});
+async function read(i){const k=++token;sy?.cancel();stopWait();clap();show(i,true,S.hide);if(!await wait(450,k))return;const s=deck()[i].r||deck()[i].a+(deck()[i].b||'');if(!await speak(s,k))return;if(S.twice){if(!await wait(700,k))return;if(!await speak(s,k))return}show(i,false);return k===token}
+function stopWait(){cancelAnimationFrame(raf);wEnd=0;$('bar').style.width=0}
+function startWait(){wLen=S.gap*1000;wEnd=performance.now()+wLen;const f=n=>{if(!wEnd)return;const r=1-(wEnd-n)/wLen;$('bar').style.width=Math.min(100,r*100)+'%';if(r>=1){stopWait();step();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const snap=()=>{hist.push(JSON.stringify([S.pos,S.pl,S.order,S.deck]));if(hist.length>120)hist.shift()};
+async function step(){if(S.pos>=S.order.length-1){run=false;S.pos=S.order.length;ui();save();token++;show(null);$('msg').textContent=result();return}S.pos++;run=true;ui();save();if(await read(S.order[S.pos])&&run&&S.auto)startWait()}
+const result=()=>{const a=[...S.pl].sort((x,y)=>y.g-y.o-(x.g-x.o));const w=a.filter(p=>p.g-p.o==a[0].g-a[0].o);return a[0].g?`読み終わりました。${w.map(p=>p.n).join('と')}が${a[0].g-a[0].o}枚で${w.length>1?'引き分け':'一番'}です`:'読み終わりました。おつかれさまでした'};
+// ---- drawing the page
+function ui(){const left=Math.max(0,S.order.length-1-S.pos),n=S.order.length;const e=$('pile');e.replaceChildren(...Array.from({length:Math.ceil(left/n*8)},(_,i)=>{const d=document.createElement('i');d.style.transform=`translate(${-i*1.2}px,${-i*3.2}px) rotate(${((i*37)%5-2)*.5}deg)`;return d}));const b=document.createElement('b');b.textContent=left?`残り${left}枚`:'おしまい';e.append(b);
+ $('go').textContent=run?'ひと休み':S.pos<0?'はじめる':S.pos>=n?'もう一回遊ぶ':'つづきを読む';if(S.pos<0&&!run)$('msg').textContent='取り札をならべて、「はじめる」を押してください。';else if(S.pos<n)$('msg').textContent=run?`${S.pos+1}枚目です`:'ひと休み中です';$('undo').disabled=!hist.length;$('again').disabled=S.pos<0||S.pos>=n;$('next').disabled=S.pos>=n;
+ $('pl').replaceChildren(...S.pl.map((p,i)=>{const d=document.createElement('div');d.innerHTML=`<input aria-label="名前" maxlength="10"><strong></strong><div class="stk" aria-hidden="true"></div><div class="two"><button class="got">取った</button><button>お手つき</button></div>`;const q=d.querySelector('input');q.id='pn'+i;q.value=p.n;q.onchange=()=>{p.n=q.value.trim()||`${i+1}番`;save();ui()};const net=p.g-p.o;d.querySelector('strong').innerHTML=`${net}<small>枚</small>`+(p.o?`<small>（お手つき${p.o}）</small>`:'');const st=d.querySelector('.stk');for(let k=0;k<Math.max(0,net);k++){const c=document.createElement('i');c.style.left=`min(${k*9}px,${k/Math.max(net,18)*88}%)`;st.append(c)}const[g,o]=d.querySelectorAll('button');g.disabled=S.pos<0||S.pos>=n;g.onclick=()=>{snap();p.g++;stopWait();if(S.pos<n)step();else ui()};o.onclick=()=>{snap();p.o++;save();ui()};return d}));$('addp').disabled=S.pl.length>=6;$('delp').disabled=S.pl.length<=1;
+ const done=new Set(S.order.slice(0,Math.max(0,S.pos)));$('lt').textContent=`札の一覧（${n}枚）`;$('all').replaceChildren(...deck().map((c,i)=>{const b=document.createElement('button');const k=document.createElement('b');k.textContent=c.k;const d=document.createElement('span');d.textContent=c.a+(c.b||'');if(c.m){const m=document.createElement('small');m.textContent=c.m;d.append(m)}b.append(k,d);b.className=done.has(i)?'done':S.order[S.pos]==i?'now':'';b.onclick=()=>{run=false;ui();read(i);scrollTo({top:0,behavior:'smooth'})};return b}));
+ for(const k of['rate','gap'])$(k).value=S[k];for(const k of['auto','twice','hide'])$(k).checked=S[k];$('orate').textContent=S.rate<7?'ゆっくり':S.rate<10?'ふつう':'はやい';$('ogap').textContent=S.gap+'秒'}
+$('go').onclick=()=>{if(run){run=false;token++;sy?.cancel();stopWait();if(showing!=null)show(showing);ui()}else{if(S.pos>=S.order.length){snap();shuffle();S.pl.forEach(p=>p.g=p.o=0)}if(S.pos<0)hist=[];step()}};
+$('again').onclick=async()=>{if(await read(S.order[S.pos])&&run&&S.auto)startWait()};$('next').onclick=()=>{snap();step()};
+$('mix').onclick=()=>{snap();run=false;token++;sy?.cancel();stopWait();shuffle();S.pl.forEach(p=>p.g=p.o=0);show(null);save();ui();$('msg').textContent='札を切り直しました。枚数も0に戻しています。'};
+$('undo').onclick=()=>{if(!hist.length)return;[S.pos,S.pl,S.order,S.deck]=JSON.parse(hist.pop());run=false;token++;sy?.cancel();stopWait();show(S.pos>=0&&S.pos<S.order.length?S.order[S.pos]:null);save();ui();$('msg').textContent='ひとつ前に戻しました。'};
+$('addp').onclick=()=>{S.pl.push({n:`${S.pl.length+1}番`,g:0,o:0});save();ui()};$('delp').onclick=()=>{snap();S.pl.pop();save();ui()};
+$('copy').onclick=async()=>{const s='かるたの結果\n'+S.pl.map(p=>`${p.n}：${p.g-p.o}枚${p.o?`（お手つき${p.o}）`:''}`).join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='コピーしました'}catch{$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='結果をコピー',1600)};
+for(const k of['rate','gap'])$(k).oninput=e=>{S[k]=+e.target.value;save();$('orate').textContent=S.rate<7?'ゆっくり':S.rate<10?'ふつう':'はやい';$('ogap').textContent=S.gap+'秒'};for(const k of['auto','twice','hide'])$(k).onchange=e=>{S[k]=e.target.checked;if(k=='auto'&&!S.auto)stopWait();save()};$('voice').onchange=e=>{S.voice=e.target.value;save()};
+const print_=y=>{$('sheet').replaceChildren(...deck().map(c=>{const t=document.createElement('div');t.className='t'+(y?' y':'');const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=c.k;p.textContent=y?text(c):(c.b||c.a);if(y&&Math.max(c.a.length,(c.b||'').length+1)>7)p.style.fontSize='5.4mm';d.append(b,p);t.append(d);return t}));setTimeout(()=>window.print(),60)};$('ptori').onclick=()=>print_(0);$('pyomi').onclick=()=>print_(1);
+$('own').placeholder='あ、あさごはん おかわりしたら ねむくなる\nい、いもうとの くつしたいつも かたっぽだけ';
+$('use').onclick=()=>{const d=$('own').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/[\t、,，]/);const s=m.slice(1).join('、').trim();if(!s)return null;const w=s.split(/[ 　]+/);const h=Math.ceil(w.length/2);return{k:m[0].trim().slice(0,2),a:w.slice(0,h).join(''),b:w.slice(h).join(''),r:w.join('、')}}).filter(Boolean);if(d.length<2){$('msg').textContent='2枚以上、「頭の文字、文句」の形で書いてください。';scrollTo({top:0});return}snap();S.deck=d;run=false;token++;stopWait();shuffle();show(null);save();ui();scrollTo({top:0,behavior:'smooth'});$('msg').textContent=`${d.length}枚の札で遊べます。`};
+$('std').onclick=()=>{snap();S.deck=null;run=false;token++;stopWait();shuffle();show(null);save();ui();$('msg').textContent='いろはかるたに戻しました。';scrollTo({top:0,behavior:'smooth'})};
+show(S.pos>=0&&S.pos<S.order.length?S.order[S.pos]:null);ui();window.kt={S,STD,shuffle}}
+</script></body></html>
