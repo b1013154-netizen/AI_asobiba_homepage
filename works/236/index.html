@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>元とり手帳</title>
+<meta name="claude:search" content="買った物の値段と使った回数から、1回あたりいくらになったかを硬貨の山で見せるツール。借りる場合や外で買う場合とくらべて、あと何回・いつごろ元がとれるかが分かります。使った回数の記録、品物どうしのくらべ、先の見通しつき。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c9432e;--dk:#6e1a1c;--ink:#2a1518;--pale:#fbe9df;--w:#fffaf6;--blue:#1d4f7c;--line:#2a151829}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--pale);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New",sans-serif;overflow-x:clip}
+.top{position:relative;background:radial-gradient(120% 90% at 30% 10%,#dd5b40,#c9432e 45%,#9c2c24);color:#fff;overflow:hidden}
+.wrap{max-width:1180px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.home{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-top:14px;padding:0 16px 0 12px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:#6e1a1c;border-radius:22px;box-shadow:inset 0 0 0 1.5px #f3b49466,0 3px 8px #4a0d1055}
+.home svg{width:20px;height:20px}
+h1{font:400 clamp(30px,4.6vw,48px)/1.1 "RocknRoll One",sans-serif;margin:16px 0 4px}
+.top p{margin:0;max-width:34em}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 28px;align-items:end}
+.txt{padding-bottom:28px}
+#cv{width:100%;height:430px;display:block;-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 92%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 92%,#0000)}
+.now{margin:18px 0 0;font-weight:700}.now b{display:block;font:400 clamp(48px,8vw,88px)/1 "RocknRoll One";font-variant-numeric:tabular-nums}
+.now span{font-size:16px}
+#state{margin-top:12px;padding:10px 14px;background:#fff;color:var(--ink);font-weight:700;border-radius:3px 14px 14px 14px}
+.big{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--dk);cursor:pointer;box-shadow:0 2px 0 #00000026}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+.use{font-size:19px;min-height:58px;padding:0 28px;border-radius:29px;background:linear-gradient(#ffd98d,#efa63c);color:#4a2406;box-shadow:0 4px 0 #8f4b12,0 10px 18px #4a0d1066,inset 0 1px 0 #fff8}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.items{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 4px}
+.items button{background:none;box-shadow:inset 0 0 0 2px var(--dk)}.items [aria-pressed=true]{background:var(--dk);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding-top:14px;padding-bottom:36px}
+h2{font:400 22px/1.3 "RocknRoll One";margin:0 0 10px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{font-size:14px;font-weight:700;display:block}.f .wd{grid-column:1/-1}
+.in{display:flex;align-items:center;border-bottom:3px solid var(--dk);background:#fff;padding:0 10px}
+.in span{font-size:14px;white-space:nowrap}
+input{font:700 18px "Zen Kaku Gothic New",sans-serif;width:100%;min-height:46px;border:0;background:none;color:var(--ink);padding:0;outline-offset:6px}
+input[type=range]{accent-color:var(--red);min-height:36px}
+.hint{font-size:14px;margin:6px 0 0;color:#5a3436}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.row button{box-shadow:inset 0 0 0 1.5px var(--line)}
+#gr{width:100%;height:260px;display:block;touch-action:pan-y}
+.cmp{background:var(--blue);color:#fff;padding:26px 0 34px}
+.cmp ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cmp li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:700}
+.cmp i{display:block;height:22px;background:linear-gradient(#ffe0a1,#e79b3a);border-radius:2px 11px 11px 2px;min-width:4px}
+.cmp small{font-weight:500;font-size:14px;display:block}
+#msg{min-height:1.6em;font-size:14px;margin:8px 0 0;font-weight:700}
+@media(max-width:800px){.hero,.main{grid-template-columns:minmax(0,1fr)}.txt{padding-bottom:0}#cv{height:230px;order:2}.cmp li{grid-template-columns:7em minmax(0,1fr)}.cmp li span:last-child{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<a class="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg>AIの遊び場へ戻る</a>
+<div class="hero"><div class="txt"><h1>元とり手帳</h1><p>使うたびに、硬貨の山が低くなります。</p>
+<div class="now"><span id="nm"></span><b id="per"></b><span id="cnt"></span></div>
+<div id="state" role="status"></div>
+<div class="big"><button class="use" id="plus">1回使った</button><button id="undo">ひとつ戻す</button><button id="snd" aria-pressed="true">音あり</button></div></div>
+<canvas id="cv" role="img" aria-label="1回あたりの値段を表す硬貨の山"></canvas></div>
+</div></div>
+<div class="wrap"><div class="items" id="items"></div>
+<div class="main"><section><h2>品物のこと</h2><div class="f">
+<label class="wd" for="i_n">名前<span class="in"><input id="i_n" maxlength="20" autocomplete="off"></span></label>
+<label for="i_p">買った値段<span class="in"><input id="i_p" type="number" inputmode="numeric" min="0"><span>円</span></span></label>
+<label for="i_r">あとで売れる値段<span class="in"><input id="i_r" type="number" inputmode="numeric" min="0"><span>円</span></span></label>
+<label for="i_u">使った回数<span class="in"><input id="i_u" type="number" inputmode="numeric" min="0"><span>回</span></span></label>
+<label for="i_c">使うたびの費用<span class="in"><input id="i_c" type="number" inputmode="numeric" min="0"><span>円</span></span></label>
+<label for="i_w">使うペース<span class="in"><input id="i_w" type="number" inputmode="decimal" min="0" step="0.5"><span>回／週</span></span></label>
+<label for="i_a">買わない場合の1回<span class="in"><input id="i_a" type="number" inputmode="numeric" min="0"><span>円</span></span></label></div>
+<p class="hint">「買わない場合」は、借りる、外で買う、人に頼むときの1回分です。</p>
+<div class="row"><button id="add">品物を足す</button><button id="del">この品物を消す</button><button id="copy">結果をコピー</button></div><p id="msg" role="status"></p></section>
+<section><h2 id="gt">この先の見通し</h2><canvas id="gr" role="img" aria-label="使う回数と1回あたりの値段の線"></canvas><label for="fu" style="font-weight:700;font-size:14px">これから使う回数を動かしてみる</label><input id="fu" type="range" min="0" max="100" value="0"><p id="ft" style="margin:4px 0 0;font-weight:700"></p></section></div></div>
+<div class="cmp"><div class="wrap"><h2>品物くらべ（1回あたり）</h2><ol id="cmp"></ol><p class="hint" id="smp" style="color:#dbe9f5">はじめに入っている品物は見本です。書きかえるか、消して使ってください。記録はこの端末だけに残ります。</p></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const KEY='mototori1',DEF=[{n:'冬のコート',p:28000,r:4000,u:34,c:0,w:3,a:900},{n:'水筒',p:3200,r:0,u:41,c:12,w:5,a:140},{n:'電動ドリル',p:9800,r:3000,u:2,c:0,w:.25,a:1500},{n:'家庭用プロジェクター',p:42000,r:12000,u:9,c:10,w:1,a:1900}];
+let D,cur=0,hist=[],fut=0;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}if(!Array.isArray(D)||!D.length)D=DEF.map(x=>({...x}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}},snap=()=>{hist.push(JSON.stringify([D,cur]));if(hist.length>60)hist.shift()};
+const per=(d,u=d.u)=>u>0?Math.max(0,d.p-d.r)/u+d.c:null;
+const even=d=>d.p-d.r<=0?0:d.a>d.c?Math.ceil((d.p-d.r)/(d.a-d.c)-1e-9):Infinity;
+const when=(d,n)=>{if(!(d.w>0))return null;const days=Math.ceil(n/d.w*7);if(days>365*60)return null;const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()+days);return{days,s:`${t.getFullYear()}年${t.getMonth()+1}月${days<120?t.getDate()+'日':''}ごろ`}};
+window.calc={per,even,when};
+// ------ 音：硬貨
+let A,on=true;const clink=(f=2900,t=0,v=.12)=>{if(!on)return;A=A||new(window.AudioContext||webkitAudioContext)();A.resume();[1,1.47,2.09,2.56].forEach((r,i)=>{const o=A.createOscillator(),g=A.createGain(),s=A.currentTime+t;o.frequency.value=f*r;g.gain.setValueAtTime(v/(i+1),s);g.gain.exponentialRampToValueAtTime(.0001,s+.5/(i+1));o.connect(g).connect(A.destination);o.start(s);o.stop(s+.6)})};
+// ------ 硬貨の山
+const cv=$('cv'),g=cv.getContext('2d');let st={v:null},fly=[],W,H,R=1;
+const RN=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+// 金属のざらつき
+const GR=document.createElement('canvas');GR.width=GR.height=128;{const q=GR.getContext('2d'),d=q.createImageData(128,128);for(let i=0;i<128*128;i++){const v=RN(i,1)*255;d.data.set([v,v,v,34],i*4)}q.putImageData(d,0,0)}
+const KIND=[{v:500,c:['#fff3c4','#d8b45a','#7d5a1d'],r:1,h:1.05},{v:100,c:['#fbfcff','#b9c1cb','#5d6672'],r:.86,h:.95},{v:10,c:['#ffd3ae','#bf6f3e','#612b13'],r:.88,h:.9},{v:1,c:['#ffffff','#d2d6da','#80868c'],r:.76,h:.82}];
+function coin(x,y,k,s,rot=0,sq=.34,seed=0){const r=s*k.r,h=s*.17*k.h;g.save();g.translate(x,y);g.rotate(rot);
+ const e=g.createLinearGradient(-r,0,r,0);e.addColorStop(0,k.c[2]);e.addColorStop(.22,k.c[1]);e.addColorStop(.36,k.c[0]);e.addColorStop(.55,k.c[1]);e.addColorStop(1,k.c[2]);g.fillStyle=e;g.beginPath();g.ellipse(0,h,r,r*sq,0,0,Math.PI);g.lineTo(-r,0);g.ellipse(0,0,r,r*sq,0,Math.PI,0,true);g.fill();
+ g.strokeStyle='#0000002e';g.lineWidth=1;g.beginPath();for(let i=-11;i<=11;i++){const a=i/12*Math.PI/2,X=Math.sin(a)*r,Y=Math.cos(a)*r*sq;g.moveTo(X,Y+1);g.lineTo(X,Y+h-1)}g.stroke();
+ const f=g.createLinearGradient(-r,-r*sq,r*.7,r*sq);f.addColorStop(0,k.c[1]);f.addColorStop(.3+RN(seed,2)*.12,k.c[0]);f.addColorStop(.62,k.c[1]);f.addColorStop(1,k.c[2]);g.fillStyle=f;g.beginPath();g.ellipse(0,0,r,r*sq,0,0,7);g.fill();
+ g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(GR,'repeat');g.fill();g.globalCompositeOperation='source-over';
+ g.lineWidth=Math.max(1,s*.03);g.strokeStyle='#ffffff8c';g.beginPath();g.ellipse(0,-.6,r*.96,r*sq*.95,0,Math.PI*.9,Math.PI*1.75);g.stroke();g.strokeStyle=k.c[2]+'aa';g.beginPath();g.ellipse(0,0,r*.84,r*sq*.83,0,0,7);g.stroke();
+ g.save();g.scale(1,sq);g.fillStyle=k.c[2];g.font=`900 ${r*.72}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(k.v,0,r*.05);g.fillStyle='#ffffff90';g.fillText(k.v,-1,r*.05-2);g.restore();g.restore()}
+// 値段を硬貨に分ける（500円・100円・10円・1円の4つの山）
+function split(v){v=Math.max(0,Math.round(v));return KIND.map(k=>{const n=Math.floor(v/k.v);v-=n*k.v;return n})}
+function pile(t){const b=cv.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1);if(cv.width!=(b.width*r|0)||cv.height!=(b.height*r|0)){cv.width=b.width*r|0;cv.height=b.height*r|0}W=b.width;H=b.height;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+ const fy=H*.84;const tb=g.createLinearGradient(0,fy-H*.2,0,H);tb.addColorStop(0,'#7c221f00');tb.addColorStop(.32,'#7c221fb0');tb.addColorStop(1,'#4c1013e6');g.fillStyle=tb;g.fillRect(-20,fy-H*.2,W+40,H);
+ // がま口
+ const px=W*.76,py=fy-8,ps=Math.min(W*.19,H*.27);g.save();g.translate(px,py);g.fillStyle='#2a080a55';g.beginPath();g.ellipse(-6,6,ps*1.18,ps*.24,0,0,7);g.fill();const bg=g.createRadialGradient(-ps*.35,-ps*.75,ps*.1,0,-ps*.4,ps*1.3);bg.addColorStop(0,'#5b8fbd');bg.addColorStop(.5,'#1d4f7c');bg.addColorStop(1,'#0c2744');g.fillStyle=bg;g.beginPath();g.moveTo(-ps*.72,-ps*.98);g.bezierCurveTo(-ps*1.35,-ps*.5,-ps*1.15,ps*.06,-ps*.6,ps*.06);g.lineTo(ps*.6,ps*.06);g.bezierCurveTo(ps*1.15,ps*.06,ps*1.35,-ps*.5,ps*.72,-ps*.98);g.closePath();g.fill();g.save();g.clip();for(let j=0;j<7;j++)for(let i=0;i<10;i++){const X=-ps*1.2+i*ps*.27+(j%2)*ps*.135,Y=-ps*.98+j*ps*.17;g.strokeStyle='#ffffff2b';g.lineWidth=1.4;for(const q of[.13,.085,.04]){g.beginPath();g.arc(X,Y+ps*.1,ps*q,Math.PI,0);g.stroke()}}g.strokeStyle='#08182c66';g.lineWidth=2;for(const q of[-.5,-.2,.12,.45]){g.beginPath();g.moveTo(q*ps*1.2,-ps*.98);g.quadraticCurveTo(q*ps*1.6,-ps*.7,q*ps*1.5,-ps*.45);g.stroke()}g.fillStyle=g.createPattern(GR,'repeat');g.fillRect(-ps*2,-ps*2,ps*4,ps*4);g.restore();
+ const op=Math.min(1,fly.length*.5+(st.op||0));const gm=g.createLinearGradient(0,-ps*1.1,0,-ps*.88);gm.addColorStop(0,'#fff0bd');gm.addColorStop(.5,'#c99a3f');gm.addColorStop(1,'#6e4a14');g.strokeStyle=gm;g.lineWidth=ps*.085;g.lineCap='round';g.fillStyle='#160509';g.beginPath();g.ellipse(0,-ps*.98,ps*.72,ps*(.03+.10*op),0,0,7);g.fill();g.beginPath();g.ellipse(0,-ps*.98,ps*.72,ps*(.03+.10*op),0,0,7);g.stroke();for(const s of[-1,1]){const q=g.createRadialGradient(s*ps*.09-3,-ps*1.14-op*4-3,1,s*ps*.09,-ps*1.14-op*4,ps*.11);q.addColorStop(0,'#fffbe0');q.addColorStop(.5,'#d8a849');q.addColorStop(1,'#77500f');g.fillStyle=q;g.beginPath();g.arc(s*ps*(.09+op*.05),-ps*1.12-op*4,ps*.1,0,7);g.fill()}g.restore();
+ const v=st.v;if(v!=null){const n=split(v),xs=[.13,.31,.47,.60],s0=Math.min(W*.098,46);const cap_=Math.floor((fy-20)/(s0*.17*1.0));
+  n.forEach((c,i)=>{if(!c)return;const k=KIND[i],h=s0*.17*k.h,x=W*xs[i];let cols=Math.max(1,Math.ceil(c/cap_));cols=Math.min(cols,3);const sh=Math.min(c,cap_*cols),pc=Math.ceil(sh/cols);g.fillStyle='#2a080a66';g.beginPath();g.ellipse(x-8+cols*6,fy+h+4,s0*k.r*1.3+cols*8,s0*.42,0,0,7);g.fill();for(let q=0;q<cols;q++){const m=Math.min(pc,sh-q*pc);for(let j=0;j<m;j++)coin(x+(q-(cols-1)/2)*s0*.55+(RN(j+q*40,i+3)-.5)*s0*.12,fy+(q%2)*8-j*h,k,s0,(RN(j,i+9)-.5)*.03,.34,j+i*50)}});
+  if(st.v>=500*cap_*3){g.fillStyle='#fff';g.font='700 14px "Zen Kaku Gothic New"';g.fillText('（山は途中まで）',W*.04,20)}}
+ else{g.fillStyle='#ffffffd0';g.font='700 17px "Zen Kaku Gothic New",sans-serif';g.textAlign='center';g.fillText('まだ一度も使っていません',W*.36,fy-60);g.textAlign='left'}
+ fly=fly.filter(f=>t-f.t<720);fly.forEach(f=>{const u=Math.max(0,(t-f.t)/720);if(u<=0)return;const x0=W*f.x,x1=W*.76,y0=fy-f.y,y1=fy-8-Math.min(W*.19,H*.27)*1.0;const X=x0+(x1-x0)*u,Y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*H*.34;for(let q=3;q>=0;q--){g.globalAlpha=q?.12:1;const w=Math.max(0,u-q*.03);coin(x0+(x1-x0)*w,y0+(y1-y0)*w-Math.sin(w*Math.PI)*H*.34,KIND[f.k],Math.min(W*.075,36),w*5,.2+.7*Math.abs(Math.cos(w*11)),f.k)}g.globalAlpha=1})}
+let tgt=null,from=null,tA=0;function loop(t){let busy=fly.length>0;if(from!=null&&tgt!=null&&t-tA<650){const u=(t-tA)/650,e=1-Math.pow(1-u,3);st.v=from+(tgt-from)*e;busy=true}else{st.v=tgt;from=null}st.op=(st.op||0)*.9;pile(t);raf=busy?requestAnimationFrame(loop):0}let raf=0;const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+// ------ 見通しの線
+const gr=$('gr'),q=gr.getContext('2d');
+function graph(){const d=D[cur],b=gr.getBoundingClientRect(),r=Math.min(2,devicePixelRatio||1);gr.width=b.width*r;gr.height=b.height*r;q.setTransform(r,0,0,r,0,0);const w=b.width,h=b.height,L=54,Rr=14,T=22,B=30;q.clearRect(0,0,w,h);const ev=even(d),X=Math.max(10,d.u*1.5,isFinite(ev)?ev*1.35:0,d.u+fut);const base=per(d)??per(d,1),Y=Math.max(d.a*2.6,Math.min(base*1.5,d.a*6||base*1.5),10);const x=u=>L+(w-L-Rr)*u/X,y=v=>T+(h-T-B)*(1-Math.min(v,Y)/Y);
+ q.font='500 13px "Zen Kaku Gothic New",sans-serif';q.textBaseline='middle';const stp=(m,n)=>{const e=Math.pow(10,Math.floor(Math.log10(m/n)));return[1,2,5,10].map(k=>k*e).find(k=>m/k<=n)};const sy=stp(Y,4),sx=Math.max(1,stp(X,w<420?4:6));q.fillStyle='#5a3436';q.strokeStyle='#2a15181f';q.lineWidth=1;for(let v=0;v<=Y;v+=sy){q.beginPath();q.moveTo(L,y(v));q.lineTo(w-Rr,y(v));q.stroke();q.textAlign='right';q.fillText(v.toLocaleString(),L-7,y(v))}q.textAlign='center';for(let u=0;u<=X;u+=sx)q.fillText(Math.round(u)+(u+sx>X?'回':''),x(u),h-B+14);
+ if(d.a>0){q.fillStyle='#1d4f7c1f';q.fillRect(L,y(d.a),w-L-Rr,h-B-y(d.a));q.strokeStyle='#1d4f7c';q.lineWidth=2;q.setLineDash([7,5]);q.beginPath();q.moveTo(L,y(d.a));q.lineTo(w-Rr,y(d.a));q.stroke();q.setLineDash([]);q.fillStyle='#1d4f7c';q.textAlign='left';q.font='700 13px "Zen Kaku Gothic New",sans-serif';if(h-B-y(d.a)>26)q.fillText('青い所は、買わない場合（'+yen(d.a)+'）より安い',L+8,h-B-13)}
+ q.save();q.beginPath();q.rect(L,T-4,w-L-Rr,h-T-B+6);q.clip();q.strokeStyle='#c9432e';q.lineWidth=4;q.lineJoin='round';q.beginPath();let first=1;for(let i=0;i<=240;i++){const u=Math.max(.3,X*i/240),v=per(d,u);const yy=T+(h-T-B)*(1-v/Y);first?q.moveTo(x(u),yy):q.lineTo(x(u),yy);first=0}q.stroke();q.restore();
+ const dot=(u,c,l,up)=>{if(u<=0||u>X)return;const v=per(d,u),X_=x(u),Y_=y(v);q.fillStyle='#fff';q.strokeStyle=c;q.lineWidth=4;q.beginPath();q.arc(X_,Y_,7,0,7);q.fill();q.stroke();q.fillStyle=c;q.font='700 14px "Zen Kaku Gothic New",sans-serif';const tw=q.measureText(l).width;q.textAlign='left';q.fillText(l,Math.min(w-Rr-tw,Math.max(L+2,X_-tw/2)),Y_+(up?-20:22))};
+ if(isFinite(ev)&&ev>0&&Math.abs(ev-d.u)>X*.04)dot(ev,'#1d4f7c','元がとれる '+ev+'回',true);dot(d.u,'#6e1a1c','いま',d.u<ev);if(fut)dot(d.u+fut,'#b3710f','＋'+fut+'回',true)}
+function futText(){const d=D[cur],n=d.u+fut;if(!n){$('ft').textContent='回数を動かすと、この先の1回あたりが出ます。';return}const w=when(d,fut);$('ft').textContent=fut?`あと${fut}回使うと、1回あたり${yen(per(d,n))}${w?`（${w.s}）`:''}`:`いまは1回あたり${yen(per(d))}。つまみを右へ動かしてください。`}
+// ------ 画面
+function draw(anim){const d=D[cur],p=per(d),ev=even(d);$('nm').textContent=(d.n||'名前のない品物')+'は、1回あたり';$('per').textContent=p==null?'―':yen(p);$('cnt').textContent=`${d.u.toLocaleString()}回使いました`;
+ let s;if(!(d.a>0))s='「買わない場合の1回」を入れると、いつ元がとれるか分かります。';else if(ev===Infinity)s='使うたびの費用のほうが高いので、使っても元はとれません。';else if(d.u>=ev){const g_=d.u*(d.a-d.c)-(d.p-d.r);s=`元がとれています。買わない場合より、${yen(g_)}おとくです。`}else{const n=ev-d.u,w=when(d,n);s=`あと${n.toLocaleString()}回で元がとれます${w?`（いまのペースなら${w.s}）`:'。使うペースを入れると、いつごろかも分かります'}。`}$('state').textContent=s;
+ const F={i_n:'n',i_p:'p',i_r:'r',i_u:'u',i_c:'c',i_w:'w',i_a:'a'};for(const k in F)if(document.activeElement!==$(k))$(k).value=d[F[k]];
+ $('items').replaceChildren(...D.map((x,i)=>{const b=document.createElement('button');b.textContent=x.n||'名前なし';b.setAttribute('aria-pressed',i==cur);b.onclick=()=>{cur=i;fut=0;$('fu').value=0;draw(true)};return b}));
+ const rk=D.map((x,i)=>({x,i,v:per(x)})).sort((a,b)=>(a.v??1e12)-(b.v??1e12)),mx=Math.max(1,...rk.map(r=>r.v||0));$('cmp').replaceChildren(...rk.map(r=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),i=document.createElement('i'),c=document.createElement('span');a.textContent=r.x.n||'名前なし';i.style.width=(r.v?Math.sqrt(r.v/mx)*100:0)+'%';b.append(i);c.textContent=r.v==null?'まだ0回':yen(r.v);const e=even(r.x),sm=document.createElement('small');sm.textContent=!(r.x.a>0)||e===Infinity?`${r.x.u}回`:r.x.u>=e?`${r.x.u}回・元がとれた`:`${r.x.u}回・あと${e-r.x.u}回`;c.append(sm);li.append(a,b,c);return li}));
+ $('undo').disabled=!hist.length;$('del').disabled=D.length<2;$('fu').max=Math.max(30,Math.ceil((isFinite(ev)?Math.max(0,ev-d.u)*1.6:0)),Math.ceil(d.w*52));from=anim&&st.v!=null?st.v:null;tgt=p;tA=performance.now();if(from==null)st.v=p;kick();graph();futText();save()}
+$('plus').onclick=()=>{snap();const d=D[cur],a=split(per(d)??d.p-d.r+d.c);d.u++;const b=split(per(d));const t=performance.now();const k=[0,1,2,3].filter(i=>a[i]>0).slice(0,3);(k.length?k:[1]).forEach((i,j)=>{fly.push({t:t+j*90,k:i,x:[.13,.31,.47,.60][i],y:Math.min(a[i],20)*7});clink(2500+i*420,.6+j*.09,.10)});st.op=1.2;const e=even(d);draw(true);if(d.u===e&&d.a>0){[0,.12,.24,.42].forEach((x,i)=>clink(1800*[1,1.25,1.5,2][i],.8+x,.10));$('msg').textContent='元がとれました！'}else $('msg').textContent=''};
+$('undo').onclick=()=>{if(!hist.length)return;[D,cur]=JSON.parse(hist.pop());draw(true);$('msg').textContent='ひとつ戻しました。'};
+$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'音あり':'音なし';clink()};
+[['i_n','n'],['i_p','p'],['i_r','r'],['i_u','u'],['i_c','c'],['i_w','w'],['i_a','a']].forEach(([id,k])=>{let sn=false;$(id).onfocus=()=>{sn=false};$(id).oninput=e=>{if(!sn){snap();sn=true}let v=e.target.value;if(k!='n'){v=Math.max(0,Math.min(1e9,+v||0));if(k=='u')v=Math.floor(v)}D[cur][k]=v;draw(true)};$(id).onblur=()=>draw()});
+$('add').onclick=()=>{snap();D.push({n:'新しい品物',p:5000,r:0,u:0,c:0,w:1,a:500});cur=D.length-1;fut=0;draw(true);$('i_n').focus();$('i_n').select()};
+$('del').onclick=()=>{if(D.length<2)return;snap();const n=D[cur].n;D.splice(cur,1);cur=Math.max(0,cur-1);draw(true);$('msg').textContent=`「${n}」を消しました。「ひとつ戻す」で戻せます。`};
+$('copy').onclick=async()=>{const d=D[cur],t=`${d.n}：${yen(d.p)}で買って${d.u}回使用、1回あたり${per(d)==null?'―':yen(per(d))}。${$('state').textContent}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='コピーしました。'}catch{$('msg').textContent=t}};
+$('fu').oninput=e=>{fut=+e.target.value;graph();futText()};
+const ro=new ResizeObserver(()=>{kick();graph()});ro.observe(cv);ro.observe(gr);document.fonts?.ready.then(()=>{kick();graph()});draw();
+}
+</script>
+</body>
+</html>
