@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>部屋の広さくらべ</title>
+<meta name="claude:search" content="畳・平方メートル・坪・縦横のメートルを読みかえる部屋の広さの換算ツール。畳の敷き方の絵で広さが見え、壁をつまんで広げられる。京間・江戸間・団地間などの畳の大きさの違い、二つの部屋の比較、布団や机を置いた余りも分かる。部屋探しや引っ越しの広さ早見。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--i:#c9c98a;--ink:#20281d;--heri:#1f4037;--ake:#b8402a;--kabe:#efe9da}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;min-height:100%}
+body{background:var(--i);color:var(--ink);font:16px/1.55 "BIZ UDPGothic",sans-serif}
+header{background:var(--heri);color:#f4f0df;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(16px,4vw)}
+h1{font:900 26px/1.1 "Zen Old Mincho",serif;margin:0 auto 0 0}
+a.home,button,select,input{font:700 16px/1.2 "BIZ UDPGothic",sans-serif;min-height:44px;border-radius:3px;border:1.5px solid var(--heri);background:#fffdf4;color:var(--ink);padding:8px 12px}
+a.home{display:inline-flex;gap:7px;align-items:center;text-decoration:none}button{cursor:pointer;touch-action:manipulation}button:hover{background:#eee8cf}button[aria-pressed=true]{background:var(--heri);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ake);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:0;min-height:calc(100vh - 66px)}
+#v{position:sticky;top:0;align-self:start;height:calc(100vh - 66px);background:#5c3c22;min-height:420px}main{background:#5c3c22}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#p{background:var(--kabe);padding:20px clamp(16px,2.4vw,34px) 30px;display:grid;gap:18px;align-content:start}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font:900 clamp(38px,5vw,58px)/1 "Zen Old Mincho",serif;margin:0}.big small{font-size:.45em;margin-left:.15em}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0}dt{font-size:14px;color:#51604b}dd{margin:0;font:700 23px/1.2 "BIZ UDPGothic";font-variant-numeric:tabular-nums}
+h2{font:900 19px/1.2 "Zen Old Mincho",serif;margin:0 0 8px}
+input[type=number]{width:96px}#m{min-height:1.5em;font-weight:700;color:var(--ake);margin:0}
+.k{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;gap:4px 10px;align-items:center;font-size:15px}.k i{display:block;height:16px;background:#d8d0b6}.k i b{display:block;height:100%;background:var(--heri)}.k .on{font-weight:700;color:var(--ake)}.k .on+i b{background:var(--ake)}.k span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
+p{margin:0}.s{font-size:14px;color:#45523f}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#v{position:relative;height:56vh;min-height:360px}dd{font-size:20px}h1{font-size:22px;width:100%;order:3}}
+</style></head><body>
+<header><a class="home" href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>AIの遊び場へ戻る</a><h1>部屋の広さくらべ</h1><button id="snd" aria-pressed="false">音 オフ</button></header>
+<main><div id="v"><canvas id="c" aria-label="部屋を真上から見た図。壁と家具をつまんで動かせます"></canvas></div>
+<section id="p">
+<div class="r" role="group" aria-label="部屋の切りかえ"><button data-r="0">部屋あ</button><button data-r="1">部屋い</button><button id="undo">ひとつ戻す</button><button id="copy">結果をコピー</button></div>
+<div><p class="big" id="big"></p><p class="s" id="sub"></p></div>
+<form class="r" id="f"><label for="n">広さ</label><input id="n" type="number" inputmode="decimal" min="1" max="200" step="any"><select id="u" aria-label="単位"><option value="j">畳</option><option value="m">㎡</option><option value="t">坪</option></select><button>この広さにする</button></form>
+<form class="r" id="g"><label for="w">横</label><input id="w" type="number" inputmode="decimal" min="0.8" max="16" step="any"><label for="d">縦</label><input id="d" type="number" inputmode="decimal" min="0.8" max="16" step="any"><span>m</span><button>この形にする</button></form>
+<div class="r"><label for="y">畳の種類</label><select id="y"></select></div>
+<dl id="o"></dl>
+<p id="m" role="status"></p>
+<div><h2>同じ広さを、畳の種類でかぞえると</h2><div class="k" id="k"></div></div>
+<div><h2 id="ch">部屋あ と 部屋い</h2><div class="k" id="q"></div><p class="s" id="cs"></p></div>
+<div><h2>置いてみる</h2><div class="r" id="it"></div><p class="s" id="fr"></p></div>
+<p class="s">「広告の畳」は、不動産広告の決まりで1畳を1.62㎡以上とする数え方です。ほかの畳は代表的な寸法で、地域や建物で少しちがいます。壁の厚みや柱は入っていません。</p>
+</section></main>
+<script>
+{
+const $=s=>document.querySelector(s),TY={ad:['広告の畳',1.8,.9,1.62],kyo:['京間',1.91,.955],chu:['中京間',1.82,.91],edo:['江戸間',1.76,.88],dan:['団地間',1.70,.85]};
+const A=k=>TY[k][3]||TY[k][1]*TY[k][2],TB=3.305785;
+const IT={futon:['布団',1.0,2.1],desk:['机',1.2,.6],chabu:['ちゃぶ台',.9,.9],bed:['ベッド',1.2,2.0],sofa:['ソファ',1.8,.85],zabu:['座布団',.55,.59]};
+const def={cur:0,y:'chu',rooms:[{w:3.64,d:2.73,items:[{k:'futon',x:.62,y:1.25,r:0},{k:'chabu',x:2.6,y:1.5,r:0},{k:'zabu',x:2.6,y:.72,r:0}]},{w:3.2,d:2.5,items:[{k:'bed',x:.65,y:1.05,r:0},{k:'desk',x:2.45,y:.35,r:0}]}]};
+let S;try{S=JSON.parse(localStorage.getItem('heya-hirosa'))}catch(e){}if(!S||!S.rooms||S.rooms.length!=2||!TY[S.y])S=structuredClone(def);
+let his=[],sel=-1;const save=()=>{try{localStorage.setItem('heya-hirosa',JSON.stringify(S))}catch(e){}};const push=()=>{his.push(JSON.stringify(S));if(his.length>60)his.shift()};
+const rm=()=>S.rooms[S.cur],ar=r=>r.w*r.d,f=(v,n=1)=>v.toLocaleString('ja-JP',{maximumFractionDigits:n,minimumFractionDigits:0});
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+// tatami layout: domino tiling on a half-mat grid with no point where four mats meet
+const memo={};
+function tile(W,H){const key=W+'x'+H;if(memo[key])return memo[key];const g=new Int16Array(W*H).fill(-1);let id=0,half=(W*H)%2,nodes=0;const out=[];
+ const four=(x,y)=>{if(x<1||y<1||x>=W||y>=H)return false;const a=g[(y-1)*W+x-1],b=g[(y-1)*W+x],c=g[y*W+x-1],d=g[y*W+x];return a>=0&&b>=0&&c>=0&&d>=0&&a!=b&&c!=d&&a!=c&&b!=d&&a!=d&&b!=c};
+ const ok=c=>c.every(([x,y])=>!four(x,y)&&!four(x+1,y)&&!four(x,y+1)&&!four(x+1,y+1));let strict=true;
+ const go=()=>{if(++nodes>60000)return false;let k=g.indexOf(-1);if(k<0)return true;const x=k%W,y=k/W|0;const op=[[1,0],[0,1]];if((x+y)%2)op.reverse();if(half)op.push(null);
+  for(const o of op){const c=[[x,y]];if(o){const X=x+o[0],Y=y+o[1];if(X>=W||Y>=H||g[Y*W+X]>=0)continue;c.push([X,Y])}else half--;const i=id++;c.forEach(([a,b])=>g[b*W+a]=i);if(!strict||ok(c)){out.push(c);if(go())return true;out.pop()}c.forEach(([a,b])=>g[b*W+a]=-1);id--;if(!o)half++}return false};
+ let r=go();if(!r){g.fill(-1);id=0;half=(W*H)%2;out.length=0;nodes=0;strict=false;r=go()}
+ return memo[key]=out.map(c=>({x:c[0][0],y:c[0][1],w:c[1]&&c[1][0]>c[0][0]?2:1,h:c[1]&&c[1][1]>c[0][1]?2:1}))}
+// textures
+const hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,s=u*u*(3-2*u),t=v*v*(3-2*v);return(hs(i,j)*(1-s)+hs(i+1,j)*s)*(1-t)+(hs(i,j+1)*(1-s)+hs(i+1,j+1)*s)*t};
+const mkT=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=fn(i,j),k=(j*w+i)*4;d.data[k]=p[0];d.data[k+1]=p[1];d.data[k+2]=p[2];d.data[k+3]=255}x.putImageData(d,0,0);return c};
+const igusa=mkT(256,256,(x,y)=>{const rib=Math.abs(((x/8)%1)-.5)*2,st=.5+.5*Math.sin((y+((x>>3)%2)*2)*1.57);const n=vn(x*.05,y*.9)*.5+vn(x*.8,y*.03)*.5;const l=.80+.13*Math.sqrt(1-rib*rib*.8)+.05*st+.16*(n-.5);return[196*l,196*l,132*l]});
+const plank=mkT(512,256,(x,y)=>{const s=y/64|0,g=.5+.5*Math.sin((y*.22+vn(x*.008+s*7,y*.05)*9)*2);const l=(.76+.2*g*(.6+.4*vn(x*.02,y*.8)))*(y%64<1.5?.5:1)*(.92+.14*hs(s,3));return[176*l,124*l,76*l]});
+const wall=mkT(256,256,(x,y)=>{const l=.9+.1*vn(x*.4,y*.4)+.05*(hs(x,y)-.5);return[226*l,214*l,188*l]});
+// canvas
+const cv=$('#c'),x=cv.getContext('2d');let cw,ch,dpr,sc,ox,oy,view={w:3.6,d:2.7,s:0};
+const rot=(a,b,w,h,tex)=>{x.save();x.beginPath();x.rect(a,b,w,h);x.clip();x.translate(a,b);if(w>h){x.rotate(Math.PI/2);x.scale(1,-1);[w,h]=[h,w]}const z=sc/420;x.scale(z,z);x.fillStyle=x.createPattern(tex,'repeat');x.fillRect(0,0,w/z,h/z);x.restore()};
+function item(k,o,ghost){const[n,w,d]=IT[o.k];x.save();x.translate(ox+o.x*sc,oy+o.y*sc);x.rotate(o.r*Math.PI/2);const W=w*sc,D=d*sc,X=-W/2,Y=-D/2;x.shadowColor='rgba(30,30,10,.5)';x.shadowBlur=(sel==k?20:9)*dpr;x.shadowOffsetX=5*dpr;x.shadowOffsetY=6*dpr;const rr=(a,b,c,d,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,c,d,r);x.fill()};const lg=(a,b,...c)=>{const g=x.createLinearGradient(a,b,-a,-b);c.forEach((q,i)=>g.addColorStop(i/(c.length-1),q));return g};
+ const off=()=>{x.shadowColor='transparent'};
+ if(o.k=='futon'||o.k=='bed'){if(o.k=='bed'){rr(X,Y,W,D,4,lg(X,Y,'#9a6a3e','#6e4526'));off();rr(X+W*.04,Y+D*.03,W*.92,D*.94,8,'#f3eee2')}else{rr(X,Y,W,D,9,lg(X,Y,'#fbf8ee','#dcd6c4'));off()}rr(X+W*.2,Y+D*.04,W*.6,D*.14,10,lg(X,Y,'#ffffff','#cfd2cc'));x.shadowColor='rgba(20,20,20,.35)';x.shadowBlur=6*dpr;x.shadowOffsetY=-1;rr(X+W*.02,Y+D*.24,W*.96,D*.74,8,lg(X,Y,o.k=='bed'?'#557a8c':'#c25a43',o.k=='bed'?'#355664':'#8e3524'));off();rr(X+W*.02,Y+D*.24,W*.96,D*.09,6,'#f7f3e8');x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=W*.02;for(let i=0;i<5;i++){x.beginPath();x.moveTo(X+W*.06,Y+D*(.42+i*.115));x.bezierCurveTo(X+W*.3,Y+D*(.39+i*.115),X+W*.6,Y+D*(.46+i*.115),X+W*.94,Y+D*(.41+i*.115));x.stroke()}}
+ else if(o.k=='desk'){rr(X,Y,W,D,3,lg(X,Y,'#c89a62','#8c5f34'));off();x.strokeStyle='rgba(70,40,15,.3)';x.lineWidth=1;for(let i=1;i<7;i++){x.beginPath();x.moveTo(X,Y+D*i/7);x.bezierCurveTo(X+W*.3,Y+D*(i/7+.03),X+W*.6,Y+D*(i/7-.03),X+W,Y+D*i/7);x.stroke()}rr(X+W*.32,Y+D*.2,W*.3,D*.42,3,'#30363a');rr(X+W*.34,Y+D*.24,W*.26,D*.34,2,'#9fb8bd')}
+ else if(o.k=='chabu'){x.fillStyle=lg(X,Y,'#b5713f','#6a3517');x.beginPath();x.arc(0,0,W/2,0,7);x.fill();off();x.strokeStyle='rgba(255,220,170,.35)';x.lineWidth=W*.02;x.beginPath();x.arc(0,0,W*.46,0,7);x.stroke();for(let i=1;i<5;i++){x.strokeStyle='rgba(60,25,8,.2)';x.beginPath();x.ellipse(W*.05,0,W*.09*i,W*.10*i,0,0,7);x.stroke()}x.fillStyle='#e9e4d6';x.beginPath();x.arc(W*.16,-W*.12,W*.075,0,7);x.fill();x.fillStyle='#7d8c3c';x.beginPath();x.arc(W*.16,-W*.12,W*.055,0,7);x.fill()}
+ else if(o.k=='sofa'){rr(X,Y,W,D,10,lg(X,Y,'#7c8a70','#4c5a45'));off();rr(X+W*.09,Y+D*.28,W*.4,D*.66,8,'#93a184');rr(X+W*.51,Y+D*.28,W*.4,D*.66,8,'#8b997d')}
+ else{rr(X,Y,W,D,7,lg(X,Y,'#4d5f86','#2b3a5c'));off();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(0,0,W*.03,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=2;x.beginPath();x.moveTo(X+5,Y+5);x.lineTo(0,0);x.lineTo(-X-5,Y+5);x.moveTo(X+5,-Y-5);x.lineTo(0,0);x.lineTo(-X-5,-Y-5);x.stroke()}
+ if(sel==k){x.strokeStyle='#b8402a';x.lineWidth=2.5;x.setLineDash([7,5]);x.strokeRect(X-5,Y-5,W+10,D+10);x.setLineDash([])}x.restore();if(o.over){x.fillStyle='rgba(184,64,42,.22)';}}
+function draw(){const r=view;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,ch);const m=54;sc=r.s;ox=(cw-r.w*sc)/2;oy=(ch-r.d*sc)/2;
+ // floor outside + walls
+ x.fillStyle=x.createPattern(plank,'repeat');x.fillRect(0,0,cw,ch);x.fillStyle='rgba(28,24,12,.42)';x.fillRect(0,0,cw,ch);const t=Math.max(12,.12*sc),W=r.w*sc,D=r.d*sc;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24*dpr;x.shadowOffsetX=8*dpr;x.shadowOffsetY=10*dpr;x.fillStyle=x.createPattern(wall,'repeat');x.fillRect(ox-t,oy-t,W+2*t,D+2*t);x.restore();x.fillStyle=x.createPattern(plank,'repeat');x.fillRect(ox,oy,W,D);
+ // mats
+ const [,L,B]=TY[S.y];const nx=Math.floor(r.w/B+.03),ny=Math.floor(r.d/B+.03);const u=B*sc,mx=ox,my=oy;const ts=nx>0&&ny>0?tile(Math.min(nx,18),Math.min(ny,18)):[];
+ for(const q of ts){const a=mx+q.x*u,b=my+q.y*u,w=q.w*u,h=q.h*u;rot(a,b,w,h,igusa);const e=Math.max(2.5,.034*sc);x.fillStyle='#1f4037';if(q.w>=q.h&&q.w>1){x.fillRect(a,b,w,e);x.fillRect(a,b+h-e,w,e)}else{x.fillRect(a,b,e,h);x.fillRect(a+w-e,b,e,h)}x.fillStyle='rgba(214,190,110,.55)';const st=.055*sc;if(q.w>1){for(let i=st/2;i<w;i+=st){x.fillRect(a+i,b+e*.35,e*.45,e*.3);x.fillRect(a+i,b+h-e*.65,e*.45,e*.3)}}else for(let i=st/2;i<h;i+=st){x.fillRect(a+e*.35,b+i,e*.3,e*.45);x.fillRect(a+w-e*.65,b+i,e*.3,e*.45)}x.strokeStyle='rgba(20,24,10,.6)';x.lineWidth=1;x.strokeRect(a+.5,b+.5,w-1,h-1);if((q.x*7+q.y*3)%4==0){x.fillStyle='rgba(120,96,30,.07)';x.fillRect(a,b,w,h)}}
+ // inner shadow + window light
+ x.save();x.beginPath();x.rect(ox,oy,W,D);x.clip();let g=x.createLinearGradient(ox,oy,ox,oy+.28*sc);g.addColorStop(0,'rgba(20,18,5,.45)');g.addColorStop(1,'rgba(20,18,5,0)');x.fillStyle=g;x.fillRect(ox,oy,W,D);g=x.createLinearGradient(ox,oy,ox+.22*sc,oy);g.addColorStop(0,'rgba(20,18,5,.4)');g.addColorStop(1,'rgba(20,18,5,0)');x.fillStyle=g;x.fillRect(ox,oy,W,D);x.fillStyle='rgba(255,244,196,.20)';const wx=ox+W*.36,ww=Math.min(W*.42,1.7*sc);for(let i=0;i<4;i++){x.beginPath();const a=wx+i*ww/4+3,b=a+ww/4-6;x.moveTo(a,oy);x.lineTo(b,oy);x.lineTo(b+D*.42,oy+D*.86);x.lineTo(a+D*.42,oy+D*.86);x.fill()}x.restore();
+ x.fillStyle='#dff0ee';x.fillRect(wx,oy-t*.72,ww,t*.45);x.strokeStyle='#7a5a34';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(wx+i*ww/4,oy-t*.8);x.lineTo(wx+i*ww/4,oy-t*.2);x.stroke()}x.strokeRect(wx,oy-t*.8,ww,t*.6);
+ rm().items.forEach((o,i)=>item(i,o));
+ // other room outline
+ const o=S.rooms[1-S.cur];x.setLineDash([9,7]);x.strokeStyle='#b8402a';x.lineWidth=2.5;x.strokeRect(ox,oy,o.w*sc,o.d*sc);x.setLineDash([]);
+ const tag=(s,a,b,c='#20281d',al='center')=>{x.font='700 15px "BIZ UDPGothic",sans-serif';const w=x.measureText(s).width+14;const X=al=='center'?a-w/2:a;x.fillStyle='rgba(255,253,244,.94)';x.fillRect(X,b-13,w,26);x.fillStyle=c;x.textAlign='left';x.textBaseline='middle';x.fillText(s,X+7,b+1)};
+ tag(f(r.w,2)+' m',ox+W/2,oy+D+t+20);x.save();x.translate(ox-t-20,oy+D/2);x.rotate(-Math.PI/2);tag(f(r.d,2)+' m',0,0);x.restore();
+ {const a=cl(ox+o.w*sc,70,cw-70),b=cl(oy+o.d*sc,20,ch-46);if(Math.abs(o.w-r.w)+Math.abs(o.d-r.d)>.05)tag(S.cur?'部屋あ':'部屋い',a-34,b-16,'#b8402a')}
+ // handles
+ for(const[a,b]of hand()){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8*dpr;x.shadowOffsetY=3*dpr;x.fillStyle='#fffdf4';x.beginPath();x.arc(a,b,14,0,7);x.fill();x.restore();x.fillStyle='#b8402a';x.beginPath();x.arc(a,b,6,0,7);x.fill()}}
+const hand=()=>[[ox+view.w*sc,oy+view.d*sc/2],[ox+view.w*sc/2,oy+view.d*sc],[ox+view.w*sc,oy+view.d*sc]];
+const fit=()=>{const o=S.rooms[1-S.cur],r=rm();return Math.min((cw-130)/Math.max(r.w,o.w*.0+r.w,o.w),(ch-120)/Math.max(r.d,o.d),260)};
+let raf=0,drag=null;function anim(){const r=rm(),s=drag&&drag.t=='h'?view.s:fit();let go=false;for(const[k,v]of[['w',r.w],['d',r.d],['s',s]]){const e=v-view[k];if(Math.abs(e)>(k=='s'?.05:.0008)){view[k]+=e*.24;go=true}else view[k]=v}draw();raf=go?requestAnimationFrame(anim):0}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(anim)};
+function size(){const b=$('#v').getBoundingClientRect();cw=b.width;ch=b.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=cw*dpr;cv.height=ch*dpr;if(!view.s)view={w:rm().w,d:rm().d,s:fit()};kick();draw()}
+const say=t=>$('#m').textContent=t;
+const foot=o=>o.r%2?[IT[o.k][2],IT[o.k][1]]:[IT[o.k][1],IT[o.k][2]];
+const keep=(o,r)=>{const[w,d]=foot(o);o.x=w>r.w?r.w/2:cl(o.x,w/2,r.w-w/2);o.y=d>r.d?r.d/2:cl(o.y,d/2,r.d-d/2)};
+function ui(q){const r=rm(),a=ar(r);r.items.forEach(o=>keep(o,r));document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==S.cur));$('#undo').disabled=!his.length;
+ $('#big').innerHTML=`${f(a/A(S.y))}<small>畳</small>`;$('#sub').textContent=`${TY[S.y][0]}で数えた広さ（1畳 ${f(A(S.y),2)}㎡）`;$('#o').innerHTML=[['平方メートル',f(a,2)+' ㎡'],['坪',f(a/TB,2)+' 坪'],['広告の畳',f(a/1.62)+' 畳'],['横 × 縦',f(r.w,2)+' × '+f(r.d,2)+' m']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+ const mx=Math.max(...Object.keys(TY).map(k=>a/A(k)));$('#k').innerHTML=Object.keys(TY).map(k=>`<span class="${k==S.y?'on':''}">${TY[k][0]}</span><i><b style="width:${a/A(k)/mx*100}%"></b></i><span>${f(a/A(k))}畳</span>`).join('');
+ const [p,z]=S.rooms.map(ar),mm=Math.max(p,z);$('#q').innerHTML=[p,z].map((v,i)=>`<span class="${i==S.cur?'on':''}">部屋${'あい'[i]}</span><i><b style="width:${v/mm*100}%"></b></i><span>${f(v,1)}㎡</span>`).join('');const df=Math.abs(p-z);$('#cs').textContent=df<.05?'広さはほとんど同じです。':`部屋${p>z?'あ':'い'}のほうが ${f(df,2)}㎡（${TY[S.y][0]}で${f(df/A(S.y))}畳分）広く、${f(Math.max(p,z)/Math.min(p,z),2)}倍です。`;
+ const used=r.items.reduce((s,o)=>s+(o.k=='chabu'?.636:IT[o.k][1]*IT[o.k][2]),0);const big=r.items.find(o=>{const[w,d]=foot(o);return w>r.w+.001||d>r.d+.001});$('#fr').textContent=big?`${IT[big.k][0]}は、この向きではこの部屋に入りません。`:r.items.length?`家具をのぞいた床は ${f(Math.max(0,a-used),1)}㎡（${f(Math.max(0,a-used)/A(S.y))}畳分）です。つまんで動かせます。`:'家具を選ぶと、部屋に置けます。';
+ $('#it').innerHTML=Object.entries(IT).map(([k,v])=>`<button data-i="${k}">${v[0]}を置く</button>`).join('')+`<button id="ro" ${sel<0?'disabled':''}>向きを変える</button><button id="de" ${sel<0?'disabled':''}>片づける</button>`;
+ if(!q){$('#n').value=+(a/({j:A(S.y),m:1,t:TB}[$('#u').value])).toFixed(2);$('#w').value=+r.w.toFixed(2);$('#d').value=+r.d.toFixed(2)}$('#y').value=S.y;save();kick()}
+$('#y').innerHTML=Object.entries(TY).map(([k,v])=>`<option value="${k}">${v[0]}${v[3]?'（1.62㎡）':`（${f(v[1]*100)}×${f(v[2]*100)}cm）`}</option>`).join('');
+$('#y').onchange=e=>{push();S.y=e.target.value;tap(500);ui()};$('#u').onchange=()=>ui();
+function setArea(m){const r=rm();const B=TY[S.y][2];let best=null;const n=m/A(S.y);/* whole or half mats: pick a tidy rectangle */if(Math.abs(n*2-Math.round(n*2))<.02&&n<=20&&S.y!='ad'){const h=Math.round(n*2);for(let a=2;a*a<=h;a++)if(h%a==0){const b=h/a;if(b/a<=2.05)best=[b*B,a*B]}}if(!best){const q=cl(r.w/r.d,.6,1.8),d=Math.sqrt(m/q);best=[m/d,d]}r.w=best[0];r.d=best[1]}
+$('#f').onsubmit=e=>{e.preventDefault();const v=+$('#n').value,u=$('#u').value;const m=v*{j:A(S.y),m:1,t:TB}[u];if(!(m>=1&&m<=200)){say('1㎡から200㎡までの広さを入れてください');return}push();setArea(m);sel=-1;tap(420);say(`${f(v,2)}${{j:'畳',m:'㎡',t:'坪'}[u]}の部屋にしました`);ui()};
+$('#g').onsubmit=e=>{e.preventDefault();const w=+$('#w').value,d=+$('#d').value;if(!(w>=.8&&d>=.8&&w<=16&&d<=16)){say('横と縦は0.8mから16mまでで入れてください');return}push();Object.assign(rm(),{w,d});tap(420);say('部屋の形を変えました');ui()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.r;sel=-1;tap(600);say('');ui()});
+$('#undo').onclick=()=>{const h=his.pop();if(h){S=JSON.parse(h);sel=-1;tap(300);say('ひとつ前にもどしました');ui()}};
+$('#copy').onclick=async()=>{const t=S.rooms.map((r,i)=>{const a=ar(r);return`部屋${'あい'[i]}：${f(a,2)}㎡／${f(a/TB,2)}坪／${TY[S.y][0]} ${f(a/A(S.y))}畳${S.y=='ad'?'':`／広告の畳 ${f(a/1.62)}畳`}（${f(r.w,2)}×${f(r.d,2)}m）`}).join('\n');try{await navigator.clipboard.writeText(t);say('コピーしました')}catch(e){const q=document.createElement('textarea');q.value=t;document.body.append(q);q.select();const ok=document.execCommand('copy');q.remove();say(ok?'コピーしました':'コピーできませんでした')}};
+$('#it').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=rm();if(b.dataset.i){push();const n=r.items.length;const o={k:b.dataset.i,x:r.w*(.3+.4*hs(n,1)),y:r.d*(.3+.4*hs(n,2)),r:0};r.items.push(o);sel=n;thud();say(IT[o.k][0]+'を置きました')}else if(b.id=='ro'&&r.items[sel]){push();r.items[sel].r=(r.items[sel].r+1)%4;tap(450)}else if(b.id=='de'&&r.items[sel]){push();say(IT[r.items[sel].k][0]+'を片づけました');r.items.splice(sel,1);sel=-1;tap(300)}ui()};
+const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.onpointerdown=e=>{const[a,b]=pos(e);cv.setPointerCapture(e.pointerId);const h=hand();let k=-1,bd=28;h.forEach(([p,q],i)=>{const d=Math.hypot(a-p,b-q);if(d<bd){bd=d;k=i}});if(k>=0){push();drag={t:'h',k,a,b,w:rm().w,d:rm().d};return}const it=rm().items;for(let i=it.length-1;i>=0;i--){const[w,d]=foot(it[i]);if(Math.abs((a-ox)/sc-it[i].x)<w/2+.05&&Math.abs((b-oy)/sc-it[i].y)<d/2+.05){push();sel=i;drag={t:'i',dx:(a-ox)/sc-it[i].x,dy:(b-oy)/sc-it[i].y};tap(260);ui();return}}sel=-1;ui()};
+let lastN='';cv.onpointermove=e=>{const[a,b]=pos(e);if(!drag){const near=hand().findIndex(([p,q])=>Math.hypot(a-p,b-q)<28);cv.style.cursor=near<0?'default':['ew-resize','ns-resize','nwse-resize'][near];return}const r=rm();if(drag.t=='h'){const B=TY[S.y][2];const sn=v=>{const q=Math.round(v/B)*B;return cl(Math.abs(q-v)<.07?q:Math.round(v*100)/100,.8,16)};if(drag.k!=1)r.w=sn(drag.w+(a-drag.a)*2/sc*.5*2/2*1);if(drag.k!=0)r.d=sn(drag.d+(b-drag.b)*1/sc);const n=(r.w/B|0)+'x'+(r.d/B|0);if(n!=lastN){lastN=n;tap(700)}}else{const o=r.items[sel];o.x=(a-ox)/sc-drag.dx;o.y=(b-oy)/sc-drag.dy;keep(o,r)}ui()};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){if(drag.t=='i')thud();drag=null;kick()}};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const o=rm().items[sel],k={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];if(o&&k){push();o.x+=k[0];o.y+=k[1];e.preventDefault();ui()}else if((e.ctrlKey||e.metaKey)&&e.key=='z'){$('#undo').click()}});
+let ac=null,on=false;const env=(fr,d,ty,v,f2)=>{if(!on||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(f2||fr*.6,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)};const tap=h=>env(h,.09,'triangle',.16),thud=()=>{env(120,.2,'sine',.4,55);env(900,.04,'triangle',.05)};
+$('#snd').onclick=e=>{on=!on;if(on&&!ac)ac=new(window.AudioContext||webkitAudioContext)();e.target.textContent=on?'音 オン':'音 オフ';e.target.setAttribute('aria-pressed',on);tap(600)};
+window.heya={tile,setArea,get S(){return S},A,TY,ui,ar,rm};
+new ResizeObserver(size).observe($('#v'));size();ui();
+}
+</script></body></html>
